@@ -1,0 +1,174 @@
+# La capture iPad 13 pouces que la revue d'Apple exige, prise sur un VRAI simulateur d'iPad.
+#
+# POURQUOI ELLE EXISTE (2 décembre 2026)
+#
+# La soumission de la 3.4 a été refusée : « Veuillez charger une capture d'écran adaptée aux iPad
+# munis d'un écran de 13 pouces. » Le chantier 21 avait retiré l'image iPad sur une prémisse
+# fausse : « `TARGETED_DEVICE_FAMILY` vaut 1, donc Haizo est une app iPhone ». Il vaut 1 dans les
+# réglages de BASE du projet, mais la cible `Haizo` ne le redit pas, et XcodeGen pose sur chaque
+# cible iOS son propre préréglage, `1,2`, qui l'emporte sur la base. La build envoyée est donc
+# universelle, et Apple a raison de demander l'iPad. (`UIRequiresFullScreen` dans `project.yml`
+# le disait déjà : ce réglage n'existe que pour l'iPad.)
+#
+# Retirer l'iPad n'est pas la réponse : une app déjà distribuée sur iPad doit continuer à le
+# prendre en charge dans ses mises à jour. On photographie donc l'app TELLE QU'ELLE TOURNE sur
+# un iPad 13 pouces, sans cadre ni montage : c'est ce que la règle 2.3.3 demande.
+#
+# Ce que fait cette chaîne : construit la cible de captures pour le plus grand iPad Pro 13
+# pouces du runner, photographie trois écrans (accueil, plan, coach) dans les trois langues, les
+# publie en artéfact, puis — sur un push, ou si on le demande au bouton — les verse sur la
+# version de l'App Store indiquée. Elle remplace seulement le jeu iPad 13 pouces ; les captures
+# iPhone et montre ne sont pas touchées.
+
+name: Captures iPad
+
+on:
+  push:
+    branches: [claude/runup-ios-swiftui-app-5b1yv6]
+    paths:
+      - ".github/workflows/ipad.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version de l'App Store où verser les captures"
+        required: true
+        type: string
+        default: "3.4"
+      envoyer:
+        description: "Verser sur App Store Connect (sinon : seulement l'artéfact)"
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: captures-ipad
+  cancel-in-progress: true
+
+jobs:
+  ipad:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      VERSION: ${{ inputs.version || '3.4' }}
+      ENVOYER: ${{ github.event_name == 'push' || inputs.envoyer }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Choisir Xcode
+        run: |
+          set -euo pipefail
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "→ Xcode retenu : $latest"
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Préparer le projet
+        run: sh ci_scripts/prepare_project.sh
+
+      # Le plus grand iPad Pro 13 pouces disponible, quel que soit son processeur (M4, M5…) :
+      # un nom écrit en dur s'arrêterait au prochain renouvellement des runners.
+      - name: Trouver le simulateur iPad
+        id: sim
+        run: |
+          set -euo pipefail
+          liste=$(xcrun simctl list devices available -j)
+          choisi=$(echo "$liste" | jq -c '
+            [.devices[][] | select(.name | test("^iPad Pro 13-inch"))] | sort_by(.name) | last // empty')
+          nom=$(echo "$choisi" | jq -r '.name // empty')
+          udid=$(echo "$choisi" | jq -r '.udid // empty')
+          if [ -z "$udid" ]; then
+            echo "✗ Aucun « iPad Pro 13-inch » sur ce runner. Disponibles :"
+            echo "$liste" | jq -r '.devices[][].name' | sort -u
+            exit 1
+          fi
+          echo "→ $nom : $udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      # Même construction que `captures.yml` (voir là-bas pour `CODE_SIGNING_ALLOWED=NO` et la
+      # parade HealthKit) : la cible est universelle, elle se construit pour l'iPad telle quelle.
+      - name: Construire pour les tests
+        run: |
+          set -euo pipefail
+          xcodebuild build-for-testing \
+            -project Haizo.xcodeproj \
+            -scheme Captures \
+            -configuration Debug \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/ipad \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Démarrer le simulateur
+        run: |
+          set -euo pipefail
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b || true
+
+      # Trois écrans suffisent : Apple en exige un, la fiche iPad n'est pas une vitrine qu'on
+      # travaille (on ne court pas avec son iPad). Les mêmes que les trois premiers de l'iPhone.
+      - name: Photographier, langue par langue
+        run: |
+          set -euo pipefail
+          for langue in fr-FR en-US es-ES; do
+            echo "──────────── $langue ────────────"
+            dossier="$RUNNER_TEMP/ipad/$langue"
+            rm -rf "$dossier"; mkdir -p "$dossier"
+            TEST_RUNNER_Haizo_LANG="$langue" \
+            TEST_RUNNER_Haizo_CAPTURES_DIR="$dossier" \
+              xcodebuild test-without-building \
+                -project Haizo.xcodeproj \
+                -scheme Captures \
+                -destination "id=${{ steps.sim.outputs.udid }}" \
+                -derivedDataPath build/ipad \
+                -only-testing:HaizoUITests/CapturesUITests/test1Accueil \
+                -only-testing:HaizoUITests/CapturesUITests/test2Plan \
+                -only-testing:HaizoUITests/CapturesUITests/test3Coach \
+                CODE_SIGNING_ALLOWED=NO
+            # Rien d'autre que les trois images de premier niveau ne part chez Apple.
+            find "$dossier" -mindepth 1 -type d -exec rm -rf {} +
+            for f in "$dossier"/*.png; do
+              echo "  $(basename "$f") : $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/{printf "%s ", $2}')"
+            done
+            n=$(ls -1 "$dossier"/*.png | wc -l | tr -d ' ')
+            if [ "$n" -lt 1 ]; then echo "::error::Aucune capture iPad pour $langue."; exit 1; fi
+          done
+
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ipad
+          path: ${{ runner.temp }}/ipad
+          if-no-files-found: warn
+
+      - name: Installer la clé d'API
+        if: env.ENVOYER == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ASC_KEY_P8" | base64 -d > "$RUNNER_TEMP/asc.p8"
+          chmod 600 "$RUNNER_TEMP/asc.p8"
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet Pillow
+
+      # D'abord l'essai (tailles, type d'appareil, langues), puis l'envoi : si l'essai refuse une
+      # taille, rien n'est envoyé.
+      - name: Verser sur App Store Connect
+        if: env.ENVOYER == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          py="$RUNNER_TEMP/venv/bin/python"
+          "$py" ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/ipad" --dry-run
+          "$py" ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/ipad"
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

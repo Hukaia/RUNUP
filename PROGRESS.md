@@ -9487,6 +9487,13 @@ Charlotte : « pas que les marathons, aussi les semis, les 10 km, les 5 km, tout
 - **Filtre par distance** (5 km, 10 km, Semi, Marathon, Ultra, Autres distances) : troisième rangée de pilules pour la route, le trail et toutes les épreuves ; une course répond si l'un de ses formats tombe dans la catégorie, et l'affiche montre ce format. Serveur : paramètre `distance` de `upcoming`, liste portée de 20 à 40. Bornes communes (`lib/courses.js`, `RaceEvent.swift`), tenues par `check_bandes_distance.py` (6 cas).
 - **Vérifié** : SQL du filtre contre un Postgres 16 local avec les 218 courses ; le fichier Neon collé deux fois dans une base neuve donne 218 lignes ; 252 tests Node. **Non vu** : l'écran (compilation et capture en CI), la base réelle. **Collé dans Neon par Charlotte le 2 décembre : 218 lignes.**
 
+### La 3.4 refusée à la soumission : il faut une capture iPad 13 pouces (2 décembre)
+
+- **Constat** (écran d'App Store Connect envoyé par Charlotte) : « Veuillez charger une capture d'écran adaptée aux iPad munis d'un écran de 13 pouces. » La build 1730 est bien attachée, la mise en revue est refusée (409).
+- **Cause : le chantier 21 reposait sur une prémisse fausse.** `TARGETED_DEVICE_FAMILY: "1"` est dans les réglages de base de `project.yml`, mais la cible `Haizo` ne le redit pas, et XcodeGen pose sur chaque cible iOS son préréglage `1,2`, qui l'emporte. L'app est universelle depuis toujours (`UIRequiresFullScreen` n'existe que pour l'iPad). Retirer l'iPad n'est pas une issue : une mise à jour doit garder les appareils déjà pris en charge.
+- **Correction** : `.github/workflows/ipad.yml` photographie l'app sur le plus grand simulateur « iPad Pro 13-inch », trois écrans (accueil, plan, coach) en fr, en et es, sans cadre ni montage, et les verse sur la 3.4 (essai d'abord, puis envoi ; seul le jeu iPad 13 pouces est remplacé). Il se lance tout seul quand le fichier change, et au bouton.
+- **Reste** : Charlotte relance « soumettre » (3.4, build 1730). Non vu : les images elles-mêmes (je n'ai plus accès aux journaux GitHub depuis le changement de nom du dépôt). Le commentaire de `captures.yml` qui affirme « app iPhone » est faux et reste à corriger.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
