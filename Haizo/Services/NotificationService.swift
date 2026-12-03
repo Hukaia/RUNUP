@@ -10,7 +10,6 @@ import UserNotifications
 final class NotificationService: NSObject {
     static let shared = NotificationService()
     private let center = UNUserNotificationCenter.current()
-    private static let reminderID = "haizo.daily-session-reminder"
     private static let inactivityReminderID = "haizo.inactivity-reminder"
     private static let weeklyRecapReminderID = "haizo.weekly-recap-reminder"
     private static let deviceTokenDefaultsKey = "haizo.apns-device-token-hex"
@@ -81,62 +80,64 @@ final class NotificationService: NSObject {
         _ = try? await URLSession.shared.data(for: request)
     }
 
-    /// Re-schedules (or clears) today's reminder to match the current plan — call whenever
-    /// program/profile state could have changed (app foreground, onboarding finish, a session
-    /// just got logged). Fires at 18:00 local time, only if the coach-notifications toggle is on,
-    /// there's an active program, and today's session isn't already done — never nags about a
-    /// rest day or a session that's already checked off.
+    /// Reprogramme les rappels de séance de la semaine en cours : un par jour de séance qui reste,
+    /// à l'heure du créneau déclaré (voir `RappelsDeSeance`). À appeler dès que le programme ou le
+    /// profil a pu changer (retour au premier plan, fin de l'inscription, séance enregistrée).
+    ///
+    /// Rien si les notifications du coach sont coupées ou s'il n'y a pas de programme actif. Une
+    /// séance faite, un jour de repos, une heure déjà passée n'ont jamais de rappel.
     func rescheduleDailyReminder(for profile: UserProfile) {
-        center.removePendingNotificationRequests(withIdentifiers: [Self.reminderID])
-        guard profile.coachNotificationsEnabled, profile.programPhase == .active, !profile.seanceDoneToday else { return }
-        let session = profile.todaySession
-        guard session.durationMinutes > 0 else { return }
+        let actif = profile.coachNotificationsEnabled && profile.programPhase == .active
+        let rappels = actif
+            ? RappelsDeSeance.aProgrammer(semaine: profile.weekSessions,
+                                          preference: profile.preferredTimeOfDay, maintenant: .now)
+            : []
 
-        // TODAY at 18:00, as a full date — hour-only components meant "the next 18:00", so an
-        // open after 18:00 scheduled TOMORROW's reminder with TODAY's séance baked into the body
-        // (nagging about Monday's fractionné on what might be Tuesday's rest day). Past 18:00,
-        // there's nothing left to remind today; tomorrow's own foreground pass reschedules with
-        // tomorrow's real session.
-        var dateComponents = Calendar.current.dateComponents([.year, .month, .day], from: .now)
-        dateComponents.hour = 18
-        dateComponents.minute = 0
-        guard let fireDate = Calendar.current.date(from: dateComponents), fireDate > .now else { return }
-
-        // Le programme fait partie de Haizo Plus. Sans abonnement, nommer la séance du jour, sa
-        // durée et son allure donne le contenu payant dans l'écran verrouillé du téléphone — et
-        // pire, invite à ouvrir une porte fermée. Le rappel reste, parce que ramener quelqu'un
-        // courir est utile à tout le monde, mais il ne dit plus que ce qui lui appartient.
+        // Le programme fait partie de Haizo Plus. Sans abonnement, nommer la séance, sa durée et
+        // son allure donne le contenu payant dans l'écran verrouillé du téléphone, et invite à
+        // ouvrir une porte fermée. Le rappel reste, parce que ramener quelqu'un courir est utile
+        // à tout le monde, mais il ne dit plus que ce qui lui appartient.
         //
         // `Entitlement.hasPlusCached` et non `SubscriptionService` : celui-ci est `@MainActor` et
         // vit dans l'environnement SwiftUI, hors de portée d'ici.
         let hasPlus = Entitlement.hasPlusCached
 
-        center.getNotificationSettings { [center] settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            if hasPlus {
-                content.title = String(localized: "Séance du jour")
-                // `displayTitle` et non `title` : `title` est le libellé français interne d'une
-                // séance (voir `WorkoutSession`), il ne doit jamais partir tel quel dans une
-                // notification.
-                let sessionName = session.displayTitle
-                content.body = String(localized: "\(sessionName) t'attend : \(session.durationMinutes)′ à \(session.pace)/km.")
-            } else {
-                content.title = String(localized: "Et si tu allais courir ?")
-                content.body = String(localized: "Une sortie aujourd'hui, même courte, et ta série tient.")
+        // D'abord retirer TOUS les rappels de séance en attente, y compris l'ancien identifiant
+        // unique d'avant le 3 décembre 2026, puis poser les nouveaux : dans cet ordre, et dans la
+        // même suite d'appels, pour qu'un rappel périmé ne survive jamais à côté du bon.
+        center.getPendingNotificationRequests { [center] enAttente in
+            let anciens = enAttente.map(\.identifier).filter { $0.hasPrefix(RappelsDeSeance.prefixe) }
+            center.removePendingNotificationRequests(withIdentifiers: anciens)
+            guard !rappels.isEmpty else { return }
+            center.getNotificationSettings { settings in
+                guard settings.authorizationStatus == .authorized else { return }
+                for rappel in rappels {
+                    let content = UNMutableNotificationContent()
+                    if hasPlus {
+                        content.title = String(localized: "Séance du jour")
+                        // `displayTitle` et non `title` : `title` est le libellé français interne
+                        // d'une séance (voir `WorkoutSession`).
+                        let sessionName = rappel.seance.displayTitle
+                        content.body = String(localized: "\(sessionName) t'attend : \(rappel.seance.durationMinutes)′ à \(rappel.seance.pace)/km.")
+                    } else {
+                        content.title = String(localized: "Et si tu allais courir ?")
+                        content.body = String(localized: "Une sortie aujourd'hui, même courte, et ta série tient.")
+                    }
+                    content.sound = .default
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: rappel.quand, repeats: false)
+                    center.add(UNNotificationRequest(identifier: rappel.identifiant, content: content, trigger: trigger))
+                }
             }
-            content.sound = .default
-
-            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: false)
-            let request = UNNotificationRequest(identifier: Self.reminderID, content: content, trigger: trigger)
-            center.add(request)
         }
     }
 
     /// Call when the user turns "Notifications du coach" off — otherwise a stale reminder could
     /// still fire after they've explicitly opted out.
     func cancelDailyReminder() {
-        center.removePendingNotificationRequests(withIdentifiers: [Self.reminderID])
+        center.getPendingNotificationRequests { [center] enAttente in
+            center.removePendingNotificationRequests(
+                withIdentifiers: enAttente.map(\.identifier).filter { $0.hasPrefix(RappelsDeSeance.prefixe) })
+        }
     }
 
     /// Re-arms a 3-day-out "on ne t'a pas vu" nudge every time the app comes to the foreground —

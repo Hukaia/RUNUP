@@ -9494,6 +9494,12 @@ Charlotte : « pas que les marathons, aussi les semis, les 10 km, les 5 km, tout
 - **Correction** : `.github/workflows/ipad.yml` photographie l'app sur le plus grand simulateur « iPad Pro 13-inch », trois écrans (accueil, plan, coach) en fr, en et es, sans cadre ni montage, et les verse sur la 3.4 (essai d'abord, puis envoi ; seul le jeu iPad 13 pouces est remplacé). Il se lance tout seul quand le fichier change, et au bouton.
 - **Envoyée en revue le 2 décembre** (build 1730), après les captures iPad (chaîne « Captures iPad » verte). Mise en vente automatique à l'approbation. Non vu : les images elles-mêmes (je n'ai plus accès aux journaux GitHub depuis le changement de nom du dépôt). Le commentaire de `captures.yml` qui affirme « app iPhone » est faux et reste à corriger.
 
+### Le rappel de séance part même quand l'app n'est pas ouverte (3 décembre)
+
+- **Défaut** : un seul rappel, le jour même à 18 h, reprogrammé à chaque ouverture. Un jour sans ouverture avant 18 h, pas de rappel, alors que c'est le jour où il servait. Et 18 h pour tout le monde.
+- **Correction** : `RappelsDeSeance` (fonction pure) programme tous les jours de séance qui restent dans la semaine, à l'heure du créneau déclaré à l'inscription : 7 h le matin, 11 h 30 le midi, 17 h 30 le soir (« ça varie » prend le soir, comme la météo). Rien pour un repos, une séance faite ou une heure passée ; rien au-delà du dimanche, la semaine suivante n'étant construite qu'au changement de semaine. Chaque ouverture recalcule tout, l'ancien identifiant unique est retiré avec les nouveaux. Texte inchangé (avec ou sans Haizo Plus).
+- **Vérifié** : 6 cas dans `RappelsDeSeanceTests` (calendrier fixe, Europe/Paris). **Non vu** : la notification sur un vrai téléphone. Part dans la prochaine version (la 3.4 est en revue avec la build 1730).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
