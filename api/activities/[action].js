@@ -243,8 +243,15 @@ async function handleCreate(req, res, userId) {
     ? sanitizeAltitudes(req.body?.routeAltitudes, req.body.routePreview.length)
     : null;
   const splits = type === 'run' ? sanitizeSplits(req.body?.splits) : null;
-  const heartRate = type === 'run' ? sanitizeEntierBorne(req.body?.avgHeartRate, 30, 250) : null;
-  const calories = type === 'run' ? sanitizeEntierBorne(req.body?.kcal, 1, 20000) : null;
+  // LE CŒUR ET LES CALORIES NE SONT PLUS STOCKÉS (5 décembre 2026). Ils viennent d'Apple Santé, et
+  // la politique de confidentialité, la fiche App Store et les notes à l'équipe de revue disent
+  // toutes que ce qui est lu dans Santé ne quitte jamais l'appareil. Les versions de l'app déjà
+  // installées les envoient encore : le serveur les ignore, sans erreur, pour ne pas refuser la
+  // sortie. Les valeurs déjà enregistrées sont effacées par db/A_COLLER_retirer_sante.sql.
+  // `sanitizeEntierBorne` reste en place pour le jour où un consentement explicite existera.
+  void sanitizeEntierBorne;
+  const heartRate = null;
+  const calories = null;
   const title = sanitizeOwnText(req.body?.title, MAX_TITLE);
   const note = sanitizeOwnText(req.body?.note, MAX_NOTE);
   if (title === REJECTED || note === REJECTED) return res.status(422).json({ error: 'objectionable_content' });
@@ -365,8 +372,11 @@ async function handleActivityDetail(req, res, userId) {
     splits: Array.isArray(a.splits) ? a.splits : [],
     routePreview: Array.isArray(a.route_preview) ? a.route_preview : [],
     routeAltitudes: Array.isArray(a.route_altitudes) ? a.route_altitudes : [],
-    avgHeartRate: a.avg_heart_rate,
-    kcal: a.kcal,
+    // Jamais à quelqu'un d'autre que l'autrice : ce sont des données de santé. Le serveur n'en
+    // stocke plus (voir `handleCreate`), mais des lignes plus anciennes peuvent en porter tant
+    // que le nettoyage n'a pas été collé.
+    avgHeartRate: a.user_id === userId ? a.avg_heart_rate : null,
+    kcal: a.user_id === userId ? a.kcal : null,
     kudos: a.kudos,
     kudoedByMe: a.kudoed_by_me === true,
     commentsCount: a.comments_count,
@@ -484,7 +494,10 @@ async function handleWall(req, res, userId, porteeForcee) {
     FROM activities a
     JOIN users u ON u.id = a.user_id
     WHERE (
-            (${portee} IN ('tout', 'club') AND ${clubId}::uuid IS NOT NULL AND a.club_id = ${clubId}::uuid)
+            (${portee} IN ('tout', 'club') AND ${clubId}::uuid IS NOT NULL AND a.club_id = ${clubId}::uuid
+             -- L'autrice doit être ENCORE membre : quitter un club retire ses sorties de son fil
+             -- (même règle que canViewActivity, lib/social.js).
+             AND EXISTS (SELECT 1 FROM club_members am WHERE am.user_id = a.user_id AND am.club_id = a.club_id))
          OR (${portee} IN ('tout', 'amis') AND EXISTS (
                SELECT 1 FROM follows f
                 WHERE f.follower_id = ${userId} AND f.followee_id = a.user_id AND f.status = 'accepted'))

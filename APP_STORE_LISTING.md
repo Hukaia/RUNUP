@@ -613,8 +613,9 @@ CONTACTS
   other feature working.
 
 HEALTH
-  HealthKit is read-only (heart rate during a run, and workout history). Nothing is written
-  back, and nothing read from Health ever leaves the device.
+  HealthKit reads heart rate during a run and workout history, and writes each completed run
+  back to Health as a workout. Nothing read from Health is stored on our server or shown to
+  other users.
 
 USER-GENERATED CONTENT (guideline 1.2)
   The club feed, comments and shared routes are user-generated. In the app: a blocklist filter

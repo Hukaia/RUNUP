@@ -543,6 +543,19 @@ async function handleProfile(req, res, userId) {
   const cestMoi = cible === userId;
   const canSeeRuns = cestMoi || !p.is_private || p.follow_status === 'accepted';
 
+  // CE QU'UN INCONNU VOIT D'UN PROFIL PUBLIC (5 décembre 2026). « Public » veut dire qu'on peut la
+  // suivre sans validation, et qu'on voit ses sorties : leurs chiffres et leur titre. Pas leur
+  // tracé, leur note ni leur photo, tant qu'on ne la suit pas et qu'on ne partage pas son club :
+  // vingt tracés rognés qui partent du même endroit dessinent un domicile, et `activities/detail`
+  // refusait déjà ces mêmes sorties à la même personne. Les deux règles disent maintenant pareil.
+  let procheDElle = cestMoi || p.follow_status === 'accepted';
+  if (!procheDElle) {
+    const { rows: clubCommun } = await sql`
+      SELECT 1 FROM club_members moi JOIN club_members elle ON elle.club_id = moi.club_id AND elle.user_id = ${cible}
+       WHERE moi.user_id = ${userId} LIMIT 1`;
+    procheDElle = clubCommun.length > 0;
+  }
+
   let sorties = [];
   if (canSeeRuns) {
     const { rows } = await sql`
@@ -565,10 +578,10 @@ async function handleProfile(req, res, userId) {
       avatarUrl: p.avatar_url || null,
       text: r.text,
       title: r.title || null,
-      note: r.note || null,
+      note: procheDElle ? (r.note || null) : null,
       editedAt: r.edited_at || null,
-      routePreview: r.route_preview || null,
-      photoUrl: r.photo_url || null,
+      routePreview: procheDElle ? (r.route_preview || null) : null,
+      photoUrl: procheDElle ? (r.photo_url || null) : null,
       createdAt: r.created_at,
       ...activityMetrics(r),
       kudos: r.kudos,
