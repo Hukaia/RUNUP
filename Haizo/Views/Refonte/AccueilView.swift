@@ -297,6 +297,15 @@ struct AccueilView: View {
     /// de montrer un bandeau vide.
     private var texteDuCoach: String? {
         let session = profile.todaySession
+        // UNE SÉANCE MANQUÉE SE DIT, SANS REPROCHE (chantier 6 du check-up). Elle passe avant
+        // l'étiquette de niveau, qui ne change pas d'un jour à l'autre, mais pas avant un
+        // allègement du coach ou une semaine de reprise, qui expliquent la séance du jour.
+        let ajusteeParLeCoach = session.adjustment.map { $0 != String(localized: "Niveau \(profile.weekTier)") } ?? false
+        // Jamais sur une capture : la graine pose une semaine commencée le jour même, dont la
+        // veille n'est pas faite, et l'image de l'App Store montrerait un reproche qui n'en est pas un.
+        if !ajusteeParLeCoach && !Demonstration.enCours && AdaptivePlanEngine.seanceManqueeHier(profile) {
+            return String(localized: "Pas de séance hier : on ne la rattrape pas, la semaine continue.")
+        }
         // « NIVEAU 2 » SEUL NE DIT RIEN. La carte affichait l'étiquette de l'ajustement telle quelle,
         // deux mots dans un bandeau du coach. Elle dit maintenant la même phrase que la fiche de
         // la séance : qui a ajusté, à quoi, et d'après quoi.

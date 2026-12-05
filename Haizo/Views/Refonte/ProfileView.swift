@@ -261,8 +261,8 @@ struct ProfileView: View {
             Mesure(valeur: String(format: "%.0f", locale: Locale.current, totalKm),
                    libelle: Pluriel.choisir(km, String(localized: "kilomètre"), String(localized: "kilomètres"))),
             Mesure(valeur: "\(profile.streak)",
-                   libelle: Pluriel.choisir(profile.streak, String(localized: "jour de suite"),
-                                            String(localized: "jours de suite"))),
+                   libelle: Pluriel.choisir(profile.streak, String(localized: "jour de série"),
+                                            String(localized: "jours de série"))),
             Mesure(valeur: "\(earnedBadges.count)",
                    libelle: Pluriel.choisir(earnedBadges.count, String(localized: "badge"),
                                             String(localized: "badges")))

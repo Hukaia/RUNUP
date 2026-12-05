@@ -53,6 +53,19 @@ enum Streak {
         return State(count: 1, lastDay: today)
     }
 
+    /// LA SÉRIE EST-ELLE FINIE ? (chantier 6 du check-up, 5 décembre 2026)
+    ///
+    /// Elle ne se recalculait qu'après une course ou une modification de l'historique : sans
+    /// courir, le profil gardait pour toujours la série d'avant, et l'accueil affichait « 23 » à
+    /// quelqu'un qui n'avait pas couru depuis un mois. Une série finie retombe à zéro, sans un mot
+    /// de reproche : la prochaine sortie en relance une.
+    static func estFinie(_ state: State, aujourdhui: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard state.count > 0, let last = state.lastDay else { return false }
+        let gap = calendar.dateComponents([.day], from: calendar.startOfDay(for: last),
+                                          to: calendar.startOfDay(for: aujourdhui)).day ?? 0
+        return gap > toleratedGapDays
+    }
+
     /// Depuis les dates de course réellement enregistrées.
     ///
     /// Appelé après toute modification de l'historique : supprimer une course ou en saisir une

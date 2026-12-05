@@ -194,6 +194,13 @@ enum AdaptivePlanEngine {
     /// real day/week always ticks forward on its own without the app having to be opened on a
     /// fixed schedule.
     static func refreshProgramForCurrentDate(_ profile: UserProfile) {
+        // UNE SÉRIE FINIE RETOMBE À ZÉRO (chantier 6 du check-up). Voir `Streak.estFinie`.
+        if Streak.estFinie(Streak.State(count: profile.streak, lastDay: profile.lastStreakDate),
+                           aujourdhui: Demonstration.maintenant) {
+            profile.streak = 0
+            profile.lastStreakDate = nil
+        }
+
         // L'allègement posé par le coach expire tout seul, et il expire ICI — au lancement, avant
         // que quoi que ce soit d'autre ne soit lu. Le laisser mourir au prochain lundi ferait
         // mentir l'app pendant six jours : le bandeau annonce « jusqu'au 17 », et le 18 les
@@ -265,11 +272,22 @@ enum AdaptivePlanEngine {
             // Only when exactly one week passed: after a multi-week gap the accumulator belongs
             // to a week long gone, and "her last logged week felt easy" must not bump difficulty
             // UP after a month of detraining — a gap steps the tier DOWN one instead.
+            //
+            // ET CE QUI A ÉTÉ COURU COMPTE, PLUS SEULEMENT LE RESSENTI (chantier 6 du check-up).
+            // Une semaine sans aucune séance, app ouverte, laissait le palier inchangé : aucun
+            // ressenti, aucune variation. Voir `transitionDeSemaine`.
             let gapWeeks = newWeekNumber - profile.weekNumber
-            if gapWeeks == 1 {
-                profile.weekTier = clampTier(profile.weekTier + tierDelta(sum: profile.weekRPESum, count: profile.weekRPECount))
-            } else if gapWeeks > 1 {
-                profile.weekTier = clampTier(profile.weekTier - 1)
+            if gapWeeks >= 1 {
+                let bilan = bilanDeLaSemaine(profile)
+                let transition = transitionDeSemaine(palier: profile.weekTier,
+                                                     sommeRPE: profile.weekRPESum,
+                                                     nombreRPE: profile.weekRPECount,
+                                                     seancesPrevues: bilan.prevues,
+                                                     seancesFaites: bilan.faites,
+                                                     semainesEcoulees: gapWeeks,
+                                                     premiereSemaine: profile.weekNumber == 1)
+                profile.weekTier = transition.palier
+                if transition.reprise { poserLaReprise(profile, maintenant: maintenant) }
             }
             beginWeek(weekNumber: newWeekNumber, tier: profile.weekTier, profile: profile)
         } else {
@@ -501,6 +519,87 @@ enum AdaptivePlanEngine {
 
     /// Tier change to apply at a week boundary, from the previous week's average RPE severity
     /// (`3 - RPE.rawValue`, so 0 = facile, 3 = tropDur). No runs logged → no change.
+    /// LE PALIER DE LA SEMAINE QUI COMMENCE, ET S'IL FAUT REPARTIR EN DOUCEUR (chantier 6).
+    ///
+    /// La progression suivait le calendrier : une séance manquée, une semaine blanche ou trois
+    /// semaines d'arrêt ne faisaient presque pas reculer le plan. Après trois semaines sans courir,
+    /// la reprise se faisait à la position du calendrier, avec une sortie longue PLUS longue
+    /// qu'avant l'arrêt. Désormais :
+    ///   • plusieurs semaines sans ouvrir l'app, ou une semaine où aucune séance prévue n'a été
+    ///     faite : un palier de moins ET une semaine de reprise (voir `poserLaReprise`) ;
+    ///   • moins de la moitié des séances faites : le palier ne monte pas, quel que soit le
+    ///     ressenti des séances faites ;
+    ///   • sinon, la règle du ressenti, inchangée (`tierDelta`).
+    /// La première semaine fait exception à la reprise : il n'y a pas encore d'entraînement à
+    /// perdre, et quelqu'un qui s'inscrit un dimanche soir sans courir ce jour-là n'a rien arrêté.
+    /// Sans séance faite, son palier ne monte pas ; il ne recule pas non plus.
+    struct Transition: Equatable {
+        var palier: Int
+        var reprise: Bool
+    }
+
+    static func transitionDeSemaine(palier: Int, sommeRPE: Int, nombreRPE: Int,
+                                    seancesPrevues: Int, seancesFaites: Int,
+                                    semainesEcoulees: Int, premiereSemaine: Bool = false) -> Transition {
+        let semaineBlanche = seancesPrevues > 0 && seancesFaites == 0
+        if semainesEcoulees > 1 || (semaineBlanche && !premiereSemaine) {
+            return Transition(palier: clampTier(palier - 1), reprise: true)
+        }
+        var delta = tierDelta(sum: sommeRPE, count: nombreRPE)
+        if seancesPrevues > 0 && seancesFaites * 2 < seancesPrevues { delta = min(delta, 0) }
+        return Transition(palier: clampTier(palier + delta), reprise: false)
+    }
+
+    /// Les séances prévues et faites de la semaine qui se termine. La première semaine ne compte
+    /// pas les jours d'avant l'inscription : une séance d'un lundi où le programme n'existait pas
+    /// encore n'a pas été manquée.
+    static func bilanDeLaSemaine(_ profile: UserProfile) -> (prevues: Int, faites: Int) {
+        let premierJour = profile.weekNumber == 1
+            ? profile.programStartDate.map { weekdayIndex(for: $0) } ?? 0
+            : 0
+        let faitsSurLaBande = Set(profile.weekStrip.filter { $0.state == .done }.map(\.weekday))
+        let prevues = profile.weekSessions.filter { jour in
+            guard jour.weekday >= premierJour, let seance = jour.session else { return false }
+            return seance.kind != .rest && seance.durationMinutes > 0
+        }
+        let faites = prevues.filter { $0.completed || faitsSurLaBande.contains($0.weekday) }
+        return (prevues.count, faites.count)
+    }
+
+    /// LA SÉANCE D'HIER, PRÉVUE ET PAS FAITE (chantier 6 du check-up). L'accueil le dit en une
+    /// phrase sans reproche, et dit surtout ce qui se passe ensuite : rien à rattraper. Le lundi
+    /// n'a pas de veille dans la semaine (elle a été remplacée par la nouvelle) ; la première
+    /// semaine ne compte pas les jours d'avant l'inscription.
+    static func seanceManqueeHier(_ profile: UserProfile, aujourdhui: Int? = nil) -> Bool {
+        let hier = (aujourdhui ?? currentWeekdayIndex()) - 1
+        guard hier >= 0 else { return false }
+        if profile.weekNumber == 1, let debut = profile.programStartDate, weekdayIndex(for: debut) > hier {
+            return false
+        }
+        guard let jour = profile.weekSessions.first(where: { $0.weekday == hier }),
+              let seance = jour.session, seance.kind != .rest, seance.durationMinutes > 0,
+              !jour.completed else { return false }
+        return !profile.weekStrip.contains { $0.weekday == hier && $0.state == .done }
+    }
+
+    /// UNE SEMAINE DE REPRISE : sept jours plafonnés à 60 % de la plus longue séance de la semaine
+    /// passée, sans fractionné, et la raison dite sur l'accueil. Daniels recommande de réduire la
+    /// charge après une interruption de plus de cinq jours ; le plafond s'applique par le même
+    /// mécanisme que l'allègement du coach, et expire tout seul. Un allègement déjà en cours, posé
+    /// par le coach, n'est pas écrasé.
+    static let partDeReprise = 0.6
+    static let minutesMinimumDeReprise = 30
+
+    static func poserLaReprise(_ profile: UserProfile, maintenant: Date) {
+        guard profile.trainingEase?.isActive(on: maintenant) != true,
+              let jusqua = Calendar.current.date(byAdding: .day, value: 7, to: maintenant) else { return }
+        let plusLongue = profile.weekSessions.compactMap { $0.session?.durationMinutes }.max() ?? 0
+        let plafond = max(minutesMinimumDeReprise, Int(Double(plusLongue) * partDeReprise))
+        profile.trainingEase = TrainingEase(
+            maxMinutes: plafond, noSpeedWork: true, until: jusqua,
+            reason: String(localized: "Reprise après une pause : on repart plus doucement, sans fractionné."))
+    }
+
     private static func tierDelta(sum: Int, count: Int) -> Int {
         guard count > 0 else { return 0 }
         let avg = Double(sum) / Double(count)

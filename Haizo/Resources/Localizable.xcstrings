@@ -43578,6 +43578,40 @@
           }
         }
       }
+    },
+    "Pas de séance hier : on ne la rattrape pas, la semaine continue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No session yesterday: no need to make it up, the week goes on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer no hubo sesión: no hace falta recuperarla, la semana sigue."
+          }
+        }
+      }
+    },
+    "Reprise après une pause : on repart plus doucement, sans fractionné.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back after a break: easing in gently, no intervals."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta tras una pausa: retomamos con suavidad, sin series."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

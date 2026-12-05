@@ -9571,6 +9571,16 @@ Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance
 - **Pas fait** : des sorties publiques près de chez soi (aucune sortie n'est publique aujourd'hui, et la proximité demanderait une collecte de position à déclarer) ; le fil d'une personne non connectée reste l'invitation à se connecter.
 - **Mesure du succès** : le retour à J7 des appareils sans ami ni club, avant et après (`LIRE_les_chiffres.sql`, une fois la version sortie). **Non vu** : l'écran sur un téléphone.
 
+### Chantier 6 du check-up : le plan qui recule et le dit (5 décembre)
+
+- **Défauts** : le palier ne bougeait qu'avec le ressenti. Une semaine sans aucune séance, app ouverte, laissait le palier en place ; trois semaines d'arrêt ne le baissaient que d'un cran et la reprise se faisait à pleine charge. Une séance manquée passait sans un mot. La série ne retombait jamais sans une nouvelle course : « 23 » restait affiché un mois après la dernière sortie.
+- **Correction, le palier** (`AdaptivePlanEngine.transitionDeSemaine`, fonction pure) : moins de la moitié des séances prévues faites, le palier ne monte pas ; aucune séance faite, ou plusieurs semaines sans ouvrir l'app, un palier de moins et une semaine de reprise. La première semaine n'a pas de reprise (rien à perdre, inscription possible un dimanche soir) et ne compte pas les jours d'avant l'inscription (`bilanDeLaSemaine`).
+- **Correction, la reprise** (`poserLaReprise`) : sept jours plafonnés à 60 % de la plus longue séance de la semaine passée (30 min au moins), sans fractionné, par le même mécanisme que l'allègement du coach, qu'elle n'écrase jamais. Sa raison s'affiche sur l'accueil : « Reprise après une pause : on repart plus doucement, sans fractionné. »
+- **Correction, la séance manquée** : l'accueil dit « Pas de séance hier : on ne la rattrape pas, la semaine continue. » (`seanceManqueeHier`). Pas le lundi, pas sur une capture, et jamais à la place d'un allègement du coach.
+- **Correction, la série** : `Streak.estFinie` ; une série dont la dernière course date de plus de trois jours retombe à zéro au lancement, sans message. Le profil dit « jours de série » au lieu de « jours de suite » (le seuil de trois jours rendait « de suite » faux).
+- **Preuves** : `HaizoTests/RepriseDuPlanTests.swift` (17 cas, dont le chemin complet d'un retour après deux semaines). `tout.sh` vert hors les six contrôles d'images que cet environnement ne peut pas lancer. **Non vu** : la compilation et les tests Swift (pas de Mac ici, résultat de la CI TestFlight à relire).
+- **Mesure du succès, pas encore lisible** : la part des séances manquées suivies d'une séance faite sous trois jours demande un évènement que l'app n'envoie pas (ni la semaine prévue ni la semaine faite ne partent). Proposition : un évènement de fin de semaine (prévues, faites, reprise oui ou non), qui demande une ligne de plus dans la politique.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
