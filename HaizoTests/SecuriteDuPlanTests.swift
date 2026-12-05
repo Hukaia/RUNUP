@@ -327,4 +327,62 @@ final class SecuriteDuPlanTests: XCTestCase {
         let p = profilAvecCourse(jour: 6, semaines: 12, objectif: .hyrox)
         XCTAssertFalse(semaine(12, p).contains { $0.session?.kind == .raceDay })
     }
+
+    // MARK: - La course qui arrive trop tôt
+
+    private let lundi4Janvier = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 12))!
+
+    private func dans(_ semaines: Int) -> Date {
+        Calendar.current.date(byAdding: .weekOfYear, value: semaines, to: lundi4Janvier)!
+    }
+
+    /// LE CAS DE L'AUDIT : une débutante qui court 3 km, un marathon dans huit semaines. Le plan était
+    /// recalé sans un mot. Il est maintenant signalé, avec le pic que le plan atteindra vraiment.
+    func testUnMarathonDansHuitSemainesPourUneDebutanteEstSignale() {
+        let a = ProgrammePourUneCourse.avertissement(distanceKm: 42.195, dateDeCourse: dans(8),
+                                                     departKm: 3, maintenant: lundi4Janvier)
+        XCTAssertNotNil(a)
+        XCTAssertLessThan(a?.picKm ?? 99, 10, "le plan ne peut pas l'amener au-delà de quelques kilomètres")
+        XCTAssertEqual(a?.minimumKm ?? 0, 42.195 / 2, accuracy: 0.01)
+    }
+
+    /// Le garde-fou ne sonne pas quand le programme peut y mener : il protège, il ne décourage pas.
+    func testUneCoursePreparableNEstPasSignalee() {
+        let cas: [(Double, Int, Double, String)] = [
+            (42.195, 16, 15, "marathon à 16 semaines pour qui court déjà 15 km"),
+            (42.195, 20, 10, "marathon à 20 semaines pour une confirmée"),
+            (21.0975, 12, 10, "semi à 12 semaines pour une confirmée"),
+            (10, 8, 5, "10 km à 8 semaines pour une intermédiaire"),
+            (5, 4, 3, "5 km à 4 semaines pour une débutante"),
+        ]
+        for (km, semaines, depart, nom) in cas {
+            XCTAssertNil(ProgrammePourUneCourse.avertissement(distanceKm: km, dateDeCourse: dans(semaines),
+                                                              departKm: depart, maintenant: lundi4Janvier),
+                         nom)
+        }
+    }
+
+    /// Une date passée n'est pas une course à préparer : pas d'avertissement, pas de calcul.
+    func testUneDatePasseeNAvertitPas() {
+        XCTAssertNil(ProgrammePourUneCourse.avertissement(distanceKm: 42.195, dateDeCourse: dans(-1),
+                                                          departKm: 3, maintenant: lundi4Janvier))
+    }
+
+    /// LA FONCTION PURE DIT CE QUE LE PLAN AFFICHE. L'avertissement parle du pic que le programme
+    /// atteindra : il doit être celui des séances réellement générées, pas une seconde formule.
+    @MainActor
+    func testLaSortieLonguePureEstCelleDuPlan() {
+        for (distance, semaines, depart) in [(RaceDistance.marathon, 16, PlusLongueSortie.de10a15),
+                                             (.semi, 11, .de5a10), (.k10, 9, .de3a5)] {
+            let p = profil(distance: distance, semainesAvantLaCourse: semaines, plusLongueSortie: depart)
+            let s = forme(p)
+            guard let total = s.totalWeeks, let km = distance.km else { return XCTFail("plan daté attendu") }
+            for n in 1..<total {
+                guard let affichee = sortieLongueKm(semaine: n, p) else { continue }
+                let pure = AdaptivePlanEngine.sortieLongueRouteKm(semaine: n, shape: s, raceKm: km, departKm: depart.km)
+                XCTAssertEqual(affichee, max(pure, plancherKm(p)), accuracy: 0.15,
+                               "\(distance) S\(n) : \(affichee) km affichés, \(pure) km calculés")
+            }
+        }
+    }
 }

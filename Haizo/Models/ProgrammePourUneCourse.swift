@@ -30,6 +30,53 @@ enum ProgrammePourUneCourse {
         var distanceLibre: String?
         var denivele: Int?
         var nomDeLaCourse: String
+        /// La distance de la course, en kilomètres : celle que le garde-fou compare au pic de
+        /// sortie longue que le programme atteindra (voir `avertissement`).
+        var distanceKm: Double = 0
+    }
+
+    /// LA COURSE ARRIVE TROP TÔT POUR CE QU'ELLE COURT AUJOURD'HUI (chantier 2 du check-up).
+    ///
+    /// Une débutante qui suivait un marathon dans huit semaines voyait son programme recalé sans un
+    /// mot : le plan culminait à 4 km de sortie longue, puis 42 km le jour J. Aucune vérification
+    /// « distance × délai × point de départ » n'existait.
+    ///
+    /// Le garde-fou ne devine pas : il demande au moteur jusqu'où SA progression (+10 % par semaine
+    /// au plus) mènera la sortie longue d'ici la course, en partant de la plus longue sortie
+    /// déclarée, et compare ce pic à la moitié de la distance de la course. La moitié est un
+    /// minimum, pas un idéal : les plans grand public d'un premier marathon mènent la sortie longue
+    /// vers 30 km, et en deçà de la moitié la course elle-même devient la première sortie deux fois
+    /// plus longue que tout ce qui a précédé. Sans les plafonds de temps du profil : ce qui est
+    /// mesuré est la progression, pas l'agenda.
+    struct Avertissement: Equatable {
+        /// Le pic de sortie longue que le programme atteindra d'ici la course.
+        var picKm: Double
+        /// Le minimum qu'on aime avoir couru avant de prendre le départ.
+        var minimumKm: Double
+    }
+
+    /// La part de la distance de course que la plus longue sortie doit atteindre avant le départ.
+    static let partMinimaleDeLaDistance = 0.5
+
+    /// L'avertissement que ce calage mérite, ou nil quand le programme peut y mener. Course sur
+    /// route seulement : l'ultra se prépare en temps d'effort, avec sa propre progression.
+    static func avertissement(pour calage: Calage, departKm: Double?, maintenant: Date = .now) -> Avertissement? {
+        guard calage.resultat.goal == .race, let date = calage.resultat.raceDate else { return nil }
+        return avertissement(distanceKm: calage.distanceKm, dateDeCourse: date,
+                             departKm: departKm, maintenant: maintenant)
+    }
+
+    /// La même question pour une course sur route décrite par sa distance et sa date : c'est ce que
+    /// pose l'assistant de nouvel objectif, qui n'a pas de course du calendrier sous la main.
+    static func avertissement(distanceKm: Double, dateDeCourse: Date, departKm: Double?,
+                              maintenant: Date = .now) -> Avertissement? {
+        guard distanceKm > 0, dateDeCourse > maintenant else { return nil }
+        let forme = AdaptivePlanEngine.ProgramShape.compute(goal: .race, raceDate: dateDeCourse, from: maintenant)
+        let pic = AdaptivePlanEngine.picDeSortieLongueRouteKm(shape: forme, raceKm: distanceKm,
+                                                              departKm: departKm)
+        let minimum = distanceKm * partMinimaleDeLaDistance
+        guard pic < minimum else { return nil }
+        return Avertissement(picKm: pic, minimumKm: minimum)
     }
 
     // Les fourchettes qui rangent une distance mesurée dans un format nommé : la distance d'une
@@ -133,7 +180,7 @@ enum ProgrammePourUneCourse {
             runningDays: joursDeCourse,
             raceElevationGainM: objectif == .ultraTrail ? course.elevationGainM : nil)
         return Calage(resultat: resultat, distanceLibre: libre, denivele: course.elevationGainM,
-                      nomDeLaCourse: course.name)
+                      nomDeLaCourse: course.name, distanceKm: km)
     }
 
     /// Ce profil est-il déjà calé sur cette course ? Alors il n'y a rien à proposer.

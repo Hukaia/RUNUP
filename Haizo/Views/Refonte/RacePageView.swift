@@ -54,6 +54,9 @@ struct RacePageView: View {
     /// Le calage proposé après « Je prépare cette course », en attente de la réponse.
     @State private var calageAConfirmer: ProgrammePourUneCourse.Calage?
     @State private var calageEstPropose = false
+    /// Ce que le garde-fou a trouvé pour ce calage : la course arrive trop tôt pour ce qu'elle
+    /// court aujourd'hui. `nil` quand le programme peut y mener.
+    @State private var avertissementDuCalage: ProgrammePourUneCourse.Avertissement?
 
     // Le mur
     @State private var genreDuMessage = "message"
@@ -281,13 +284,26 @@ struct RacePageView: View {
             Text("Tu disparaîtras de la page et des groupes d'allure. Tu pourras te redéclarer quand tu veux.")
         }
         // Le programme actuel est REMPLACÉ : la confirmation le dit, et le refus ne coûte rien.
-        .alert("Caler ton programme sur cette course ?", isPresented: $calageEstPropose) {
-            Button("Caler mon programme") {
+        //
+        // Et quand la course arrive trop tôt pour ce qu'elle court aujourd'hui, la confirmation le
+        // dit avec les chiffres du plan, même juste après l'inscription où le calage se faisait
+        // sans rien demander. Elle reste libre de caler quand même : c'est sa course.
+        .alert(Text(titreDuCalage), isPresented: $calageEstPropose) {
+            Button(avertissementDuCalage == nil
+                   ? String(localized: "Caler mon programme")
+                   : String(localized: "Caler quand même")) {
                 if let calage = calageAConfirmer { appliquerLeCalage(calage) }
             }
-            Button("Pas maintenant", role: .cancel) { calageAConfirmer = nil }
+            Button("Pas maintenant", role: .cancel) {
+                calageAConfirmer = nil
+                avertissementDuCalage = nil
+            }
         } message: {
-            Text("Ton programme actuel sera remplacé par un programme qui se termine à la date de la course.")
+            if let avertissement = avertissementDuCalage {
+                Text("D'ici la course, ton programme pourra t'amener à environ \(Int(avertissement.picKm.rounded())) km de sortie longue. Pour cette distance, mieux vaut avoir couru au moins \(Int(avertissement.minimumKm.rounded())) km avant le départ. Une course plus lointaine ou plus courte te laissera le temps d'y arriver sans te blesser.")
+            } else {
+                Text("Ton programme actuel sera remplacé par un programme qui se termine à la date de la course.")
+            }
         }
     }
 
@@ -964,12 +980,21 @@ struct RacePageView: View {
                                                          joursDeCourse: profil.runningDays),
               !ProgrammePourUneCourse.estDejaCale(profil, sur: calage)
         else { return }
-        if appState.calerLeProgrammeSurLaCourseChoisie {
+        let avertissement = ProgrammePourUneCourse.avertissement(
+            pour: calage, departKm: PlusLongueSortie(rawValue: profil.plusLongueSortie ?? "")?.km)
+        if appState.calerLeProgrammeSurLaCourseChoisie && avertissement == nil {
             appliquerLeCalage(calage)
         } else {
+            avertissementDuCalage = avertissement
             calageAConfirmer = calage
             calageEstPropose = true
         }
+    }
+
+    private var titreDuCalage: String {
+        avertissementDuCalage == nil
+            ? String(localized: "Caler ton programme sur cette course ?")
+            : String(localized: "Cette course arrive tôt")
     }
 
     private func appliquerLeCalage(_ calage: ProgrammePourUneCourse.Calage) {
@@ -978,6 +1003,7 @@ struct RacePageView: View {
         NotificationService.shared.rescheduleDailyReminder(for: profil)
         appState.calerLeProgrammeSurLaCourseChoisie = false
         calageAConfirmer = nil
+        avertissementDuCalage = nil
         Haptics.success()
         appState.toast(String(localized: "Ton programme est calé sur \(calage.nomDeLaCourse)"))
     }

@@ -282,15 +282,34 @@ struct NewGoalWizardView: View {
 
     private func choixDeLaDate(_ titre: String) -> some View {
         blocDeQuestion(titre) {
-            HStack(spacing: 0) {
-                DatePicker(titre, selection: $raceDate, in: demain..., displayedComponents: .date)
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                    .tint(HZCouleur.encre)
-                    .environment(\.colorScheme, .light)
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
+                HStack(spacing: 0) {
+                    DatePicker(titre, selection: $raceDate, in: demain..., displayedComponents: .date)
+                        .datePickerStyle(.compact)
+                        .labelsHidden()
+                        .tint(HZCouleur.encre)
+                        .environment(\.colorScheme, .light)
+                    Spacer(minLength: 0)
+                }
+                // LA COURSE ARRIVE TROP TÔT : dit sous la date, au moment où on la choisit, avec les
+                // chiffres du plan. Rien n'est bloqué : c'est sa course. Voir
+                // `ProgrammePourUneCourse.avertissement`.
+                if let avertissement = avertissementDeLaDate {
+                    Text("D'ici la course, ton programme pourra t'amener à environ \(Int(avertissement.picKm.rounded())) km de sortie longue. Pour cette distance, mieux vaut avoir couru au moins \(Int(avertissement.minimumKm.rounded())) km avant le départ. Une course plus lointaine ou plus courte te laissera le temps d'y arriver sans te blesser.")
+                        .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                        .foregroundStyle(HZCouleur.secondaireSurClair)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+    }
+
+    /// Course sur route seulement : l'ultra se prépare en temps d'effort.
+    private var avertissementDeLaDate: ProgrammePourUneCourse.Avertissement? {
+        guard goal == .race, let km = distance.km else { return nil }
+        return ProgrammePourUneCourse.avertissement(
+            distanceKm: km, dateDeCourse: raceDate,
+            departKm: PlusLongueSortie(rawValue: appState.profile.plusLongueSortie ?? "")?.km)
     }
 
     // MARK: - Les écrans

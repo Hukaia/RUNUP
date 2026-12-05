@@ -43288,6 +43288,57 @@
           }
         }
       }
+    },
+    "Caler quand même": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set it up anyway"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustar de todos modos"
+          }
+        }
+      }
+    },
+    "Cette course arrive tôt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This race is coming up soon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carrera llega pronto"
+          }
+        }
+      }
+    },
+    "D'ici la course, ton programme pourra t'amener à environ %lld km de sortie longue. Pour cette distance, mieux vaut avoir couru au moins %lld km avant le départ. Une course plus lointaine ou plus courte te laissera le temps d'y arriver sans te blesser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By race day, your plan can build your long run to about %lld km. For this distance, you'd want to have run at least %lld km before the start. A later or shorter race gives you time to get there without getting hurt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De aquí a la carrera, tu plan podrá llevar tu tirada larga a unos %lld km. Para esta distancia, conviene haber corrido al menos %lld km antes de la salida. Una carrera más lejana o más corta te dará tiempo de llegar sin lesionarte."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

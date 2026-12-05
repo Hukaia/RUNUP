@@ -706,21 +706,27 @@ enum AdaptivePlanEngine {
         profile.effectiveRaceDistanceKm ?? 10
     }
 
-    /// `weekNumber`/`shape` drive the week-over-week long-run ramp (see `rampedLongRunKm`) — before
-    /// this, archetypes were a pure function of the block alone, which is exactly why the long run
-    /// was a flat plateau inside a block and a cliff between two blocks.
-    private static func archetypes(for block: TrainingBlock, profile: UserProfile, weekNumber: Int, shape: ProgramShape) -> [SessionArchetype] {
-        let zones = PaceModel.zones(for: profile)
-        let raceKm = referenceRaceKm(profile)
-
-        func longRunDuration(_ km: Double) -> Int {
-            max(20, Int((km * zones.easySecPerKm / 60).rounded()))
-        }
-
+    /// LA SORTIE LONGUE D'UN PLAN DE ROUTE, en kilomètres, pour une semaine donnée.
+    ///
+    /// Une fonction PURE de la forme du programme, de la distance de la course et du point de
+    /// départ déclaré (chantier 2 du check-up, 5 décembre 2026). Elle vivait au milieu de
+    /// `archetypes`, mêlée à la lecture du profil ; le garde-fou « course trop proche » a besoin de
+    /// la même réponse pour une course qui n'est pas encore choisie (voir
+    /// `ProgrammePourUneCourse.avertissement`), et deux copies d'une formule finissent toujours
+    /// par se contredire. La semaine de décharge rend sa sortie allégée, l'affûtage la sienne.
+    static func sortieLongueRouteKm(semaine weekNumber: Int, shape: ProgramShape,
+                                    raceKm: Double, departKm: Double?) -> Double {
         // The two block targets, and the floor the whole build ramps up from. `baseTarget` is also
         // the Spécifique block's starting point, so the two blocks join continuously instead of
         // stepping.
-        let baseTarget = min(raceKm * 0.55, 14)
+        //
+        // PLUS DE PLAFOND DE 14 KM SUR LA CIBLE DE BASE (chantier 2 du check-up). Il datait d'une
+        // base plate, posée d'un coup. La base monte désormais depuis la plus longue sortie déclarée,
+        // à +10 % par semaine au plus : le plafond ne protégeait plus de rien, il empêchait seulement
+        // une préparation marathon d'atteindre une vraie sortie longue (20,5 km au mieux, même pour
+        // une confirmée à vingt semaines). Le semi et en dessous ne sont pas touchés : 0,55 × 21 km
+        // reste sous 14 km.
+        let baseTarget = raceKm * 0.55
         let specTarget = min(raceKm * 0.8, 30)
         // LE PLAN PART D'ELLE, PLUS DE LA COURSE.
         //
@@ -738,8 +744,10 @@ enum AdaptivePlanEngine {
         // `nil` garde l'ancien calcul : un profil créé avant la question n'a pas répondu, et lui
         // prêter une réponse serait inventer la seule chose que cette étape existe pour cesser
         // d'inventer.
-        let depuisElle = PlusLongueSortie(rawValue: profile.plusLongueSortie ?? "")?.km
-        let baseStart = depuisElle.map { max(2, $0) } ?? max(5, baseTarget * 0.6)
+        //
+        // Le départ d'un profil sans réponse garde exactement son ancienne valeur, calculée sur
+        // l'ancienne cible plafonnée : son plan ne doit pas bondir à la régénération.
+        let baseStart = departKm.map { max(2, $0) } ?? max(5, min(raceKm * 0.55, 14) * 0.6)
 
         // LA RAMPE DE BASE, ET OÙ ELLE S'ARRÊTE (chantier 2 du check-up, 5 décembre 2026).
         //
@@ -776,28 +784,11 @@ enum AdaptivePlanEngine {
                                    weekInBlock: pos.index, blockWeeks: pos.count)
         }
 
-        let base: [SessionArchetype]
-        switch block {
+        switch trainingBlock(forWeek: weekNumber, shape: shape) {
         case .base:
-            let longRunKm = rampeDeBase(weekNumber)
-            base = [
-                SessionArchetype(role: .easy, title: "Footing tranquille", subtitle: "installe l'endurance de fond, allure confort", pace: zones.easy, zone: "Z2", baseDuration: 30, kind: .easyFooting),
-                SessionArchetype(role: .speed, title: "Fractionné léger 5 × 500 m", subtitle: "récup 300 m · garde le tonus sans se cramer", pace: zones.threshold, zone: "Z3", baseDuration: 32, kind: .lightIntervals, intervals: IntervalStructure(reps: 5, repMeters: 500, recoveryMeters: 300)),
-                SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "allonge progressivement la distance", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .longRun)
-            ]
+            return rampeDeBase(weekNumber)
         case .specifique:
-            let longRunKm = rampeSpecifique(weekNumber)
-            base = [
-                SessionArchetype(role: .speed, title: "Fractionné VMA 6 × 800 m", subtitle: "récup 400 m · travaille la vitesse", pace: zones.interval, zone: "Z4", baseDuration: 40, kind: .vo2maxIntervals, intervals: IntervalStructure(reps: 6, repMeters: 800, recoveryMeters: 400)),
-                SessionArchetype(role: .speed, title: "Tempo run", subtitle: "allure seuil soutenue", pace: zones.threshold, zone: "Z3", baseDuration: 35, kind: .tempoRun),
-                // Endurance fondamentale, added because the Spécifique block used to contain ONLY
-                // quality work outside the long run: with 4-5 running days the week generated 3-4
-                // hard sessions and not a single easy run, the inverse of the ~80/20 polarized
-                // model every modern endurance periodization is built on. `generateWeekSessions`
-                // additionally caps quality at 2/week, which this archetype absorbs.
-                SessionArchetype(role: .easy, title: "Footing endurance", subtitle: "allure facile : le socle aérobie, pas une séance au rabais", pace: zones.easy, zone: "Z2", baseDuration: 35, kind: .enduranceFooting),
-                SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "bloc spécifique, un peu d'allure course", pace: zones.marathon, zone: "Z2-3", baseDuration: longRunDuration(longRunKm), kind: .specificLongRun)
-            ]
+            return rampeSpecifique(weekNumber)
         case .affutage:
             // L'AFFÛTAGE ALLÈGE CE QU'ELLE A PORTÉ, PAS UNE DISTANCE FIXE (chantier 2 du check-up).
             //
@@ -814,12 +805,7 @@ enum AdaptivePlanEngine {
             } else {
                 pic = baseStart
             }
-            let longRunKm = min(max(6, raceKm * 0.35), pic * 0.75)
-            base = [
-                SessionArchetype(role: .easy, title: "Footing d'entretien", subtitle: "relâché, garde les jambes fraîches", pace: zones.easy, zone: "Z2", baseDuration: 25, kind: .maintenanceFooting),
-                SessionArchetype(role: .speed, title: "Rappel d'allure 3 × 1 km", subtitle: "à l'allure visée le jour J", pace: zones.marathon, zone: "Z3", baseDuration: 25, kind: .racePaceReminder, intervals: IntervalStructure(reps: 3, repMeters: 1000, recoveryMeters: nil)),
-                SessionArchetype(role: .longRun, title: "Sortie courte", subtitle: "décharge avant l'objectif", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .shortRun)
-            ]
+            return min(max(6, raceKm * 0.35), pic * 0.75)
         case .deload:
             // A cutback is ~65% of the load actually being carried right now, not a flat distance.
             // The old fixed `min(raceKm * 0.4, 8)` meant a marathoner mid-Spécifique dropped from a
@@ -837,13 +823,71 @@ enum AdaptivePlanEngine {
             } else {
                 carriedKm = min(raceKm * 0.4, 8)
             }
+            // Sans plancher de cinq kilomètres : il dépassait la charge d'une débutante, et la
+            // semaine « allégée » proposait plus que la semaine de charge (3,6 km, puis 5,1 km
+            // « allégée »). `longRunDuration` garde déjà ses vingt minutes au minimum.
+            return carriedKm * 0.65
+        }
+    }
+
+    /// Le pic de sortie longue qu'un plan de route atteint d'ici la course, en kilomètres. Sans les
+    /// plafonds de temps du profil : c'est ce que la PROGRESSION permet, pas ce que l'agenda laisse.
+    static func picDeSortieLongueRouteKm(shape: ProgramShape, raceKm: Double, departKm: Double?) -> Double {
+        guard let total = shape.totalWeeks, total >= 1 else { return 0 }
+        return (1...total)
+            .map { sortieLongueRouteKm(semaine: $0, shape: shape, raceKm: raceKm, departKm: departKm) }
+            .max() ?? 0
+    }
+
+    /// `weekNumber`/`shape` drive the week-over-week long-run ramp (see `rampedLongRunKm`) — before
+    /// this, archetypes were a pure function of the block alone, which is exactly why the long run
+    /// was a flat plateau inside a block and a cliff between two blocks.
+    private static func archetypes(for block: TrainingBlock, profile: UserProfile, weekNumber: Int, shape: ProgramShape) -> [SessionArchetype] {
+        let zones = PaceModel.zones(for: profile)
+        let raceKm = referenceRaceKm(profile)
+
+        func longRunDuration(_ km: Double) -> Int {
+            max(20, Int((km * zones.easySecPerKm / 60).rounded()))
+        }
+
+        let longRunKm = sortieLongueRouteKm(
+            semaine: weekNumber, shape: shape, raceKm: raceKm,
+            departKm: PlusLongueSortie(rawValue: profile.plusLongueSortie ?? "")?.km)
+
+        let base: [SessionArchetype]
+        switch block {
+        case .base:
+            base = [
+                SessionArchetype(role: .easy, title: "Footing tranquille", subtitle: "installe l'endurance de fond, allure confort", pace: zones.easy, zone: "Z2", baseDuration: 30, kind: .easyFooting),
+                SessionArchetype(role: .speed, title: "Fractionné léger 5 × 500 m", subtitle: "récup 300 m · garde le tonus sans se cramer", pace: zones.threshold, zone: "Z3", baseDuration: 32, kind: .lightIntervals, intervals: IntervalStructure(reps: 5, repMeters: 500, recoveryMeters: 300)),
+                SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "allonge progressivement la distance", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .longRun)
+            ]
+        case .specifique:
+            base = [
+                SessionArchetype(role: .speed, title: "Fractionné VMA 6 × 800 m", subtitle: "récup 400 m · travaille la vitesse", pace: zones.interval, zone: "Z4", baseDuration: 40, kind: .vo2maxIntervals, intervals: IntervalStructure(reps: 6, repMeters: 800, recoveryMeters: 400)),
+                SessionArchetype(role: .speed, title: "Tempo run", subtitle: "allure seuil soutenue", pace: zones.threshold, zone: "Z3", baseDuration: 35, kind: .tempoRun),
+                // Endurance fondamentale, added because the Spécifique block used to contain ONLY
+                // quality work outside the long run: with 4-5 running days the week generated 3-4
+                // hard sessions and not a single easy run, the inverse of the ~80/20 polarized
+                // model every modern endurance periodization is built on. `generateWeekSessions`
+                // additionally caps quality at 2/week, which this archetype absorbs.
+                SessionArchetype(role: .easy, title: "Footing endurance", subtitle: "allure facile : le socle aérobie, pas une séance au rabais", pace: zones.easy, zone: "Z2", baseDuration: 35, kind: .enduranceFooting),
+                SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "bloc spécifique, un peu d'allure course", pace: zones.marathon, zone: "Z2-3", baseDuration: longRunDuration(longRunKm), kind: .specificLongRun)
+            ]
+        case .affutage:
+            base = [
+                SessionArchetype(role: .easy, title: "Footing d'entretien", subtitle: "relâché, garde les jambes fraîches", pace: zones.easy, zone: "Z2", baseDuration: 25, kind: .maintenanceFooting),
+                SessionArchetype(role: .speed, title: "Rappel d'allure 3 × 1 km", subtitle: "à l'allure visée le jour J", pace: zones.marathon, zone: "Z3", baseDuration: 25, kind: .racePaceReminder, intervals: IntervalStructure(reps: 3, repMeters: 1000, recoveryMeters: nil)),
+                SessionArchetype(role: .longRun, title: "Sortie courte", subtitle: "décharge avant l'objectif", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .shortRun)
+            ]
+        case .deload:
             base = [
                 SessionArchetype(role: .easy, title: "Footing récup", subtitle: "coupe le volume, écoute tes jambes", pace: zones.easy, zone: "Z1-2", baseDuration: 22, kind: .recoveryFooting),
                 SessionArchetype(role: .speed, title: "Footing tonique", subtitle: "quelques accélérations libres, sans chrono", pace: zones.threshold, zone: "Z2-3", baseDuration: 28, kind: .stridesFooting),
                 // Sans plancher de cinq kilomètres : il dépassait la charge d'une débutante, et la
                 // semaine « allégée » proposait plus que la semaine de charge (3,6 km, puis 5,1 km
                 // « allégée »). `longRunDuration` garde déjà ses vingt minutes au minimum.
-                SessionArchetype(role: .longRun, title: "Sortie longue allégée", subtitle: "aucune pression de distance cette semaine", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(carriedKm * 0.65), kind: .easedLongRun)
+                SessionArchetype(role: .longRun, title: "Sortie longue allégée", subtitle: "aucune pression de distance cette semaine", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .easedLongRun)
             ]
         }
 
