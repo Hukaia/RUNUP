@@ -138,6 +138,8 @@
       aucuneSeance: "Aucune séance annoncée pour l'instant.",
       repete: 'chaque semaine', depart: 'au départ', cta: 'Télécharger Haizo',
       note: "Tu as déjà l'app ? Ouvre ce lien depuis ton iPhone.",
+      surCode: "Ce club se rejoint avec un code. Demande-le à qui t'a envoyé ce lien, puis entre-le dans Haizo.",
+      surDemande: "Ce club se rejoint sur demande. Installe Haizo et demande à le rejoindre : le club te répondra.",
       confidentialite: 'Confidentialité'
     },
     en: {
@@ -147,6 +149,8 @@
       aucuneSeance: 'No sessions announced yet.',
       repete: 'every week', depart: 'going', cta: 'Download Haizo',
       note: 'Already have the app? Open this link on your iPhone.',
+      surCode: 'This club is joined with a code. Ask whoever sent you this link for it, then enter it in Haizo.',
+      surDemande: 'This club is joined on request. Install Haizo and ask to join: the club will get back to you.',
       confidentialite: 'Privacy'
     },
     es: {
@@ -156,6 +160,8 @@
       aucuneSeance: 'Todavía no hay sesiones anunciadas.',
       repete: 'cada semana', depart: 'en la salida', cta: 'Descargar Haizo',
       note: '¿Ya tienes la app? Abre este enlace desde tu iPhone.',
+      surCode: 'A este club se entra con un código. Pídeselo a quien te envió este enlace e introdúcelo en Haizo.',
+      surDemande: 'A este club se entra bajo solicitud. Instala Haizo y pide unirte: el club te responderá.',
       confidentialite: 'Privacidad'
     }
   };
@@ -244,11 +250,17 @@
 
       if (club.description) html += '<p class="desc">' + echappe(club.description) + '</p>';
 
+      // UN CLUB SUR CODE OU SUR DEMANDE (5 décembre 2026) : le serveur ne renvoie que son nom, sa
+      // ville et son nombre de membres. La page dit comment y entrer, au lieu de « ce club
+      // n'existe pas », et ne montre pas de séances que la propriétaire réserve à ses membres.
+      var ferme = club.joinMode === 'code' || club.joinMode === 'request';
+      if (ferme) html += '<p class="desc">' + echappe(club.joinMode === 'code' ? T.surCode : T.surDemande) + '</p>';
+
       // L'ABSENCE DE SÉANCE SE DIT. Sans cette ligne, un club qui n'en a annoncé aucune et un
       // club dont on cacherait les séances rendent exactement la même page : rien. Quelqu'un qui
       // décide s'il vient a besoin de la différence.
-      html += '<h2>' + echappe(T.seances) + '</h2>';
-      if (!(club.sessions && club.sessions.length)) {
+      if (!ferme) html += '<h2>' + echappe(T.seances) + '</h2>';
+      if (!ferme && !(club.sessions && club.sessions.length)) {
         html += '<p class="lieu">' + echappe(T.aucuneSeance) + '</p>';
       }
       if (club.sessions && club.sessions.length) {

@@ -1532,13 +1532,31 @@ async function handlePublicClub(req, res) {
   if (!isUuid(id)) return res.status(400).json({ error: 'bad_request' });
 
   const { rows } = await sql`
-    SELECT c.id, c.name, c.city, c.description, c.cover_url,
+    SELECT c.id, c.name, c.city, c.description, c.cover_url, c.is_open, c.join_mode,
            (SELECT COUNT(*)::int FROM club_members m WHERE m.club_id = c.id) AS member_count
       FROM clubs c
-     WHERE c.id = ${id} AND c.is_open = true
+     WHERE c.id = ${id}
   `;
   const club = rows[0];
   if (!club) return res.status(404).json({ error: 'not_found' });
+
+  // UN CLUB SUR CODE OU SUR DEMANDE EXISTE AUSSI (5 décembre 2026). La page ne servait que les
+  // clubs ouverts : un crew fermé qui partageait son lien d'invitation faisait lire à l'invitée
+  // « Ce club n'existe pas ». Elle reçoit maintenant le nom, la ville, le nombre de membres et le
+  // MODE, pour dire comment entrer. Rien de plus : ni description, ni couverture, ni séances, que
+  // la propriétaire réserve à ses membres en fermant le club.
+  const mode = modeDuClub(club);
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  if (mode !== 'open') {
+    return res.status(200).json({
+      id: club.id,
+      name: club.name,
+      city: club.city || null,
+      memberCount: club.member_count,
+      joinMode: mode,
+      sessions: [],
+    });
+  }
 
   let seances = [];
   try {
@@ -1555,9 +1573,9 @@ async function handlePublicClub(req, res) {
 
   // Une minute de cache au bord, cinq de plus en arrière-plan : cette page peut être partagée à
   // des centaines de personnes d'un coup depuis une story, et rien dedans ne change à la seconde.
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   res.status(200).json({
     id: club.id,
+    joinMode: 'open',
     name: club.name,
     city: club.city || null,
     description: club.description || null,
