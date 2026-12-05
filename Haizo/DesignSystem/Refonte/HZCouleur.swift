@@ -67,7 +67,7 @@ enum HZCouleur {
 
     /// LE VOILE : un noir à 26 %, posé sur l'accent ou sur une teinte d'intensité. C'est lui qui
     /// porte les petits textes blancs — pastille, bouton rond, champ de recherche — et c'est ce
-    /// qui rend la règle du rose tenable : jamais de petit texte blanc à même l'accent.
+    /// qui rend la règle du contraste tenable : jamais de petit texte blanc à même l'accent.
     static let voile = Color(hex: 0x000000, opacity: 0.26)
     /// Le point d'un jour sans séance, sur l'accent.
     static let pointSurCouleur = Color(hex: 0x000000, opacity: 0.28)
@@ -123,9 +123,20 @@ enum HZIntensite: CaseIterable {
 /// (`#FF2E6E` est le rose du canvas ; depuis le 22 novembre le rose de l'app est `#FC105E`, celui du
 /// logo — le contraste de l'encre sombre dessus vaut 4,8:1, le blanc seul 3,9:1 : la règle tient.)
 ///
-/// L'encre sombre n'accompagne donc QUE le rose. Sur le violet, le bleu et le vert, les petits
-/// libellés restent blancs. Ce n'est pas un oubli à corriger : le rose est le seul des quatre
-/// assez clair pour qu'un petit texte blanc y devienne illisible.
+/// # ET C'EST DEVENU UNE RÈGLE DE CONTRASTE (chantier 11 du check-up, 5 décembre 2026)
+///
+/// Ce commentaire affirmait que le rose était « le seul des quatre assez clair pour qu'un petit
+/// texte blanc y devienne illisible ». Le calcul (WCAG 2, `ci_scripts/check_contraste.py`) disait
+/// l'inverse pour le vert : le blanc y tenait 3,17:1, moins que sur le rose (3,91:1). Le bleu
+/// était à 4,4988:1, sous le seuil de 4,5:1 que WCAG n'arrondit pas.
+///
+/// La règle est désormais celle que le contrôle calcule : un petit texte posé sur l'accent est
+/// blanc si le blanc y tient 4,5:1, une encre sombre de la même famille sinon.
+///   • rose : encre `#2B0011` (4,84:1) ;
+///   • vert : encre `#00261A` (5,12:1), la même idée en vert ;
+///   • violet : blanc (5,72:1) ;
+///   • bleu : blanc (4,55:1), avec un bleu assombri d'un cran, `#2F6BFF` devenu `#2F6AFE` :
+///     l'œil ne voit pas la différence, le calcul si.
 enum HZAccent: String, CaseIterable, Identifiable {
     case rose, violet, bleu, vert
 
@@ -135,13 +146,17 @@ enum HZAccent: String, CaseIterable, Identifiable {
         switch self {
         case .rose: return Color(hex: 0xFC105E)
         case .violet: return Color(hex: 0x7B3FE4)
-        case .bleu: return Color(hex: 0x2F6BFF)
+        case .bleu: return Color(hex: 0x2F6AFE)
         case .vert: return Color(hex: 0x12A56B)
         }
     }
 
     var encre: Color {
-        self == .rose ? Color(hex: 0x2B0011) : HZCouleur.blanc
+        switch self {
+        case .rose: return Color(hex: 0x2B0011)
+        case .vert: return Color(hex: 0x00261A)
+        case .violet, .bleu: return HZCouleur.blanc
+        }
     }
 
     /// Le nom lu par VoiceOver sur la pastille.

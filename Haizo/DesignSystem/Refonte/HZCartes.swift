@@ -48,9 +48,15 @@ struct HZCarteAffiche: View {
                 .hzAffichage(style)
                 .foregroundStyle(nombreEnVedette ? HZCouleur.accent : HZCouleur.blanc)
                 .padding(.leading, HZCarteAffiche.rattrapageOptique)
+            // DEUX LIGNES, TOUJOURS RÉSERVÉES (chantier 11 du check-up). Sur une ligne, 12 titres
+            // sur 73 étaient coupés en français, 8 en anglais, 10 en espagnol (« Fonctionnel HYROX
+            // · Circ… »), et le double en très grand texte. L'espace des deux lignes est réservé
+            // même pour un titre court : le grand nombre reste à la même hauteur d'une carte à
+            // l'autre quand on les fait glisser. Au-delà de deux lignes, le titre rétrécit.
             Text(titre)
                 .hzTexte(.c20, .gras)
-                .lineLimit(1)
+                .lineLimit(HZCarteAffiche.lignesDuTitre, reservesSpace: true)
+                .minimumScaleFactor(HZCarteAffiche.reductionDuTitre)
                 .padding(.top, HZCarteAffiche.sousLeNombre)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(colonnes) { mesure in
@@ -96,6 +102,8 @@ struct HZCarteAffiche: View {
     /// tire de quatre points pour qu'ils s'alignent sur le titre.
     static let rattrapageOptique: CGFloat = -4
     static let sousLeNombre: CGFloat = 10
+    static let lignesDuTitre = 2
+    static let reductionDuTitre: CGFloat = 0.8
     static let avantLesMesures: CGFloat = 18
     static let entreValeurEtLibelle: CGFloat = 2
     static let filet: CGFloat = 1

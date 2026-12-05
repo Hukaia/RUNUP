@@ -78,15 +78,18 @@ n'ont **qu'une valeur** : le canvas ne dessine qu'un rendu de chaque écran. Des
 
 | Choix | Couleur | Encre d'un petit texte posé dessus |
 | --- | --- | --- |
-| Rose | `#FC105E` | `#2B0011` |
-| Violet | `#7B3FE4` | `#FFFFFF` |
-| Bleu | `#2F6BFF` | `#FFFFFF` |
-| Vert | `#12A56B` | `#FFFFFF` |
+| Rose | `#FC105E` | `#2B0011` (4,84:1) |
+| Violet | `#7B3FE4` | `#FFFFFF` (5,72:1) |
+| Bleu | `#2F6AFE` | `#FFFFFF` (4,55:1) |
+| Vert | `#12A56B` | `#00261A` (5,12:1) |
 
-**La règle du rose.** Jamais de petit texte blanc à même le rose : un libellé posé sur l'accent s'écrit dans
-`HZCouleur.encreSurAccent`, qui vaut l'encre sombre pour le rose et le blanc pour les trois autres. Le blanc pur est réservé aux
-grands chiffres et aux titres. Ce n'est pas un oubli à corriger sur le violet, le bleu et le vert : le rose est le seul des quatre
-assez clair pour qu'un petit texte blanc y devienne illisible.
+**La règle du contraste (5 décembre, chantier 11 du check-up).** Un libellé posé sur l'accent s'écrit dans
+`HZCouleur.encreSurAccent` : blanc si le blanc y tient 4,5:1 (WCAG 2, texte normal), une encre sombre de la même famille sinon.
+Le rose et le vert prennent l'encre sombre, le violet et le bleu le blanc. Cette règle remplace « la règle du rose », qui affirmait
+que le rose était le seul accent trop clair pour un petit texte blanc : c'était faux pour le vert (3,17:1) et de justesse pour le bleu
+(4,4988:1), assombri d'un cran pour passer. Le blanc pur reste réservé aux grands chiffres et aux titres. Un petit texte n'est
+jamais écrit dans l'accent sur le noir : le violet n'y tient que 3,44:1. `ci_scripts/check_contraste.py` recalcule chaque rapport
+à partir de `HZCouleur.swift` à chaque build.
 
 **Le très grand chiffre est dans l'accent (20 novembre).** Un par écran, au corps de 100 points et plus : la distance de la sortie
 (`resume`), le total de la période (`total`), le nombre de la séance du jour (`seance`), l'allure en direct (`direct`), et le grand nombre d'une
@@ -149,7 +152,7 @@ Le texte principal est `encre` sur clair et `blanc` sur sombre. Un texte seconda
 ### 2.4 Ce qui ne change jamais
 
 - **Le sens d'une teinte d'intensité** : le vert, le bleu et le violet du § 2.2 disent la même chose dans tous les écrans.
-- **La règle du rose** : l'encre d'un petit texte sur l'accent ne dépend que de l'accent.
+- **La règle du contraste** : l'encre d'un petit texte sur l'accent ne dépend que de l'accent (blanc s'il y tient 4,5:1, encre sombre sinon).
 - **L'encre de la marque** : le mot de la marque, à l'écran de lancement, s'écrit en `#1A1023` (`HZLancement.encreDeMarque`), un noir
   froid. Un logo garde son encre ; ce n'est pas celle de l'interface.
 - **La couleur ne porte jamais seule** : elle appuie ce qui est écrit, ou dessiné par sa forme, elle ne le remplace pas.
@@ -546,7 +549,7 @@ coureur lit (`4:45/km`) ; on cite « comme ceci » ou “comme cela”, jamais a
   qui regroupe plusieurs textes se lit comme un seul élément. La progression d'une inscription dit « Question 2 sur 5 », pas cinq
   segments.
 - **La forme porte autant que la couleur** : les quatre états d'un jour (plein, anneau, grand anneau, éteint) et les trois
-  intensités ne reposent jamais sur la seule teinte. Les petits textes sur l'accent suivent la règle du rose (§ 2.1) ; un texte
+  intensités ne reposent jamais sur la seule teinte. Les petits textes sur l'accent suivent la règle du contraste (§ 2.1) ; un texte
   secondaire est un jeton opaque, jamais une opacité.
 
 **Les grands textes.** Le texte d'**interface** suit le réglage « Taille du texte » d'iOS **jusqu'à 1,3 fois** sa taille

@@ -58,7 +58,7 @@ struct HZBoutonRond: View {
 
 /// UNE ACTION DE L'ACCUEIL : un bouton rond de 58, son libellé dessous.
 ///
-/// Le libellé s'écrit dans l'encre de l'accent — c'est la règle du rose : un petit texte posé à
+/// Le libellé s'écrit dans l'encre de l'accent — c'est la règle du contraste : un petit texte posé à
 /// même la couleur n'est jamais blanc.
 struct HZAction: View {
     let dessin: HZDessin

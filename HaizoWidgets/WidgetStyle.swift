@@ -140,6 +140,8 @@ enum WG {
         static let hauteurDeBarre: CGFloat = 6
         static let pointDEtat: CGFloat = 6
         static let reductionDuChrono: CGFloat = 0.6
+        /// Le titre de la séance rétrécit jusque-là avant d'être coupé (chantier 11 du check-up).
+        static let reductionDuTitre: CGFloat = 0.8
         /// Le grand nombre peut rétrécir jusqu'à la moitié avant d'être coupé.
         static let reductionDuGrandNombre: CGFloat = 0.5
         static let margeDuWidget: CGFloat = 14

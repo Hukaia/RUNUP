@@ -30,7 +30,9 @@ enum WidgetAccentPalette {
     static func accent(themeID: String) -> Color {
         switch themeID {
         case "violet": return Color(hex: 0x7B3FE4)
-        case "bleu": return Color(hex: 0x2F6BFF)
+        // Le bleu de l'app, assombri d'un cran le 5 décembre pour que le blanc y tienne 4,5:1
+        // (`HZAccent`). `check_contraste.py` vérifie que les deux tables disent la même chose.
+        case "bleu": return Color(hex: 0x2F6AFE)
         case "cyan", "lime", "vert": return Color(hex: 0x12A56B)
         default: return WG.rose
         }

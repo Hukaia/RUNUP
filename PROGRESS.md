@@ -9631,6 +9631,13 @@ Neuf points, chacun relevé dans l'audit (`1_fiabilite.md`, `4_premiere_minute_r
 - **Preuves** : `tests/partagePublic.test.js` (5 cas), `HaizoTests/PartageQuiRameneTests.swift` (6 cas), les trois requêtes exécutées sur une copie locale du schéma (bloqué, clos, simple message et course passée écartés ; profil privé sans chiffres), les deux pages rendues dans Chromium avec des réponses simulées. 280 tests serveur verts, `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), un vrai lien `/u/` ouvert sur un iPhone (l'AASA est relue par Apple avec un délai).
 - **Pas fait** : un domaine au nom de Haizo (à choisir) ; l'export direct vers Instagram Stories ; l'invitation d'un club sur code qui mène encore à « Ce club n'existe pas » sur la page web.
 
+### Chantier 11 du check-up : contraste et titres coupés (5 décembre)
+
+- **Défauts** : `HZAccent.encre` blanchissait les petits libellés sur le violet, le bleu et le vert, au nom d'une « règle du rose ». Le calcul (WCAG 2) : blanc sur vert 3,17:1, sur bleu 4,4988:1, tous deux sous 4,5:1 ; « Coach · en direct » en corps 13 dans l'accent sur le noir tenait 3,44:1 en violet. Les titres de séance de la carte du plan, sur une ligne, étaient coupés : 12 sur 73 en français, 8 en anglais, 10 en espagnol, le double en très grand texte.
+- **Correction** : règle de contraste, plus de règle du rose. Encre sombre `#00261A` sur le vert (5,12:1), comme `#2B0011` sur le rose (4,84:1) ; blanc sur le violet (5,72:1) et sur le bleu, assombri d'un cran (`#2F6BFF` vers `#2F6AFE`, 4,55:1), dans l'app et le widget. Le surtitre du coach en direct passe en gris clair, l'accent reste sur son disque. Titre de la carte du plan sur deux lignes, espace toujours réservé (le grand nombre ne bouge pas d'une carte à l'autre), réduction à 80 % au-delà ; titre de la Live Activity réductible. DESIGN.md corrigé (table et règle).
+- **Garde** : `ci_scripts/check_contraste.py`, en CI, recalcule depuis `HZCouleur.swift` le rapport de chaque encre sur son accent, vérifie que le widget dessine les mêmes accents, et refuse un petit texte écrit dans l'accent. Rejoué sur l'ancienne règle, il échoue (bleu 4,499:1, vert 3,172:1).
+- **Preuves** : simulation du retour à la ligne des 222 titres (74 séances, trois langues) avec la police livrée : tous tiennent en deux lignes, y compris en texte agrandi ×1,235. `tout.sh` vert hors les six contrôles d'images. **Non vu** : l'écran sur un téléphone avec chaque accent, et la compilation Swift (CI).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

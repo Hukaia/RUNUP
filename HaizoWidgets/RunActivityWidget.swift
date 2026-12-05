@@ -103,6 +103,9 @@ struct RunActivityWidget: Widget {
                 .font(WG.police(WG.Corps.legende, .semi))
                 .foregroundColor(WG.secondaireSurSombre)
                 .lineLimit(1)
+                // Un titre de séance long (HYROX, triathlon) rétrécit avant d'être coupé
+                // (chantier 11 du check-up).
+                .minimumScaleFactor(WG.Forme.reductionDuTitre)
         }
     }
 
@@ -170,6 +173,9 @@ struct RunActivityWidget: Widget {
                 .font(WG.police(WG.Corps.legende, .semi))
                 .foregroundColor(WG.secondaireSurSombre)
                 .lineLimit(1)
+                // Un titre de séance long (HYROX, triathlon) rétrécit avant d'être coupé
+                // (chantier 11 du check-up).
+                .minimumScaleFactor(WG.Forme.reductionDuTitre)
         }
     }
 

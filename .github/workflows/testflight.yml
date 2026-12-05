@@ -602,6 +602,11 @@ jobs:
       - name: Vérifier que le coach ne nie pas être une IA
         run: python3 ci_scripts/check_coach_ia.py
 
+      # Chaque encre tient 4,5:1 sur son accent, le widget suit l'app, aucun petit texte dans
+      # l'accent (chantier 11 du check-up). Recalculé à partir de HZCouleur.swift.
+      - name: Vérifier le contraste des petits textes sur l'accent
+        run: python3 ci_scripts/check_contraste.py
+
       # La même liste d'événements existe en Swift et en JavaScript, dans deux déploiements, sans
       # compilateur entre les deux. Quand elles ont divergé, onze événements sur vingt-quatre
       # étaient jetés — dont l'entonnoir d'abonnement en entier — et la panne était silencieuse

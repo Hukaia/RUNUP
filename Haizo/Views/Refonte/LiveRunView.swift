@@ -323,9 +323,12 @@ struct LiveRunView: View {
                 .frame(width: HZLive.disqueDuCoach, height: HZLive.disqueDuCoach)
                 .background(HZCouleur.accent, in: Circle())
             VStack(alignment: .leading, spacing: 0) {
+                // En gris clair et plus dans l'accent (chantier 11 du check-up) : en corps 13 sur
+                // le noir, le violet ne tenait que 3,44:1 et le bleu 4,37:1. L'accent reste sur le
+                // disque juste à gauche, qui suffit à dire « le coach ».
                 Text("Coach · en direct")
                     .hzTexte(.c13, .gras)
-                    .foregroundStyle(HZCouleur.accent)
+                    .foregroundStyle(HZCouleur.secondaireSurSombre)
                 Text(text)
                     .hzParagraphe(.c14, .medium, interligne: HZLive.interligne)
                     .foregroundStyle(HZCouleur.blanc)

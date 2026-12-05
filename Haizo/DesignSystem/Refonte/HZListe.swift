@@ -114,7 +114,7 @@ enum HZEtatDeJour {
 /// Elle remplace le ruban à barres de l'ancien accueil. Le canvas ne montre plus la charge de
 /// chaque jour, seulement son état : c'est la porte vers le plan, pas un graphique.
 ///
-/// Les initiales sont écrites dans l'encre de l'accent — la règle du rose — et l'état se lit par
+/// Les initiales sont écrites dans l'encre de l'accent — la règle du contraste — et l'état se lit par
 /// la FORME du point autant que par sa teinte : plein, anneau, grand anneau, éteint.
 struct HZSemaineEnPoints: View {
     /// Sept initiales et sept états, du lundi au dimanche.
