@@ -228,7 +228,8 @@ struct WeeklyRecapView: View {
     }
 
     private var texteDePartage: String {
-        String(localized: "Ma semaine sur Haizo : \(String(format: "%.1f", locale: Locale.current, bilan.kilometres)) km.")
+        // Avec le lien (chantier 10 du check-up) : le texte seul ne menait nulle part.
+        String(localized: "Ma semaine sur Haizo : \(String(format: "%.1f", locale: Locale.current, bilan.kilometres)) km. \(Liens.appStore(campagne: "bilan").absoluteString)")
     }
 
     private func recordCard(_ record: (label: String, value: String)) -> some View {

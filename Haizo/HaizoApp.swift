@@ -241,6 +241,10 @@ private struct RootView: View {
                 Analytics.shared.trackAppOpenedIfNewSession()
             }
         }
+        // Une invitation arrivée avant la connexion s'ouvre au moment où elle se fait.
+        .onChange(of: appState?.auth.isSignedIn) { _, connectee in
+            if connectee == true { appState?.ouvrirLInvitation() }
+        }
         .onOpenURL { url in
             // `runup://live` : le widget de l'écran d'accueil pendant une course. Toucher le
             // chrono doit ramener à l'écran de course, et nulle part ailleurs — c'est la seule
@@ -260,6 +264,13 @@ private struct RootView: View {
             // On va chercher le NOM avant d'ouvrir l'écran : il n'existe pas d'écran « club de
             // quelqu'un d'autre », et ce qu'on veut en arrivant par ce lien c'est rejoindre —
             // donc la recherche préremplie, qui mène au bouton « Rejoindre » en un geste.
+            // L'INVITATION D'UNE PERSONNE (chantier 10 du check-up) : `/u/<uuid>`. Son profil,
+            // avec « Suivre » ; sans compte, le lien attend la connexion.
+            if let qui = Liens.invitationDepuis(url) {
+                appState?.invitationDepuisUnLien = qui
+                appState?.ouvrirLInvitation()
+                return
+            }
             if url.host == "runup-nu.vercel.app",
                url.pathComponents.count >= 3, url.pathComponents[1] == "club" {
                 appState?.clubIdDepuisUnLien = url.pathComponents[2]

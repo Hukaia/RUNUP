@@ -64,6 +64,9 @@ les membres de ton club et les personnes que tu as acceptées voient tes sorties
 ### Retrouver tes contacts
 si tu le demandes, l'app calcule sur ton téléphone une empreinte (SHA-256) des adresses email de ton carnet et n'envoie que ces empreintes, pour te dire lesquels de tes contacts utilisent déjà Haizo. Ni les adresses ni les noms de ton carnet ne quittent le téléphone, et les empreintes ne sont pas conservées.
 
+### Liens partagés
+Quand tu invites quelqu'un depuis l'app en étant connectée au Club, le lien mène à une page web qui affiche ton prénom et ta photo de profil, et propose de te suivre. Quand tu partages une sortie déjà publiée au Club, le lien mène à une page qui affiche ton prénom, la distance, la durée, l'allure, le titre et le jour de la sortie : jamais son tracé, ta fréquence cardiaque, tes calories, ta note ni sa photo. Si ton profil est privé, cette page n'affiche aucun chiffre. Ces pages ne sont visibles que par qui a reçu le lien, et ne sont pas indexées par les moteurs de recherche.
+
 ### Coach vocal
 quand tu parles au coach pendant une course, ta voix est transcrite en texte par la reconnaissance vocale d'Apple (sur ton iPhone ou sur les serveurs d'Apple, selon ton appareil et ta langue), puis ce texte suit le même chemin que les messages au coach décrits plus haut.
 

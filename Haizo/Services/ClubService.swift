@@ -1338,6 +1338,13 @@ struct ClubService {
     ///
     /// `distance` (« 5k », « 10k », « semi »…, voir `FiltreDeDistance`) suit la même règle : le
     /// serveur filtre avant de couper la liste, l'appelant refiltre derrière lui.
+    /// La bourse aux dossards, toutes courses confondues : les annonces ouvertes pour des courses à
+    /// venir, la plus proche d'abord (chantier 10 du check-up).
+    func dossards() async throws -> [AnnonceDeDossard] {
+        let response: DossardsResponse = try await send(path: "api/races/dossards", method: "GET")
+        return response.annonces
+    }
+
     func upcomingRaces(discipline: String? = nil, distance: FiltreDeDistance? = nil) async throws -> [RaceEvent] {
         var parametres: [String: String] = [:]
         if let discipline, !discipline.isEmpty { parametres["discipline"] = discipline }
@@ -1872,6 +1879,30 @@ private struct FollowStatusResponse: Decodable {
 
 private struct RaceListResponse: Decodable {
     var items: [RaceEvent]
+}
+
+private struct DossardsResponse: Decodable {
+    var annonces: [AnnonceDeDossard]
+}
+
+/// UNE ANNONCE DE LA BOURSE AUX DOSSARDS (chantier 10 du check-up) : « Je cède » ou « Je cherche »,
+/// la course qu'elle concerne, et qui la publie. Voir `api/races/dossards`.
+struct AnnonceDeDossard: Decodable, Identifiable, Hashable {
+    struct Auteur: Decodable, Hashable {
+        var id: String
+        var name: String
+        var avatarUrl: String?
+    }
+    var id: String
+    var kind: String
+    var text: String
+    var race: RaceEvent
+    var author: Auteur
+
+    /// « Je cède » ou « Je cherche », les mots de la page de la course.
+    var genre: String {
+        kind == "bib_offer" ? String(localized: "Je cède") : String(localized: "Je cherche")
+    }
 }
 
 private struct RaceCreatedResponse: Decodable {

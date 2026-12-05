@@ -12,6 +12,7 @@ const { sendPushToUser, sendPushToUsers } = require('../../lib/apns');
 const { containsObjectionableContent } = require('../../lib/moderation');
 const { underDailyCap } = require('../../lib/rateLimit');
 const { canViewActivity, activityMetrics, isBlockedEitherWay } = require('../../lib/social');
+const { carteDeSortie } = require('../../lib/partagePublic');
 const {
   MAX_TITLE, MAX_NOTE, REJECTED, isLatLngPair, sanitizeOwnText, sanitizeRoutePreview,
   sanitizeAltitudes, sanitizeSplits, sanitizeEntierBorne, previentLeClub,
@@ -20,6 +21,14 @@ const {
 const ALLOWED_TYPES = new Set(['run', 'strength', 'badge']);
 
 module.exports = withErrorHandling(async function handler(req, res) {
+  // UNE SORTIE PARTAGÉE, SANS COMPTE (chantier 10 du check-up) : la page `/s/<id>` la lit pour
+  // quelqu'un qui n'a pas l'app. Ses chiffres seulement, voir `lib/partagePublic.js`. L'identifiant
+  // est celui que l'app a choisi à la publication (`client_id`), le seul qu'elle connaisse.
+  if (req.query.action === 'publique') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
+    return handleSortiePublique(req, res);
+  }
+
   const userId = await requireAuth(req, res);
   if (!userId) return res.status(401).json({ error: 'unauthorized' });
 
@@ -770,6 +779,21 @@ const ROUTES_PAGE_SIZE = 50;
 // ne reparte pas chercher tous les trois posts, assez peu pour que la première page arrive vite.
 const PAGE_DU_FIL = 50;
 const PAGE_DES_COURSES = 25;
+
+async function handleSortiePublique(req, res) {
+  const clientId = typeof req.query.id === 'string' ? req.query.id : '';
+  if (!isUuid(clientId)) return res.status(400).json({ error: 'bad_request' });
+  const { rows } = await sql`
+    SELECT a.type, a.distance_km, a.duration_seconds, a.avg_pace, a.title, a.discipline, a.created_at,
+           u.name, u.is_private
+      FROM activities a JOIN users u ON u.id = a.user_id
+     WHERE a.client_id = ${clientId}
+  `;
+  const carte = carteDeSortie(rows[0]);
+  if (!carte) return res.status(404).json({ error: 'not_found' });
+  res.setHeader('cache-control', 'public, max-age=300');
+  return res.status(200).json(carte);
+}
 
 function coerceNumber(value, { min, max }) {
   const n = Number(value);

@@ -14,6 +14,7 @@ const { sendPushToUser } = require('../../lib/apns');
 const { isBlockedEitherWay, activityMetrics } = require('../../lib/social');
 const { underDailyCap } = require('../../lib/rateLimit');
 const { containsObjectionableContent } = require('../../lib/moderation');
+const { carteDInvitation } = require('../../lib/partagePublic');
 // Le repli des noms pour la recherche — accents, casse, traits d'union, ligatures. Une seule
 // table, partagée entre le texte tapé (replié ici, en JavaScript) et les colonnes (repliées par
 // `translate` dans les requêtes ci-dessous). Voir l'en-tête de `lib/recherche.js`.
@@ -22,6 +23,13 @@ const {
 } = require('../../lib/recherche');
 
 module.exports = withErrorHandling(async function handler(req, res) {
+  // L'INVITATION, SANS COMPTE (chantier 10 du check-up) : la page `/u/<id>` la lit pour quelqu'un
+  // qui n'a pas encore l'app. Le prénom et la photo seulement, voir `lib/partagePublic.js`.
+  if (req.query.action === 'invitation') {
+    if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
+    return handleInvitation(req, res);
+  }
+
   const userId = await requireAuth(req, res);
   if (!userId) return res.status(401).json({ error: 'unauthorized' });
 
@@ -513,6 +521,16 @@ async function handleFeed(req, res, userId) {
 // Les sorties ne sont pas « masquées par le client » : quand `canSeeRuns` est faux, la requête
 // n'est pas faite. Une donnée qu'on ne lit pas est la seule qui ne puisse pas fuir par un écran
 // qu'on n'avait pas prévu.
+async function handleInvitation(req, res) {
+  const id = typeof req.query.userId === 'string' ? req.query.userId : '';
+  if (!isUuid(id)) return res.status(400).json({ error: 'bad_request' });
+  const { rows } = await sql`SELECT name, avatar_url FROM users WHERE id = ${id}`;
+  const carte = carteDInvitation(rows[0]);
+  if (!carte) return res.status(404).json({ error: 'not_found' });
+  res.setHeader('cache-control', 'public, max-age=300');
+  return res.status(200).json(carte);
+}
+
 async function handleProfile(req, res, userId) {
   const cible = typeof req.query.userId === 'string' ? req.query.userId : '';
   if (!isUuid(cible)) return res.status(400).json({ error: 'bad_request' });

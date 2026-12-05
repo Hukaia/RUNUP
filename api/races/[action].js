@@ -18,6 +18,7 @@
 // passage.
 const { sql } = require('../../lib/db');
 const { requireAuth } = require('../../lib/auth');
+const { annonceDeDossard } = require('../../lib/partagePublic');
 const { withErrorHandling, isUuid } = require('../../lib/http');
 const { containsObjectionableContent } = require('../../lib/moderation');
 const { underDailyCap } = require('../../lib/rateLimit');
@@ -77,10 +78,57 @@ module.exports = withErrorHandling(async function handler(req, res) {
     case 'deletePost':
       if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
       return handleDeletePost(req, res, userId);
+    case 'dossards':
+      if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
+      return handleDossards(req, res, userId);
     default:
       return res.status(404).json({ error: 'not_found' });
   }
 });
+
+// LA BOURSE AUX DOSSARDS, TOUTES COURSES CONFONDUES (chantier 10 du check-up).
+//
+// Les annonces « Je cède » et « Je cherche » ne vivaient que sur la page de chaque course : qui
+// cherchait un dossard devait ouvrir les courses une à une. Ici, toutes celles qui sont encore
+// ouvertes, pour des courses qui n'ont pas encore eu lieu, la plus proche d'abord : c'est l'ordre
+// de l'urgence. Les annonces des personnes bloquées, dans un sens ou dans l'autre, n'y sont pas.
+async function handleDossards(req, res, userId) {
+  const { rows } = await sql`
+    SELECT p.id, p.kind, p.text, p.created_at,
+           r.id AS race_id, r.name AS race_name, r.city, to_char(r.race_date, 'YYYY-MM-DD') AS race_date, r.distance_km,
+           u.id AS author_id, u.name AS author_name, u.avatar_url
+      FROM race_posts p
+      JOIN races r ON r.id = p.race_id
+      JOIN users u ON u.id = p.user_id
+     WHERE p.parent_id IS NULL
+       AND p.kind IN ('bib_offer', 'bib_wanted')
+       AND p.closed_at IS NULL
+       AND r.race_date >= CURRENT_DATE
+       AND u.id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ${userId})
+       AND u.id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ${userId})
+     ORDER BY r.race_date ASC, p.created_at DESC
+     LIMIT 60
+  `;
+  // La course de chaque annonce, au MÊME format que les autres listes (`mapRace`) : l'app l'ouvre
+  // telle quelle sur sa page, sans second aller-retour.
+  const ids = [...new Set(rows.map((row) => row.race_id))];
+  const courses = new Map();
+  if (ids.length > 0) {
+    const { rows: lignes } = await sql`
+      SELECT r.id, r.name, r.city, to_char(r.race_date, 'YYYY-MM-DD') AS race_date, r.distance_km, r.elevation_gain_m, r.discipline,
+             r.website, r.country, r.distances_km::float8[] AS distances_km, r.surface, r.profile, r.start_time,
+             r.registration_status, r.registration_url, to_char(r.registration_opens, 'YYYY-MM-DD') AS registration_opens,
+             to_char(r.verified_on, 'YYYY-MM-DD') AS verified_on, r.is_seeded,
+             (SELECT COUNT(*)::int FROM race_followers f WHERE f.race_id = r.id) AS follower_count
+        FROM races r WHERE r.id = ANY(${ids}::uuid[])
+    `;
+    for (const ligne of lignes) courses.set(ligne.id, mapRace(ligne));
+  }
+  const annonces = rows
+    .map((row) => ({ ...annonceDeDossard(row), race: courses.get(row.race_id) }))
+    .filter((annonce) => annonce.race);
+  return res.status(200).json({ annonces });
+}
 
 // Les formats d'un événement. Le pilote rend `numeric[]` en tableau de nombres quand la colonne est
 // lue en `float8[]` (c'est ce que font les SELECT ci-dessous), mais ce qu'on rend à l'app ne doit

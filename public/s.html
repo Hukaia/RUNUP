@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B10">
+<title>Une sortie sur Haizo</title>
+<meta name="description" content="Une sortie courue avec Haizo, le coach de course qui s'adapte à ta forme.">
+<meta property="og:title" content="Une sortie sur Haizo">
+<meta property="og:description" content="Une sortie courue avec Haizo, le coach de course qui s'adapte à ta forme.">
+<meta name="apple-itunes-app" content="app-id=6790719663">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #0B0B10;
+    --text: #FFFFFF;
+    --text2: #A8A8B3;
+    --text3: #72727E;
+    --rose: #F50D7A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 560px; margin: 0 auto; padding: 0 20px 64px; min-height: 100vh; display: flex; flex-direction: column; }
+  .entete { display: flex; align-items: center; gap: 10px; padding: 18px 0 2px; }
+  .entete .mot { font-weight: 700; letter-spacing: .04em; font-size: .95rem; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; }
+  h1 { font-size: 2.2rem; line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
+  .desc { color: var(--text2); margin: 0 0 8px; font-size: 1.05rem; }
+  .cta {
+    display: block; text-align: center; text-decoration: none;
+    background: var(--rose); color: #fff; font-weight: 700;
+    padding: 16px; border-radius: 999px; margin-top: 32px;
+  }
+  .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 18px; background: #1A1A22; }
+  .chiffres { display: flex; gap: 24px; margin: 18px 0 6px; flex-wrap: wrap; }
+  .chiffre b { display: block; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .chiffre span { color: var(--text3); font-size: .85rem; }
+  .discret { color: var(--text3); font-size: .9rem; margin-top: 14px; }
+  footer { color: var(--text3); font-size: .78rem; text-align: center; }
+  footer a { color: var(--text3); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="entete">
+    <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="marque" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#F50D7A"/>
+          <stop offset="1" stop-color="#7053E6"/>
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="26" fill="url(#marque)"/>
+      <g stroke="#fff" stroke-linecap="round" fill="none" transform="translate(19 19) scale(0.62)">
+        <line x1="11.75" y1="88" x2="15.5" y2="74" stroke-width="14" opacity="0.3"/>
+        <line x1="29.25" y1="88" x2="36.75" y2="60" stroke-width="19" opacity="0.5"/>
+        <line x1="49.25" y1="88" x2="61.25" y2="36" stroke-width="19" opacity="0.75"/>
+        <line x1="69.25" y1="88" x2="85.75" y2="12" stroke-width="19" opacity="1"/>
+      </g>
+    </svg>
+    <span class="mot">Haizo</span>
+  </div>
+  <main>
+    <h1 id="titre">Une sortie courue avec Haizo.</h1>
+    <div class="chiffres" id="chiffres" hidden>
+      <div class="chiffre"><b id="km">—</b><span id="lkm">km</span></div>
+      <div class="chiffre"><b id="duree">—</b><span id="lduree">temps</span></div>
+      <div class="chiffre"><b id="allure">—</b><span id="lallure">allure /km</span></div>
+    </div>
+    <p class="desc" id="desc">Haizo, c'est le coach de course qui s'adapte à ta forme : un programme pour ta prochaine course, la séance du jour sur ton iPhone et ton Apple Watch.</p>
+    <a class="cta" id="cta" href="https://apps.apple.com/app/id6790719663">Télécharger Haizo</a>
+  </main>
+  <footer>
+    <a id="confidentialite" href="https://hukaia.github.io/RUNUP/privacy.html">Confidentialité</a>
+    ·
+    <a id="assistance" href="https://hukaia.github.io/RUNUP/support.html">Assistance</a>
+  </footer>
+</div>
+<script>
+(function () {
+  // LE LIEN DE L'APP STORE, avec la campagne quand le fournisseur est connu. Apple n'attribue une
+  // installation à une campagne qu'avec les deux paramètres `pt` (le numéro de fournisseur, dans
+  // App Store Connect > Analytics > Campagnes) et `ct`. Tant que `FOURNISSEUR` est vide, le lien
+  // reste nu : un paramètre inventé ne compterait rien. Même valeur que `Liens.fournisseurDeCampagne`.
+  var FOURNISSEUR = '';
+  function lienAppStore(campagne) {
+    var base = 'https://apps.apple.com/app/apple-store/id6790719663';
+    return FOURNISSEUR ? base + '?pt=' + FOURNISSEUR + '&ct=' + campagne + '&mt=8' : base;
+  }
+  function langue(textes) {
+    var demandees = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'fr'];
+    for (var i = 0; i < demandees.length; i++) {
+      var c = String(demandees[i]).toLowerCase().slice(0, 2);
+      if (textes[c]) return c;
+    }
+    return 'fr';
+  }
+  // L'identifiant est le dernier segment de l'adresse : /u/<id> ou /s/<id>.
+  var morceaux = location.pathname.split('/').filter(Boolean);
+  var id = morceaux[morceaux.length - 1] || '';
+  var uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : '';
+  var TEXTES = {
+    fr: { titre: function (p, t) { return t ? p + ' : « ' + t + ' »' : p + ' a couru avec Haizo.'; }, titreSans: 'Une sortie courue avec Haizo.',
+          desc: "Haizo, c'est le coach de course qui s'adapte à ta forme : un programme pour ta prochaine course, la séance du jour sur ton iPhone et ton Apple Watch.",
+          cta: 'Courir avec Haizo', lkm: 'km', lduree: 'temps', lallure: 'allure /km',
+          confidentialite: 'Confidentialité', assistance: 'Assistance' },
+    en: { titre: function (p, t) { return t ? p + ': “' + t + '”' : p + ' ran with Haizo.'; }, titreSans: 'A run with Haizo.',
+          desc: "Haizo is the running coach that adapts to how you feel: a plan for your next race, today's session on your iPhone and Apple Watch.",
+          cta: 'Run with Haizo', lkm: 'km', lduree: 'time', lallure: 'pace /km',
+          confidentialite: 'Privacy', assistance: 'Support' },
+    es: { titre: function (p, t) { return t ? p + ': «' + t + '»' : p + ' corrió con Haizo.'; }, titreSans: 'Una salida con Haizo.',
+          desc: 'Haizo es el entrenador de running que se adapta a tu forma: un plan para tu próxima carrera y la sesión del día en tu iPhone y tu Apple Watch.',
+          cta: 'Correr con Haizo', lkm: 'km', lduree: 'tiempo', lallure: 'ritmo /km',
+          confidentialite: 'Privacidad', assistance: 'Soporte' }
+  };
+  var code = langue(TEXTES);
+  var T = TEXTES[code];
+  document.documentElement.lang = code;
+  ['desc', 'cta', 'lkm', 'lduree', 'lallure', 'confidentialite', 'assistance'].forEach(function (k) { document.getElementById(k).textContent = T[k]; });
+  document.getElementById('titre').textContent = T.titreSans;
+  document.getElementById('cta').href = lienAppStore('sortie');
+  function duree(s) {
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    var mm = (h > 0 && m < 10 ? '0' : '') + m, rr = (r < 10 ? '0' : '') + r;
+    return h > 0 ? h + ':' + mm + ':' + rr : mm + ':' + rr;
+  }
+  if (!uuid) return;
+  fetch('/api/activities/publique?id=' + uuid).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    if (!c) return;
+    document.getElementById('titre').textContent = T.titre(c.prenom, c.titre);
+    document.title = T.titre(c.prenom, c.titre);
+    if (c.distanceKm !== null) document.getElementById('km').textContent = c.distanceKm.toLocaleString(code, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    if (c.dureeSecondes !== null) document.getElementById('duree').textContent = duree(c.dureeSecondes);
+    if (c.allure) document.getElementById('allure').textContent = c.allure;
+    document.getElementById('chiffres').hidden = false;
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

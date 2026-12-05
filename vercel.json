@@ -16,6 +16,14 @@
       "destination": "/club.html"
     },
     {
+      "source": "/u/:id",
+      "destination": "/u.html"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/s.html"
+    },
+    {
       "source": "/api/crashes",
       "destination": "/api/events"
     },

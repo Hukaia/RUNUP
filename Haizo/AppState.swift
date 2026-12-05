@@ -127,6 +127,21 @@ final class AppState {
         profilOuvert = ProfilOuvert(id: userId)
     }
 
+    /// L'INVITATION QU'UN LIEN APPORTE (chantier 10 du check-up) : `/u/<id>`, partagé par
+    /// « Inviter un ami ». Elle ouvre le profil de qui invite, avec « Suivre ». Sans compte, il n'y
+    /// a pas encore de « Suivre » possible : le lien attend la connexion, comme celui d'un club.
+    var invitationDepuisUnLien: String?
+
+    func ouvrirLInvitation() {
+        guard let qui = invitationDepuisUnLien else { return }
+        guard auth.isSignedIn else {
+            toast(String(localized: "Connecte-toi pour suivre la personne qui t'invite."))
+            return
+        }
+        invitationDepuisUnLien = nil
+        ouvrirLeProfil(qui)
+    }
+
     /// LA SORTIE OUVERTE, posée ici pour la même raison que le profil : une sortie se touche
     /// depuis le fil, depuis le club, depuis les amis et depuis la page de quelqu'un. Demander à
     /// chacun de ces écrans de porter sa propre présentation, c'est accepter qu'un sur quatre

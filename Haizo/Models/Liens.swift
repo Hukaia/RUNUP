@@ -43,10 +43,53 @@ enum Liens {
         String(localized: "Rejoins mon club \(nom) sur Haizo : https://runup-nu.vercel.app/club/\(id)")
     }
 
-    /// Ce que « Inviter un ami » partage. Le texte portait `runup-nu.vercel.app`, la racine du
-    /// serveur, qui ne sert aucune page et répond 404 : l'invitation menait à une erreur. Qui
-    /// reçoit ce message n'a pas l'app, donc la fiche App Store est la seule destination utile.
-    static var invitation: String {
-        String(localized: "Rejoins-moi sur Haizo, mon appli de coaching running : \(appStore.absoluteString)")
+    // MARK: - Le partage qui ramène (chantier 10 du check-up)
+
+    /// Le domaine qui sert les pages publiques (`public/` sur Vercel). Il porte encore l'ancien
+    /// nom : c'est le seul qui réponde tant qu'un domaine au nom de Haizo n'est pas choisi. Le
+    /// changer est cette ligne, plus `applinks:` dans `project.yml`.
+    static let domaine = "runup-nu.vercel.app"
+
+    /// Le numéro de fournisseur d'App Store Connect (Analytics > Campagnes), sans lequel Apple
+    /// n'attribue aucune installation à une campagne. `nil` tant qu'il n'est pas connu : un
+    /// paramètre inventé ne compterait rien. Même valeur que `FOURNISSEUR` dans `public/u.html`
+    /// et `public/s.html`.
+    static let fournisseurDeCampagne: String? = nil
+
+    /// La fiche App Store, avec le nom de la campagne quand le fournisseur est connu : « affiche »,
+    /// « bilan », « badge », « invitation ».
+    static func appStore(campagne: String) -> URL {
+        guard let fournisseur = fournisseurDeCampagne else { return appStore }
+        return URL(string: "https://apps.apple.com/app/apple-store/id6790719663?pt=\(fournisseur)&ct=\(campagne)&mt=8") ?? appStore
+    }
+
+    /// L'INVITATION QUI RELIE (chantier 10). Avec un compte, elle mène à `/u/<id>` : la page web
+    /// dit qui invite, et sur un iPhone où l'app est installée, le lien ouvre son profil avec
+    /// « Suivre ». Sans compte, il n'y a personne à suivre : la fiche App Store.
+    ///
+    /// Le lien d'avant était la fiche App Store nue : l'invité n'était relié à personne, et
+    /// retombait dans un fil vide.
+    static func invitation(userId: String?) -> String {
+        guard let userId, !userId.isEmpty else {
+            return String(localized: "Rejoins-moi sur Haizo, mon appli de coaching running : \(appStore(campagne: "invitation").absoluteString)")
+        }
+        return String(localized: "Rejoins-moi sur Haizo, mon appli de coaching running : https://\(domaine)/u/\(userId)")
+    }
+
+    /// Ce qui accompagne l'affiche d'une sortie. Publiée au club, elle a sa page (`/s/<id>`) : les
+    /// chiffres et le prénom, jamais le tracé (voir `lib/partagePublic.js`). Sinon, la fiche App
+    /// Store.
+    static func sortiePartagee(clientId: UUID?) -> URL {
+        guard let clientId else { return appStore(campagne: "affiche") }
+        return URL(string: "https://\(domaine)/s/\(clientId.uuidString.lowercased())") ?? appStore(campagne: "affiche")
+    }
+
+    /// L'identifiant d'une invitation, lu dans un lien `/u/<id>` (lien universel). `nil` pour tout
+    /// autre lien.
+    static func invitationDepuis(_ url: URL) -> String? {
+        let morceaux = url.pathComponents.filter { $0 != "/" }
+        guard url.host == domaine, morceaux.count == 2, morceaux[0] == "u",
+              UUID(uuidString: morceaux[1]) != nil else { return nil }
+        return morceaux[1].lowercased()
     }
 }

@@ -391,7 +391,12 @@ struct RecapView: View {
     /// là, pour qu'elle ne surgisse pas en cours de défilement sous le doigt).
     @ViewBuilder private var partager: some View {
         if let shareImage {
-            ShareLink(item: shareImage, preview: SharePreview("Ma course sur Haizo", image: shareImage)) {
+            // LE LIEN VOYAGE AVEC L'IMAGE (chantier 10 du check-up) : une affiche sans lien
+            // demandait de retenir un nom et d'aller le chercher. Publiée au club, la sortie a sa
+            // page ; sinon, la fiche App Store. Voir `Liens.sortiePartagee`.
+            ShareLink(item: shareImage,
+                      message: Text(verbatim: Liens.sortiePartagee(clientId: run?.clubClientId).absoluteString),
+                      preview: SharePreview("Ma course sur Haizo", image: shareImage)) {
                 libelleDePartage
             }
             .buttonStyle(.plain)

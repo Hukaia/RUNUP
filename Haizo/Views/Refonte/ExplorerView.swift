@@ -28,7 +28,8 @@ enum FiltreDExplorer: CaseIterable, Identifiable {
     // Avec « Itinéraires » en cinquième, « Clubs » sortait entièrement de l'écran : l'entrée pour
     // rejoindre un club devenait invisible, et le test de capture ne pouvait plus la toucher. Les
     // itinéraires, eux, sont déjà sous « Pour toi ».
-    case pourToi, route, trail, hyrox, clubs, itineraires
+    // « Dossards » en dernier, pour la même raison : ne pas pousser « Clubs » hors de l'écran.
+    case pourToi, route, trail, hyrox, clubs, itineraires, dossards
     var id: Self { self }
     var libelle: String {
         switch self {
@@ -38,6 +39,7 @@ enum FiltreDExplorer: CaseIterable, Identifiable {
         case .hyrox: return String(localized: "HYROX")
         case .itineraires: return String(localized: "Itinéraires")
         case .clubs: return String(localized: "Clubs")
+        case .dossards: return String(localized: "Dossards")
         }
     }
 }
@@ -55,6 +57,10 @@ struct ExplorerView: View {
     @State private var coursesDeTrail: [RaceEvent] = []
     @State private var coursesHyrox: [RaceEvent] = []
     @State private var clubs: [ClubSearchResult] = []
+    /// LA BOURSE AUX DOSSARDS (chantier 10 du check-up), chargée à la première ouverture du filtre.
+    /// `nil` : pas encore demandée. Sa panne est à part : elle ne doit pas vider les autres filtres.
+    @State private var dossards: [AnnonceDeDossard]?
+    @State private var panneDesDossards: String?
     /// Pourquoi les clubs proposés n'ont pas pu être chargés, ou nil. Distinct d'une liste vide :
     /// « aucun club à te proposer » et « impossible de charger » ne se disent pas pareil.
     @State private var panneDesClubs: String?
@@ -193,6 +199,8 @@ struct ExplorerView: View {
                                vide: String(localized: "Aucune course HYROX à venir pour l'instant."))
             case .clubs:
                 listeDeClubs
+            case .dossards:
+                bourseAuxDossards
             }
         }
     }
@@ -385,6 +393,57 @@ struct ExplorerView: View {
                     .buttonStyle(.plain)
                 }
             }
+        }
+    }
+
+    // MARK: La bourse aux dossards
+
+    /// Toutes les annonces « Je cède » et « Je cherche » des courses à venir, la course la plus
+    /// proche d'abord. Une ligne ouvre la page de la course, où l'on répond à l'annonce.
+    @ViewBuilder private var bourseAuxDossards: some View {
+        if let dossards {
+            if dossards.isEmpty {
+                message(String(localized: "Aucun dossard cédé ni cherché pour l'instant. Tu peux en publier un depuis la page d'une course."))
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(dossards.enumerated()), id: \.element.id) { index, annonce in
+                        Button { courseOuverte = annonce.race } label: {
+                            HZLigneDeListe(titre: annonce.race.name,
+                                           sousTitre: String(localized: "\(annonce.genre) · \(annonce.author.name) : \(annonce.text)"),
+                                           marge: HZMesuresDeLigne.margeDeSortie, filet: index < dossards.count - 1) {
+                                HZVignette {
+                                    Text(verbatim: mois(de: annonce.race))
+                                        .hzTexte(.c12, .gras)
+                                        .foregroundStyle(HZCouleur.blanc)
+                                }
+                            } queue: {
+                                HZChevron()
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        } else if let panneDesDossards {
+            message(String(localized: "Impossible de charger les dossards : \(panneDesDossards)."))
+        } else {
+            ProgressView()
+                .tint(HZCouleur.encre)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, HZExplorer.attente)
+                .task { await chargerLesDossards() }
+        }
+    }
+
+    private func chargerLesDossards() async {
+        // En démonstration, pas de serveur en face : une bourse vide, dite comme telle.
+        guard !Demonstration.enCours else { dossards = []; return }
+        do {
+            dossards = try await service.dossards()
+            panneDesDossards = nil
+        } catch {
+            panneDesDossards = PanneReseau.motif(pour: error)
         }
     }
 

@@ -664,7 +664,7 @@ struct MoreSettingsView: View {
                     .hzParagraphe(.c13, .medium, interligne: HZReglages.interligne)
                     .foregroundStyle(HZCouleur.secondaireSurClair)
                     .fixedSize(horizontal: false, vertical: true)
-                ShareLink(item: Liens.invitation) {
+                ShareLink(item: Liens.invitation(userId: appState.auth.currentUser?.id)) {
                     Text("Inviter un ami")
                         .hzTexte(HZHauteurDeBouton.moyenne.corps, .gras)
                         .foregroundStyle(HZCouleur.blanc)

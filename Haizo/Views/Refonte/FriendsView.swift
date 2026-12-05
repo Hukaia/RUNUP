@@ -233,7 +233,7 @@ struct FriendsView: View {
                 VStack(alignment: .leading, spacing: HZEspace.groupe) {
                     HZPhrase(texte: String(localized: "Cherche quelqu'un par son nom ou son pseudo juste au-dessus. Ou invite ceux avec qui tu cours déjà."),
                              titre: String(localized: "Personne à suivre pour l'instant"))
-                    ShareLink(item: Liens.invitation) {
+                    ShareLink(item: Liens.invitation(userId: appState.auth.currentUser?.id)) {
                         Text("Inviter un ami")
                             .hzTexte(HZHauteurDeBouton.moyenne.corps, .gras)
                             .foregroundStyle(HZCouleur.blanc)

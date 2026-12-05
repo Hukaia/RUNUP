@@ -105,6 +105,7 @@ struct BadgeUnlockedView: View {
             if let shareImage {
                 ShareLink(
                     item: shareImage,
+                    message: Text(verbatim: Liens.appStore(campagne: "badge").absoluteString),
                     preview: SharePreview(badge.name, image: shareImage)
                 ) {
                     ClubBadgeLibelleDePartage(fond: HZCouleur.blanc, couleur: HZCouleur.encre)

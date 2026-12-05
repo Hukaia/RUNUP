@@ -91,7 +91,6 @@ enum HZJournee {
     static let rayonDeLaMarque: CGFloat = 6
     static let tailleDuLibelle: CGFloat = 16
     static let tailleDeLaDate: CGFloat = 9.5
-    static let tailleDeLAdresse: CGFloat = 8
     /// Une mesure qui ne tient pas sur sa ligne rétrécit avant de se couper.
     static let reductionDeLaMesure: CGFloat = 0.6
     /// La distance, en grand ; le temps et l'allure, en chiffres de tuile.

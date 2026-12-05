@@ -171,7 +171,9 @@ struct BadgeDetailView: View {
     @ViewBuilder private var partage: some View {
         if badge.earned {
             if let shareImage {
-                ShareLink(item: shareImage, preview: SharePreview(badge.name, image: shareImage)) {
+                ShareLink(item: shareImage,
+                          message: Text(verbatim: Liens.appStore(campagne: "badge").absoluteString),
+                          preview: SharePreview(badge.name, image: shareImage)) {
                     ClubBadgeLibelleDePartage()
                 }
                 .buttonStyle(.plain)

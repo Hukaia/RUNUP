@@ -43850,6 +43850,125 @@
           }
         }
       }
+    },
+    "Rejoins-moi sur Haizo, mon appli de coaching running : https://%@/u/%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join me on Haizo, my running coach app: https://%1$@/u/%2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Únete a mí en Haizo, mi app de entrenamiento de running: https://%1$@/u/%2$@"
+          }
+        }
+      }
+    },
+    "Connecte-toi pour suivre la personne qui t'invite.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to follow the person who invited you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión para seguir a quien te invita."
+          }
+        }
+      }
+    },
+    "Ma semaine sur Haizo : %@ km. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My week on Haizo: %1$@ km. %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi semana en Haizo: %1$@ km. %2$@"
+          }
+        }
+      }
+    },
+    "Dossards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dorsales"
+          }
+        }
+      }
+    },
+    "Aucun dossard cédé ni cherché pour l'instant. Tu peux en publier un depuis la page d'une course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bibs offered or wanted yet. You can post one from a race's page."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía nadie cede ni busca dorsal. Puedes publicar uno desde la página de una carrera."
+          }
+        }
+      }
+    },
+    "%@ · %@ : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@: %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "Impossible de charger les dossards : %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load the bibs: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los dorsales: %@."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -65,18 +65,6 @@ struct RunShareCardView: View {
         return f
     }()
 
-    /// L'adresse portée par la carte.
-    ///
-    /// Une course partagée est la seule publicité que Haizo ne paye pas : elle est publiée par
-    /// quelqu'un qui vient de courir, devant des gens qui le connaissent. La carte portait la
-    /// marque, mais aucun moyen d'agir — il fallait retenir un nom et aller le chercher dans
-    /// l'App Store.
-    ///
-    /// Elle a porté un `/r/CODE` pendant la vie du parrainage. Le code est parti, l'adresse
-    /// reste : c'est elle qui faisait le travail. Sans le `https://`, qui n'apprend rien à
-    /// personne et coûte huit caractères sur une ligne qui doit rester discrète.
-    private static let hoteDuLien = "runup-nu.vercel.app"
-
     /// Le tracé réel, normalisé dans un carré 0…1 — la MÊME forme que celle parcourue.
     ///
     /// La projection vit dans `RouteGeometry`, partagée avec la vignette de l'historique : le
@@ -130,12 +118,11 @@ struct RunShareCardView: View {
             Text(Self.dateFormatter.string(from: run.date))
                 .font(HZJournee.police(HZJournee.tailleDeLaDate, .medium, tabulaire: true))
                 .foregroundStyle(secondaryColor)
-            // L'adresse, sans code. Plus petite que la date : sur une story, c'est une mention
-            // qu'on lit si on a envie de savoir, pas une bannière. Une carte qui crie son adresse
-            // ne se partage pas — et une carte qu'on ne partage pas ne recrute personne.
-            Text(verbatim: Self.hoteDuLien)
-                .font(HZJournee.police(HZJournee.tailleDeLAdresse, .medium, tabulaire: true))
-                .foregroundStyle(secondaryColor)
+            // PLUS D'ADRESSE SUR L'AFFICHE (chantier 10 du check-up). Elle imprimait
+            // `runup-nu.vercel.app`, l'ancien nom, en 8 points : illisible sur une story, et
+            // fausse pour la marque. La marque reste ; le lien voyage avec l'image, dans le
+            // message du partage (`Liens.sortiePartagee`). Un domaine au nom de Haizo pourra
+            // revenir ici, à une taille qui se lit.
         }
         .padding(.top, HZJournee.auDessusDeLaSignature)
     }
