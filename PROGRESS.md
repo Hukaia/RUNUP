@@ -9500,6 +9500,22 @@ Charlotte : « pas que les marathons, aussi les semis, les 10 km, les 5 km, tout
 - **Correction** : `RappelsDeSeance` (fonction pure) programme tous les jours de séance qui restent dans la semaine, à l'heure du créneau déclaré à l'inscription : 7 h le matin, 11 h 30 le midi, 17 h 30 le soir (« ça varie » prend le soir, comme la météo). Rien pour un repos, une séance faite ou une heure passée ; rien au-delà du dimanche, la semaine suivante n'étant construite qu'au changement de semaine. Chaque ouverture recalcule tout, l'ancien identifiant unique est retiré avec les nouveaux. Texte inchangé (avec ou sans Haizo Plus).
 - **Vérifié** : 6 cas dans `RappelsDeSeanceTests` (calendrier fixe, Europe/Paris). **Non vu** : la notification sur un vrai téléphone. Part dans la prochaine version (la 3.4 est en revue avec la build 1730).
 
+### Check-up complet : inventaire, puis lot 0 côté serveur (5 décembre)
+
+- **Inventaire** (cinq audits avec preuves, rien corrigé avant l'accord de Charlotte) : 5 bloquants, 49 majeurs, 43 mineurs, 52 points sains. Rapports dans le scratchpad de la session (`audit/INVENTAIRE_ET_PLAN.md`, `audit/RAPPORTS_DETAILLES.md`). Neon confirme que `reports.target_type` existe en production.
+- **Lot 0, en ligne** (chaque point prouvé contre un Postgres local, handlers réels) :
+  - fréquence cardiaque et calories : plus stockées ; anciennes valeurs rendues à l'autrice seule ; `db/A_COLLER_retirer_sante.sql` les efface (à coller par Charlotte) ; notes de revue corrigées ;
+  - club quitté : ses sorties ne sont plus lisibles par le club (`canViewActivity` et le fil exigent l'appartenance actuelle de l'autrice) ;
+  - profil public : un inconnu voit chiffres et titre, pas le tracé, la note ni la photo ;
+  - suppression de compte : photos effacées de Vercel Blob, club transmis ou supprimé ;
+  - `routeDelete` (autrice seule) ; commentaires d'itinéraire soumis au blocage ;
+  - filtre de modération mot à mot (« je suis en retard », « pas pu te répondre » passent) ;
+  - `reports.target_type` rendu au schéma ;
+  - page d'accueil du domaine (`public/index.html`, 200 en production) ; page d'un club sur code ou sur demande ;
+  - au plus 3 notifications « sortie du club » par personne et par jour ; réponse à une annonce de dossard ou de partenaire notifiée ;
+  - politique de confidentialité complétée sur la branche (publication sur `main` en attente de l'accord de Charlotte).
+- **Reporté au lot 1, faute de pouvoir le faire sans nouvelle version de l'app** : vérification de l'abonnement côté serveur pour le coach (l'app doit envoyer sa transaction signée), notifications du serveur dans la langue du téléphone (l'app doit envoyer sa langue).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
