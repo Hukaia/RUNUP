@@ -616,6 +616,11 @@ enum AdaptivePlanEngine {
         return .affutage
     }
 
+    /// La longueur de la rampe d'un plan sans date : dix semaines, soit huit semaines de charge
+    /// entre les décharges. Assez pour monter de la plus longue sortie déclarée à la cible à
+    /// +10 % par semaine au plus ; au-delà, la sortie longue se tient à sa cible.
+    static let semainesDeRampeOuverte = 10
+
     /// Ramps the long run toward a block's target instead of jumping straight to it on the block's
     /// first week. `longRunKm` used to be a flat per-block constant: a marathon plan sat at 14 km
     /// every Base week, then asked for 30 km on the very first Spécifique week — a +115% jump in a
@@ -623,7 +628,14 @@ enum AdaptivePlanEngine {
     /// tendinopathy risk. Cutback weeks come from `.deload` (see `trainingBlock`), so this only has
     /// to stay monotonic between them.
     private static func rampedLongRunKm(start: Double, target: Double, weekInBlock: Int, blockWeeks: Int) -> Double {
-        guard blockWeeks > 1, target > start else { return target }
+        guard target > start else { return target }
+        // UN BLOC D'UNE SEULE SEMAINE DE CHARGE FAIT UN PAS, PAS UN SAUT (chantier 2 du check-up).
+        //
+        // La garde rendait la cible dès que le bloc ne comptait qu'une semaine de charge. C'est le
+        // cas d'un plan court : un marathon à quatre semaines met une seule semaine de charge en
+        // spécifique, et la sortie longue passait de 3,3 km à 30 km d'une semaine à l'autre
+        // (+829 %, mesuré sur le port du moteur). Une semaine, c'est un pas de +10 % au plus.
+        guard blockWeeks > 1 else { return min(target, start * 1.10) }
         // Never imply more than +10%/week compounded, even when that lands the block below its
         // nominal target — finishing a block safely under-distance beats an overuse injury.
         let safeTarget = min(target, start * pow(1.10, Double(blockWeeks - 1)))
@@ -729,29 +741,52 @@ enum AdaptivePlanEngine {
         let depuisElle = PlusLongueSortie(rawValue: profile.plusLongueSortie ?? "")?.km
         let baseStart = depuisElle.map { max(2, $0) } ?? max(5, baseTarget * 0.6)
 
+        // LA RAMPE DE BASE, ET OÙ ELLE S'ARRÊTE (chantier 2 du check-up, 5 décembre 2026).
+        //
+        // Un plan SANS DATE (Progresser, Reprise, Santé, Poids, et « Préparer une course » tant que
+        // la course n'est pas choisie) n'a pas de bloc de base : `baseWeeks` y vaut zéro, la rampe
+        // recevait un bloc d'une semaine et rendait directement sa cible. Une débutante qui avait
+        // répondu « 3 à 5 km » recevait 5,5 km dès son premier week-end, chaque semaine (+83 %).
+        // On lui donne une rampe glissante de `semainesDeRampeOuverte` : la même progression à
+        // +10 % par semaine qu'un plan daté, qui atteint la cible puis s'y tient.
+        let derniereBase = shape.totalWeeks == nil ? Self.semainesDeRampeOuverte : max(shape.baseWeeks, 1)
+        func rampeDeBase(_ semaine: Int) -> Double {
+            let pos = buildWeekPosition(week: semaine, blockFirstWeek: 1, blockLastWeek: derniereBase)
+            return rampedLongRunKm(start: baseStart, target: baseTarget,
+                                   weekInBlock: pos.index, blockWeeks: pos.count)
+        }
+
+        // ET LE SPÉCIFIQUE REPART D'OÙ LA BASE S'EST ARRÊTÉE, comme l'ultra le fait déjà (voir
+        // `ultraTrailArchetypes`). Il repartait de `baseTarget`, la cible NOMINALE de la base. Or la
+        // base part désormais de la plus longue sortie déclarée et ne monte qu'à +10 % par semaine :
+        // elle finit souvent bien en dessous de sa cible. Mesuré sur un port ligne à ligne de ce
+        // fichier : +70 % d'une semaine à l'autre pour un marathon à quinze semaines, +52 % pour un
+        // semi à onze, +250 % pour une débutante à huit semaines d'un marathon. Une hausse brutale de
+        // charge est le mécanisme de blessure le mieux documenté chez le coureur (Nielsen et al.,
+        // JOSPT 2014 ; Gabbett, BJSM 2016).
+        //
+        // `derniereBase + 1` : `buildWeekPosition` borne l'index au dernier pas, donc c'est la
+        // valeur atteinte au dernier week-end de base. Les deux blocs se raccordent par construction.
+        let finDeLaBase = rampeDeBase(derniereBase + 1)
+        func rampeSpecifique(_ semaine: Int) -> Double {
+            let pos = buildWeekPosition(week: semaine,
+                                        blockFirstWeek: shape.baseWeeks + 1,
+                                        blockLastWeek: shape.baseWeeks + max(shape.specificWeeks, 1))
+            return rampedLongRunKm(start: finDeLaBase, target: specTarget,
+                                   weekInBlock: pos.index, blockWeeks: pos.count)
+        }
+
         let base: [SessionArchetype]
         switch block {
         case .base:
-            let pos = buildWeekPosition(week: weekNumber, blockFirstWeek: 1, blockLastWeek: max(shape.baseWeeks, 1))
-            let longRunKm = rampedLongRunKm(
-                start: baseStart, target: baseTarget,
-                weekInBlock: pos.index, blockWeeks: pos.count
-            )
+            let longRunKm = rampeDeBase(weekNumber)
             base = [
                 SessionArchetype(role: .easy, title: "Footing tranquille", subtitle: "installe l'endurance de fond, allure confort", pace: zones.easy, zone: "Z2", baseDuration: 30, kind: .easyFooting),
                 SessionArchetype(role: .speed, title: "Fractionné léger 5 × 500 m", subtitle: "récup 300 m · garde le tonus sans se cramer", pace: zones.threshold, zone: "Z3", baseDuration: 32, kind: .lightIntervals, intervals: IntervalStructure(reps: 5, repMeters: 500, recoveryMeters: 300)),
                 SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "allonge progressivement la distance", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(longRunKm), kind: .longRun)
             ]
         case .specifique:
-            let pos = buildWeekPosition(
-                week: weekNumber,
-                blockFirstWeek: shape.baseWeeks + 1,
-                blockLastWeek: shape.baseWeeks + max(shape.specificWeeks, 1)
-            )
-            let longRunKm = rampedLongRunKm(
-                start: baseTarget, target: specTarget,
-                weekInBlock: pos.index, blockWeeks: pos.count
-            )
+            let longRunKm = rampeSpecifique(weekNumber)
             base = [
                 SessionArchetype(role: .speed, title: "Fractionné VMA 6 × 800 m", subtitle: "récup 400 m · travaille la vitesse", pace: zones.interval, zone: "Z4", baseDuration: 40, kind: .vo2maxIntervals, intervals: IntervalStructure(reps: 6, repMeters: 800, recoveryMeters: 400)),
                 SessionArchetype(role: .speed, title: "Tempo run", subtitle: "allure seuil soutenue", pace: zones.threshold, zone: "Z3", baseDuration: 35, kind: .tempoRun),
@@ -764,7 +799,22 @@ enum AdaptivePlanEngine {
                 SessionArchetype(role: .longRun, title: "Sortie longue", subtitle: "bloc spécifique, un peu d'allure course", pace: zones.marathon, zone: "Z2-3", baseDuration: longRunDuration(longRunKm), kind: .specificLongRun)
             ]
         case .affutage:
-            let longRunKm = max(6, raceKm * 0.35)
+            // L'AFFÛTAGE ALLÈGE CE QU'ELLE A PORTÉ, PAS UNE DISTANCE FIXE (chantier 2 du check-up).
+            //
+            // La « sortie courte » valait `max(6, 0,35 × distance)` pour tout le monde : 14,8 km
+            // pour un marathon. Chez une débutante dont la plus longue sortie du plan faisait
+            // 4,4 km, la semaine censée la reposer TRIPLAIT sa plus longue sortie. On part donc du
+            // pic réellement atteint (la fin du spécifique, ou de la base, ou sa plus longue sortie
+            // déclarée pour un plan tout en affûtage) et on en garde les trois quarts au plus.
+            let pic: Double
+            if shape.specificWeeks > 0 {
+                pic = rampeSpecifique(shape.baseWeeks + shape.specificWeeks + 1)
+            } else if shape.baseWeeks > 0 {
+                pic = finDeLaBase
+            } else {
+                pic = baseStart
+            }
+            let longRunKm = min(max(6, raceKm * 0.35), pic * 0.75)
             base = [
                 SessionArchetype(role: .easy, title: "Footing d'entretien", subtitle: "relâché, garde les jambes fraîches", pace: zones.easy, zone: "Z2", baseDuration: 25, kind: .maintenanceFooting),
                 SessionArchetype(role: .speed, title: "Rappel d'allure 3 × 1 km", subtitle: "à l'allure visée le jour J", pace: zones.marathon, zone: "Z3", baseDuration: 25, kind: .racePaceReminder, intervals: IntervalStructure(reps: 3, repMeters: 1000, recoveryMeters: nil)),
@@ -776,22 +826,24 @@ enum AdaptivePlanEngine {
             // 20 km long run to 8 km — far past a cutback and into detraining, then had to climb
             // all the way back the following week. Reconstructing the ramp for this week's block
             // keeps the cutback proportional wherever it lands in the build.
+            //
+            // Un plan sans date porte désormais la rampe de base (voir `rampeDeBase`) : sa décharge
+            // se déduit d'elle, comme celle d'un plan daté, au lieu d'une distance fixe.
             let carriedKm: Double
-            if weekNumber <= shape.baseWeeks {
-                let pos = buildWeekPosition(week: weekNumber, blockFirstWeek: 1, blockLastWeek: max(shape.baseWeeks, 1))
-                carriedKm = rampedLongRunKm(start: baseStart, target: baseTarget, weekInBlock: pos.index, blockWeeks: pos.count)
+            if shape.totalWeeks == nil || weekNumber <= shape.baseWeeks {
+                carriedKm = rampeDeBase(weekNumber)
             } else if weekNumber <= shape.baseWeeks + shape.specificWeeks {
-                let pos = buildWeekPosition(week: weekNumber, blockFirstWeek: shape.baseWeeks + 1, blockLastWeek: shape.baseWeeks + max(shape.specificWeeks, 1))
-                carriedKm = rampedLongRunKm(start: baseTarget, target: specTarget, weekInBlock: pos.index, blockWeeks: pos.count)
+                carriedKm = rampeSpecifique(weekNumber)
             } else {
-                // Open-ended goals have no block boundaries to reconstruct — keep the original
-                // modest reference rather than inventing a ramp that doesn't exist for them.
                 carriedKm = min(raceKm * 0.4, 8)
             }
             base = [
                 SessionArchetype(role: .easy, title: "Footing récup", subtitle: "coupe le volume, écoute tes jambes", pace: zones.easy, zone: "Z1-2", baseDuration: 22, kind: .recoveryFooting),
                 SessionArchetype(role: .speed, title: "Footing tonique", subtitle: "quelques accélérations libres, sans chrono", pace: zones.threshold, zone: "Z2-3", baseDuration: 28, kind: .stridesFooting),
-                SessionArchetype(role: .longRun, title: "Sortie longue allégée", subtitle: "aucune pression de distance cette semaine", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(max(5, carriedKm * 0.65)), kind: .easedLongRun)
+                // Sans plancher de cinq kilomètres : il dépassait la charge d'une débutante, et la
+                // semaine « allégée » proposait plus que la semaine de charge (3,6 km, puis 5,1 km
+                // « allégée »). `longRunDuration` garde déjà ses vingt minutes au minimum.
+                SessionArchetype(role: .longRun, title: "Sortie longue allégée", subtitle: "aucune pression de distance cette semaine", pace: zones.easy, zone: "Z2", baseDuration: longRunDuration(carriedKm * 0.65), kind: .easedLongRun)
             ]
         }
 
@@ -1676,6 +1728,46 @@ enum AdaptivePlanEngine {
                 archetype = templates[0]
             }
             assignation[weekday] = archetype
+        }
+
+        // ÉTAPE 1 BIS — JAMAIS DEUX SÉANCES DURES DEUX JOURS DE SUITE (chantier 2 du check-up).
+        //
+        // La répartition ci-dessus est positionnelle : elle prend les jours de course dans l'ordre
+        // et leur donne les archétypes dans l'ordre. Avec les jeux de jours que pose l'inscription
+        // (mardi, mercredi, vendredi, dimanche à quatre jours), le bloc spécifique mettait le
+        // fractionné VMA le mardi et le tempo le mercredi, chaque semaine. Le principe dur/facile
+        // (Daniels) veut un jour facile entre deux séances de qualité ; `Session.swift` et
+        // `SessionMove.swift` l'affirmaient, seul HYROX le respectait.
+        //
+        // Quand deux séances dures se touchent, la seconde ÉCHANGE sa place avec une séance facile
+        // dont aucun voisin n'est dur. Le contenu de la semaine ne change pas, seulement l'ordre.
+        // S'il n'existe aucune place sûre (six ou sept jours de course), la seconde devient une
+        // séance facile : une séance de qualité en moins vaut mieux que deux collées.
+        //
+        // Ni la sortie longue ni le lendemain d'un enchaînement ne bougent : leur jour est un
+        // choix, pas une position. Les déplacements qu'elle a demandés passent APRÈS (étape 2) :
+        // ce qu'elle choisit elle-même reste à elle, et `SessionMove` la prévient déjà.
+        func estDure(_ jour: Int) -> Bool {
+            guard let a = assignation[jour] else { return false }
+            return a.role == .speed && peseSurLesJambes(a)
+        }
+        for _ in 0..<7 {
+            guard let premier = (0..<6).first(where: { estDure($0) && estDure($0 + 1) }) else { break }
+            let second = premier + 1
+            let refuge = (0..<7).first { jour in
+                guard jour != second, jour != longRunDay, jour != lendemainDay,
+                      assignation[jour]?.role == .easy else { return false }
+                return ![jour - 1, jour + 1].contains { $0 != second && estDure($0) }
+            }
+            if let refuge {
+                let dure = assignation[second]
+                assignation[second] = assignation[refuge]
+                assignation[refuge] = dure
+            } else if let easyTemplate {
+                assignation[second] = easyTemplate
+            } else {
+                break
+            }
         }
 
         // ÉTAPE 2 — CE QU'ELLE A DEMANDÉ, relu à chaque génération et non écrit une fois dans
