@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Les questions de l'inscription disent la même chose partout.
 
-L'inscription compte CINQ écrans, une question chacun (`OnboardingContainerView`). Elle les décrit à
+L'inscription compte SIX écrans, une question chacun (`OnboardingContainerView`). Elle les décrit à
 trois endroits : le nombre d'écrans et les noms que mesure l'analytique (`HZEntree`), et le
 `switch` du conteneur qui choisit la question. Ajouter une question et oublier l'un des trois est
 une étape qui s'affiche sans se mesurer, ou qui se mesure sans s'afficher.
@@ -10,8 +10,14 @@ Ce script vérifie :
 
   1. `HZEntree.ecrans` est le nombre de noms de `HZEntree.noms` ;
   2. l'`enum Question` du conteneur compte autant de cas que d'écrans, et chacun est aiguillé ;
-  3. l'inscription n'a jamais plus de cinq écrans (le nom, l'objectif, les jours, le niveau, le compte) : c'est la règle de la refonte, et une
-     quatrième question demande une décision, pas une ligne.
+  3. l'inscription n'a jamais plus de six écrans (le nom, l'objectif, les jours, le niveau, les
+     statistiques, le compte) : c'est la règle de la refonte, et une question de plus demande une
+     décision, pas une ligne.
+
+LA DÉCISION QUI A PORTÉ LA LIMITE DE CINQ À SIX (5 décembre 2026). Le chantier 1 du check-up,
+validé par Charlotte : le « oui » aux statistiques d'usage est demandé à la fin de l'inscription.
+Depuis la refonte, il ne l'était plus nulle part, et rien de l'entonnoir ne remontait. Voir
+`Haizo/Views/Refonte/QuestionDesStatistiques.swift` et CHECKUP.md.
 """
 import re
 import sys
@@ -20,7 +26,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 SYSTEME = RACINE / "Haizo/DesignSystem/Refonte/HZEcrans.swift"
 CONTENEUR = RACINE / "Haizo/Views/Refonte/OnboardingContainerView.swift"
-MAXIMUM = 5
+MAXIMUM = 6
 
 
 def sans_commentaires(source: str) -> str:

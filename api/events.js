@@ -10,7 +10,10 @@
 //   2. It takes a batch, not one event. The client buffers and flushes (see
 //      Haizo/Services/Analytics.swift) so a run never pays a network round trip per tap.
 //
-// # CETTE FONCTION SERT DEUX ADRESSES, ET CE N'EST PAS UN CHOIX D'ARCHITECTURE
+// # CETTE FONCTION SERT TROIS ADRESSES, ET CE N'EST PAS UN CHOIX D'ARCHITECTURE
+//
+// (La troisième, `/api/appstore`, depuis le 5 décembre 2026 : les notifications d'abonnement
+// d'Apple. Un corps qui porte `signedPayload` part vers `lib/recevoirNotificationApple.js`.)
 //
 // `/api/crashes` est réécrit vers ici par `vercel.json`, et le corps de la requête dit lequel des
 // deux canaux parle : une liste `reports` est un lot de rapports de panne, une liste `events` est
@@ -36,6 +39,7 @@ const { requireAuth } = require('../lib/auth');
 const { withErrorHandling, isUuid } = require('../lib/http');
 const { underDailyCap } = require('../lib/rateLimit');
 const { recevoirLesRapports } = require('../lib/rapportsEntrants');
+const { recevoirNotificationApple } = require('../lib/recevoirNotificationApple');
 
 // Must match `Analytics.EventName` on the client — anything else is dropped rather than stored,
 // same reasoning as `KNOWN_BADGES` in api/clubs/[action].js: an endpoint that accepts arbitrary
@@ -139,6 +143,10 @@ module.exports = withErrorHandling(async function handler(req, res) {
   // la fonction lit dans `req.url` dépend du détail d'implémentation de la plateforme, alors
   // qu'une liste `reports` dans le corps est une chose que seul le client des pannes envoie.
   if (Array.isArray((req.body || {}).reports)) return recevoirLesRapports(req, res);
+  // Le troisième canal, depuis le 5 décembre 2026 : `/api/appstore`, où Apple poste ses
+  // notifications d'abonnement. Seul Apple envoie un `signedPayload`, et seule sa signature le
+  // fait accepter (voir lib/notificationsApple.js).
+  if (typeof (req.body || {}).signedPayload === 'string') return recevoirNotificationApple(req, res);
 
   // Optional on purpose (see the file header) — `null` here is a normal, expected pre-signup
   // caller, not a rejection. `.catch` mirrors api/coach.js: a JWKS/DB hiccup while verifying must

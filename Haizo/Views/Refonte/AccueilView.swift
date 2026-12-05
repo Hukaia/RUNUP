@@ -32,6 +32,9 @@ struct AccueilView: View {
     @Query(filter: #Predicate<AppNotification> { !$0.read }) private var nonLues: [AppNotification]
     @Query private var courses: [RunRecord]
     @State private var sortieOuverte: RunRecord?
+    /// La question des statistiques, pour qui s'est inscrit avant qu'elle soit posée dans
+    /// l'inscription. Lue une fois : la carte se retire elle-même dès qu'on y répond.
+    @State private var statistiquesARepondre = Analytics.shared.consentement == .pasDemande
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -261,6 +264,10 @@ struct AccueilView: View {
                 HZBandeauDuCoach(texte: texte)
             }
             if !prochaines.isEmpty { laSuite }
+            // Jamais sur une capture : une image de l'App Store montre le produit, pas une question.
+            if statistiquesARepondre && !Demonstration.enCours {
+                CarteDesStatistiques { statistiquesARepondre = false }
+            }
             explorer
             dernieresSorties
             if !planDebloque {

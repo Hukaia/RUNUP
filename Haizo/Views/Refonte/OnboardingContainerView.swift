@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// L'INSCRIPTION : cinq écrans, une question chacun. Le nom, l'objectif, les jours, le niveau, puis le
-/// compte — comme dans les applis de course : on dit qui on est et ce qu'on veut, et le compte (Apple ou
+/// L'INSCRIPTION : six écrans, une question chacun. Le nom, l'objectif, les jours, le niveau, les
+/// statistiques d'usage, puis le compte — comme dans les applis de course : on dit qui on est et ce qu'on veut, et le compte (Apple ou
 /// e-mail, puis un pseudo) enregistre le programme et donne ses identifiants au réseau social. La question en très grand, les réponses en grandes lignes sur la
 /// surface claire (la choisie en noir), la progression en segments, un bouton pilule noir en bas.
 /// Aucun tutoriel, aucun carrousel.
@@ -29,6 +29,9 @@ struct OnboardingContainerView: View {
     @State private var objectif: Objectif?
     @State private var jours: Int?
     @State private var niveau: ExperienceLevel?
+    /// La réponse à la question des statistiques. `nil` tant qu'on n'a rien touché : aucune réponse
+    /// n'est choisie d'avance, et « Continuer » reste éteint jusqu'à ce qu'on en choisisse une.
+    @State private var statistiques: Bool?
 
     /// Les objectifs sans date, et « Préparer une course » qui mène à la liste des courses.
     private enum Objectif: Hashable, Identifiable {
@@ -47,9 +50,13 @@ struct OnboardingContainerView: View {
         }
     }
 
-    /// Les quatre questions, dans l'ordre : le rang de l'écran dit laquelle on pose.
+    /// Les questions, dans l'ordre : le rang de l'écran dit laquelle on pose.
+    ///
+    /// Les statistiques passent juste avant le compte (5 décembre 2026) : c'est le dernier écran
+    /// qui pose une question, et tout ce qui a été mesuré avant (les écrans vus et franchis) part
+    /// au moment du « oui », ou est effacé au moment du « non ». Voir `QuestionDesStatistiques`.
     private enum Question: Int {
-        case nom, objectif, jours, niveau, compte
+        case nom, objectif, jours, niveau, statistiques, compte
     }
 
     private var question: Question { Question(rawValue: etape) ?? .niveau }
@@ -66,6 +73,7 @@ struct OnboardingContainerView: View {
         case .objectif: return objectif != nil
         case .jours: return jours != nil
         case .niveau: return niveau != nil
+        case .statistiques: return statistiques != nil
         case .compte: return true
         }
     }
@@ -89,6 +97,7 @@ struct OnboardingContainerView: View {
                 case .objectif: questionDeLObjectif
                 case .jours: questionDesJours
                 case .niveau: questionDuNiveau
+                case .statistiques: questionDesStatistiques
                 case .compte:
                     SignInView(dansLInscription: true) { finir() }
                 }
@@ -190,6 +199,20 @@ struct OnboardingContainerView: View {
         }
     }
 
+    /// Oui ou non, sans rien de coché d'avance. Les mots sont ceux de l'accueil et des Réglages.
+    private var questionDesStatistiques: some View {
+        question(QuestionDesStatistiques.titre) {
+            HZReponse(titre: QuestionDesStatistiques.oui, precision: QuestionDesStatistiques.ceQuiPart,
+                      choisie: statistiques == true) {
+                statistiques = true
+            }
+            HZReponse(titre: QuestionDesStatistiques.non, precision: QuestionDesStatistiques.ceQueDitLeNon,
+                      choisie: statistiques == false) {
+                statistiques = false
+            }
+        }
+    }
+
     /// Une question : son titre d'affichage, puis ses réponses, qui défilent quand elles ne tiennent pas.
     private func question<Reponses: View>(_ titre: String, @ViewBuilder reponses: () -> Reponses) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -236,6 +259,11 @@ struct OnboardingContainerView: View {
 
     private func avancer() {
         Analytics.shared.track(.onboardingStepCompleted, proprietes)
+        // APRÈS l'événement de l'étape, pour qu'il parte avec le reste en cas de « oui », et soit
+        // effacé avec le reste en cas de « non ».
+        if question == .statistiques, let statistiques {
+            Analytics.shared.consentir(statistiques ? .accepte : .refuse)
+        }
         if etape < HZEntree.ecrans - 1 {
             // Un objectif plus exigeant que les jours déjà choisis les remet en question.
             if question == .objectif, let jours, jours < butChoisi.joursMinimumParSemaine { self.jours = nil }

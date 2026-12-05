@@ -9516,6 +9516,20 @@ Charlotte : « pas que les marathons, aussi les semis, les 10 km, les 5 km, tout
   - politique de confidentialité complétée sur la branche (publication sur `main` en attente de l'accord de Charlotte).
 - **Reporté au lot 1, faute de pouvoir le faire sans nouvelle version de l'app** : vérification de l'abonnement côté serveur pour le coach (l'app doit envoyer sa transaction signée), notifications du serveur dans la langue du téléphone (l'app doit envoyer sa langue).
 
+### Chantier 1 du check-up : la mesure (5 décembre)
+
+- **Défaut** : depuis la nouvelle inscription (mi-novembre), le « oui » aux statistiques d'usage n'était plus demandé nulle part (seul un interrupteur au fond des Réglages). `Analytics` n'envoie rien sans lui : entonnoir, première course, mur d'abonnement et temps de lancement restaient sur les téléphones. Et le serveur ne savait rien des abonnements : essais, conversions et résiliations n'existaient que dans le tableau de bord d'Apple.
+- **App** (part dans la prochaine version) :
+  - un sixième écran dans l'inscription, juste avant le compte : « Tu nous aides à améliorer Haizo ? », deux réponses, rien de coché d'avance, « Continuer » éteint tant qu'on n'a pas choisi. Les écrans déjà franchis partent au « oui », sont effacés au « non » ;
+  - la même question une seule fois sur l'accueil pour qui s'est inscrit avant (`CarteDesStatistiques`), jamais sur une capture ;
+  - les mêmes mots dans les Réglages (`QuestionDesStatistiques`), traduits en anglais et en espagnol ;
+  - `check_etapes.py` autorise six écrans au lieu de cinq, avec la raison écrite (décision : le chantier 1 validé par Charlotte).
+- **Serveur** (en ligne au déploiement) : `/api/appstore` reçoit les notifications d'abonnement d'Apple (version 2), réécrite vers `api/events.js` (douze fonctions sur douze). Chaque JWS est vérifié jusqu'à la racine « Apple Root CA - G3 » (empreinte relevée sur le certificat d'Apple), marqueurs d'Apple, dates et signature compris ; les deux pièces intérieures aussi. Table `abonnements_apple` créée par le schéma au déploiement : type, formule, offre, prix, dates, et une empreinte SHA-256 du numéro de transaction, rien de rattaché à une personne ; 400 jours.
+- **Prouvé** : 13 tests (`tests/notificationsApple.test.js`, chaîne fabriquée dans `tests/fixtures`) : contenu modifié, autre clé, feuille sans marqueur, chaîne dans le désordre, `alg: none`, dates hors validité, pièce intérieure fausse, tous refusés. De bout en bout contre Postgres par le vrai `api/events.js` : essai 200, même essai renvoyé 200 et une seule ligne, résiliation 200, contenu falsifié 400, charabia 400, lots d'événements toujours acceptés ; le numéro de transaction n'apparaît nulle part en clair. 267 tests serveur verts.
+- **Lecture** : `db/LIRE_les_chiffres.sql` ajoute l'entonnoir des 30 derniers jours en appareils (chaque écran, plan créé, offre affichée, plan ouvert, première course, achat) et les abonnements (essais, payants directs, essais devenus payants, résiliations annoncées, expirations dont échecs de paiement, remboursements, actifs). Vérifié sur des données de test au résultat connu.
+- **Politique** : paragraphe « Abonnements » ajouté (page et Markdown) ; la question du consentement décrite dans les deux. Publication sur `main` en attente de l'accord de Charlotte. Manifeste inchangé : les notifications vont d'Apple au serveur, rien ne part du téléphone.
+- **À faire par Charlotte** : régler l'adresse dans App Store Connect (Production et Bac à sable). **Non vu** : l'app compilée (pas de Mac ici, TestFlight se construit au push), une vraie notification d'Apple.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

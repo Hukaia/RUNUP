@@ -11182,22 +11182,6 @@
         }
       }
     },
-    "Douze moments du parcours. L'app s'ouvre, une étape est franchie, une course démarre. Jamais ce que tu écris, jamais ta position, jamais rien d'Apple Santé. Si tu refuses, aucune statistique n'est envoyée et ce qui était gardé est effacé.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twelve moments along the way. The app opens, a step is completed, a run starts. Never what you write, never your location, never anything from Apple Health. If you say no, no statistics are sent and whatever was held is erased."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doce momentos del recorrido: la app se abre, se completa un paso, empieza una carrera. Nunca lo que escribes, nunca tu ubicación, nunca nada de Apple Salud. Si dices que no, no se envía ninguna estadística y lo que estaba guardado se borra."
-          }
-        }
-      }
-    },
     "Duathlon": {
       "extractionState": "manual",
       "localizations": {
@@ -43170,6 +43154,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cambia de distancia, o añade la que preparas: su página se crea en un minuto."
+          }
+        }
+      }
+    },
+    "Tu nous aides à améliorer Haizo ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help us improve Haizo?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Nos ayudas a mejorar Haizo?"
+          }
+        }
+      }
+    },
+    "Oui, partager les statistiques": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, share statistics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, compartir estadísticas"
+          }
+        }
+      }
+    },
+    "Les écrans ouverts, les étapes franchies, les courses lancées et terminées, avec distance et durée arrondies. Jamais ce que tu écris, ta position ou tes données Santé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screens opened, steps completed, runs started and finished, with rounded distance and duration. Never what you write, your location or your Health data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las pantallas abiertas, los pasos completados, las carreras iniciadas y terminadas, con distancia y duración redondeadas. Nunca lo que escribes, tu ubicación ni tus datos de Salud."
+          }
+        }
+      }
+    },
+    "Rien n'est envoyé. Tu peux changer d'avis dans les Réglages.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is sent. You can change your mind in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se envía nada. Puedes cambiar de opinión en Ajustes."
+          }
+        }
+      }
+    },
+    "Si tu refuses, aucune statistique n'est envoyée et ce qui était gardé est effacé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you decline, no statistics are sent and anything already stored is deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo rechazas, no se envía ninguna estadística y se borra lo que estaba guardado."
           }
         }
       }

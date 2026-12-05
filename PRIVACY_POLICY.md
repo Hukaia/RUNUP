@@ -77,6 +77,11 @@ Pour savoir où l'application est confuse ou cassée (par exemple à quelle éta
 
 Ces événements sont rattachés à un identifiant aléatoire généré par l'application sur ton appareil, qui n'est lié à aucune donnée personnelle et change si tu réinstalles l'application. Si tu es connectée au Club, ils sont aussi rattachés à ton compte. Ils sont conservés au maximum 400 jours, puis supprimés automatiquement.
 
+**Tu choisis** : la question t'est posée à la fin de l'inscription (ou une fois sur l'accueil, si tu t'étais inscrite avant qu'elle existe), avec deux réponses et rien de coché d'avance, et tu peux revenir sur ta réponse à tout moment dans Profil › Réglages › Plus de réglages. Si tu refuses, aucun événement n'est plus enregistré ni envoyé, et ceux qui attendaient sur ton appareil sont effacés. Ce choix porte sur les statistiques d'usage seules : les rapports de panne décrits plus bas ne sont pas couverts par ce refus.
+
+### Abonnements
+Quand tu commences un essai gratuit, t'abonnes, renouvelles, résilies ou es remboursée, Apple en prévient notre serveur. Nous en gardons le type d'événement, la formule (mensuelle ou annuelle), l'offre (essai gratuit ou non), le prix et la devise, les dates, et une empreinte (SHA-256) du numéro de transaction d'Apple, qui sert uniquement à relier les événements d'un même abonnement. Rien de tout cela n'est rattaché à ton compte Haizo, à ton appareil ni à ton identité : Apple ne nous transmet ni ton nom, ni ton adresse email, ni ton identifiant Apple. Ces informations servent à savoir combien d'essais deviennent des abonnements et combien de temps on reste abonnée. Elles sont conservées au maximum 400 jours, puis supprimées automatiquement.
+
 ### Rapports de panne
 Quand l'application plante, se bloque plusieurs secondes, consomme anormalement le processeur ou le disque, ou met trop longtemps à démarrer, iOS en établit un rapport technique. Haizo le reçoit au lancement suivant et l'envoie à notre propre serveur.
 

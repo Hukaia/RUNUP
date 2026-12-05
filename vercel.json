@@ -18,6 +18,10 @@
     {
       "source": "/api/crashes",
       "destination": "/api/events"
+    },
+    {
+      "source": "/api/appstore",
+      "destination": "/api/events"
     }
   ]
 }

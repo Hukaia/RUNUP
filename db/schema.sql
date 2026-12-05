@@ -1033,3 +1033,30 @@ CREATE TABLE IF NOT EXISTS password_resets (
   attempts INT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- LES NOTIFICATIONS D'ABONNEMENT D'APPLE (5 décembre 2026, chantier 1 du check-up). Écrites par
+-- `lib/recevoirNotificationApple.js`, vérifiées par `lib/notificationsApple.js` : une ligne par
+-- notification signée d'Apple (essai, achat, renouvellement, résiliation, remboursement...).
+--
+-- Rattachée à RIEN de personnel : ni compte, ni appareil. `abonnement` est l'empreinte SHA-256 du
+-- numéro de transaction d'origine, le seul lien entre deux notifications du même abonnement : il
+-- dit « cet essai est devenu payant » sans dire à qui. `notification_uuid` est la clé : Apple
+-- réessaie tant qu'on ne répond pas 200, et une notification reçue deux fois ne compte qu'une.
+CREATE TABLE IF NOT EXISTS abonnements_apple (
+  notification_uuid TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  sous_type TEXT,
+  environnement TEXT NOT NULL,
+  produit TEXT,
+  abonnement TEXT,
+  offre_type INT,
+  offre_remise TEXT,
+  prix_milliemes BIGINT,
+  devise TEXT,
+  renouvellement_auto BOOLEAN,
+  expire_le TIMESTAMPTZ,
+  signee_le TIMESTAMPTZ NOT NULL,
+  recue_le TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_abonnements_apple_abonnement ON abonnements_apple(abonnement, signee_le);
+CREATE INDEX IF NOT EXISTS idx_abonnements_apple_type ON abonnements_apple(type, signee_le DESC);

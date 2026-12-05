@@ -139,7 +139,7 @@ Les preuves complètes sont dans les rapports d'audit. Ils sont listés en fin d
 
 - **L'affiche de fin de course.** Format story, tracé, chiffre géant, marque.
   - 1 geste pour l'ouvrir, environ 4 jusqu'à une story Instagram.
-  - L'adresse imprimée répond depuis le lot 0, avec une vraie page. Mais elle dit encore « runup », en petit.
+  - L'adresse imprimée répond depuis le lot 0, avec une vraie page. Mais elle affiche encore l'ancien nom de domaine, en petit.
 - **Inviter un ami.**
   - C'est un lien App Store nu : l'invité n'est relié à personne.
   - Celui qui invite n'y gagne rien (le parrainage a été retiré).

@@ -573,15 +573,17 @@ struct MoreSettingsView: View {
     ///
     /// L'audit du 9 novembre 2026 : « Aucun écran ne présente un consentement explicite et
     /// révocable aux statistiques d'usage. La politique les décrit ; l'app ne les propose pas à
-    /// refuser. » La question est posée à l'inscription (`StatistiquesStepView`) ; cette ligne est
-    /// la seconde moitié — révocable, sinon ce n'est pas un consentement.
+    /// refuser. » La question est posée à l'inscription et, une fois, sur l'accueil
+    /// (`QuestionDesStatistiques`) ; cette ligne est la seconde moitié — révocable, sinon ce n'est
+    /// pas un consentement. Elle dit ce qui part avec les mêmes mots que la question.
     ///
     /// Un retrait JETTE ce qui était gardé et n'enregistre plus rien : voir
     /// `Analytics.consentir`.
     private var confidentialite: some View {
         HZGroupeDeReglages(titre: String(localized: "Confidentialité")) {
             MoreSettingsLigne(titre: String(localized: "Statistiques d'usage"),
-                              precision: String(localized: "Douze moments du parcours. L'app s'ouvre, une étape est franchie, une course démarre. Jamais ce que tu écris, jamais ta position, jamais rien d'Apple Santé. Si tu refuses, aucune statistique n'est envoyée et ce qui était gardé est effacé."),
+                              precision: QuestionDesStatistiques.ceQuiPart + " "
+                                  + String(localized: "Si tu refuses, aucune statistique n'est envoyée et ce qui était gardé est effacé."),
                               filet: false) {
                 interrupteur(Binding(
                     get: { Analytics.shared.consentement == .accepte },

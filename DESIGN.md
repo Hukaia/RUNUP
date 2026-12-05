@@ -457,7 +457,7 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   son choix, et du blanc sans ombre ne se lit pas sur une photo claire (`HZJournee.ombreDuTexte`, noir à 35 %, flou 3, sur le bloc
   entier). Les styles « Noir » et « Haizo » n'en ont pas.
 - `HZLancement` : la tuile de la marque (72, rayon égal à 0,26 de son côté), son tracé, puis le mot qui se dévoile (§ 7).
-- `HZEntree` : l'entrée dans l'app, cinq écrans, une question chacun — le nom, l'objectif, les jours, le niveau, le compte.
+- `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.
 
@@ -574,7 +574,7 @@ Les contrôles de `ci_scripts/` qui tiennent cette DA ; `check_cablage.py` véri
 | `check_lancement.py` | l'animation d'ouverture est finie quand l'écran commence à s'effacer (§ 7) |
 | `check_a11y.py` | une commande qui n'est qu'une icône a un nom prononçable (§ 8) |
 | `check_grand_texte.py` | la campagne en grand texte a bien pris le réglage : ses images diffèrent des ordinaires |
-| `check_etapes.py` | les cinq écrans de l'inscription disent la même chose dans `HZEntree` et dans le conteneur |
+| `check_etapes.py` | les six écrans de l'inscription disent la même chose dans `HZEntree` et dans le conteneur |
 | `check_strings.py` | toute chaîne affichée existe au catalogue, donc dans les trois langues |
 | `check_guillemets.py` | aucune chaîne n'est citée avec le guillemet droit de la machine à écrire |
 | `check_decimales.py` | un nombre à virgule s'affiche avec la locale : la virgule en français et en espagnol |
@@ -635,7 +635,7 @@ qu'on la retrouve, à revoir sur la maquette.
 | **Les écrans hors canvas** | L'app comptait cinquante-trois écrans au 17 novembre, le canvas dix. Le plan complet, les phases Récupération et Choix, le plan verrouillé, l'historique, le récap hebdo, les chaussures, la carte de chaleur, les pages de course et le hub du Club sont habillés avec les mêmes composants, à montrer avant validation. |
 | **Ce que l'équipe a posé faute de canvas** | Une séance passée et non faite porte une pastille « Non faite » (plan) ou s'affiche comme un repos (accueil) ; les calories ne s'affichent plus pendant la course (elles restent enregistrées et au résumé) ; la marque d'un badge est son symbole et non un court texte ; la flamme de la série est retirée ; « Passer à un objectif » propose quatre tuiles au plus ; le bandeau du coach du plan dit ce que le déplacement fait vraiment, pas « je réorganise le reste ». |
 | **La couleur de la carte du club** | Dans la découverte, chaque club prend l'une des trois teintes d'intensité. La carte du club dans l'onglet Club reste bleue comme sur le canvas. Unifier (une ligne : `couleur: HZIntensite.pourClub(id:)`) ou garder le bleu ? |
-| **La longueur de l'inscription** | D4 (9 novembre) fait de la qualité du plan sur mesure le critère. L'inscription compte aujourd'hui cinq écrans, une question chacun, et `PROGRESS.md` n'enregistre pas d'arbitrage de Charlotte sur ce raccourcissement : confirmer que les cinq écrans tiennent D4. |
+| **La longueur de l'inscription** | D4 (9 novembre) fait de la qualité du plan sur mesure le critère. L'inscription compte aujourd'hui six écrans, une question chacun (le sixième, les statistiques d'usage, ajouté le 5 décembre 2026 par le chantier 1 du check-up), et `PROGRESS.md` n'enregistre pas d'arbitrage de Charlotte sur le raccourcissement de la refonte : confirmer que ces écrans tiennent D4. |
 
 Les trois questions ouvertes le 15 novembre — la chaleur du fond de consultation, la teinte des surfaces secondaires, l'app qui n'a
 de signature que sur deux écrans sur six — disparaissent avec l'ancien système : le canvas fixe le fond, les surfaces et la

@@ -522,9 +522,10 @@ enum HZRecap {
     static let decalageDesBarres: Double = 0.05
 }
 
-/// L'ENTRÉE DANS L'APP : cinq écrans, une question chacun — le nom, l'objectif, les jours, le niveau, le compte.
+/// L'ENTRÉE DANS L'APP : six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les
+/// statistiques d'usage, le compte.
 enum HZEntree {
-    static let ecrans = 5
+    static let ecrans = 6
     static let hauteurDUnSegment: CGFloat = 6
     static let ecartDesSegments: CGFloat = 6
     static let sousLaProgression: CGFloat = 28
@@ -544,8 +545,10 @@ enum HZEntree {
     static let jourDeLaSortieLongue = 6
     /// Quatre jours, le choix du milieu : celui que prend le bouton si l'on n'a rien touché.
     static let parDefaut = 4
-    /// Les noms des trois questions, pour la mesure.
-    static let noms = ["name", "goal", "running_days", "level", "account"]
+    /// Les noms des écrans, pour la mesure. Un nom ne change jamais de sens : « account » reste le
+    /// compte même depuis que « analytics » s'est glissé devant lui, et les requêtes comptent par
+    /// nom, jamais par rang.
+    static let noms = ["name", "goal", "running_days", "level", "analytics", "account"]
 
     /// Les jours de la semaine que dit le nombre choisi.
     static func joursDeCourse(_ nombre: Int) -> Set<Int> {
