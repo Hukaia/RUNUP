@@ -40,6 +40,10 @@ Les messages que tu écris au coach, ainsi qu'un résumé de ton profil et de ta
 
 Voir la politique de confidentialité d'Anthropic : https://www.anthropic.com/legal/privacy
 
+Le coach est une **intelligence artificielle**, et l'app le dit sur l'écran du coach. Avant le premier message, elle te demande ton accord en nommant Anthropic ; tu peux le retirer à tout moment dans Profil › Réglages › Plus de réglages, et plus rien n'est alors envoyé au coach, écrit ou vocal. Le coach ne donne pas d'avis médical.
+
+Pour vérifier ton abonnement Haizo Plus, l'app joint à chaque message la preuve d'achat signée par Apple (le produit, ses dates et le numéro de transaction). Notre serveur la vérifie et n'en garde qu'une empreinte (SHA-256) du numéro de transaction, qui sert à compter les messages du jour et est effacée après 30 jours.
+
 ### Compte Le Club (optionnel)
 Le Club (classement, fil d'activité entre membres) est la seule fonctionnalité de Haizo qui nécessite un vrai compte — tout le reste de l'app fonctionne sans jamais te connecter. Si tu choisis de te connecter (Apple, ou email/mot de passe), nous créons un compte sur notre serveur contenant :
 
@@ -64,7 +68,7 @@ si tu le demandes, l'app calcule sur ton téléphone une empreinte (SHA-256) des
 quand tu parles au coach pendant une course, ta voix est transcrite en texte par la reconnaissance vocale d'Apple (sur ton iPhone ou sur les serveurs d'Apple, selon ton appareil et ta langue), puis ce texte suit le même chemin que les messages au coach décrits plus haut.
 
 ### Adresse IP
-pour limiter le nombre de messages envoyés au coach sans compte, notre serveur compte les demandes par adresse IP. Ces compteurs sont effacés après 30 jours.
+pour limiter le nombre de messages envoyés au coach, notre serveur compte les demandes par empreinte d'abonnement (voir plus haut), à défaut par compte, à défaut par adresse IP. Ces compteurs sont effacés après 30 jours.
 
 ### Mot de passe oublié
 Si ton compte utilise un email et un mot de passe et que tu demandes à le réinitialiser, notre serveur t'envoie un code à six chiffres par courriel. Ce courriel part par Resend, un service d'envoi de courriels : Resend reçoit ton adresse email et le texte du message, qui ne contient que le code et la façon de s'en servir. Le code est valable 15 minutes, et notre serveur n'en garde qu'une empreinte, jamais le code lui-même. Rien n'est envoyé à Resend tant que tu ne fais pas cette demande. Voir la [politique de confidentialité de Resend](https://resend.com/legal/privacy-policy).

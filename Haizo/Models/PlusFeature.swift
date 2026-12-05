@@ -115,6 +115,14 @@ enum Entitlement {
         return defaults.bool(forKey: cacheKey)
     }
 
+    /// LA PREUVE D'ABONNEMENT, TELLE QU'APPLE L'A SIGNÉE (chantier 9 du check-up).
+    ///
+    /// Le JWS de la transaction en cours, relu par `SubscriptionService.refreshEntitlement` et
+    /// joint à chaque message au coach (`x-haizo-abonnement`) : c'est ce que le serveur vérifie
+    /// avant de payer une réponse (`lib/accesAuCoach.js`). En mémoire seulement : il est relu à
+    /// chaque lancement, et n'a pas à traîner sur le disque.
+    nonisolated(unsafe) static var preuveDAbonnement: String?
+
     static func cacheHasPlus(_ active: Bool) {
         sharedDefaults?.set(active, forKey: cacheKey)
     }

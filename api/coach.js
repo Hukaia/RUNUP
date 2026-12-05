@@ -8,6 +8,17 @@ const crypto = require('crypto');
 const { sql } = require('../lib/db');
 const { requireAuth } = require('../lib/auth');
 const { withErrorHandling } = require('../lib/http');
+const { estAdmin } = require('../lib/admin');
+const { decider, avecSocle } = require('../lib/accesAuCoach');
+
+// Un compteur de plus dans `coach_usage`, sans jamais faire échouer l'appel : c'est ce qui dit,
+// jour par jour, combien d'appels arrivent avec ou sans preuve d'abonnement (chantier 9).
+function compter(cle) {
+  sql`
+    INSERT INTO coach_usage (key, day, count) VALUES (${cle}, CURRENT_DATE, 1)
+    ON CONFLICT (key, day) DO UPDATE SET count = coach_usage.count + 1
+  `.catch(() => {});
+}
 
 // Constant-time string comparison — `!==` leaks how many leading characters matched through
 // response timing. Hash both sides first so lengths never have to match for the comparison.
@@ -198,14 +209,36 @@ module.exports = withErrorHandling(async function handler(req, res) {
     return;
   }
 
-  // Per-key daily rate limit: the signed-in user's id when there is one, the caller's IP
-  // otherwise (the coach deliberately works without an account, so IP is the only handle for
-  // anonymous use). Fails open on a DB hiccup — a broken rate limiter should degrade to "coach
-  // still works", not "coach is down".
+  // L'ABONNEMENT, VÉRIFIÉ ICI (chantier 9 du check-up). Voir `lib/accesAuCoach.js`.
+  const userId = await requireAuth(req, res).catch(() => null);
+  let admin = false;
+  if (userId) {
+    try {
+      const { rows } = await sql`SELECT email FROM users WHERE id = ${userId}`;
+      admin = estAdmin(rows[0]?.email);
+    } catch {
+      admin = false;
+    }
+  }
+  const decision = decider({
+    preuve: req.headers['x-haizo-abonnement'],
+    admin,
+    exiger: process.env.COACH_EXIGE_ABONNEMENT === '1',
+  });
+  compter(`acces:${decision.motif}`);
+  if (!decision.acces) {
+    // 402 et pas 401 : l'app est la bonne, c'est l'abonnement qui manque. L'app le distingue
+    // d'une panne et ne propose pas de « réessayer ».
+    res.status(402).json({ error: 'subscription_required', motif: decision.motif });
+    return;
+  }
+
+  // Per-key daily rate limit: the subscription when it is proven, then the signed-in user's id,
+  // then the caller's IP (the coach deliberately works without an account). Fails open on a DB
+  // hiccup — a broken rate limiter should degrade to "coach still works", not "coach is down".
   try {
-    const userId = await requireAuth(req, res).catch(() => null);
     const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
-    const key = userId ? `u:${userId}` : `ip:${ip}`;
+    const key = decision.cle || (userId ? `u:${userId}` : `ip:${ip}`);
     const { rows } = await sql`
       INSERT INTO coach_usage (key, day, count) VALUES (${key}, CURRENT_DATE, 1)
       ON CONFLICT (key, day) DO UPDATE SET count = coach_usage.count + 1
@@ -233,7 +266,8 @@ module.exports = withErrorHandling(async function handler(req, res) {
     max_tokens: MAX_TOKENS_CAP,
     thinking: THINKING,
     output_config: { effort: EFFORT },
-    system,
+    // Le socle d'abord, que l'app ne peut ni retirer ni contredire (`lib/accesAuCoach.js`).
+    system: avecSocle(system),
     messages,
   };
   // Un booléen qui ne peut que retirer des capacités : l'app le met à faux pour les questions

@@ -224,14 +224,17 @@ final class SubscriptionService {
     /// laisserait l'accès ouvert après un remboursement.
     func refreshEntitlement() async {
         var active = false
+        var preuve: String?
         for await entitlement in Transaction.currentEntitlements {
             guard case .verified(let transaction) = entitlement else { continue }
             guard ProductID.all.contains(transaction.productID) else { continue }
             if let revoked = transaction.revocationDate, revoked <= .now { continue }
             if let expiry = transaction.expirationDate, expiry <= .now { continue }
             active = true
+            preuve = entitlement.jwsRepresentation
         }
         isSubscribed = active
+        Entitlement.preuveDAbonnement = preuve
         // Recopié hors de SwiftUI pour que les notifications locales et la montre puissent le
         // lire — voir `Entitlement.hasPlusCached`. Ici et nulle part ailleurs : c'est le seul
         // endroit du code où l'on apprend la vérité, relue des droits StoreKit courants.

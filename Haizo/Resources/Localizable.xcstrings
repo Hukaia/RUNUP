@@ -43697,6 +43697,159 @@
           }
         }
       }
+    },
+    "Ton coach est une IA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coach is an AI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu coach es una IA"
+          }
+        }
+      }
+    },
+    "Le coach Haizo est une intelligence artificielle, un modèle d'Anthropic. Pour te répondre, tes messages et un résumé de ton profil (prénom, âge, objectif, programme, et ton poids ou ta blessure si tu les as indiqués) sont envoyés à Anthropic. Ce n'est pas un avis médical.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Haizo coach is an artificial intelligence, a model made by Anthropic. To answer you, your messages and a summary of your profile (first name, age, goal, plan, and your weight or injury if you entered them) are sent to Anthropic. It is not medical advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El coach de Haizo es una inteligencia artificial, un modelo de Anthropic. Para responderte, tus mensajes y un resumen de tu perfil (nombre, edad, objetivo, plan, y tu peso o tu lesión si los indicaste) se envían a Anthropic. No es un consejo médico."
+          }
+        }
+      }
+    },
+    "J'accepte, parler au coach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I agree, talk to the coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepto, hablar con el coach"
+          }
+        }
+      }
+    },
+    "Sans ton accord, rien n'est envoyé. Tu peux le retirer dans les Réglages.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without your consent, nothing is sent. You can withdraw it in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin tu consentimiento, no se envía nada. Puedes retirarlo en Ajustes."
+          }
+        }
+      }
+    },
+    "Ton abonnement n'a pas pu être vérifié. Rouvre l'app, ou restaure tes achats dans les Réglages.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your subscription couldn't be verified. Reopen the app, or restore your purchases in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar tu suscripción. Vuelve a abrir la app o restaura tus compras en Ajustes."
+          }
+        }
+      }
+    },
+    "Une IA qui connaît ton programme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An AI that knows your plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una IA que conoce tu plan"
+          }
+        }
+      }
+    },
+    "Pour parler au coach, donne d'abord ton accord dans l'onglet Coach.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To talk to the coach, first give your consent in the Coach tab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para hablar con el coach, primero da tu consentimiento en la pestaña Coach."
+          }
+        }
+      }
+    },
+    "Coach IA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coach IA"
+          }
+        }
+      }
+    },
+    "Envoyer mes messages au coach IA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send my messages to the AI coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar mis mensajes al coach IA"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

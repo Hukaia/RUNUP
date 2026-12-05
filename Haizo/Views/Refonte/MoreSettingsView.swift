@@ -21,6 +21,9 @@ struct MoreSettingsView: View {
     private var profile: UserProfile { appState.profile }
     private var clubService: ClubService { ClubService(auth: appState.auth) }
 
+    /// L'accord pour le coach IA (chantier 9 du check-up), retirable ici.
+    @State private var accordDuCoach = AccordDuCoach.estDonne()
+
     @State private var ficheAdminOuverte = false
     @State private var showDeleteAccountConfirm = false
     /// LES TROIS GESTES DE CETTE PAGE QUI DÉFONT QUELQUE CHOSE, et qui partaient au premier appui :
@@ -628,11 +631,24 @@ struct MoreSettingsView: View {
             MoreSettingsLigne(titre: String(localized: "Statistiques d'usage"),
                               precision: QuestionDesStatistiques.ceQuiPart + " "
                                   + String(localized: "Si tu refuses, aucune statistique n'est envoyée et ce qui était gardé est effacé."),
-                              filet: false) {
+                              filet: true) {
                 interrupteur(Binding(
                     get: { Analytics.shared.consentement == .accepte },
                     set: { Analytics.shared.consentir($0 ? .accepte : .refuse) }))
                     .accessibilityLabel("Partager les statistiques d'usage")
+            }
+            // L'ACCORD POUR LE COACH IA, RÉVOCABLE (chantier 9 du check-up). Mêmes mots que la
+            // question posée dans l'onglet Coach. Retiré, plus rien ne part au coach, écrit ou vocal.
+            MoreSettingsLigne(titre: String(localized: "Coach IA"),
+                              precision: AccordDuCoach.ceQuiPart,
+                              filet: false) {
+                interrupteur(Binding(
+                    get: { accordDuCoach },
+                    set: { accepte in
+                        if accepte { AccordDuCoach.donner() } else { AccordDuCoach.retirer() }
+                        accordDuCoach = accepte
+                    }))
+                    .accessibilityLabel("Envoyer mes messages au coach IA")
             }
         }
     }

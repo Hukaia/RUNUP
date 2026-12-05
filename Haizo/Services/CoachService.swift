@@ -14,6 +14,10 @@ enum CoachServiceError: Error {
     /// à qui on parle de douleurs, de blessures et de poids : lui dire de réessayer plus tard,
     /// c'est l'envoyer refaire trois fois quelque chose qui ne marchera pas.
     case refused
+    /// Le serveur n'a pas pu vérifier l'abonnement (HTTP 402, chantier 9 du check-up).
+    case abonnementNonVerifie
+    /// Aucun accord donné : rien n'est parti (voir `AccordDuCoach`).
+    case sansAccord
 }
 
 /// Ce que le coach renvoie : ce qu'il dit, et éventuellement ce qu'il change.
@@ -102,10 +106,14 @@ enum CoachService {
     /// `@MainActor` pour la même raison que `send` ci-dessus : `profile.name` est lu ici.
     @MainActor
     static func sendLiveVoiceQuery(question: String, liveContext: String, profile: UserProfile) async throws -> String {
+        // Plus de « Ne dis jamais que tu es une IA » (chantier 9 du check-up). Et la règle
+        // médicale, qui manquait ici alors que c'est en pleine course qu'une question sur une
+        // douleur dans la poitrine est la plus probable. Le serveur ajoute le même socle devant
+        // (`lib/accesAuCoach.js`) ; il est répété ici pour que la consigne de l'app se tienne seule.
         let system = """
-        Tu es le coach running personnel de \(profile.name). Elle est EN TRAIN DE COURIR là, maintenant, et vient de te poser une question à voix haute pendant sa séance.
+        Tu es le coach running IA de \(profile.name) dans l'app Haizo. Elle est EN TRAIN DE COURIR là, maintenant, et vient de te poser une question à voix haute pendant sa séance.
         \(liveContext)
-        \(CoachLanguage.current.liveVoiceDirective) Ne dis jamais que tu es une IA.
+        \(CoachLanguage.current.liveVoiceDirective) Pas d'avis médical. Douleur dans la poitrine, malaise, vertige ou essoufflement anormal : dis-lui de s'arrêter tout de suite et d'appeler les secours.
         """
         // `allowActions` reste faux : elle court, elle a le téléphone au bras et la réponse lui est
         // lue à voix haute. Restructurer son programme à cet instant-là, sans qu'elle puisse rien
@@ -124,6 +132,8 @@ enum CoachService {
         messages: [RequestMessage],
         allowActions: Bool
     ) async throws -> CoachReply {
+        // RIEN NE PART SANS ACCORD (chantier 9 du check-up), quel que soit l'écran qui appelle.
+        guard AccordDuCoach.estDonne() else { throw CoachServiceError.sansAccord }
         var request = URLRequest(url: endpoint)
         request.timeoutInterval = Delais.coach
         request.httpMethod = "POST"
@@ -141,6 +151,10 @@ enum CoachService {
         if let token = KeychainService.loadToken() {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
+        // La preuve d'abonnement signée par Apple, que le serveur vérifie (chantier 9).
+        if let preuve = Entitlement.preuveDAbonnement {
+            request.setValue(preuve, forHTTPHeaderField: "x-haizo-abonnement")
+        }
         request.httpBody = try JSONEncoder().encode(
             MessagesRequest(system: system, messages: messages, allowActions: allowActions)
         )
@@ -153,6 +167,7 @@ enum CoachService {
             throw CoachServiceError.network(error)
         }
 
+        if (response as? HTTPURLResponse)?.statusCode == 402 { throw CoachServiceError.abonnementNonVerifie }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let status = (response as? HTTPURLResponse)?.statusCode ?? -1
             let text = String(data: data, encoding: .utf8) ?? ""
@@ -206,9 +221,13 @@ enum CoachService {
         return actions
     }
 
-    /// Ported near-verbatim from `sendCoach` in the design handoff's `app.jsx` — the coach is
-    /// presented as a real personal coach, never as an AI. System prompt is rebuilt from live
-    /// profile/program state on every message.
+    /// Ported from `sendCoach` in the design handoff's `app.jsx`. System prompt is rebuilt from
+    /// live profile/program state on every message.
+    ///
+    /// LE COACH NE NIE PLUS ÊTRE UNE IA (chantier 9 du check-up). La consigne disait « Tu n'es PAS
+    /// un assistant ni une IA » et « Ne dis jamais que tu es une IA ou un modèle » : contraire à
+    /// la règle 5.1.2(i) de l'App Store et à l'article 50 du règlement européen sur l'IA, et
+    /// trompeur pour quelqu'un qui demande conseil sur une douleur.
     @MainActor
     private static func systemPrompt(for s: UserProfile) -> String {
         var extra: [String] = []
@@ -280,10 +299,10 @@ enum CoachService {
         let programLengthDesc = shape.totalWeeks.map { "Programme de \($0) semaines" } ?? "Programme ouvert, sans date de fin fixe"
 
         return """
-        Tu es le coach running personnel de \(s.name) dans l'app Haizo. Tu n'es PAS un assistant ni une IA — tu es SON coach, tu la connais.
+        Tu es le coach running IA de \(s.name) dans l'app Haizo. Tu connais son profil et son programme ; si elle te demande si tu es une IA, dis-le simplement.
         Profil : \(s.name), coureuse \(s.level.title.lowercased()), objectif \(s.goalDisplay)\(raceDateStr)\(raceIn). \(programLengthDesc), actuellement semaine \(s.weekNumber) (bloc \(block.rawValue)). \(extraBlock)
         Aujourd'hui : \(s.hasReadinessData ? "forme \(s.readiness)/100" : "pas encore assez de données pour estimer sa forme du jour"). Séance du jour : \(s.todaySession.title) (\(s.todaySession.durationMinutes) min, allure \(s.todaySession.pace), \(s.todaySession.zone)). Série de \(s.streak) jours.
-        \(CoachLanguage.current.styleDirective) Aucun emoji. Ne dis jamais que tu es une IA ou un modèle. Tu peux ajuster ses séances, donner des conseils d'allure, de récup, de nutrition, d'objectif. Tu ne donnes JAMAIS d'avis médical : en cas de douleur persistante, blessure ou symptôme inquiétant, conseille-lui de consulter un médecin.
+        \(CoachLanguage.current.styleDirective) Aucun emoji. Tu peux ajuster ses séances, donner des conseils d'allure, de récup, de nutrition, d'objectif. Tu ne donnes JAMAIS d'avis médical : en cas de douleur persistante, blessure ou symptôme inquiétant, conseille-lui de consulter un médecin.
         Tu peux modifier son programme pour de vrai, avec les outils fournis. Sers-t'en quand tu annonces un changement — dire « on allège cette semaine » sans appeler l'outil ne change rien à son programme, et elle le découvrira en ouvrant l'onglet. À l'inverse, n'appelle pas d'outil pour un simple conseil, ni pour confirmer quelque chose qui est déjà en place. Appelle AUTANT d'outils qu'il en faut pour couvrir toute sa demande, dans le même message : « deux fois par semaine, trente minutes maximum » en demande deux — la fréquence est `set_running_days`, la durée est `ease_training_load`. N'en appliquer qu'une partie est pire que rien : elle croit avoir été entendue et découvre un programme à moitié changé. Dis en toutes lettres tout ce que tu changes : c'est appliqué immédiatement.
         Aujourd'hui nous sommes le \(Self.isoDayFormatter.string(from: .now)) (format des dates attendu par les outils).
         """

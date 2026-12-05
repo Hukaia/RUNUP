@@ -68,6 +68,16 @@ struct CoachView: View {
     /// vierge au lieu de s'ouvrir sur une publicité qu'elle a déjà lue.
     @State private var demandeVerrouillee: String?
 
+    /// L'accord pour envoyer au coach IA (chantier 9 du check-up). Lu à l'ouverture de l'écran :
+    /// retiré dans les Réglages, il redemande à la visite suivante.
+    @State private var accordDonne = AccordDuCoach.estDonne()
+
+    /// Sans abonnement, rien ne part : la question ne se pose pas. Avec, elle se pose avant tout
+    /// envoi, et la saisie attend la réponse.
+    /// Jamais sur une capture : la graine montre une conversation, et l'image de l'App Store montre
+    /// le produit, pas une question de consentement.
+    private var accordADemander: Bool { !coachLocked && !accordDonne && !Demonstration.enCours }
+
     var body: some View {
         VStack(spacing: 0) {
             entete
@@ -89,6 +99,7 @@ struct CoachView: View {
         .statusBarHidden()
         .onAppear {
             if vm == nil { vm = CoachViewModel(modelContext: modelContext, profile: profile) }
+            accordDonne = AccordDuCoach.estDonne()
         }
     }
 
@@ -104,8 +115,9 @@ struct CoachView: View {
                     .hzAffichage(.titreDuCoach)
                     .foregroundStyle(HZCouleur.blanc)
                 // Un sous-titre honnête : l'ancien point vert « en ligne » ne mesurait rien (il
-                // était écrit en dur, allumé même en mode avion).
-                Text(String(localized: "Connaît ton programme"))
+                // était écrit en dur, allumé même en mode avion). Et il dit ce qu'est le coach
+                // (chantier 9 du check-up) : une IA, pas une personne.
+                Text(String(localized: "Une IA qui connaît ton programme"))
                     .hzTexte(.c13, .medium)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
             }
@@ -207,22 +219,51 @@ struct CoachView: View {
             }
             .frame(maxHeight: .infinity)
 
-            // Les suggestions restent, verrouillées ou non : elles sont le chemin le plus court
-            // vers la question — donc, sans abonnement, vers la réponse qui dit ce que
-            // l'abonnement apporte.
-            suggestions
-                .padding(.top, HZCoach.avantLesPuces)
+            if accordADemander {
+                // L'ACCORD, AVANT TOUT ENVOI (chantier 9 du check-up). À la place de la saisie :
+                // tant qu'il n'est pas donné, il n'y a rien à écrire qui pourrait partir.
+                accord
+                    .padding(.top, HZCoach.avantLesPuces)
+                    .padding(.bottom, HZEspace.sousLaBarre + HZBarreFlottante.hauteur + HZEspace.entreCommandes)
+            } else {
+                // Les suggestions restent, verrouillées ou non : elles sont le chemin le plus court
+                // vers la question — donc, sans abonnement, vers la réponse qui dit ce que
+                // l'abonnement apporte.
+                suggestions
+                    .padding(.top, HZCoach.avantLesPuces)
 
-            // La saisie reste ouverte à tout le monde, et c'est LA RÉPONSE qui dit ce qui manque.
-            HZSaisie(texte: Binding(get: { vm?.draft ?? "" }, set: { vm?.draft = $0 }),
-                     invite: String(localized: "Écris à ton coach"),
-                     nomDuBouton: String(localized: "Envoyer"),
-                     peutEnvoyer: canSend) {
-                send(vm?.draft ?? "")
+                // La saisie reste ouverte à tout le monde, et c'est LA RÉPONSE qui dit ce qui manque.
+                HZSaisie(texte: Binding(get: { vm?.draft ?? "" }, set: { vm?.draft = $0 }),
+                         invite: String(localized: "Écris à ton coach"),
+                         nomDuBouton: String(localized: "Envoyer"),
+                         peutEnvoyer: canSend) {
+                    send(vm?.draft ?? "")
+                }
+                .padding(.top, HZCoach.avantLaSaisie)
+                // Au-dessus de la barre flottante, qui est posée par l'écran racine.
+                .padding(.bottom, HZEspace.sousLaBarre + HZBarreFlottante.hauteur + HZEspace.entreCommandes)
             }
-            .padding(.top, HZCoach.avantLaSaisie)
-            // Au-dessus de la barre flottante, qui est posée par l'écran racine.
-            .padding(.bottom, HZEspace.sousLaBarre + HZBarreFlottante.hauteur + HZEspace.entreCommandes)
+        }
+    }
+
+    /// Ce qui part, à qui, et ce que ce n'est pas. Un seul bouton : refuser, c'est ne pas le
+    /// toucher, et la phrase du dessous dit que rien ne part alors.
+    private var accord: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
+            HZTitreDeSection(titre: AccordDuCoach.titre)
+            Text(AccordDuCoach.ceQuiPart)
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+            HZBoutonPilule(libelle: AccordDuCoach.oui, hauteur: .moyenne,
+                           fond: HZCouleur.encre, couleur: HZCouleur.blanc, etendu: true) {
+                AccordDuCoach.donner()
+                withAnimation { accordDonne = true }
+            }
+            Text(AccordDuCoach.sansAccord)
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

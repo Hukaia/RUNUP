@@ -125,6 +125,10 @@ final class CoachViewModel {
                 let message: String
                 if case CoachServiceError.refused = error {
                     message = Self.texteDuRefus
+                } else if case CoachServiceError.abonnementNonVerifie = error {
+                    message = AccordDuCoach.abonnementNonVerifie
+                } else if case CoachServiceError.sansAccord = error {
+                    message = AccordDuCoach.sansAccord
                 } else {
                     // « Connexion coupée » affirmait une panne de réseau pour un serveur en
                     // panne comme pour une session expirée — les deux seules autres façons dont

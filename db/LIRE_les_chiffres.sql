@@ -105,5 +105,12 @@ SELECT * FROM (
     FROM (VALUES (1, 'weekly_recap'), (2, 'session_reminder'), (3, 'inactivity'), (4, 'push'), (5, 'other')) AS m(o, k)
   UNION ALL SELECT 106, 'Notifications touchées (30 j)', 'appareils qui ont terminé une course (repère)',
     count(DISTINCT anonymous_id)::text FROM ent WHERE name = 'run_completed'
+  -- L'ACCÈS AU COACH (7 j), la mesure du chantier 9. « sans_preuve » doit tomber à 0 avant de
+  -- poser COACH_EXIGE_ABONNEMENT=1 sur Vercel : ce sont les versions de l'app qui n'envoient pas
+  -- encore la preuve d'abonnement. Après la bascule, les refus s'y comptent sous « preuve_… ».
+  UNION ALL SELECT 110 + o, 'Accès au coach (7 j, appels)', m,
+    coalesce((SELECT sum(count) FROM coach_usage WHERE key = 'acces:' || m AND day >= CURRENT_DATE - 6), 0)::text
+    FROM (VALUES (1, 'abonnement'), (2, 'admin'), (3, 'sans_preuve'), (4, 'preuve_refusee_toleree'),
+                 (5, 'preuve_signature'), (6, 'preuve_expire')) AS a(o, m)
 ) t
 ORDER BY ordre;

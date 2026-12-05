@@ -690,6 +690,12 @@ struct LiveRunView: View {
 
     private func handleMicTap() {
         guard let voiceCoach = vm?.voiceCoach else { return }
+        // L'ACCORD SE DONNE À L'ÉCRIT, PAS EN COURANT (chantier 9 du check-up). Le lire et
+        // l'accepter demande de regarder l'écran ; en pleine course, on dit seulement où le trouver.
+        guard AccordDuCoach.estDonne() else {
+            appState.toast(String(localized: "Pour parler au coach, donne d'abord ton accord dans l'onglet Coach."))
+            return
+        }
         Task {
             if voiceCoach.state == .idle {
                 guard await voiceCoach.requestAuthorization() else {

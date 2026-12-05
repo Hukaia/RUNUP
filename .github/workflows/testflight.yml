@@ -597,6 +597,11 @@ jobs:
       - name: Vérifier que le compteur du Club ne compte que des gestes délibérés
         run: python3 ci_scripts/check_club_metrics.py
 
+      # Le coach est une IA et le dit (chantier 9 du check-up) : aucune consigne de déni ne doit
+      # revenir, ni côté app, ni côté serveur, ni sur la fiche App Store.
+      - name: Vérifier que le coach ne nie pas être une IA
+        run: python3 ci_scripts/check_coach_ia.py
+
       # La même liste d'événements existe en Swift et en JavaScript, dans deux déploiements, sans
       # compilateur entre les deux. Quand elles ont divergé, onze événements sur vingt-quatre
       # étaient jetés — dont l'entonnoir d'abonnement en entier — et la panne était silencieuse

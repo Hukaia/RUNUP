@@ -182,6 +182,12 @@ final class VoiceCoachController: NSObject {
                 // déjà (voir `CoachViewModel`) ; la voix, non.
                 self.state = .idle
                 self.reportError(String(localized: "Le coach n'a pas pu répondre à ça. Reformule autrement."))
+            } catch CoachServiceError.abonnementNonVerifie {
+                self.state = .idle
+                self.reportError(AccordDuCoach.abonnementNonVerifie)
+            } catch CoachServiceError.sansAccord {
+                self.state = .idle
+                self.reportError(AccordDuCoach.sansAccord)
             } catch {
                 self.state = .idle
                 self.reportError(String(localized: "Le coach n'a pas pu répondre : \(PanneReseau.motif(pour: error))."))

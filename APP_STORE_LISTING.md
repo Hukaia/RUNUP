@@ -61,8 +61,8 @@ Le suivi GPS de tes courses : distance, allure, tracé, dénivelé, fréquence c
 Haizo PLUS — 7 JOURS OFFERTS
 Le programme périodisé et son adaptation, le coach écrit et vocal, la préparation d'une date de course, tes temps prévus et ta charge d'entraînement.
 
-UN VRAI COACH, PAS UN CHATBOT — Haizo PLUS
-Un vrai coach personnel qui connaît ton objectif, ton historique et ta forme du jour. Pose-lui une question avant ta séance, demande un conseil nutrition, ou fais-toi rassurer après une sortie difficile. Pendant l'effort, tu peux même lui parler : tu appuies, tu poses ta question à voix haute, il te répond dans les écouteurs.
+TON COACH IA — Haizo PLUS
+Un coach IA qui connaît ton objectif, ton programme et ta forme du jour. Pose-lui une question avant ta séance ou parle-lui après une sortie difficile. Pendant l'effort, pose ta question à voix haute : il te répond dans les écouteurs. C'est une IA (Anthropic), pas un avis médical : l'app te demande ton accord avant le premier message.
 
 UN PROGRAMME QUI VIT AVEC TOI — Haizo PLUS
 Après chaque course, donne ton ressenti (RPE) — le programme ajuste la difficulté des semaines suivantes. Base, spécifique, affûtage : un vrai plan périodisé calé sur la date de ta course, de 4 à 20 semaines selon le temps qu'il te reste. Sans date de course (progresser, perdre du poids, reprendre en douceur, rester en forme), il tourne en continu avec ses semaines de décharge. Nuit trop courte ou séance de la veille trop dure ? La séance du jour s'allège d'elle-même.
@@ -189,8 +189,8 @@ GPS tracking for every run: distance, pace, route, elevation, heart rate. Your f
 Haizo PLUS — 7 DAYS FREE
 The periodised plan and its adaptation, the coach by text and by voice, race-day preparation, your predicted times and your training load.
 
-A REAL COACH, NOT A CHATBOT — Haizo PLUS
-A personal coach who knows your goal, your history and how today is going. Ask a question before a session, get nutrition advice, or talk it through after a run that hurt. Mid-run you can even talk to it: press, ask out loud, hear the answer in your headphones.
+YOUR AI COACH — Haizo PLUS
+An AI coach that knows your goal, your plan and how today is going. Ask a question before a session, get advice on pace or recovery, or talk it through after a run that hurt. Mid-run you can even talk to it: press, ask out loud, hear the answer in your headphones. It is an artificial intelligence (Anthropic), not medical advice: the app asks for your consent before the first message.
 
 A PLAN THAT LIVES WITH YOU — Haizo PLUS
 After every run, rate how hard it felt (RPE) — the plan adjusts the difficulty of the weeks ahead. Base, specific, taper: a genuinely periodised plan built around your race date, 4 to 20 weeks depending on how long you have. With no race date (getting faster, losing weight, easing back in, staying fit), it runs continuously with built-in cutback weeks. Short night, or yesterday's session too brutal? Today's session eases off on its own.
@@ -296,8 +296,8 @@ El seguimiento GPS de cada carrera: distancia, ritmo, recorrido, desnivel y frec
 Haizo PLUS — 7 DÍAS GRATIS
 El plan periodizado y su adaptación, el entrenador por escrito y por voz, la preparación de una carrera, tus tiempos previstos y tu carga de entrenamiento.
 
-UN ENTRENADOR DE VERDAD, NO UN CHATBOT — Haizo PLUS
-Un entrenador personal que conoce tu objetivo, tu historial y cómo llevas el día. Pregúntale antes de la sesión, pídele consejo de nutrición, o desahógate después de una salida dura. Mientras corres puedes incluso hablarle: pulsas, preguntas en voz alta y te responde en los auriculares.
+TU ENTRENADOR IA — Haizo PLUS
+Un entrenador IA que conoce tu objetivo, tu plan y cómo llevas el día. Pregúntale antes de la sesión o háblale después de una salida dura. Mientras corres puedes incluso hablarle: pulsas, preguntas en voz alta y te responde en los auriculares. Es una IA (Anthropic), no un consejo médico: te pide tu consentimiento antes del primer mensaje.
 
 UN PLAN QUE VIVE CONTIGO — Haizo PLUS
 Después de cada salida, valora lo dura que te resultó (RPE) — el plan ajusta la dificultad de las semanas siguientes. Base, específico, puesta a punto: un plan realmente periodizado alrededor de la fecha de tu carrera, de 4 a 20 semanas según el tiempo que te quede. Sin fecha de carrera (progresar, perder peso, volver poco a poco, mantenerte en forma), sigue de forma continua con sus semanas de descarga. ¿Mala noche, o sesión de ayer demasiado dura? La sesión de hoy se aligera sola.
@@ -589,8 +589,17 @@ FREE TIER AND SUBSCRIPTION
     fail to load for any reason, the app deliberately unlocks everything rather than showing a
     paywall it cannot honour.
 
-  Path to the paid features: finish onboarding (about 6 short questions), the offer appears
-  once and can be dismissed. Afterwards, opening the Coach tab or the full plan offers it again.
+  Path to the paid features: after onboarding, the plan is open for 3 days. The offer appears
+  once, after the first run or at the end of those 3 days, and can be dismissed. The Coach tab
+  offers it at any time.
+
+THE COACH IS AN AI
+  The coach is an AI model made by Anthropic, called through our own server. The Coach screen
+  says so. Before the first message, the app shows what is sent (the messages and a summary of
+  the profile) and to whom, and asks for consent: nothing is sent without it, and it can be
+  withdrawn in Settings > More settings. The coach gives no medical advice, and on alarm
+  symptoms (chest pain, dizziness, abnormal breathlessness) tells the user to stop and call
+  emergency services.
 
 SEEING A RUN WITHOUT GOING FOR A RUN
   On the Home tab, next to the START button, the "+" logs an already-completed session: enter
