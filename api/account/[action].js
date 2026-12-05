@@ -13,6 +13,7 @@ const { sql } = require('../../lib/db');
 const { estUnJpeg } = require('../../lib/images');
 const { requireAuth } = require('../../lib/auth');
 const { withErrorHandling } = require('../../lib/http');
+const { heritierDuClub } = require('../../lib/proprieteClub');
 
 // Generous for a compressed 240pt-thumbnail data URI, tight enough that a tampered client can't
 // use this to smuggle in something much larger.
@@ -152,7 +153,40 @@ async function handleDelete(req, res, userId) {
     }
   } catch { /* deletion must not fail because Strava is unreachable */ }
 
+  // LES PHOTOS ET LES CLUBS, AVANT LA LIGNE (5 décembre 2026). La suppression en cascade effaçait
+  // les lignes, pas les fichiers : photo de profil, photos de sorties et d'itinéraires et
+  // couverture de club restaient servies publiquement par Vercel Blob, le chemin de la photo de
+  // profil se déduisant de l'identifiant. Et le club qu'elle avait créé survivait sans
+  // propriétaire (`created_by` passe à NULL), donc sans personne pour exclure, changer le code
+  // ou le fermer : l'orphelin que `handleLeave` évite déjà. Même règle ici : le club passe à
+  // l'organisateur le plus ancien, à défaut au membre le plus ancien, et il est supprimé si elle
+  // y était seule.
+  const { rows: photos } = await sql`
+    SELECT avatar_url AS url FROM users WHERE id = ${userId} AND avatar_url IS NOT NULL
+    UNION ALL SELECT photo_url FROM activities WHERE user_id = ${userId} AND photo_url IS NOT NULL
+    UNION ALL SELECT photo_url FROM routes WHERE user_id = ${userId} AND photo_url IS NOT NULL
+  `;
+  const aEffacer = photos.map((r) => r.url);
+  const { rows: possedes } = await sql`SELECT id, cover_url FROM clubs WHERE created_by = ${userId}`;
+  for (const club of possedes) {
+    const { rows: membres } = await sql`SELECT user_id, role, joined_at FROM club_members WHERE club_id = ${club.id}`;
+    const heritier = heritierDuClub(
+      membres.map((m) => ({ userId: m.user_id, role: m.role, joinedAt: m.joined_at })), userId);
+    if (heritier) {
+      await sql`UPDATE clubs SET created_by = ${heritier} WHERE id = ${club.id}`;
+    } else {
+      await sql`DELETE FROM clubs WHERE id = ${club.id}`;
+      if (club.cover_url) aEffacer.push(club.cover_url);
+    }
+  }
+
   await sql`DELETE FROM users WHERE id = ${userId}`;
+  // Les fichiers APRÈS la ligne : un échec du stockage ne doit pas empêcher la suppression du
+  // compte, qui est le droit de la personne. Chaque échec est journalisé, pas silencieux.
+  const resultats = await Promise.allSettled(aEffacer.map((url) => del(url)));
+  resultats.forEach((r, i) => {
+    if (r.status === 'rejected') console.error('suppression de compte : fichier non effacé', aEffacer[i], r.reason?.message || r.reason);
+  });
   // coach_usage rows are keyed by string ("<prefix>:<id>"), not an FK — clean them up explicitly
   // so no user-linked identifier survives deletion (guideline 5.1.1(v)). A suffix match instead of
   // an exact prefix list so a future cap (a new "<prefix>:" key) can't silently be forgotten here

@@ -61,6 +61,9 @@ module.exports = withErrorHandling(async function handler(req, res) {
     case 'routesMine':
       if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
       return handleRoutesMine(req, res, userId);
+    case 'routeDelete':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return handleRouteDelete(req, res, userId);
     case 'routePhoto':
       if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
       return handleRoutePhoto(req, res, userId);
@@ -1023,9 +1026,29 @@ const MAX_ROUTE_PHOTOS_PER_DAY = 20;
 //
 // Les personnes bloquées sont retirées des deux côtés, comme partout : on ne lit pas quelqu'un
 // qu'on a bloqué, et on n'est pas lu par quelqu'un qui nous a bloqué.
+// RETIRER UN ITINÉRAIRE PUBLIÉ (5 décembre 2026). Il n'y avait aucun moyen : un tracé publié,
+// visible par toutes les personnes connectées, ne disparaissait qu'avec le compte entier.
+// Seule son autrice peut le retirer ; pour toute autre personne la réponse est 404, comme pour
+// un itinéraire qui n'existe pas. Les commentaires et les « gardés » partent avec lui (clés en
+// cascade), et la photo est effacée du stockage.
+async function handleRouteDelete(req, res, userId) {
+  const { routeId } = req.body || {};
+  if (!isUuid(routeId)) return res.status(400).json({ error: 'bad_request' });
+  const { rows } = await sql`DELETE FROM routes WHERE id = ${routeId} AND user_id = ${userId} RETURNING photo_url`;
+  if (rows.length === 0) return res.status(404).json({ error: 'not_found' });
+  if (rows[0].photo_url) del(rows[0].photo_url).catch(() => {});
+  res.status(200).json({ ok: true });
+}
+
 async function handleRouteComments(req, res, userId) {
   const routeId = typeof req.query.routeId === 'string' ? req.query.routeId : '';
   if (!isUuid(routeId)) return res.status(400).json({ error: 'bad_request' });
+  // Un blocage cache l'itinéraire (`routeDetail`), donc aussi sa conversation : le 5 décembre 2026,
+  // une personne bloquée lisait encore et écrivait sous l'itinéraire de qui l'avait bloquée.
+  const { rows: auteur } = await sql`SELECT user_id FROM routes WHERE id = ${routeId}`;
+  if (auteur.length === 0 || await isBlockedEitherWay(userId, auteur[0].user_id)) {
+    return res.status(404).json({ error: 'not_found' });
+  }
 
   const { rows } = await sql`
     SELECT c.id, c.text, c.created_at, u.id AS user_id, u.name, u.last_name, u.avatar_data, u.avatar_url
@@ -1064,8 +1087,10 @@ async function handleRouteComment(req, res, userId) {
     return res.status(429).json({ error: 'too_many_requests' });
   }
 
-  const { rows: existe } = await sql`SELECT id FROM routes WHERE id = ${routeId}`;
+  const { rows: existe } = await sql`SELECT id, user_id FROM routes WHERE id = ${routeId}`;
   if (existe.length === 0) return res.status(404).json({ error: 'not_found' });
+  // Même règle que `routeDetail` : à travers un blocage, l'itinéraire n'existe pas.
+  if (await isBlockedEitherWay(userId, existe[0].user_id)) return res.status(404).json({ error: 'not_found' });
 
   const { rows } = await sql`
     INSERT INTO route_comments (route_id, user_id, text) VALUES (${routeId}, ${userId}, ${propre})
