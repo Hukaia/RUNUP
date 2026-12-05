@@ -9590,6 +9590,25 @@ Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance
 - **Preuves** : `HaizoTests/BilanDuDimancheTests.swift` (9 cas), test serveur `previentLeClub`, 268 tests serveur verts, `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation et tests Swift (CI TestFlight à relire), l'écran sur un téléphone, une vraie notification un dimanche.
 - **Pas fait** : « Séance allégée aujourd'hui » part encore en notification pendant que l'app est ouverte (hors périmètre du chantier) ; « Ça fait un moment » compte toujours depuis la dernière ouverture et pas la dernière course (chantier suivant possible).
 
+### Chantier 8 du check-up : corrections de fiabilité (5 décembre)
+
+Neuf points, chacun relevé dans l'audit (`1_fiabilite.md`, `4_premiere_minute_retention.md`, `6_complements.md`).
+
+1. **Plantage du fil** : l'index d'une carte applaudie était pris avant la requête et utilisé après ; le fil remplacé entre-temps (filtre, rafraîchissement) faisait écrire hors de la liste. Cherché après l'`await` dans les quatre fonctions relevées, plus une cinquième trouvée en passant (`RacePageView.applaudir`). Un balayage du dépôt n'en trouve plus.
+2. **Fin de course** : l'instantané de secours était effacé avant que le relevé soit écrit sur disque. Désormais `save()` d'abord, effacement ensuite, à la fin de course comme à la récupération au lancement (`AppState.enregistrer`, échec journalisé).
+3. **Position approximative** : avec « Position exacte » coupée, la distance restait à 0 km sous un bandeau « signal instable ». L'app demande l'exactitude temporaire au départ (`NSLocationTemporaryUsageDescriptionDictionary`, clé `course`, traduite), et sinon un bandeau dédié renvoie aux Réglages.
+4. **Voix écran verrouillé** : mode d'arrière-plan `audio` ajouté ; l'échec d'activation de la session audio est journalisé au lieu d'être avalé.
+5. **Alertes d'allure en français** : `announce` prend un `LocalizedStringResource`, donc tout littéral est une clé du catalogue ; une phrase déjà traduite passe par `announce(traduit:)`.
+6. **Doublons montre, téléphone et Santé** : la même sortie (moins de 5 min, même discipline, course et trail confondus) n'est plus enregistrée deux fois. Le premier relevé reste et prend au second ce qui lui manque (`RunRecord.completer` : tracé, cœur, calories, type de séance). Rien n'est réécrit dans Santé.
+7. **Import Santé au-delà de 24 h** : requête ancrée (`HealthKitService.seancesAjoutees`), qui voit ce qui arrive dans Santé quelle que soit la date de départ, jusqu'à 30 jours. Premier passage sur l'ancienne fenêtre, pour ne pas déverser un mois d'historique. L'ancre n'est écrite qu'une fois les séances enregistrées.
+8. **Widget et montre à minuit** : le téléphone publie le jour et la séance du lendemain ; widget et montre choisissent selon l'heure (`JourPublie`, `DailyGoalsSnapshot.pour`). Le dimanche, la semaine suivante n'existant pas encore, rien n'est affiché plutôt que la séance d'hier.
+9. **Montre après un plantage** : `handleActiveWorkoutRecovery` puis `recoverActiveWorkoutSession` reprennent la séance, rebranchent délégués et source, et l'envoient au téléphone si elle s'est terminée pendant que l'app était morte.
+
+- **Preuves** : `HaizoTests/FiabiliteTests.swift` (12 cas : widget après minuit, même sortie, ancre), `tout.sh` vert hors les six contrôles d'images de l'environnement, 268 tests serveur verts. `check_infoplist.py` lit maintenant les phrases imbriquées.
+- **Empreintes de la capture montre reposées** (`appstore/requis/SOURCES.json`) : elles couvrent tout le code de la montre ; les fichiers changés (connexion, séance, délégué) ne dessinent rien, `WatchViews.swift` est intact.
+- **Non vu** : compilation et tests Swift (CI TestFlight à relire). Rien de tout cela n'a tourné sur un appareil : voix écran verrouillé, demande de position exacte, reprise de séance montre, widget à minuit, import d'une Garmin en retard. Le protocole de vérification sur appareil est dans `4_premiere_minute_retention.md` et `1_fiabilite.md`.
+- **Pas fait** : import Santé en arrière-plan (observateur au lancement, mineur dans l'audit) ; interruptions audio (appel, Siri) ; pause manuelle qui rend l'app suspendable.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

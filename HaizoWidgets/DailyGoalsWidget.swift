@@ -41,7 +41,7 @@ struct DailyGoalsProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (DailyGoalsEntry) -> Void) {
         // `.empty`, not the demo placeholder — outside the gallery, fabricated "2/3 bouclés"
         // numbers on a fresh install would be the exact fake-data the app refuses everywhere else.
-        completion(DailyGoalsEntry(date: .now, snapshot: DailyGoalsSnapshot.load() ?? .empty))
+        completion(DailyGoalsEntry(date: .now, snapshot: (DailyGoalsSnapshot.load() ?? .empty).pour(.now)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyGoalsEntry>) -> Void) {
@@ -52,18 +52,20 @@ struct DailyGoalsProvider: TimelineProvider {
         if let course = LiveRunWidgetSnapshot.load(), course.estFraiche(a: .now) {
             completion(Timeline(
                 entries: [
-                    DailyGoalsEntry(date: .now, snapshot: snapshot, course: course),
+                    DailyGoalsEntry(date: .now, snapshot: snapshot.pour(.now), course: course),
                     // Et l'anneau revient de lui-même à la péremption. Cette seconde entrée est
                     // tout l'intérêt du procédé : elle n'a besoin d'aucun rechargement pour
                     // s'afficher, donc une app tuée en pleine sortie ne laisse pas un chrono
                     // tourner indéfiniment sur l'écran d'accueil.
-                    DailyGoalsEntry(date: course.perimeeA, snapshot: snapshot)
+                    DailyGoalsEntry(date: course.perimeeA, snapshot: snapshot.pour(course.perimeeA))
                 ],
                 policy: .after(course.perimeeA)))
             return
         }
 
-        let entry = DailyGoalsEntry(date: .now, snapshot: snapshot)
+        // `pour(_:)` à chaque entrée (chantier 8 du check-up) : un instantané publié hier ne montre
+        // plus la séance d'hier ce matin, et celle de minuit montre celle du lendemain.
+        let entry = DailyGoalsEntry(date: .now, snapshot: snapshot.pour(.now))
         // The app calls `WidgetCenter.shared.reloadAllTimelines()` itself the moment anything
         // actually changes (`AppState.publishWidgetSnapshot`) — this hourly fallback only covers
         // the rare case that never fires (app force-quit mid-sync, etc.), not the normal path.
@@ -72,7 +74,7 @@ struct DailyGoalsProvider: TimelineProvider {
         // budgeted `.after` reloads overnight, so without it the widget showed yesterday's date
         // well into the morning.
         if let midnight = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) {
-            entries.append(DailyGoalsEntry(date: midnight, snapshot: snapshot))
+            entries.append(DailyGoalsEntry(date: midnight, snapshot: snapshot.pour(midnight)))
         }
         let nextRefresh = Calendar.current.date(byAdding: .hour, value: 1, to: .now) ?? .now.addingTimeInterval(3600)
         completion(Timeline(entries: entries, policy: .after(nextRefresh)))

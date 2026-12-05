@@ -35,6 +35,10 @@ final class LocationService: NSObject {
     private(set) var currentSpeedMetersPerSecond: Double?
     private(set) var isSignalUnstable = false
     private(set) var authorizationStatus: CLAuthorizationStatus = .notDetermined
+    /// « Position exacte » désactivée dans les Réglages (chantier 8 du check-up). Chaque point
+    /// arrive alors avec une précision de l'ordre du kilomètre, tous sont refusés par le seuil
+    /// de 65 m, et la course restait à 0,00 km pendant que l'écran parlait de signal instable.
+    private(set) var precisionReduite = false
     /// Vrai dès qu'un point exploitable est arrivé. Une puce GNSS froide met 5 à 30 secondes à
     /// accrocher, et pendant tout ce temps le service n'a strictement rien à dire sur la course —
     /// ni la distance, ni l'allure, ni surtout si la coureuse bouge. Sans ce drapeau, l'appelant
@@ -103,6 +107,7 @@ final class LocationService: NSObject {
         manager.activityType = .fitness
         manager.pausesLocationUpdatesAutomatically = false
         authorizationStatus = manager.authorizationStatus
+        precisionReduite = manager.accuracyAuthorization == .reducedAccuracy
     }
 
     /// EN MODE DÉMONSTRATION, ON NE DEMANDE RIEN.
@@ -150,8 +155,22 @@ final class LocationService: NSObject {
         pauseAnchor = nil
         metersSincePause = 0
         applyBackgroundUpdatesIfAuthorized()
+        demanderLaPrecisionSiReduite()
         manager.startUpdatingLocation()
     }
+
+    /// LA POSITION EXACTE, LE TEMPS DE LA COURSE. iOS montre alors sa propre question, avec le
+    /// texte de `NSLocationTemporaryUsageDescriptionDictionary` (clé « course », `project.yml`).
+    /// Accordée, elle vaut jusqu'à ce que l'app quitte le premier plan longtemps ; refusée, le
+    /// bandeau de l'écran de course dit quoi faire (`LiveRunViewModel.GPSState.approximative`).
+    private func demanderLaPrecisionSiReduite() {
+        guard !Demonstration.enCours, manager.accuracyAuthorization == .reducedAccuracy,
+              authorizationStatus == .authorizedWhenInUse || authorizationStatus == .authorizedAlways else { return }
+        manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: Self.cleDePrecision)
+    }
+
+    /// La clé du texte que montre iOS. Elle doit exister telle quelle dans `project.yml`.
+    static let cleDePrecision = "course"
 
     func stop() {
         manager.stopUpdatingLocation()
@@ -193,6 +212,7 @@ final class LocationService: NSObject {
 
     fileprivate func majDeLAutorisation() {
         authorizationStatus = manager.authorizationStatus
+        precisionReduite = manager.accuracyAuthorization == .reducedAccuracy
         applyBackgroundUpdatesIfAuthorized()
     }
 

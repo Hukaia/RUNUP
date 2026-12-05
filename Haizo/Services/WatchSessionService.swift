@@ -88,6 +88,27 @@ final class WatchSessionService: NSObject {
             }
         }
 
+        // LE JOUR ET LA SÉANCE DE DEMAIN (chantier 8 du check-up). La montre choisit ensuite selon
+        // l'heure qu'il est : après minuit, elle montre la séance du lendemain sans attendre que
+        // l'app iPhone soit rouverte. Voir `JourPublie`, et `WatchConnectivityManager.seanceDuJour`.
+        if !hidePlan {
+            let jour = Calendar.current.startOfDay(for: Demonstration.maintenant).timeIntervalSince1970
+            context["sessionDay"] = String(jour)
+            payload["sessionDay"] = jour
+            if let demain = appState.seanceDeDemain?.seance {
+                context["tomorrowTitle"] = demain.displayTitle
+                context["tomorrowPace"] = demain.pace
+                context["tomorrowDurationMinutes"] = String(demain.durationMinutes)
+                payload["tomorrowTitle"] = demain.displayTitle
+                payload["tomorrowPace"] = demain.pace
+                payload["tomorrowDurationMinutes"] = demain.durationMinutes
+                if let kind = demain.kind {
+                    context["tomorrowKind"] = kind.rawValue
+                    payload["tomorrowKind"] = kind.rawValue
+                }
+            }
+        }
+
         // HORS du bloc ci-dessus, et c'est le point : la disposition de l'écran de course est un
         // réglage, pas une donnée de séance. L'envoyer à l'intérieur la ferait disparaître les
         // jours de repos — où le contexte est vide — et la montre repasserait à la disposition
@@ -134,6 +155,17 @@ final class WatchSessionService: NSObject {
         // finished Saturday in airplane mode must not appear as a Sunday run in History.
         if let startedAtEpoch = payload.startedAtEpoch {
             record.date = Date(timeIntervalSince1970: startedAtEpoch)
+        }
+        // LA MÊME SORTIE EST PEUT-ÊTRE DÉJÀ LÀ (chantier 8 du check-up) : courue avec le téléphone
+        // en même temps, ou importée d'Apple Santé avant cette livraison. Le relevé existant prend
+        // ce que la montre lui apporte (cœur, calories), et la livraison est consommée.
+        if let deja = appState.sortieDejaEnregistree(date: record.date, discipline: record.discipline) {
+            deja.completer(avec: record)
+            guard appState.enregistrer() else { return }
+            seen.append(payload.clientId)
+            if seen.count > 100 { seen.removeFirst(seen.count - 100) }
+            UserDefaults.standard.set(seen, forKey: Self.seenClientIdsKey)
+            return
         }
         // Inserted right away — like a GPS run, it really happened (DebriefSheet sees
         // `modelContext != nil` and won't re-insert). The debrief only adds the RPE on top.

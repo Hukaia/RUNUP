@@ -113,6 +113,11 @@ targets:
         NSHealthShareUsageDescription: "Haizo lit tes données Santé (les courses enregistrées par ta montre ou une autre app, leur parcours, fréquence cardiaque, nombre de pas, calories actives, sommeil) pour faire compter tes sorties dans ton programme, calculer ta forme du jour et suivre tes objectifs quotidiens."
         NSHealthUpdateUsageDescription: "Haizo enregistre tes séances de course dans Santé après chaque sortie."
         NSLocationWhenInUseUsageDescription: "Haizo utilise ta position pour suivre ta distance, ton allure et ton tracé pendant une course."
+        # Demandée au départ d'une course quand « Position exacte » est désactivée (chantier 8 du
+        # check-up) : une position approximative laisse la distance à 0 km. La clé « course » est
+        # `LocationService.cleDePrecision`.
+        NSLocationTemporaryUsageDescriptionDictionary:
+          course: "Une position exacte est nécessaire pour mesurer la distance et l'allure de ta course."
         NSMicrophoneUsageDescription: "Haizo utilise le micro pour t'écouter quand tu poses une question à voix haute à ton coach pendant une course."
         # Le carnet d'adresses ne quitte JAMAIS le téléphone : l'app hache les adresses e-mail sur
         # l'appareil et n'envoie que les empreintes (voir `ContactMatcher`). La phrase le dit, parce
@@ -125,6 +130,11 @@ targets:
         # exists — an unused background mode is an App Review 2.5.4 flag.
         UIBackgroundModes:
           - location
+          # La voix du coach, téléphone en poche (chantier 8 du check-up) : alertes d'allure,
+          # consignes de fractionné, réponses vocales. Sans ce mode, iOS refuse en principe
+          # d'activer une session audio depuis l'arrière-plan, et le coach ne parlait qu'écran
+          # allumé. Usage légitime au sens de l'App Store : du guidage vocal pendant l'activité.
+          - audio
           # Le réveil météo (`WeatherBackgroundRefresh`). Sans ce mode, `BGTaskScheduler.submit`
           # lève et le conseil n'arrive qu'à l'ouverture de l'app — donc jamais « la veille » chez
           # quelqu'un qui ne l'ouvre pas le soir.
@@ -340,6 +350,8 @@ targets:
       # `TimeFormat` référence `Discipline` pour choisir entre allure et vitesse : sans ce
       # fichier, la montre ne compile pas.
       - path: Haizo/Shared/Discipline.swift
+      # Quelle séance vaut à cette heure-ci, celle publiée ou celle du lendemain (chantier 8).
+      - path: Haizo/Shared/JourPublie.swift
 
       # ─── LES RESSOURCES PARTAGÉES PASSENT PAR `sources:`, PAS PAR `resources:` ───────────────
       #

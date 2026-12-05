@@ -60,10 +60,26 @@ def cles_declarees() -> set:
     if debut is None:
         sys.exit(f"Cible « {CIBLE} » introuvable dans project.yml")
     cles = set()
+    # LES PHRASES IMBRIQUÉES (chantier 8 du check-up). `NSLocationTemporaryUsageDescriptionDictionary`
+    # porte un dictionnaire : chaque clé de raison (« course ») est une phrase qu'iOS affiche, et
+    # que le catalogue traduit sous ce même nom. Elles sont lues comme les autres.
+    indentation_du_dictionnaire = None
     for ligne in lignes[debut + 1:]:
         # Fin du bloc : la cible suivante, au même niveau d'indentation.
         if ligne.strip() and not ligne.startswith("    ") and ligne.startswith("  "):
             break
+        if indentation_du_dictionnaire is not None:
+            retrait = len(ligne) - len(ligne.lstrip())
+            if ligne.strip() and not ligne.lstrip().startswith("#"):
+                if retrait > indentation_du_dictionnaire:
+                    m = re.match(r"\s+(\w+)\s*:", ligne)
+                    if m:
+                        cles.add(m.group(1))
+                    continue
+                indentation_du_dictionnaire = None
+        if re.match(r"\s+NSLocationTemporaryUsageDescriptionDictionary\s*:", ligne):
+            indentation_du_dictionnaire = len(ligne) - len(ligne.lstrip())
+            continue
         m = re.match(r"\s+(NS\w+UsageDescription)\s*:", ligne)
         if m:
             cles.add(m.group(1))

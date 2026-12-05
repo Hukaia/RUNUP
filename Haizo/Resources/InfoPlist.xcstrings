@@ -138,6 +138,29 @@
           }
         }
       }
+    },
+    "course": {
+      "comment": "Clé de NSLocationTemporaryUsageDescriptionDictionary : demandée au départ d'une course quand « Position exacte » est désactivée.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An exact location is needed to measure the distance and pace of your run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se necesita una ubicación exacta para medir la distancia y el ritmo de tu carrera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une position exacte est nécessaire pour mesurer la distance et l'allure de ta course."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

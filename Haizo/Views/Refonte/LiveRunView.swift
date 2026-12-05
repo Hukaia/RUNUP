@@ -59,7 +59,7 @@ struct LiveRunView: View {
             // Pas pendant l'accrochage : c'est l'état normal des premières secondes de chaque course, et
             // faire vibrer le téléphone pour dire « tout se passe comme prévu » apprend à ignorer les
             // alertes.
-            if state == .unstable || state == .denied { Haptics.warning() }
+            if state == .unstable || state == .denied || state == .approximative { Haptics.warning() }
         }
     }
 
@@ -247,6 +247,14 @@ struct LiveRunView: View {
             } label: {
                 bannerBody(icon: "location.slash.fill",
                            text: "Localisation refusée : ouvrir les Réglages")
+            }
+            .buttonStyle(.plain)
+        case .approximative:
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: {
+                bannerBody(icon: "location.slash.fill",
+                           text: "Position approximative : distance non mesurée. Activer « Position exacte »")
             }
             .buttonStyle(.plain)
         case .searching:

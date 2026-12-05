@@ -1,8 +1,18 @@
 import SwiftUI
+import WatchKit
+
+/// Le délégué que watchOS réveille quand une séance doit être reprise après un plantage de l'app
+/// (chantier 8 du check-up). Voir `WatchWorkoutManager.recuperer`.
+final class HaizoWatchDelegate: NSObject, WKApplicationDelegate {
+    func handleActiveWorkoutRecovery() {
+        Task { @MainActor in WatchWorkoutManager.shared.recuperer() }
+    }
+}
 
 @main
 struct HaizoWatchApp: App {
-    @State private var workout = WatchWorkoutManager()
+    @WKApplicationDelegateAdaptor(HaizoWatchDelegate.self) private var delegate
+    @State private var workout = WatchWorkoutManager.shared
 
     // `@MainActor` explicite : `WatchWorkoutManager` et `WatchConnectivityManager` sont désormais
     // isolés sur l'acteur principal, et c'est ici qu'ils sont construits — dans la valeur par

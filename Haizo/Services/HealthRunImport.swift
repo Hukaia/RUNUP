@@ -1,4 +1,5 @@
 import Foundation
+import HealthKit
 
 /// La règle de l'import depuis Apple Santé : quelle fenêtre balayer, et que garder de ce qu'on y
 /// trouve.
@@ -27,6 +28,31 @@ enum HealthRunImport {
     /// parfois le Wi-Fi. Repartir exactement de la dernière fenêtre balayée perdrait ces
     /// arrivées tardives, définitivement.
     static let overlap: TimeInterval = 86_400
+
+    /// L'ancienneté maximale d'une sortie importée une fois l'ancre posée (chantier 8 du check-up).
+    /// Une sortie versée dans Santé avec un mois de retard ne concerne plus le programme.
+    static let ancienneteMaximale: TimeInterval = 30 * 86_400
+
+    /// Où l'ancre de l'import est gardée entre deux ouvertures. Voir
+    /// `HealthKitService.seancesAjoutees`.
+    static let cleDeLAncre = "haizo.import-sante.ancre.v1"
+
+    static func ancreEnregistree(_ defaults: UserDefaults = .standard) -> HKQueryAnchor? {
+        guard let donnees = defaults.data(forKey: cleDeLAncre) else { return nil }
+        return try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: donnees)
+    }
+
+    static func enregistrer(ancre: HKQueryAnchor?, _ defaults: UserDefaults = .standard) {
+        guard let ancre,
+              let donnees = try? NSKeyedArchiver.archivedData(withRootObject: ancre, requiringSecureCoding: true) else { return }
+        defaults.set(donnees, forKey: cleDeLAncre)
+    }
+
+    /// Le départ le plus ancien que l'import regarde : la fenêtre d'avant tant qu'il n'y a pas
+    /// d'ancre, un mois une fois qu'il y en a une.
+    static func auPlusTot(aUneAncre: Bool, lastImport: Date?, now: Date = .now) -> Date {
+        aUneAncre ? now.addingTimeInterval(-ancienneteMaximale) : window(lastImport: lastImport, now: now)
+    }
 
     static func window(lastImport: Date?, now: Date = .now) -> Date {
         guard let lastImport else { return now.addingTimeInterval(-firstLookBack) }

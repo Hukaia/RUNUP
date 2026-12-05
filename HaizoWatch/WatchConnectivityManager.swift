@@ -18,14 +18,34 @@ import Observation
 final class WatchConnectivityManager: NSObject {
     static let shared = WatchConnectivityManager()
 
-    /// Today's session as last pushed by the phone — nil until the first sync (fresh install,
-    /// phone app not opened since the watch app was installed).
-    private(set) var sessionTitle: String?
-    private(set) var sessionPace: String?
-    private(set) var sessionDurationMinutes: Int?
+    /// La séance poussée par le téléphone, le jour qu'elle décrit, et celle du lendemain.
+    ///
+    /// LE JOUR COMPTE (chantier 8 du check-up). La montre affichait la dernière séance reçue,
+    /// sans savoir de quel jour : après minuit, tant que l'app iPhone restait fermée, elle
+    /// proposait la séance d'HIER. Le téléphone envoie maintenant le jour et le lendemain, et
+    /// `seanceDuJour` choisit selon l'heure qu'il est (`JourPublie`, la même règle que le widget).
+    /// Sans jour (un téléphone pas encore à jour), on garde l'ancien comportement.
+    private var publiee: SeancePubliee?
+    private var jourPublie: Date?
+    private var demain: SeancePubliee?
+
+    private var seanceDuJour: SeancePubliee? {
+        guard let jourPublie else { return publiee }
+        switch JourPublie.ecart(publieLe: jourPublie, maintenant: .now) {
+        case 0: return publiee
+        case 1: return demain
+        default: return nil
+        }
+    }
+
+    /// Today's session — nil until the first sync (fresh install, phone app not opened since the
+    /// watch app was installed), on a rest day, or when what was pushed is too old to trust.
+    var sessionTitle: String? { seanceDuJour?.title }
+    var sessionPace: String? { seanceDuJour?.pace }
+    var sessionDurationMinutes: Int? { seanceDuJour?.durationMinutes }
     /// Jamais affiché : la montre ne fait que le transporter, du téléphone vers le téléphone, pour
     /// que la course revienne en sachant quelle séance elle exécutait.
-    private(set) var sessionKind: String?
+    var sessionKind: String? { seanceDuJour?.kind }
 
     /// La disposition de l'écran de course, choisie sur le téléphone. Le défaut tant que rien
     /// n'est arrivé — une montre à jour dont l'app iPhone n'a pas été rouverte doit afficher un
@@ -68,10 +88,9 @@ final class WatchConnectivityManager: NSObject {
     }
 
     private func apply(_ context: SessionContext) {
-        sessionTitle = context.title
-        sessionPace = context.pace
-        sessionDurationMinutes = context.durationMinutes
-        sessionKind = context.kind
+        publiee = context.aujourdhui
+        jourPublie = context.jour
+        demain = context.demain
         // On GARDE la dernière disposition connue quand la clé est absente, au lieu de retomber
         // sur le défaut. Un contexte poussé par une version du téléphone qui ne l'envoie pas
         // encore ne doit pas défaire un réglage que la coureuse a pris.
@@ -102,18 +121,39 @@ extension WatchConnectivityManager: WCSessionDelegate {
 /// classe `@MainActor` en hérite l'isolation, ce qui rendrait son `init` inappelable depuis les
 /// callbacks `nonisolated` ci-dessus, qui sont précisément là où il sert.
 private struct SessionContext: Sendable {
-    var title: String?
-    var pace: String?
-    var durationMinutes: Int?
-    var kind: String?
+    var aujourdhui: SeancePubliee?
+    var jour: Date?
+    var demain: SeancePubliee?
     var runLayout: WatchRunLayout?
 
     init(_ context: [String: Any]) {
-        title = context["sessionTitle"] as? String
-        pace = context["sessionPace"] as? String
-        durationMinutes = context["sessionDurationMinutes"] as? Int
-        kind = context["sessionKind"] as? String
+        aujourdhui = SeancePubliee(context, prefixe: "session")
+        jour = (context["sessionDay"] as? Double).map(Date.init(timeIntervalSince1970:))
+        demain = SeancePubliee(context, prefixe: "tomorrow")
         runLayout = (context["runLayout"] as? String).flatMap(WatchRunLayout.init(wireValue:))
+    }
+}
+
+/// Une séance telle que le téléphone la pousse : `sessionTitle`, `sessionPace`… pour le jour,
+/// `tomorrowTitle`, `tomorrowPace`… pour le lendemain. `nil` sans titre : un jour de repos.
+private struct SeancePubliee: Sendable {
+    var title: String
+    var pace: String?
+    var durationMinutes: Int?
+    var kind: String?
+
+    init(title: String, pace: String?, durationMinutes: Int?, kind: String?) {
+        self.title = title
+        self.pace = pace
+        self.durationMinutes = durationMinutes
+        self.kind = kind
+    }
+
+    init?(_ context: [String: Any], prefixe: String) {
+        guard let title = context[prefixe + "Title"] as? String else { return nil }
+        self.init(title: title, pace: context[prefixe + "Pace"] as? String,
+                  durationMinutes: context[prefixe + "DurationMinutes"] as? Int,
+                  kind: context[prefixe + "Kind"] as? String)
     }
 }
 
@@ -121,9 +161,8 @@ private struct SessionContext: Sendable {
 extension WatchConnectivityManager {
     /// La séance du jour telle que le téléphone l'enverrait : voir `WatchCaptureSeed`.
     func installerPourCapture(titre: String, allure: String, minutes: Int) {
-        sessionTitle = titre
-        sessionPace = allure
-        sessionDurationMinutes = minutes
+        publiee = SeancePubliee(title: titre, pace: allure, durationMinutes: minutes, kind: nil)
+        jourPublie = nil
     }
 }
 #endif

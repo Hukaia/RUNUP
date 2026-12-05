@@ -18,6 +18,11 @@ import Observation
 @MainActor
 @Observable
 final class WatchWorkoutManager: NSObject {
+    /// Une seule instance, que l'app ET son délégué voient : c'est le délégué que watchOS réveille
+    /// pour reprendre une séance après un plantage (`HaizoWatchDelegate`), et il doit retrouver
+    /// le gestionnaire que l'écran affiche.
+    static let shared = WatchWorkoutManager()
+
     enum State: Equatable {
         case idle
         /// Between the COURIR tap and the session actually collecting — authorization prompts can
@@ -116,6 +121,44 @@ final class WatchWorkoutManager: NSObject {
                 self.state = .idle
                 self.errorMessage = String(localized: "Impossible de démarrer. Vérifie l'accès Santé dans Réglages.")
             }
+        }
+    }
+
+    /// REPRENDRE LA SÉANCE APRÈS UN PLANTAGE (chantier 8 du check-up).
+    ///
+    /// Si l'app montre plante ou est tuée en pleine séance, watchOS la relance et appelle
+    /// `handleActiveWorkoutRecovery` : la séance HealthKit, elle, n'a jamais cessé de mesurer.
+    /// Rien ne la reprenait : le constructeur était perdu, `finishAndSend` jamais appelé, et rien
+    /// ne partait vers le téléphone. La sortie était perdue. On la récupère ici, on rebranche les
+    /// délégués et la source de données, et l'écran de course revient là où il en était.
+    func recuperer() {
+        store.recoverActiveWorkoutSession { [weak self] session, _ in
+            guard let session else { return }
+            Task { @MainActor in self?.adopter(session) }
+        }
+    }
+
+    private func adopter(_ session: HKWorkoutSession) {
+        guard self.session == nil else { return }
+        let builder = session.associatedWorkoutBuilder()
+        builder.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: session.workoutConfiguration)
+        session.delegate = self
+        builder.delegate = self
+        self.session = session
+        self.builder = builder
+        self.startedAt = session.startDate ?? builder.startDate ?? Date()
+        self.elapsedSeconds = builder.elapsedTime
+        switch session.state {
+        case .ended, .stopped:
+            // Terminée pendant que l'app était morte : il ne reste qu'à l'envoyer.
+            state = .ended
+            finishAndSend(at: session.endDate ?? Date())
+        case .paused:
+            state = .paused
+            startTicker()
+        default:
+            state = .running
+            startTicker()
         }
     }
 

@@ -117,11 +117,24 @@ struct DailyGoalsSnapshot: Codable, Equatable {
     /// La séance du jour est déjà faite.
     var heroFaite: Bool = false
 
+    /// LE JOUR DÉCRIT, ET LA SÉANCE DU LENDEMAIN (chantier 8 du check-up). Voir `JourPublie` et
+    /// `pour(_:)`. `nil` pour un instantané écrit avant ces champs : il s'affiche alors comme
+    /// avant. `demainConnu` est faux quand le lendemain n'est pas encore planifié (le dimanche,
+    /// la semaine suivante n'existe pas encore) : le widget montre alors l'anneau seul.
+    var jour: Date? = nil
+    var demainConnu: Bool = false
+    var demainRepos: Bool = false
+    var demainPrefixe: String? = nil
+    var demainNombre: String? = nil
+    var demainTitre: String? = nil
+    var demainMesures: String? = nil
+
     private enum CodingKeys: String, CodingKey {
         case progress, streak, accentThemeID, isLightMode, dailyGoalsDone, dailyGoalsTotal
         case activeCaloriesRemaining, stepsRemaining, weekStrip, isRestDay
         case activeCaloriesGoal, stepsGoal
         case heroPrefixe, heroNombre, heroTitre, heroMesures, heroFaite
+        case jour, demainConnu, demainRepos, demainPrefixe, demainNombre, demainTitre, demainMesures
     }
 
     init(progress: [Double], streak: Int, accentThemeID: String, isLightMode: Bool,
@@ -175,6 +188,47 @@ struct DailyGoalsSnapshot: Codable, Equatable {
         heroTitre = try c.decodeIfPresent(String.self, forKey: .heroTitre)
         heroMesures = try c.decodeIfPresent(String.self, forKey: .heroMesures)
         heroFaite = try c.decodeIfPresent(Bool.self, forKey: .heroFaite) ?? false
+        jour = try c.decodeIfPresent(Date.self, forKey: .jour)
+        demainConnu = try c.decodeIfPresent(Bool.self, forKey: .demainConnu) ?? false
+        demainRepos = try c.decodeIfPresent(Bool.self, forKey: .demainRepos) ?? false
+        demainPrefixe = try c.decodeIfPresent(String.self, forKey: .demainPrefixe)
+        demainNombre = try c.decodeIfPresent(String.self, forKey: .demainNombre)
+        demainTitre = try c.decodeIfPresent(String.self, forKey: .demainTitre)
+        demainMesures = try c.decodeIfPresent(String.self, forKey: .demainMesures)
+    }
+
+    /// CE QUE LE WIDGET MONTRE À `date`, et pas seulement ce qui a été publié.
+    ///
+    /// Le jour publié : tel quel. Le lendemain : la séance de demain, pas encore faite, et des
+    /// objectifs du jour remis à zéro (les pas et les calories d'hier ne sont pas ceux
+    /// d'aujourd'hui). Le lundi, la bande de la semaine repart vide. Plus tard : plus de séance
+    /// affichée, l'anneau seul et à zéro, jusqu'à ce que l'app republie.
+    func pour(_ date: Date, calendrier: Calendar = .current) -> DailyGoalsSnapshot {
+        guard let jour else { return self }
+        let ecart = JourPublie.ecart(publieLe: jour, maintenant: date, calendrier: calendrier)
+        if ecart == 0 { return self }
+        var suite = self
+        suite.jour = calendrier.startOfDay(for: date)
+        suite.progress = progress.map { _ in 0 }
+        suite.dailyGoalsDone = 0
+        suite.activeCaloriesRemaining = activeCaloriesGoal
+        suite.stepsRemaining = stepsGoal
+        suite.heroFaite = false
+        suite.demainConnu = false
+        let lendemainConnu = ecart == 1 && demainConnu
+        suite.heroPrefixe = lendemainConnu ? demainPrefixe : nil
+        suite.heroNombre = lendemainConnu ? demainNombre : nil
+        suite.heroTitre = lendemainConnu ? demainTitre : nil
+        suite.heroMesures = lendemainConnu ? demainMesures : nil
+        suite.isRestDay = lendemainConnu && demainRepos
+        suite.dailyGoalsTotal = suite.isRestDay ? 2 : 3
+        // Une nouvelle semaine commence (le jour publié était un dimanche), ou on ne sait plus
+        // où on en est : rien n'y est encore fait.
+        let changeDeSemaine = calendrier.component(.weekday, from: jour) == 1
+        if ecart == nil || changeDeSemaine {
+            suite.weekStrip = weekStrip.map { WidgetWeekDay(letter: $0.letter, isDone: false, isToday: false) }
+        }
+        return suite
     }
 
     /// L'état vide honnête — ce que le widget montre avant que l'app ait jamais publié

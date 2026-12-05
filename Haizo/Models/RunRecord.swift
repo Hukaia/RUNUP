@@ -219,3 +219,33 @@ extension RunRecord {
     /// Le nom de cette mesure : « Allure » à pied et en bassin, « Vitesse » à vélo.
     var rythmeLibelle: String { discipline.rythmeLabel }
 }
+
+// MARK: - La même sortie, enregistrée deux fois
+
+extension RunRecord {
+    /// DEUX RELEVÉS POUR UNE SEULE SORTIE (chantier 8 du check-up, 5 décembre 2026).
+    ///
+    /// La montre et le téléphone lancés ensemble enregistrent chacun la sortie ; l'import d'Apple
+    /// Santé peut aussi passer avant que la montre ait livré la sienne. L'historique montrait alors
+    /// deux sorties, la semaine comptait double, et deux ressentis validés publiaient deux fois au
+    /// club. Désormais le PREMIER relevé arrivé reste, et prend au second ce qui lui manque :
+    /// le tracé et les temps au kilomètre du téléphone, le cœur et les calories de la montre, le
+    /// type de séance. Rien n'est supprimé : le premier a pu être déjà validé, publié, compté.
+    func completer(avec autre: RunRecord) {
+        if route.isEmpty && !autre.route.isEmpty { route = autre.route }
+        if splits.isEmpty && !autre.splits.isEmpty { splits = autre.splits }
+        if avgHeartRate == 0 { avgHeartRate = autre.avgHeartRate }
+        if kcal == 0 { kcal = autre.kcal }
+        if elevationGainM == 0 { elevationGainM = autre.elevationGainM }
+        if sessionKind == nil { sessionKind = autre.sessionKind }
+        if healthWorkoutID == nil { healthWorkoutID = autre.healthWorkoutID }
+    }
+
+    /// La même sortie : à moins de cinq minutes (`HealthRunImport.sameRunWindow`), et dans la même
+    /// discipline, la course et le trail comptant pour une (la montre ne dit pas laquelle).
+    static func memeSortie(_ a: (date: Date, discipline: Discipline),
+                           _ b: (date: Date, discipline: Discipline)) -> Bool {
+        let memeDiscipline = a.discipline == b.discipline || (a.discipline.wearsShoes && b.discipline.wearsShoes)
+        return memeDiscipline && abs(a.date.timeIntervalSince(b.date)) < HealthRunImport.sameRunWindow
+    }
+}

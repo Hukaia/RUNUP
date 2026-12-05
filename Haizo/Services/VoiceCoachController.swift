@@ -1,6 +1,7 @@
 import Foundation
 import Speech
 import AVFoundation
+import os
 import Observation
 
 /// Real hands-free voice coaching during a live run — tap the mic, ask a question out loud
@@ -196,8 +197,18 @@ final class VoiceCoachController: NSObject {
         // speak into whatever ambient session category the OS defaulted to — silent, or not
         // ducking a podcast/music app. Safe to (re)apply here even after a real listen → reply
         // flow: recording has already stopped by the time a reply is ready to speak.
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
+        //
+        // L'ÉCHEC N'EST PLUS AVALÉ (chantier 8 du check-up). Écran verrouillé, c'est ici que la
+        // voix se tait si iOS refuse la session ; sans trace, ce silence était indiagnosticable.
+        // Le mode d'arrière-plan `audio` (project.yml) est ce qui autorise cette activation
+        // téléphone en poche.
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            Logger(subsystem: "com.hicsuntco.runup", category: "voix")
+                .error("Session audio refusée : \(error.localizedDescription, privacy: .public)")
+        }
         let utterance = AVSpeechUtterance(string: text)
         // La voix suit la langue du coach : une réponse anglaise lue par une voix française est
         // inintelligible, et c'est le seul canal où elle n'a pas d'écran pour rattraper.
@@ -209,9 +220,20 @@ final class VoiceCoachController: NSObject {
     /// An app-initiated spoken alert (a pace-zone nudge from `LiveRunViewModel`) — distinct from
     /// the tap-to-ask flow: only speaks when the mic is genuinely idle, so it can never interrupt
     /// or talk over a real question/answer exchange already in progress.
-    func announce(_ text: String) {
+    ///
+    /// UN LITTÉRAL PASSÉ ICI EST TOUJOURS TRADUIT (chantier 8 du check-up). Le paramètre était une
+    /// `String` : « Accélère un peu… » partait tel quel, en français, lu par une voix anglaise ou
+    /// espagnole. Avec `LocalizedStringResource`, le compilateur fait du littéral une clé du
+    /// catalogue ; il n'y a plus de façon d'écrire l'erreur.
+    func announce(_ texte: LocalizedStringResource) {
+        announce(traduit: String(localized: texte))
+    }
+
+    /// Pour une phrase DÉJÀ traduite (`String(localized:)` construite ailleurs). L'étiquette
+    /// obligatoire empêche qu'un littéral brut y tombe par accident.
+    func announce(traduit texte: String) {
         guard state == .idle else { return }
-        speak(text)
+        speak(texte)
     }
 
     /// Call when the run ends/pauses so the mic doesn't keep the audio session claimed.

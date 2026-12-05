@@ -43680,6 +43680,23 @@
           }
         }
       }
+    },
+    "Position approximative : distance non mesurée. Activer « Position exacte »": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate location: distance not measured. Turn on “Precise Location”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubicación aproximada: distancia sin medir. Activar «Ubicación exacta»"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

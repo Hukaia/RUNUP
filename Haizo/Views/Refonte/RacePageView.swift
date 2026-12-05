@@ -1046,9 +1046,11 @@ struct RacePageView: View {
     /// Le compte vient du SERVEUR, pas d'un « +1 » posé ici : deux personnes qui applaudissent en
     /// même temps feraient sinon diverger les deux écrans jusqu'au rechargement.
     private func applaudir(_ message: RacePost) async {
-        guard let index = page?.posts.firstIndex(where: { $0.id == message.id }) else { return }
         do {
             let reponse = try await clubService.toggleRacePostKudos(postId: message.id)
+            // L'index est cherché APRÈS l'`await` (chantier 8 du check-up) : la page a pu être
+            // rechargée pendant la requête, et l'ancien index pointer hors de la liste.
+            guard let index = page?.posts.firstIndex(where: { $0.id == message.id }) else { return }
             page?.posts[index].kudoedByMe = reponse.kudoed
             page?.posts[index].kudos = reponse.kudos
             Haptics.impact(.light)

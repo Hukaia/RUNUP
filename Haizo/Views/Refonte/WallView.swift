@@ -692,9 +692,12 @@ struct WallView: View {
     }
 
     private func applaudir(_ item: FeedItem) async {
-        guard let index = page?.items.firstIndex(where: { $0.id == item.id }) else { return }
         do {
             let maintenant = try await clubService.toggleKudos(activityId: item.id)
+        // L'index est cherché APRÈS l'`await`, jamais avant (chantier 8 du check-up) : pendant la
+        // requête, le fil a pu être remplacé (filtre, rafraîchissement, suppression) et écrire à
+        // l'ancien index terminait le processus. Même règle que `ClubStore.toggleKudos`.
+            guard let index = page?.items.firstIndex(where: { $0.id == item.id }) else { return }
             page?.items[index].kudoedByMe = maintenant
             page?.items[index].kudos += maintenant ? 1 : -1
             Haptics.impact(.light)
@@ -704,9 +707,12 @@ struct WallView: View {
     }
 
     private func applaudirLaCourse(_ post: WallRacePost) async {
-        guard let index = page?.racePosts.firstIndex(where: { $0.id == post.id }) else { return }
         do {
             let reponse = try await clubService.toggleRacePostKudos(postId: post.id)
+        // L'index est cherché APRÈS l'`await`, jamais avant (chantier 8 du check-up) : pendant la
+        // requête, le fil a pu être remplacé (filtre, rafraîchissement, suppression) et écrire à
+        // l'ancien index terminait le processus. Même règle que `ClubStore.toggleKudos`.
+            guard let index = page?.racePosts.firstIndex(where: { $0.id == post.id }) else { return }
             page?.racePosts[index].kudoedByMe = reponse.kudoed
             page?.racePosts[index].kudos = reponse.kudos
             Haptics.impact(.light)

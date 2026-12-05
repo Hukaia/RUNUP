@@ -136,12 +136,16 @@ final class LiveRunViewModel {
     /// distance figée à 0,00 est normale, et quand l'autorisation est refusée, où elle ne se
     /// débloquera jamais toute seule. Les deux se ressemblaient trait pour trait à l'écran, et
     /// ressemblaient toutes deux à une app cassée.
-    enum GPSState { case denied, searching, unstable, ok }
+    enum GPSState { case denied, approximative, searching, unstable, ok }
     var gpsState: GPSState {
         switch location.authorizationStatus {
         case .denied, .restricted: return .denied
         default: break
         }
+        // Avant le reste : avec une position approximative, des points arrivent (`hasFix` vrai)
+        // mais aucun n'est assez précis pour compter. Ce n'est ni une recherche ni un signal
+        // instable, et ça ne s'arrangera pas tout seul (chantier 8 du check-up).
+        if location.precisionReduite { return .approximative }
         if !location.hasFix { return .searching }
         return location.isSignalUnstable ? .unstable : .ok
     }
@@ -661,7 +665,7 @@ final class LiveRunViewModel {
         // parle ? ». Deux interrupteurs pour deux sortes de phrases auraient demandé à quelqu'un
         // de deviner laquelle il voulait taire.
         if profile.paceAlertsEnabled {
-            voiceCoach?.announce(consigne)
+            voiceCoach?.announce(traduit: consigne)
         }
     }
 
@@ -961,9 +965,11 @@ final class LiveRunViewModel {
         // badges « sortie matinale » / « sortie nocturne », tous calculés sur une heure de fin.
         record.date = startedAt
         endedAt = Date()
-        // La course a une fin explicite : l'instantané n'a plus rien à récupérer, et le laisser
-        // ferait proposer cette même course au prochain lancement.
-        LiveRunSnapshotStore.clear()
+        // L'INSTANTANÉ N'EST PLUS EFFACÉ ICI (chantier 8 du check-up). Il l'était avant que le
+        // relevé soit écrit sur disque : un plantage sur l'écran de fin, ou l'app tuée juste
+        // après « Terminer », perdait la course entière, ni instantané ni relevé. C'est à
+        // l'appelant de l'effacer, une fois le relevé enregistré (`AppState.endLiveRun`) ou la
+        // course abandonnée (`AppState.abandonnerLaCourse`).
         return record
     }
 

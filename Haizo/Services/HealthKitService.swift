@@ -45,7 +45,7 @@ final class HealthKitService {
             HKObjectType.quantityType(forIdentifier: .stepCount)!,
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
             // Les courses enregistrées ailleurs — une Garmin, une Coros, l'app Exercice d'une
-            // Apple Watch — et la distance qu'elles portent. Voir `seancesImportables`.
+            // Apple Watch — et la distance qu'elles portent. Voir `seancesAjoutees`.
             //
             // Comme pour les types d'écriture plus bas : une utilisatrice déjà connectée sera
             // redemandée une fois, pour ces deux-là.
@@ -485,23 +485,44 @@ final class HealthKitService {
         (.swimming, .swim, .distanceSwimming),
     ]
 
-    func seancesImportables(since: Date) async -> [ImportedRun] {
-        guard Self.isHealthDataAvailable else { return [] }
-        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-            NSCompoundPredicate(orPredicateWithSubpredicates:
-                Self.aImporter.map { HKQuery.predicateForWorkouts(with: $0.type) }),
-            HKQuery.predicateForSamples(withStart: since, end: .now, options: .strictStartDate),
-            NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: HKSource.default()))
-        ])
-        let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
-        let workouts: [HKWorkout] = await withCheckedContinuation { continuation in
-            let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate,
-                                      limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, _ in
-                continuation.resume(returning: (samples as? [HKWorkout]) ?? [])
+    /// LES SÉANCES ARRIVÉES DANS SANTÉ DEPUIS LE DERNIER PASSAGE (chantier 8 du check-up).
+    ///
+    /// La fenêtre était « depuis le dernier import, moins 24 h », sur la date de DÉPART. Une
+    /// Garmin ou une Coros ne verse souvent sa séance dans Santé qu'à l'ouverture de son appli,
+    /// parfois des jours plus tard : une sortie du lundi versée le mercredi, après une ouverture
+    /// de Haizo le mardi, tombait hors de la fenêtre et n'était jamais importée, sans un mot.
+    ///
+    /// Une requête ANCRÉE voit ce qui a été AJOUTÉ depuis l'ancre, quelle que soit la date de
+    /// départ. `auPlusTot` ne borne plus que l'ancienneté de la sortie elle-même. Sans ancre (le
+    /// premier passage), elle rend tout ce qui correspond au prédicat : l'appelant passe alors
+    /// l'ancienne fenêtre, pour ne pas déverser d'un coup un mois d'historique.
+    func seancesAjoutees(depuis ancre: HKQueryAnchor?, auPlusTot: Date) async -> (seances: [ImportedRun], ancre: HKQueryAnchor?) {
+        guard Self.isHealthDataAvailable else { return ([], ancre) }
+        let (workouts, nouvelle): ([HKWorkout], HKQueryAnchor?) = await withCheckedContinuation { continuation in
+            let query = HKAnchoredObjectQuery(type: HKObjectType.workoutType(),
+                                              predicate: Self.predicatDImport(since: auPlusTot),
+                                              anchor: ancre, limit: HKObjectQueryNoLimit) { _, samples, _, nouvelleAncre, erreur in
+                // En cas d'erreur, l'ancre ne bouge pas : le prochain passage redemandera la même chose.
+                continuation.resume(returning: erreur == nil
+                    ? ((samples as? [HKWorkout]) ?? [], nouvelleAncre)
+                    : ([], ancre))
             }
             store.execute(query)
         }
+        return (await enSeances(workouts.sorted { $0.startDate < $1.startDate }), nouvelle)
+    }
 
+    /// Courses et nages, commencées depuis `since`, écrites par une autre source que l'app iPhone.
+    private static func predicatDImport(since: Date) -> NSPredicate {
+        NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSCompoundPredicate(orPredicateWithSubpredicates:
+                aImporter.map { HKQuery.predicateForWorkouts(with: $0.type) }),
+            HKQuery.predicateForSamples(withStart: since, end: nil, options: .strictStartDate),
+            NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: HKSource.default()))
+        ])
+    }
+
+    private func enSeances(_ workouts: [HKWorkout]) async -> [ImportedRun] {
         var runs: [ImportedRun] = []
         for workout in workouts {
             // Les statistiques portées par l'entraînement lui-même quand la source les a écrites

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import os
 import Observation
 // Pour `withAnimation` seul, dans `go(_:)`. Le fichier n'importait pas SwiftUI alors que
 // son propre en-tête dit qu'il « n'existe que pour être lu par SwiftUI » — l'import
@@ -560,9 +561,9 @@ final class AppState {
 
     private func recoverInterruptedRunIfNeeded() {
         guard let snapshot = LiveRunSnapshotStore.loadRecoverable() else { return }
-        // Consommé tout de suite : quoi qu'il advienne ensuite, cette course ne doit pas être
-        // reproposée au prochain lancement.
-        LiveRunSnapshotStore.clear()
+        // L'INSTANTANÉ EST EFFACÉ UNE FOIS LA COURSE ÉCRITE, PLUS AVANT (chantier 8 du check-up).
+        // Il était consommé d'entrée : un plantage entre cette ligne et l'enregistrement perdait
+        // la course. Le garde-fou ci-dessous empêche qu'une course déjà écrite revienne.
 
         // Garde-fou contre un doublon : si un relevé couvre déjà ce départ, l'instantané est un
         // reliquat (arrêt normal dont l'effacement n'a pas abouti) et non une course perdue.
@@ -585,6 +586,7 @@ final class AppState {
             predicate: #Predicate { $0.date > debut && $0.date < fin })
         descriptor.fetchLimit = 1
         if let existing = try? modelContext.fetch(descriptor), !existing.isEmpty {
+            LiveRunSnapshotStore.clear()
             return
         }
 
@@ -601,6 +603,7 @@ final class AppState {
         )
         record.date = snapshot.startedAt
         modelContext.insert(record)
+        if enregistrer() { LiveRunSnapshotStore.clear() }
         // La course EXISTE : la séance est faite, que le ressenti soit donné ou non. Voir
         // `AdaptivePlanEngine.markSessionDone`.
         AdaptivePlanEngine.markSessionDone(for: record, profile: profile)
@@ -658,12 +661,19 @@ final class AppState {
     private func importRunsFromHealth() async {
         guard profile.connectedSources.contains(.apple) else { return }
 
-        let since = HealthRunImport.window(lastImport: profile.lastHealthRunImport)
-        let found = await healthKit.seancesImportables(since: since)
+        // PAR ANCRE, PLUS PAR FENÊTRE (chantier 8 du check-up) : voir
+        // `HealthKitService.seancesAjoutees`. L'ancre n'est écrite qu'une fois les séances
+        // trouvées enregistrées : un plantage entre les deux les redemande au passage suivant.
+        let ancre = HealthRunImport.ancreEnregistree()
+        let since = HealthRunImport.auPlusTot(aUneAncre: ancre != nil, lastImport: profile.lastHealthRunImport)
+        let (found, nouvelleAncre) = await healthKit.seancesAjoutees(depuis: ancre, auPlusTot: since)
         // Écrite même quand rien n'est trouvé : sinon la fenêtre du premier passage recommencerait
         // à sept jours à chaque ouverture, pour rien.
         profile.lastHealthRunImport = .now
-        guard !found.isEmpty else { return }
+        guard !found.isEmpty else {
+            HealthRunImport.enregistrer(ancre: nouvelleAncre)
+            return
+        }
 
         // Bornée à la fenêtre d'import. Sans prédicat, c'était TOUT l'historique — tracés GPS
         // compris, stockés en ligne — chargé pour comparer des dates à sept jours au plus. Une
@@ -705,7 +715,11 @@ final class AppState {
             imported.append(record)
         }
 
-        guard !imported.isEmpty else { return }
+        guard !imported.isEmpty else {
+            HealthRunImport.enregistrer(ancre: nouvelleAncre)
+            return
+        }
+        if enregistrer() { HealthRunImport.enregistrer(ancre: nouvelleAncre) }
         reprogrammerLeBilanDuDimanche()
         pendingDebriefs.append(contentsOf: imported)
 
@@ -908,6 +922,16 @@ final class AppState {
         }
     }
 
+    /// La séance de demain, si elle est déjà planifiée : un programme actif, et demain dans la
+    /// semaine en cours (le dimanche, la semaine suivante n'est pas encore générée).
+    var seanceDeDemain: (seance: WorkoutSession?, repos: Bool)? {
+        let demain = AdaptivePlanEngine.currentWeekdayIndex() + 1
+        guard profile.programPhase == .active, demain < DayStatus.letters.count else { return nil }
+        let seance = profile.weekSessions.first { $0.weekday == demain }?.session
+        let repos = seance.map { $0.kind == .rest || $0.durationMinutes == 0 } ?? true
+        return (repos ? nil : seance, repos)
+    }
+
     func publishWidgetSnapshot() {
         // Le `let today` qui vivait ici ne servait plus à rien : la pastille du jour du widget se
         // calcule maintenant chez le widget, depuis la date de son entrée de chronologie (voir
@@ -919,7 +943,7 @@ final class AppState {
                                       estUnJourDeRepos: profile.isRestDayToday,
                                       faiteAujourdhui: profile.seanceDoneToday,
                                       titreDeLaCourseLibre: String(localized: "Course libre"))
-        let snapshot = DailyGoalsSnapshot(
+        var snapshot = DailyGoalsSnapshot(
             progress: profile.dailyGoalsProgress,
             streak: profile.streak,
             accentThemeID: profile.accentThemeID,
@@ -943,6 +967,22 @@ final class AppState {
             heroMesures: hero.mesures.isEmpty ? nil : hero.mesures.map(Self.texteDeLaMesure).joined(separator: " · "),
             heroFaite: hero.faite
         )
+        // LE JOUR, ET DEMAIN (chantier 8 du check-up) : après minuit, le widget montre la séance
+        // du lendemain au lieu de celle d'hier, sans attendre que l'app soit rouverte. Voir
+        // `DailyGoalsSnapshot.pour(_:)`.
+        snapshot.jour = Calendar.current.startOfDay(for: Demonstration.maintenant)
+        if let demain = seanceDeDemain {
+            let heroDeDemain = AccueilModele.hero(session: demain.seance ?? AdaptivePlanEngine.restSession,
+                                                  estUnJourDeRepos: demain.repos, faiteAujourdhui: false,
+                                                  titreDeLaCourseLibre: String(localized: "Course libre"))
+            snapshot.demainConnu = true
+            snapshot.demainRepos = demain.repos
+            snapshot.demainPrefixe = heroDeDemain.prefixe
+            snapshot.demainNombre = Self.texteDuNombre(heroDeDemain.nombre)
+            snapshot.demainTitre = heroDeDemain.titre
+            snapshot.demainMesures = heroDeDemain.mesures.isEmpty ? nil
+                : heroDeDemain.mesures.map(Self.texteDeLaMesure).joined(separator: " · ")
+        }
         // Only burn a WidgetKit reload (daily budget ~40-70) when something the widget shows
         // actually changed — browsing the color nuancier used to exhaust it and silently freeze
         // the widget for the rest of the day.
@@ -1031,6 +1071,29 @@ final class AppState {
         // `refreshProgramForCurrentDate` skip their own synchronous publish in that case so this
         // one (with fresh step/calorie numbers) is the only one that fires.
         publishWidgetSnapshot()
+    }
+
+    /// Le relevé déjà enregistré pour cette sortie, s'il y en a un (voir `RunRecord.completer`).
+    func sortieDejaEnregistree(date: Date, discipline: Discipline) -> RunRecord? {
+        let debut = date.addingTimeInterval(-HealthRunImport.sameRunWindow)
+        let fin = date.addingTimeInterval(HealthRunImport.sameRunWindow)
+        let proches = (try? modelContext.fetch(FetchDescriptor<RunRecord>(
+            predicate: #Predicate { $0.date > debut && $0.date < fin }))) ?? []
+        return proches.first { RunRecord.memeSortie(($0.date, $0.discipline), (date, discipline)) }
+    }
+
+    /// Écrit le contexte sur disque, tout de suite. Rend `false` si l'écriture a échoué, et le
+    /// journalise : c'est le seul cas où une course terminée pourrait se perdre.
+    @discardableResult
+    func enregistrer() -> Bool {
+        do {
+            try modelContext.save()
+            return true
+        } catch {
+            Logger(subsystem: "com.hicsuntco.runup", category: "sauvegarde")
+                .error("Sauvegarde d'une course impossible : \(error.localizedDescription, privacy: .public)")
+            return false
+        }
     }
 
     /// LE BILAN DU DIMANCHE, POUR UNE SEMAINE QUI A QUELQUE CHOSE À DIRE (chantier 7 du check-up).
@@ -1138,6 +1201,7 @@ final class AppState {
     func abandonnerLaCourse() {
         guard let vm = liveRun else { return }
         _ = vm.stop()
+        LiveRunSnapshotStore.clear()
         liveRun = nil
         toast(String(localized: "Sortie non enregistrée"))
         go(.home)
@@ -1152,12 +1216,31 @@ final class AppState {
         // and (since the HealthKit write only fires below, after this guard) it won't create a
         // phantom workout in Apple Health either.
         guard record.distanceKm >= 0.1 || record.durationSeconds >= 120 else {
+            LiveRunSnapshotStore.clear()
             toast(String(localized: "Course trop courte, rien n'a été enregistré."))
             go(.home)
             return nil
         }
+        // LA MONTRE A PU LIVRER LA MÊME SORTIE PENDANT QU'ELLE COURAIT (chantier 8 du check-up).
+        // Le relevé déjà là reste et prend au téléphone son tracé ; rien n'est réécrit dans Santé,
+        // où la montre a déjà déposé sa séance.
+        if let deja = sortieDejaEnregistree(date: record.date, discipline: record.discipline) {
+            deja.completer(avec: record)
+            if enregistrer() { LiveRunSnapshotStore.clear() }
+            // La fin de course ouvre son propre ressenti : la même sortie ne doit pas en reproposer
+            // un second depuis la file.
+            pendingDebriefs.removeAll { $0 === deja }
+            lastRun = deja
+            go(.recap)
+            return deja
+        }
         vm.saveToHealthKit(record)
         modelContext.insert(record)
+        // ÉCRIT SUR DISQUE, PUIS SEULEMENT L'INSTANTANÉ EFFACÉ (chantier 8 du check-up). Même
+        // règle que la montre (`WatchSessionService`) : sans `save()`, le relevé n'existait qu'en
+        // mémoire jusqu'à l'enregistrement automatique de SwiftData. Si l'écriture échoue,
+        // l'instantané reste, et le prochain lancement récupère la course.
+        if enregistrer() { LiveRunSnapshotStore.clear() }
         AdaptivePlanEngine.markSessionDone(for: record, profile: profile)
         reprogrammerLeBilanDuDimanche()
         lastRun = record
