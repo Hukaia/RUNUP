@@ -35,6 +35,9 @@ struct AccueilView: View {
     /// La question des statistiques, pour qui s'est inscrit avant qu'elle soit posée dans
     /// l'inscription. Lue une fois : la carte se retire elle-même dès qu'on y répond.
     @State private var statistiquesARepondre = Analytics.shared.consentement == .pasDemande
+    /// Ce que son ressenti changera la semaine prochaine, calculé par le moteur. Voir
+    /// `AdaptivePlanEngine.apercuDuRessenti`.
+    @State private var apercuDuRessenti: AdaptivePlanEngine.ApercuDuRessenti?
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -81,6 +84,12 @@ struct AccueilView: View {
         .statusBarHidden()
         .sheet(item: $sortieOuverte) { course in
             RecapView(historicalRun: course)
+        }
+        // La première semaine seulement : c'est le moment où l'on découvre ce que l'app fait.
+        // Calculé une fois par semaine et par palier, pas à chaque rendu de l'accueil.
+        .task(id: "\(profile.weekNumber)-\(profile.weekTier)-\(planDebloque)") {
+            apercuDuRessenti = planDebloque && profile.weekNumber == 1 && profile.programPhase == .active
+                ? AdaptivePlanEngine.apercuDuRessenti(profile) : nil
         }
     }
 
@@ -263,6 +272,7 @@ struct AccueilView: View {
             if let texte = texteDuCoach {
                 HZBandeauDuCoach(texte: texte)
             }
+            if let apercuDuRessenti { ressenti(apercuDuRessenti) }
             if !prochaines.isEmpty { laSuite }
             // Jamais sur une capture : une image de l'App Store montre le produit, pas une question.
             if statistiquesARepondre && !Demonstration.enCours {
@@ -301,7 +311,14 @@ struct AccueilView: View {
                 // les libellés des catégories derrière la barre flottante sur un écran de 6,1 pouces.
                 let insecable = HZAccueil.espaceInsecable
                 let etiquette = ajustement.replacingOccurrences(of: " ", with: insecable)
-                return String(localized: "Semaine ajustée à « \(etiquette) » d'après ta forme de la semaine passée.")
+                // LA PREMIÈRE SEMAINE N'A PAS DE SEMAINE PASSÉE (chantier 4 du check-up). Le palier
+                // de départ vient des réponses de l'inscription ; dire « d'après ta forme de la
+                // semaine passée » dès le premier jour était faux.
+                let estLaPremiereSemaine = profile.weekNumber < 2
+                let phrase = estLaPremiereSemaine
+                    ? String(localized: "Point de départ : « \(etiquette) », d'après tes réponses à l'inscription.")
+                    : String(localized: "Semaine ajustée à « \(etiquette) » d'après ta forme de la semaine passée.")
+                return phrase
                     .replacingOccurrences(of: "« ", with: "«" + insecable)
                     .replacingOccurrences(of: " »", with: insecable + "»")
             }
@@ -315,6 +332,31 @@ struct AccueilView: View {
         }
         return PourquoiCetteSeance.phrase(pour: profile, session: session,
                                           estUnJourDeRepos: profile.isRestDayToday)
+    }
+
+    // MARK: - Le ressenti
+
+    /// « TON PLAN S'ADAPTE », MONTRÉ ET PLUS SEULEMENT DIT (chantier 4 du check-up). Les minutes
+    /// sont celles que le moteur produira vraiment la semaine prochaine selon son ressenti.
+    private func ressenti(_ a: AdaptivePlanEngine.ApercuDuRessenti) -> some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
+            HZTitreDeSection(titre: String(localized: "Ton plan suit ton ressenti"))
+            Text(phraseDuRessenti(a))
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, HZEspace.entreSections)
+    }
+
+    private func phraseDuRessenti(_ a: AdaptivePlanEngine.ApercuDuRessenti) -> String {
+        if a.tropDur == a.commePrevu {
+            return String(localized: "Après chaque séance, dis comment c'était. Bien passé : ta semaine prochaine monte de \(a.commePrevu) à \(a.bienPasse) min. Trop dur : elle reste à \(a.commePrevu) min.")
+        }
+        if a.bienPasse == a.commePrevu {
+            return String(localized: "Après chaque séance, dis comment c'était. Trop dur : ta semaine prochaine descend de \(a.commePrevu) à \(a.tropDur) min.")
+        }
+        return String(localized: "Après chaque séance, dis comment c'était. Trop dur : ta semaine prochaine descend à \(a.tropDur) min. Bien passé : elle monte à \(a.bienPasse) min.")
     }
 
     // MARK: - La découverte

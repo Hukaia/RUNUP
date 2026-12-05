@@ -32,6 +32,9 @@ struct OnboardingContainerView: View {
     /// La réponse à la question des statistiques. `nil` tant qu'on n'a rien touché : aucune réponse
     /// n'est choisie d'avance, et « Continuer » reste éteint jusqu'à ce qu'on en choisisse une.
     @State private var statistiques: Bool?
+    /// Le début de l'inscription, pour mesurer combien de temps elle prend réellement (chantier 4
+    /// du check-up : « la première minute »). Envoyé avec `onboarding_finished`, en secondes.
+    @State private var debutDeLInscription = Date.now
 
     /// Les objectifs sans date, et « Préparer une course » qui mène à la liste des courses.
     private enum Objectif: Hashable, Identifiable {
@@ -68,8 +71,10 @@ struct OnboardingContainerView: View {
 
     private var peutContinuer: Bool {
         switch question {
+        // LE NOM DE FAMILLE EST FACULTATIF (chantier 4 du check-up). Il était exigé dès le premier
+        // écran, alors qu'il ne sert qu'à être retrouvée dans le Club, et que la création du
+        // compte l'accepte vide. Le prénom suffit au coach.
         case .nom: return !prenom.trimmingCharacters(in: .whitespaces).isEmpty
-                    && !nom.trimmingCharacters(in: .whitespaces).isEmpty
         case .objectif: return objectif != nil
         case .jours: return jours != nil
         case .niveau: return niveau != nil
@@ -152,7 +157,7 @@ struct OnboardingContainerView: View {
             VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
                 HZChampDeTexte(titre: String(localized: "Prénom"), invite: String(localized: "Ton prénom"),
                                texte: $prenom, majuscules: .words)
-                HZChampDeTexte(titre: String(localized: "Nom de famille"),
+                HZChampDeTexte(titre: String(localized: "Nom de famille (facultatif)"),
                                invite: String(localized: "Ton nom de famille"),
                                texte: $nom, majuscules: .words)
                 Text("Ton coach s'adressera à toi par ton prénom. Le nom sert à tes amis, pour te retrouver dans le Club.")
@@ -308,6 +313,7 @@ struct OnboardingContainerView: View {
             "goal": .string(vm.goal?.rawValue ?? "unknown"),
             "level": .string(vm.level.rawValue),
             "running_days": .int(vm.runningDays.count),
+            "duration_s": .int(Int(Date.now.timeIntervalSince(debutDeLInscription))),
         ])
         vm.clearDraft()
         // Les trois jours où le plan complet est ouvert commencent ici. Voir `Decouverte`.

@@ -9554,6 +9554,15 @@ Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance
 - **Prouvé** : 6 cas dans `HaizoTests/DecouverteTests.swift` (fenêtre de 72 h, une seule pose, horloge reculée, ce qui s'ouvre et ce qui reste réservé). **Non vu** : l'enchaînement à l'écran sur un téléphone.
 - **À trancher par Charlotte** : trois jours ouverts sans passer par StoreKit est un choix de produit. Si l'essai gratuit de 7 jours est réglé dans App Store Connect, il s'ajoute après ; s'il ne l'est pas, la fiche qui promet « 7 jours offerts » reste à corriger.
 
+### Chantier 4 du check-up : la différence, montrée dans la première minute (5 décembre)
+
+- **« Ton plan suit ton ressenti »** : une carte sur l'accueil la première semaine, avec les minutes que le moteur produira VRAIMENT la semaine suivante selon le ressenti (`AdaptivePlanEngine.apercuDuRessenti`, règle de `tierDelta` : trop dur −1 palier, bien passé +1). Rien n'est dit d'une séance manquée : le plan n'en tient pas encore compte (chantier 6). Masquée quand le ressenti ne changerait rien (affûtage).
+- **Phrase du premier jour juste** : « Semaine ajustée d'après ta forme de la semaine passée » s'affichait dès le premier jour ; la première semaine dit « Point de départ : Niveau N, d'après tes réponses à l'inscription ».
+- **Nom de famille facultatif** à l'inscription (la création du compte l'acceptait déjà vide).
+- **Suivi du cycle accessible à toutes** : le bloc des Réglages n'apparaissait qu'avec le sexe renseigné, que la nouvelle inscription ne demande plus. Il reste éteint par défaut.
+- **Mesure** : `onboarding_finished` porte `duration_s`, la durée réelle de l'inscription.
+- **Prouvé** : 3 cas dans `HaizoTests/PremiereMinuteTests.swift` (les trois nombres égalent une génération directe de la semaine suivante ; premier palier ; rien en affûtage). **Non vu** : la carte à l'écran.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

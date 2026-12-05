@@ -43459,6 +43459,108 @@
           }
         }
       }
+    },
+    "Point de départ : « %@ », d'après tes réponses à l'inscription.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting point: “%@”, based on your sign-up answers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punto de partida: «%@», según tus respuestas al registrarte."
+          }
+        }
+      }
+    },
+    "Ton plan suit ton ressenti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan follows how you feel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan sigue cómo te sientes"
+          }
+        }
+      }
+    },
+    "Après chaque séance, dis comment c'était. Bien passé : ta semaine prochaine monte de %lld à %lld min. Trop dur : elle reste à %lld min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After each session, say how it went. Went well: next week goes up from %lld to %lld min. Too hard: it stays at %lld min."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de cada sesión, di qué tal fue. Bien: tu próxima semana sube de %lld a %lld min. Demasiado dura: se queda en %lld min."
+          }
+        }
+      }
+    },
+    "Après chaque séance, dis comment c'était. Trop dur : ta semaine prochaine descend de %lld à %lld min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After each session, say how it went. Too hard: next week comes down from %lld to %lld min."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de cada sesión, di qué tal fue. Demasiado dura: tu próxima semana baja de %lld a %lld min."
+          }
+        }
+      }
+    },
+    "Après chaque séance, dis comment c'était. Trop dur : ta semaine prochaine descend à %lld min. Bien passé : elle monte à %lld min.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After each session, say how it went. Too hard: next week comes down to %lld min. Went well: it goes up to %lld min."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de cada sesión, di qué tal fue. Demasiado dura: tu próxima semana baja a %lld min. Bien: sube a %lld min."
+          }
+        }
+      }
+    },
+    "Nom de famille (facultatif)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last name (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apellido (opcional)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

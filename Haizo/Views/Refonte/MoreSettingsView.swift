@@ -161,9 +161,10 @@ struct MoreSettingsView: View {
             programme
             blessure
 
-            if profile.sex == "female" {
-                cycle.id(Self.ancreDuCycle)
-            }
+            // POUR TOUTES, ET PLUS SEULEMENT SI LE SEXE EST RENSEIGNÉ (chantier 4 du check-up). La
+            // nouvelle inscription ne pose plus la question : le suivi du cycle était devenu
+            // inatteignable pour toute nouvelle inscrite. Il reste un choix explicite, éteint par défaut.
+            cycle.id(Self.ancreDuCycle)
 
             confidentialite
 
@@ -503,7 +504,7 @@ struct MoreSettingsView: View {
 
     // MARK: - Cycle
 
-    /// Visible seulement quand `profile.sex == "female"` — le suivi se règle après l'inscription
+    /// Visible pour tout le monde (il ne l'était qu'avec `profile.sex == "female"`) — le suivi se règle après l'inscription
     /// (ou se change plus tard) au lieu de n'avoir qu'une chance, à l'inscription.
     /// `AdaptivePlanEngine.adjustForWellbeing` lit `profile.cyclePhase` directement : modifier ces
     /// champs change aussitôt le plan de la semaine suivante, comme n'importe quel réglage du

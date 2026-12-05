@@ -466,6 +466,35 @@ enum AdaptivePlanEngine {
     /// progression past that belongs to a new program, not to a runaway counter.
     private static let maxTier = 6
 
+    /// CE QUE SON RESSENTI CHANGE À LA SEMAINE SUIVANTE, en minutes (chantier 4 du check-up).
+    ///
+    /// La différence de Haizo, « un plan qui s'adapte », était expliquée dans l'offre et jamais
+    /// montrée. Ces trois nombres sont ceux que le moteur produira VRAIMENT la semaine suivante
+    /// selon la règle de `tierDelta` : une semaine surtout trop dure fait descendre d'un palier,
+    /// une semaine surtout facile ou juste bien fait monter d'un palier, une semaine dure maintient.
+    /// Rien d'autre : une séance manquée ne change pas encore le plan, et ce n'est donc pas dit.
+    ///
+    /// `nil` quand le ressenti ne changerait rien (affûtage, plafonds de temps qui bornent tout) :
+    /// on ne montre pas une adaptation qui n'aura pas lieu.
+    struct ApercuDuRessenti: Equatable {
+        var tropDur: Int
+        var commePrevu: Int
+        var bienPasse: Int
+    }
+
+    static func apercuDuRessenti(_ profile: UserProfile) -> ApercuDuRessenti? {
+        let suivante = profile.weekNumber + 1
+        func total(_ palier: Int) -> Int {
+            generateWeekSessions(weekNumber: suivante, tier: palier, profile: profile)
+                .compactMap(\.session).map(\.durationMinutes).reduce(0, +)
+        }
+        let apercu = ApercuDuRessenti(tropDur: total(clampTier(profile.weekTier - 1)),
+                                      commePrevu: total(profile.weekTier),
+                                      bienPasse: total(clampTier(profile.weekTier + 1)))
+        guard apercu.tropDur != apercu.commePrevu || apercu.bienPasse != apercu.commePrevu else { return nil }
+        return apercu
+    }
+
     private static func clampTier(_ tier: Int) -> Int {
         min(max(tier, 1), maxTier)
     }
