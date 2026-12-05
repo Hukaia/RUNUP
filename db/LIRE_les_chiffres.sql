@@ -105,6 +105,13 @@ SELECT * FROM (
     FROM (VALUES (1, 'weekly_recap'), (2, 'session_reminder'), (3, 'inactivity'), (4, 'push'), (5, 'other')) AS m(o, k)
   UNION ALL SELECT 106, 'Notifications touchées (30 j)', 'appareils qui ont terminé une course (repère)',
     count(DISTINCT anonymous_id)::text FROM ent WHERE name = 'run_completed'
+  -- LES SIGNALEMENTS (30 j), la mesure du chantier 12, par écran d'origine. Un signalement
+  -- « ouvert » n'est pas un message reçu : l'écart avec la boîte de contact dit combien
+  -- renoncent au moment d'envoyer. « copied » : pas d'app de courriel sur le téléphone.
+  UNION ALL SELECT 107 + o, 'Signalements (30 j)', s,
+    (SELECT count(*) FROM ent WHERE name = 'problem_report_opened' AND props->>'screen' = s)::text
+    || ' (dont copiés : ' || (SELECT count(*) FROM ent WHERE name = 'problem_report_opened' AND props->>'screen' = s AND props->>'channel' = 'copied') || ')'
+    FROM (VALUES (0, 'end_of_run'), (1, 'activity'), (2, 'settings')) AS r(o, s)
   -- L'ACCÈS AU COACH (7 j), la mesure du chantier 9. « sans_preuve » doit tomber à 0 avant de
   -- poser COACH_EXIGE_ABONNEMENT=1 sur Vercel : ce sont les versions de l'app qui n'envoient pas
   -- encore la preuve d'abonnement. Après la bascule, les refus s'y comptent sous « preuve_… ».

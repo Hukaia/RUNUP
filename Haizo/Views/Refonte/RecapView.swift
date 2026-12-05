@@ -16,6 +16,7 @@ import CoreLocation
 struct RecapView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \RunRecord.date) private var allRuns: [RunRecord]
     /// Set when opened from History to browse an old run: nil for the normal just-finished flow, which
@@ -494,41 +495,59 @@ struct RecapView: View {
         }
     }
 
-    /// Ce qu'on peut faire de plus de la sortie, en une seule liste : la vidéo, l'export, la publication.
+    /// Ce qu'on peut faire de plus de la sortie, en une seule liste : la vidéo, l'export, la publication,
+    /// et en dernier « Signaler un problème », toujours là.
     /// L'itinéraire n'est proposé que s'il y a vraiment quelque chose à publier : un compte pour en être
     /// l'autrice, et un tracé qui survit au rognage des extrémités. Une ligne qui annoncerait « trop court »
-    /// serait une fausse promesse. Si rien n'est possible, la liste n'existe pas.
+    /// serait une fausse promesse.
+    ///
+    /// Le signalement part d'ici parce que c'est ici qu'on voit qu'une sortie est fausse (distance,
+    /// tracé, chrono) : avec ses chiffres et sa source joints, sans son tracé. Voir `Signalement`.
     @ViewBuilder
     private func autresSorties(_ run: RunRecord) -> some View {
         let video = peutFaireUneVideo(run)
         let gpx = GPXExporter.fileURL(for: run)
         let itineraire = appState.auth.isSignedIn && RouteGeometry.shareablePayload(run.route) != nil
-        if video || gpx != nil || itineraire {
-            VStack(spacing: 0) {
-                if video {
-                    ligneVideo(for: run)
-                }
-                if let gpx {
-                    if video { filetHorizontal }
-                    ShareLink(item: gpx) {
-                        ligneDAction(dessin: .partager, titre: String(localized: "Exporter en GPX"))
-                    }
-                    .buttonStyle(.plain)
-                }
-                if itineraire {
-                    if video || gpx != nil { filetHorizontal }
-                    Button {
-                        Haptics.selection()
-                        showPublishRoute = true
-                    } label: {
-                        ligneDAction(dessin: .itineraire, titre: String(localized: "Publier l'itinéraire"))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "Publier l'itinéraire"))
-                }
+        VStack(spacing: 0) {
+            if video {
+                ligneVideo(for: run)
             }
-            .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.groupe, style: .circular))
+            if let gpx {
+                if video { filetHorizontal }
+                ShareLink(item: gpx) {
+                    ligneDAction(dessin: .partager, titre: String(localized: "Exporter en GPX"))
+                }
+                .buttonStyle(.plain)
+            }
+            if itineraire {
+                if video || gpx != nil { filetHorizontal }
+                Button {
+                    Haptics.selection()
+                    showPublishRoute = true
+                } label: {
+                    ligneDAction(dessin: .itineraire, titre: String(localized: "Publier l'itinéraire"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Publier l'itinéraire"))
+            }
+            if video || gpx != nil || itineraire { filetHorizontal }
+            Button {
+                Haptics.selection()
+                signaler(run)
+            } label: {
+                ligneDAction(dessin: .drapeau, titre: String(localized: "Signaler un problème"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(String(localized: "Ouvre un courriel prérempli avec la version de l'app et les chiffres de la sortie, sans son tracé."))
         }
+        .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.groupe, style: .circular))
+    }
+
+    private func signaler(_ run: RunRecord) {
+        let ecran: Signalement.Ecran = isHistorical ? .sortie : .finDeCourse
+        let corps = Signalement.corps(ecran: ecran,
+                                      contexte: Signalement.contexte(de: run, incident: appState.incident(de: run)))
+        Signalement.envoyer(ecran: ecran, corps: corps, avec: openURL, appState: appState)
     }
 
     private func ligneDAction(dessin: HZDessin, titre: String) -> some View {

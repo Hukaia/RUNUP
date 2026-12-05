@@ -517,6 +517,25 @@ final class LiveRunViewModel {
         }
     }
 
+    /// LE SIGNAL S'EST-IL DÉGRADÉ PENDANT LA COURSE ? (chantier 12 du check-up). Une position
+    /// approximative ou refusée, ou plus de trente secondes de signal instable. Lu à la fin de la
+    /// course : pas de demande d'avis après une sortie mal mesurée, et le signalement le dit.
+    private(set) var signalDegrade = false
+    @ObservationIgnored private var secondesDeSignalInstable = 0
+    static let secondesInstablesTolerees = 30
+
+    private func surveillerLeSignal() {
+        switch gpsState {
+        case .approximative, .denied:
+            signalDegrade = true
+        case .unstable:
+            secondesDeSignalInstable += 1
+            if secondesDeSignalInstable >= Self.secondesInstablesTolerees { signalDegrade = true }
+        case .searching, .ok:
+            break
+        }
+    }
+
     private func tick() {
         guard !isPaused else {
             // A manual pause (isAutoPaused == false) only ever ends on an explicit tap — this
@@ -532,6 +551,7 @@ final class LiveRunViewModel {
             return
         }
         elapsedSeconds = max(0, Date().timeIntervalSince(startedAt) - accumulatedPauseSeconds)
+        surveillerLeSignal()
         // Un échantillon par seconde de course. Les pauses ne sont pas échantillonnées — ce
         // `guard` plus haut rend la main — donc la fenêtre décrit bien trente secondes COURUES,
         // et une pause de cinq minutes au feu rouge ne vient pas y écraser l'allure.

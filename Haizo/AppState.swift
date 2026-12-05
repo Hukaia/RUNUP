@@ -618,6 +618,7 @@ final class AppState {
         )
         record.date = snapshot.startedAt
         modelContext.insert(record)
+        noterUnIncident(.recuperee, sur: record)
         if enregistrer() { LiveRunSnapshotStore.clear() }
         // La course EXISTE : la séance est faite, que le ressenti soit donné ou non. Voir
         // `AdaptivePlanEngine.markSessionDone`.
@@ -1249,6 +1250,8 @@ final class AppState {
             go(.recap)
             return deja
         }
+        // Un signal GPS dégradé pendant la course : pas de demande d'avis après (chantier 12).
+        if vm.signalDegrade { noterUnIncident(.signalGPSDegrade, sur: record) }
         vm.saveToHealthKit(record)
         modelContext.insert(record)
         // ÉCRIT SUR DISQUE, PUIS SEULEMENT L'INSTANTANÉ EFFACÉ (chantier 8 du check-up). Même
@@ -1368,8 +1371,14 @@ final class AppState {
     /// launch, only right after a genuinely positive moment (a run that felt easy/good) at a
     /// meaningful progress milestone, and never more than once every 90 days from this app's own
     /// side (on top of whatever StoreKit itself already throttles system-wide).
-    func shouldRequestReview(rpe: RPE) -> Bool {
+    ///
+    /// ET JAMAIS APRÈS UNE COURSE QUI S'EST MAL PASSÉE TECHNIQUEMENT (chantier 12 du check-up).
+    /// La condition ne regardait que le ressenti : une sortie à 0 km (position approximative),
+    /// récupérée après un plantage, ou courue sous un signal perdu, notée « juste bien »,
+    /// déclenchait la demande juste après le bug. Voir `sortieSansIncident`.
+    func shouldRequestReview(rpe: RPE, sortie: RunRecord? = nil) -> Bool {
         guard rpe == .facile || rpe == .justeBien else { return false }
+        if let sortie, !sortieSansIncident(sortie) { return false }
         let milestones: Set<Int> = [3, 10, 25, 50, 100]
         guard milestones.contains(profile.completedDebriefsCount) else { return false }
         if let last = profile.lastReviewPromptDate,
@@ -1378,6 +1387,33 @@ final class AppState {
         }
         return true
     }
+
+    /// Les sorties de cette session qui ont eu un incident : récupérées après une fermeture de
+    /// l'app, ou courues sous un signal GPS dégradé. En mémoire seulement : la demande d'avis se
+    /// joue au débrief, qui suit la course dans la même session.
+    @ObservationIgnored private var incidents: [ObjectIdentifier: Signalement.Incident] = [:]
+
+    func noterUnIncident(_ incident: Signalement.Incident, sur sortie: RunRecord) {
+        incidents[ObjectIdentifier(sortie)] = incident
+    }
+
+    func incident(de sortie: RunRecord) -> Signalement.Incident? {
+        incidents[ObjectIdentifier(sortie)]
+    }
+
+    /// Une sortie qui s'est bien passée techniquement : pas d'incident noté, et une vraie mesure
+    /// (une nage peut ne porter aucune distance, c'est sa durée qui compte).
+    func sortieSansIncident(_ sortie: RunRecord) -> Bool {
+        Self.sortieSansIncident(sortie, incident: incident(de: sortie))
+    }
+
+    nonisolated static func sortieSansIncident(_ sortie: RunRecord, incident: Signalement.Incident?) -> Bool {
+        guard incident == nil, sortie.durationSeconds >= dureeMinimaleAvantUnAvis else { return false }
+        return sortie.discipline == .swim || sortie.distanceKm >= distanceMinimaleAvantUnAvis
+    }
+
+    nonisolated static let distanceMinimaleAvantUnAvis = 1.0
+    nonisolated static let dureeMinimaleAvantUnAvis = 600
 
     func recordReviewPromptShown() {
         profile.lastReviewPromptDate = .now

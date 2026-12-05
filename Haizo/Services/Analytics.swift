@@ -223,6 +223,12 @@ final class Analytics: @unchecked Sendable {
         /// question est de savoir si celles qui restent sont ouvertes. Ni texte, ni séance, ni
         /// personne : le genre seul.
         case notificationOuverte = "notification_opened"
+        /// « Signaler un problème » touché (chantier 12 du check-up), avec `screen` = l'écran d'où il
+        /// part (« end_of_run », « activity », « settings ») et `channel` = ce qui s'est passé
+        /// (« mail » : l'app de courriel s'est ouverte ; « copied » : pas d'app, le message a été
+        /// copié). Ni le texte, ni la sortie : la mesure est le nombre de signalements, et le
+        /// message lui-même n'arrive que si la personne l'envoie.
+        case signalementOuvert = "problem_report_opened"
     }
 
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!

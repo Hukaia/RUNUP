@@ -1,23 +1,6 @@
 {
   "sourceLanguage": "fr",
   "strings": {
-    "\n\n\n---\nCe qui suit aide juste au diagnostic :\nVersion %@ (%@) · iOS %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\n\n\n---\nThe lines below are just for diagnostics:\nVersion %@ (%@) · iOS %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\n\n\n---\nLo de abajo solo sirve para el diagnóstico:\nVersión %@ (%@) · iOS %@"
-          }
-        }
-      }
-    },
     "% objectif": {
       "extractionState": "manual",
       "localizations": {
@@ -20251,22 +20234,6 @@
         }
       }
     },
-    "Nous écrire": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contact us"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escríbenos"
-          }
-        }
-      }
-    },
     "Nouveau défi": {
       "localizations": {
         "en": {
@@ -31476,22 +31443,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un año seguido. No hay meta más allá de esta."
-          }
-        }
-      }
-    },
-    "Un bug, une idée, un truc qui t'a gênée : ça part par mail.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A bug, an idea, something that bugged you: it goes out by email."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un fallo, una idea, algo que te molestó: se envía por correo."
           }
         }
       }
@@ -43966,6 +43917,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudieron cargar los dorsales: %@."
+          }
+        }
+      }
+    },
+    "Ce qui s'est passé :\n\n\n---\nCe qui suit aide au diagnostic, tu peux l'effacer :\n": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened:\n\n\n---\nThe lines below help us diagnose, you can delete them:\n"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué pasó:\n\n\n---\nLo que sigue nos ayuda a diagnosticar, puedes borrarlo:\n"
+          }
+        }
+      }
+    },
+    "Aucune app de courriel. Le message est copié, colle-le dans un mail à %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No email app. The message is copied, paste it into an email to %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay app de correo. El mensaje está copiado, pégalo en un correo a %@."
+          }
+        }
+      }
+    },
+    "Signaler un problème": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informar de un problema"
+          }
+        }
+      }
+    },
+    "Ouvre un courriel prérempli avec la version de l'app et les chiffres de la sortie, sans son tracé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens a prefilled email with the app version and the activity's numbers, without its route."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre un correo prellenado con la versión de la app y las cifras de la actividad, sin su recorrido."
+          }
+        }
+      }
+    },
+    "Signaler un problème ou nous écrire": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem or write to us"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informar de un problema o escribirnos"
+          }
+        }
+      }
+    },
+    "Un bug, une idée, un truc qui t'a gênée : ça part par mail, avec la version de l'app et le modèle du téléphone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bug, an idea, something that bothered you: it goes by email, with the app version and the phone model."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fallo, una idea, algo que te molestó: se envía por correo, con la versión de la app y el modelo del teléfono."
+          }
+        }
+      }
+    },
+    "Aide et assistance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help and support"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda y asistencia"
+          }
+        }
+      }
+    },
+    "Les questions qu'on nous pose le plus, et leurs réponses.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The questions we get asked most, and their answers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las preguntas que más nos hacen, y sus respuestas."
           }
         }
       }

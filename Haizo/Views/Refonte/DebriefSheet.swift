@@ -277,7 +277,7 @@ struct DebriefSheet: View {
                        : String(localized: "Séance validée · +120 XP"))
         // Ask for a rating right after a run that felt good, not on a fixed schedule —
         // `shouldRequestReview` also caps this to real milestones and a 90-day cooldown.
-        if appState.shouldRequestReview(rpe: rpe) {
+        if appState.shouldRequestReview(rpe: rpe, sortie: run) {
             appState.recordReviewPromptShown()
             requestReview()
             // `requestReview()` only hands the request to the window scene — presenting

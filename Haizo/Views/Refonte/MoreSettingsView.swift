@@ -816,28 +816,24 @@ struct MoreSettingsView: View {
     /// réglages d'une app qu'on vient de payer, c'est lire « ce n'est pas fini ».
     private var aide: some View {
         HZGroupeDeReglages(titre: String(localized: "Aide et retours")) {
-            Link(destination: feedbackMailURL) {
-                plusLigneDeDestination(String(localized: "Nous écrire"),
-                                       precision: String(localized: "Un bug, une idée, un truc qui t'a gênée : ça part par mail."),
+            Button {
+                Signalement.envoyer(ecran: .reglages, corps: Signalement.corps(ecran: .reglages),
+                                    avec: openURL, appState: appState)
+            } label: {
+                plusLigneDeDestination(String(localized: "Signaler un problème ou nous écrire"),
+                                       precision: String(localized: "Un bug, une idée, un truc qui t'a gênée : ça part par mail, avec la version de l'app et le modèle du téléphone."),
+                                       filet: true)
+            }
+            .buttonStyle(.plain)
+            // La page d'assistance n'était liée nulle part dans l'app : seulement depuis la fiche
+            // App Store. Elle répond aux questions courantes sans attendre un courriel.
+            Link(destination: Liens.assistance) {
+                plusLigneDeDestination(String(localized: "Aide et assistance"),
+                                       precision: String(localized: "Les questions qu'on nous pose le plus, et leurs réponses."),
                                        filet: false)
             }
             .buttonStyle(.plain)
         }
-    }
-
-    private var feedbackMailURL: URL {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-        let system = UIDevice.current.systemVersion
-        let body = String(localized: "\n\n\n---\nCe qui suit aide juste au diagnostic :\nVersion \(version) (\(build)) · iOS \(system)")
-        var components = URLComponents(string: Liens.courrielDeContact.absoluteString)!
-        components.queryItems = [
-            // Le sujet portait « bêta » lui aussi. Il sert à trier les messages reçus : la
-            // version et le build sont déjà dans le corps, ils suffisent à savoir d'où ça vient.
-            URLQueryItem(name: "subject", value: "Haizo · retour utilisateur"),
-            URLQueryItem(name: "body", value: body)
-        ]
-        return components.url!
     }
 
     // MARK: - Ce que les boutons font

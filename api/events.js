@@ -125,6 +125,10 @@ const KNOWN_EVENTS = new Set([
   // « weekly_recap », « session_reminder », « inactivity », « push » ou « other » : le genre de la
   // notification, jamais son texte.
   'notification_opened',
+  // « Signaler un problème » touché (chantier 12 du check-up). Deux props dans des listes
+  // fermées : `screen` (« end_of_run », « activity », « settings ») et `channel` (« mail » ou
+  // « copied »). Jamais le message, qui part par courriel si la personne l'envoie.
+  'problem_report_opened',
 ]);
 
 // A real day of heavy use is a few dozen events across a handful of flushes; the client also caps
