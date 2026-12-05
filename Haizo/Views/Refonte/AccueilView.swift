@@ -314,7 +314,7 @@ struct AccueilView: View {
                 // LA PREMIÈRE SEMAINE N'A PAS DE SEMAINE PASSÉE (chantier 4 du check-up). Le palier
                 // de départ vient des réponses de l'inscription ; dire « d'après ta forme de la
                 // semaine passée » dès le premier jour était faux.
-                let estLaPremiereSemaine = profile.weekNumber < 2
+                let estLaPremiereSemaine = profile.weekNumber == 1
                 let phrase = estLaPremiereSemaine
                     ? String(localized: "Point de départ : « \(etiquette) », d'après tes réponses à l'inscription.")
                     : String(localized: "Semaine ajustée à « \(etiquette) » d'après ta forme de la semaine passée.")

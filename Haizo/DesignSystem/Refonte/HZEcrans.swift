@@ -202,6 +202,9 @@ enum HZCoach {
 
 /// LE CLUB ET SON FIL : les mesures de `Club.dc.html`.
 enum HZFil {
+    /// Le fil vide : trois clubs à rejoindre, six courses à venir (chantier 5 du check-up).
+    static let suggestionsDuVide = 3
+    static let coursesDuVide = 6
     static let sousLEntete: CGFloat = 18
     static let hauteurDeLaCarteDeClub: CGFloat = 214
     static let margeDeLaCarteDeClub: CGFloat = 20

@@ -9563,6 +9563,14 @@ Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance
 - **Mesure** : `onboarding_finished` porte `duration_s`, la durée réelle de l'inscription.
 - **Prouvé** : 3 cas dans `HaizoTests/PremiereMinuteTests.swift` (les trois nombres égalent une génération directe de la semaine suivante ; premier palier ; rien en affûtage). **Non vu** : la carte à l'écran.
 
+### Chantier 5 du check-up : plus de fil vide (5 décembre)
+
+- **Défaut** : pour qui arrive sans ami ni club, le fil (filtre « Tout ») était une phrase et aucun bouton.
+- **Correction** : le fil vide propose ce qu'on peut rejoindre tout de suite : trois clubs vivants (une sortie prévue ou un mur qui parle, `lib/clubsSuggeres.js`), six courses à venir (une touche ouvre la page de la course), et « Retrouver mes amis » (l'écran des amis, qui propose les contacts). Chargés seulement quand le fil est vide ; un échec ne retire que sa section.
+- **Ce que la section ne prétend pas** : les clubs ne sont pas classés par proximité (le serveur ne reçoit aucune position pour cette liste, choix écrit dans `handleSuggestedClubs`) ; le titre dit « Clubs à rejoindre », et la ville de chacun est sur sa carte.
+- **Pas fait** : des sorties publiques près de chez soi (aucune sortie n'est publique aujourd'hui, et la proximité demanderait une collecte de position à déclarer) ; le fil d'une personne non connectée reste l'invitation à se connecter.
+- **Mesure du succès** : le retour à J7 des appareils sans ami ni club, avant et après (`LIRE_les_chiffres.sql`, une fois la version sortie). **Non vu** : l'écran sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

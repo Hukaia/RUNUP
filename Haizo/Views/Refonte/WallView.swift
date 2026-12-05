@@ -31,6 +31,10 @@ struct WallView: View {
     /// liste — la dernière ligne peut réapparaître plusieurs fois pendant un défilement rapide.
     @State private var chargementEnPlus = false
     @State private var finDuFil = false
+    /// Ce que le fil vide propose (chantier 5 du check-up) : chargé seulement quand il n'y a rien
+    /// d'autre à montrer. Voir `pourCommencer`.
+    @State private var clubsAProposer: [ClubSearchResult] = []
+    @State private var coursesAProposer: [RaceEvent] = []
 
     // Ce que les cartes ouvrent.
     @State private var commentsFor: FeedItem?
@@ -312,10 +316,10 @@ struct WallView: View {
                 ProgressView().frame(maxWidth: .infinity).padding(.vertical, HZFil.enAttente)
             } else if let loadError {
                 phrase(String(localized: "Impossible de charger le fil : \(loadError)."))
+            } else if entrees.isEmpty && filtre == .tout {
+                pourCommencer
             } else if entrees.isEmpty {
-                phrase(messageDuVide, titre: filtre == .tout
-                       ? String(localized: "Rien pour l'instant")
-                       : String(localized: "Rien sous ce filtre"))
+                phrase(messageDuVide, titre: String(localized: "Rien sous ce filtre"))
             } else {
                 LazyVStack(alignment: .leading, spacing: HZFil.ecartEntreSorties) {
                     ForEach(Array(entrees.enumerated()), id: \.element.id) { index, entree in
@@ -519,6 +523,82 @@ struct WallView: View {
 
     // MARK: - Le vide
 
+    /// PLUS DE FIL VIDE (chantier 5 du check-up, 5 décembre 2026).
+    ///
+    /// Pour qui arrive sans ami ni club, le fil était une phrase et aucun bouton : rien à voir,
+    /// rien à faire, aucune raison sociale de rouvrir l'app. Il propose maintenant ce qu'on peut
+    /// rejoindre tout de suite : des clubs vivants (ceux qui ont une sortie prévue ou un mur qui
+    /// parle, voir `lib/clubsSuggeres.js`), les courses à venir, et ses amis.
+    ///
+    /// Les clubs ne sont PAS classés par proximité, et la section ne le prétend pas : le serveur ne
+    /// reçoit aucune position pour cette liste (voir `handleSuggestedClubs`). La ville de chaque
+    /// club est écrite sur sa carte.
+    private var pourCommencer: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreSections) {
+            phrase(messageDuVide, titre: String(localized: "Rien pour l'instant"))
+            if !clubsAProposer.isEmpty {
+                VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
+                    HZTitreDeSection(titre: String(localized: "Clubs à rejoindre"),
+                                     lien: String(localized: "Tout voir")) {
+                        appState.ouvrirExplorer(.clubs)
+                    }
+                    ForEach(clubsAProposer.prefix(HZFil.suggestionsDuVide)) { club in
+                        HZCarteDeDecouverte(nom: club.name,
+                                            detail: ClubLigne.detail(ville: club.city, membres: club.memberCount),
+                                            mode: club.mode, demandeEnvoyee: club.requestPending == true,
+                                            couleur: HZIntensite.pourClub(id: club.id).couleur) {
+                            appState.ouvrirExplorer(.clubs)
+                        }
+                    }
+                }
+            }
+            if !coursesAProposer.isEmpty {
+                VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
+                    HZTitreDeSection(titre: String(localized: "Courses à venir"),
+                                     lien: String(localized: "Tout voir")) {
+                        appState.openRacesTabOnNextVisit = true
+                        appState.go(.club)
+                    }
+                    ScrollView(.horizontal) {
+                        LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
+                            ForEach(Array(coursesAProposer.prefix(HZFil.coursesDuVide).enumerated()),
+                                    id: \.element.id) { index, course in
+                                HZTuileDeCourse(mois: moisDeLaCourse(course),
+                                                distance: course.grandeEtiquette,
+                                                nom: course.name,
+                                                note: nil,
+                                                couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                    appState.ouvrirLaCourse(course)
+                                }
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
+            HZBoutonPilule(libelle: String(localized: "Retrouver mes amis"), hauteur: .moyenne,
+                           fond: HZCouleur.encre, couleur: HZCouleur.blanc, etendu: true) {
+                appState.openFriendsTabOnNextVisit = true
+                appState.go(.club)
+            }
+        }
+    }
+
+    /// Le mois d'une course, lu en UTC : la date du calendrier est « AAAA-MM-JJ », sans fuseau.
+    private func moisDeLaCourse(_ course: RaceEvent) -> String {
+        guard let jour = course.jour else { return course.raceDate }
+        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
+                                               capitalizationContext: .beginningOfSentence)
+            .month(.wide))
+    }
+
+    /// Les suggestions du fil vide. Un échec ne coûte que la section concernée : le fil vide reste
+    /// lisible et le bouton des amis reste là.
+    private func chargerCeQuOnPeutRejoindre() async {
+        clubsAProposer = await clubService.suggestedClubs()
+        coursesAProposer = (try? await clubService.upcomingRaces()) ?? []
+    }
+
     /// Le vide le plus utile dit QUOI FAIRE, et ce n'est pas la même chose selon le filtre.
     private var messageDuVide: String {
         switch filtre {
@@ -564,6 +644,9 @@ struct WallView: View {
             let recue = try await clubService.fetchWall(scope: filtre.rawValue)
             page = recue
             finDuFil = recue.fin ?? false
+            if filtre == .tout && entrees.isEmpty && clubsAProposer.isEmpty && coursesAProposer.isEmpty {
+                await chargerCeQuOnPeutRejoindre()
+            }
         } catch {
             loadError = PanneReseau.motif(pour: error)
         }

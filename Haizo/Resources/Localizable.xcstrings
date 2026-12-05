@@ -43561,6 +43561,23 @@
           }
         }
       }
+    },
+    "Retrouver mes amis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find my friends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrar a mis amigos"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
