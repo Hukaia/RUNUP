@@ -190,10 +190,17 @@ CREATE TABLE IF NOT EXISTS reports (
   -- Les valeurs acceptées vivent dans api/moderation/[action].js (REPORT_TARGET_TYPES) :
   -- 'user' | 'club' | 'activity' | 'comment' | 'route' | 'race' | 'race_post'. Pas de CHECK ici,
   -- pour qu'ajouter un genre de contenu signalable n'exige pas une migration.
+  --
+  -- La colonne `target_type` avait disparu de ce fichier (commit 953c429) alors que la route
+  -- l'écrit : une base reconstruite d'ici renvoyait 500 à chaque signalement. La production l'a
+  -- (relevé dans Neon le 5 décembre 2026) ; l'`ALTER` ci-dessous la rend à toute base qui l'aurait
+  -- perdue, sans rien changer à celles qui l'ont.
+  target_type TEXT NOT NULL DEFAULT 'user',
   target_id UUID NOT NULL,
   reason TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE reports ADD COLUMN IF NOT EXISTS target_type TEXT NOT NULL DEFAULT 'user';
 
 -- Any member can set a club challenge (a distance target by a deadline) — replaces what used to
 -- be a fixed "100 km ce mois-ci" shown to everyone regardless of the real club. Progress is a real

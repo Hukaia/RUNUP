@@ -43,3 +43,24 @@ test('la casse est indifférente', () => {
   assert.equal(containsObjectionableContent('SALOPE'), true);
   assert.equal(containsObjectionableContent('SaLoPe'), true);
 });
+
+// Le 5 décembre 2026 : le filtre collait les mots d'une PHRASE entre eux avant de chercher, et
+// trouvait des insultes à cheval sur deux mots. Ces phrases étaient refusées dans les commentaires.
+test('les phrases ordinaires passent, même quand deux mots collés formeraient une insulte', () => {
+  for (const ok of [
+    'je suis en retard', 'Désolée, pas pu te répondre hier', 'Les Computers du dimanche',
+    'Grosse dispute sur l\'allure', 'La députée court aussi', 'On part à 7 h, ça te va ?',
+    'bonne course !', 'Sortie longue de 18 km au bord du canal',
+  ]) {
+    assert.equal(containsObjectionableContent(ok), false, `« ${ok} » ne devrait pas être bloqué`);
+  }
+});
+
+test('une insulte dans une phrase est toujours trouvée, accordée ou non', () => {
+  assert.equal(containsObjectionableContent('quelle bande de connards'), true);
+  assert.equal(containsObjectionableContent('espèce de salope'), true);
+  assert.equal(containsObjectionableContent('t’es une pute'), true);
+  assert.equal(containsObjectionableContent('what the fuck'), true);
+  assert.equal(containsObjectionableContent('xXfuckerXx'), true);
+  assert.equal(containsObjectionableContent('enculée'), true);
+});
