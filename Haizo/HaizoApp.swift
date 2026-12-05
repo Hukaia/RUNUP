@@ -295,6 +295,30 @@ private struct ContentRouterView: View {
     /// demande plus — c'est qu'on accepte un non. L'écran se ferme, et l'app derrière fonctionne.
     @AppStorage("paywall.introShown.v1") private var introShown = false
     @State private var showIntro = false
+    /// Pourquoi l'offre d'ouverture s'est ouverte, pour la mesure.
+    @State private var origineDeLOffre: String?
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var momentDeLOffre: Bool {
+        appState.offreEnAttente != nil && appState.pendingDebriefs.isEmpty && appState.screen == .home
+    }
+
+    private func verifierLaFinDeLaDecouverte() {
+        guard appState.profile.onboarded, !introShown, appState.offreEnAttente == nil,
+              Decouverte.estTerminee() else { return }
+        appState.offreEnAttente = "discovery_end"
+    }
+
+    private func proposerLOffre() {
+        guard let origine = appState.offreEnAttente else { return }
+        appState.offreEnAttente = nil
+        // Rien à vendre (hors ligne, produits pas encore chargés) : on ne consomme pas l'offre, elle
+        // reviendra au prochain retour dans l'app si la découverte est finie.
+        guard !introShown, subscriptions.peutProposerLOffre else { return }
+        introShown = true
+        origineDeLOffre = origine
+        showIntro = true
+    }
 
     /// L'app — ou, dans la chaîne de capture seulement, une page de la planche de la refonte.
     @ViewBuilder
@@ -355,7 +379,8 @@ private struct ContentRouterView: View {
         // disputent jamais la même source — deux `sheet(item:)` sur la même vue est le genre de
         // construction qui marche jusqu'au jour où les deux se déclenchent ensemble.
         .fullScreenCover(isPresented: $showIntro) {
-            PaywallView(subscriptions: subscriptions, onClose: { showIntro = false })
+            PaywallView(subscriptions: subscriptions, onClose: { showIntro = false },
+                        origine: origineDeLOffre)
                 .toastDeModale()
         }
         // LA PAGE DE QUELQU'UN, POSÉE UNE SEULE FOIS POUR TOUTE L'APP.
@@ -390,11 +415,18 @@ private struct ContentRouterView: View {
             RacePageView(race: course)
                 .toastDeModale()
         }
-        .onChange(of: appState.profile.onboarded) { _, onboarded in
-            guard onboarded, !introShown else { return }
-            introShown = true
-            showIntro = true
+        // LE PLAN D'ABORD, L'OFFRE ENSUITE (chantier 3 du check-up). L'offre s'ouvrait au moment
+        // exact où l'inscription se terminait, à la place du plan. Elle s'ouvre maintenant une fois,
+        // au premier des deux moments où l'app a montré ce qu'elle fait : la première course
+        // terminée, ou la fin des trois jours de découverte. Et seulement sur l'accueil, débrief
+        // refermé : une présentation par-dessus une feuille ouverte se perd sans bruit.
+        .onChange(of: momentDeLOffre) { _, pret in
+            if pret { proposerLOffre() }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { verifierLaFinDeLaDecouverte() }
+        }
+        .onAppear { verifierLaFinDeLaDecouverte() }
         #if DEBUG
         // LE MUR D'ABONNEMENT, POUR LE HARNAIS DE CAPTURES.
         //

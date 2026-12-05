@@ -370,6 +370,11 @@ final class AppState {
     /// porte fait vraiment vendre.
     var plusPrompt: PlusFeature?
 
+    /// L'offre Haizo Plus à proposer dès que l'écran le permet, avec sa raison pour la mesure
+    /// (« after_first_run », « discovery_end »). `nil` : rien à proposer. Voir `Decouverte`, et la
+    /// racine de l'app qui la présente une fois l'accueil revenu et le débrief refermé.
+    var offreEnAttente: String?
+
     /// Confronte le propriétaire du profil au compte qui se connecte.
     ///
     /// Appelé à chaque authentification, reprise de session au lancement comprise — c'est par là

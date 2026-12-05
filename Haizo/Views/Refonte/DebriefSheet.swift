@@ -230,6 +230,11 @@ struct DebriefSheet: View {
         // Anything earlier would count a stopped-but-never-validated run as completed,
         // and would miss the two non-GPS paths entirely.
         Analytics.shared.trackOnce(.firstRunCompleted)
+        // LA PREMIÈRE COURSE TERMINÉE EST LE MOMENT DE L'OFFRE : le plan vient de la compter. Elle
+        // s'ouvre une fois l'accueil revenu, jamais par-dessus ce débrief. Voir `Decouverte`.
+        if Decouverte.debut() != nil, !Decouverte.offreDejaProposee() {
+            appState.offreEnAttente = "after_first_run"
+        }
         Analytics.shared.track(.runCompleted, [
             "distance_km": .double((run.distanceKm * HZJournee.dixiemes).rounded() / HZJournee.dixiemes),
             "duration_min": .int(run.durationSeconds / HZJournee.secondesParMinute),

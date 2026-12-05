@@ -310,6 +310,8 @@ struct OnboardingContainerView: View {
             "running_days": .int(vm.runningDays.count),
         ])
         vm.clearDraft()
+        // Les trois jours où le plan complet est ouvert commencent ici. Voir `Decouverte`.
+        Decouverte.commencer()
         AdaptivePlanEngine.applyOnboarding(vm.buildResult(), to: appState.profile)
         let profile = appState.profile
         let shape = AdaptivePlanEngine.ProgramShape.compute(goal: profile.goalId, raceDate: profile.raceDate,

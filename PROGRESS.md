@@ -9542,6 +9542,18 @@ Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance
 - **Non vu** : l'app compilée et les tests Swift exécutés (la chaîne TestFlight les lance à chaque push ; je ne lis plus ses résultats depuis le changement de nom du dépôt).
 - **Pas fait dans ce chantier** : plafonds de temps 45/90 min non modifiables (ils bornent encore la sortie longue d'un marathon à 90 min), course à plus de 20 semaines, allures tirées du chrono visé, suivi du cycle inaccessible, garde-fou médical du coach vocal (chantier 9). Constaté au passage : pour un 5 ou un 10 km, la sortie longue d'une confirmée descend sous sa plus longue sortie déclarée (la cible du bloc est plus basse) ; sans danger, à revoir.
 
+### Chantier 3 du check-up : le plan d'abord, l'offre ensuite (5 décembre)
+
+- **Défaut** : l'offre Haizo Plus s'ouvrait en plein écran au moment exact où l'inscription se terminait, à la place du plan et en même temps que l'alerte des notifications ; sans abonnement, le plan restait verrouillé sauf la séance du jour. Et l'offre d'ouverture se comptait « settings » dans les statistiques (elle passait un `onClose`).
+- **Correction** :
+  - `Decouverte` : les trois jours qui suivent l'inscription, le plan complet et la préparation de course sont ouverts ; le coach reste réservé (chaque message coûte un appel au modèle). Les personnes inscrites avant cette version ne sont pas touchées (pas de date de début).
+  - L'offre s'ouvre une fois, au premier des deux moments où l'app a montré ce qu'elle fait : la première course terminée, ou la fin des trois jours. Seulement sur l'accueil, débrief refermé ; jamais à une abonnée, à un compte de la maison, ni quand StoreKit n'a rien à vendre (elle revient alors au prochain retour). Elle reste à un geste sur chaque fonction réservée.
+  - Une carte sur l'accueil dit jusqu'à quand le plan est ouvert et ce que Haizo Plus garde ensuite.
+  - `paywall_shown` porte son origine réelle (`after_first_run`, `discovery_end`, ou la fonction touchée).
+- **Mesure du succès** : `paywall_shown` → `purchase_started`, par origine, dans `LIRE_les_chiffres.sql` une fois la version sortie.
+- **Prouvé** : 6 cas dans `HaizoTests/DecouverteTests.swift` (fenêtre de 72 h, une seule pose, horloge reculée, ce qui s'ouvre et ce qui reste réservé). **Non vu** : l'enchaînement à l'écran sur un téléphone.
+- **À trancher par Charlotte** : trois jours ouverts sans passer par StoreKit est un choix de produit. Si l'essai gratuit de 7 jours est réglé dans App Store Connect, il s'ajoute après ; s'il ne l'est pas, la fiche qui promet « 7 jours offerts » reste à corriger.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

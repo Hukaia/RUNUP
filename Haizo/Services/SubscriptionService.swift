@@ -186,7 +186,20 @@ final class SubscriptionService {
         // court-circuit plutôt qu'un passage par `Entitlement` avec les valeurs d'un non-abonné.
         if Demonstration.enCours { return !Demonstration.verrouille }
         return Entitlement.unlocks(feature, isSubscribed: isSubscribed, canSell: canSell,
-                                   estAdmin: estAdmin)
+                                   estAdmin: estAdmin, enDecouverte: Decouverte.enCours())
+    }
+
+    /// La découverte compte-t-elle pour quelque chose ici ? Seulement pour qui n'a pas déjà tout :
+    /// une abonnée ou un compte de la maison n'a rien à découvrir, et l'accueil ne doit pas leur
+    /// parler d'une offre. Voir `Decouverte`.
+    var enDecouverte: Bool {
+        Decouverte.enCours() && isSubscribed != true && !estAdmin && canSell
+    }
+
+    /// Peut-on proposer l'offre à cette personne ? Pas à une abonnée, pas à un compte de la
+    /// maison, et pas quand StoreKit n'a rien à vendre.
+    var peutProposerLOffre: Bool {
+        isSubscribed != true && !estAdmin && canSell
     }
 
     /// Un compte de la maison, tel que le SERVEUR l'a dit.

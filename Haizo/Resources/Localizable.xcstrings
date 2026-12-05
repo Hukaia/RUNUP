@@ -43425,6 +43425,40 @@
           }
         }
       }
+    },
+    "Ton plan complet est ouvert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your full plan is open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan completo está abierto"
+          }
+        }
+      }
+    },
+    "Jusqu'au %@. Ensuite, Haizo Plus garde ton plan qui s'adapte, avec le coach.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until %@. After that, Haizo Plus keeps your adaptive plan, along with the coach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta el %@. Después, Haizo Plus mantiene tu plan que se adapta, con el entrenador."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

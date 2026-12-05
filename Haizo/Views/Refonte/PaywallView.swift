@@ -17,6 +17,9 @@ struct PaywallView: View {
     var subscriptions: SubscriptionService
     var highlighted: PlusFeature?
     var onClose: (() -> Void)?
+    /// Pourquoi l'offre s'ouvre, pour la mesure : « after_first_run », « discovery_end »… Sans
+    /// lui, l'offre d'ouverture passait un `onClose` et se comptait « settings ».
+    var origine: String? = nil
 
     @State private var selected: Product?
 
@@ -69,7 +72,7 @@ struct PaywallView: View {
             if selected == nil { selected = subscriptions.products.first }
             Analytics.shared.track(.paywallShown, [
                 "products": .int(subscriptions.products.count),
-                "origin": .string(highlighted?.rawValue ?? (onClose == nil ? "onboarding" : "settings")),
+                "origin": .string(origine ?? highlighted?.rawValue ?? (onClose == nil ? "onboarding" : "settings")),
             ])
             if subscriptions.products.isEmpty {
                 Analytics.shared.track(.paywallProductsUnavailable)

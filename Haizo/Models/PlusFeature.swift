@@ -128,12 +128,13 @@ enum Entitlement {
     ///
     /// Hukaia a fait l'inverse, et l'a écrit dans son propre code : l'exemption s'y lisait dans
     /// `localStorage`, et une ligne dans la console suffisait à tout déverrouiller, à vie.
+    ///
+    /// `enDecouverte` : les trois jours qui suivent l'inscription, le plan est ouvert (voir
+    /// `Decouverte`). Seulement ce que `Decouverte.ouvre` nomme : le coach reste réservé.
     static func unlocks(_ feature: PlusFeature, isSubscribed: Bool?, canSell: Bool,
-                        estAdmin: Bool = false) -> Bool {
-        _ = feature // Aucune fonctionnalité n'a de régime particulier aujourd'hui — mais la
-                    // signature le permet sans avoir à retoucher les appelants le jour où l'une
-                    // d'elles passe du gratuit au payant, ou l'inverse.
+                        estAdmin: Bool = false, enDecouverte: Bool = false) -> Bool {
         if estAdmin { return true }
+        if enDecouverte && Decouverte.ouvre(feature) { return true }
         if isSubscribed == true { return true }
         if !canSell { return true }
         return isSubscribed ?? true

@@ -268,6 +268,9 @@ struct AccueilView: View {
             if statistiquesARepondre && !Demonstration.enCours {
                 CarteDesStatistiques { statistiquesARepondre = false }
             }
+            if subscriptions.enDecouverte, let fin = Decouverte.fin() {
+                decouverte(jusqua: fin)
+            }
             explorer
             dernieresSorties
             if !planDebloque {
@@ -312,6 +315,25 @@ struct AccueilView: View {
         }
         return PourquoiCetteSeance.phrase(pour: profile, session: session,
                                           estUnJourDeRepos: profile.isRestDayToday)
+    }
+
+    // MARK: - La découverte
+
+    /// LES TROIS JOURS OÙ LE PLAN COMPLET EST OUVERT, dits sur l'accueil (chantier 3 du check-up).
+    /// Ce qui arrive à la fin ne doit pas être une surprise : la date, et ce que Haizo Plus garde.
+    private func decouverte(jusqua fin: Date) -> some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
+            HZTitreDeSection(titre: String(localized: "Ton plan complet est ouvert"))
+            Text("Jusqu'au \(fin.formatted(.dateTime.weekday(.wide).day().month(.wide))). Ensuite, Haizo Plus garde ton plan qui s'adapte, avec le coach.")
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+            HZBoutonPilule(libelle: String(localized: "Voir l'offre"), hauteur: .moyenne,
+                           fond: HZCouleur.surfaceClaire, couleur: HZCouleur.encre) {
+                appState.plusPrompt = .adaptivePlan
+            }
+        }
+        .padding(.top, HZEspace.entreSections)
     }
 
     // MARK: - La suite
