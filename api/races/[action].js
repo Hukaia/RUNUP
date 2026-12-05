@@ -21,6 +21,8 @@ const { requireAuth } = require('../../lib/auth');
 const { withErrorHandling, isUuid } = require('../../lib/http');
 const { containsObjectionableContent } = require('../../lib/moderation');
 const { underDailyCap } = require('../../lib/rateLimit');
+const { sendPushToUser } = require('../../lib/apns');
+const { isBlockedEitherWay } = require('../../lib/social');
 // Le même repli que la recherche de personnes et de clubs : accents, casse, traits d'union,
 // ligatures. « marathon de paris » trouve « Marathon de PARIS », et surtout l'index UNIQUE sur
 // (nom replié, date) empêche les deux d'exister en même temps.
@@ -484,13 +486,15 @@ async function handlePost(req, res, userId) {
   // réponse n'existe pas : deux niveaux suffisent à une conversation de page, et au-delà
   // personne ne sait plus à qui l'on parle.
   let parent = null;
+  let parentAuteur = null;
   if (parentId !== undefined && parentId !== null) {
     if (!isUuid(parentId)) return res.status(400).json({ error: 'bad_request' });
     const { rows } = await sql`
-      SELECT id FROM race_posts WHERE id = ${parentId} AND race_id = ${raceId} AND parent_id IS NULL
+      SELECT id, user_id, kind FROM race_posts WHERE id = ${parentId} AND race_id = ${raceId} AND parent_id IS NULL
     `;
     if (rows.length === 0) return res.status(404).json({ error: 'not_found' });
     parent = parentId;
+    parentAuteur = rows[0];
   }
 
   const { rows: course } = await sql`SELECT id FROM races WHERE id = ${raceId} AND race_date >= CURRENT_DATE`;
@@ -501,6 +505,24 @@ async function handlePost(req, res, userId) {
     VALUES (${raceId}, ${userId}, ${parent}, ${parent ? 'message' : genre}, ${propre})
     RETURNING id, created_at
   `;
+
+  // PRÉVENIR L'AUTRICE D'UNE ANNONCE QU'ON LUI A RÉPONDU (5 décembre 2026). Une réponse à une
+  // cession de dossard ou à une recherche de partenaire ne prévenait personne : l'annonce
+  // restait sans suite tant que son autrice ne rouvrait pas la page. Pas à soi-même, jamais à
+  // travers un blocage, et avant la réponse HTTP (Vercel peut figer la fonction juste après).
+  if (parentAuteur && parentAuteur.user_id !== userId && !(await isBlockedEitherWay(userId, parentAuteur.user_id))) {
+    const { rows: qui } = await sql`SELECT u.name, r.name AS course FROM users u, races r WHERE u.id = ${userId} AND r.id = ${raceId}`;
+    const nom = qui[0]?.name || 'Quelqu’un';
+    const objet = {
+      bib_offer: 'à ton annonce de dossard',
+      bib_wanted: 'à ta recherche de dossard',
+      partner: 'à ta recherche de partenaire',
+    }[parentAuteur.kind] || 'à ton message';
+    await sendPushToUser(sql, parentAuteur.user_id, {
+      title: qui[0]?.course || 'Haizo',
+      body: `${nom} a répondu ${objet} : ${propre.slice(0, 120)}`,
+    });
+  }
   res.status(201).json({ id: rows[0].id, createdAt: rows[0].created_at });
 }
 

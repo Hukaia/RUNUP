@@ -389,6 +389,9 @@ async function handleActivityDetail(req, res, userId) {
 
 // Every other member of the poster's club, except anyone who's blocked the poster (mirrors the
 // feed's own visibility rule — someone you've blocked shouldn't be able to reach you by posting).
+// Au plus trois notifications « untel a couru » par personne et par jour, tous clubs confondus.
+const PUSHS_DE_SORTIES_PAR_JOUR = 3;
+
 async function notifyClubOfNewActivity(clubId, posterId, text) {
   const { rows: poster } = await sql`SELECT name FROM users WHERE id = ${posterId}`;
   const posterName = poster[0]?.name || 'Un membre';
@@ -397,7 +400,26 @@ async function notifyClubOfNewActivity(clubId, posterId, text) {
     WHERE club_id = ${clubId} AND user_id != ${posterId}
       AND user_id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ${posterId})
   `;
-  await sendPushToUsers(sql, recipients.map((r) => r.user_id), { title: 'Le Club', body: `${posterName} ${text}` });
+  // UN PLAFOND PAR PERSONNE ET PAR JOUR (5 décembre 2026). Chaque sortie d'un membre prévenait
+  // tout le club, sans limite ni réglage : dans un club de quarante, c'étaient des dizaines de
+  // notifications par jour, et la seule issue était de couper toutes celles de l'app dans iOS,
+  // rappels de séance compris. Au-delà de PUSHS_DE_SORTIES_PAR_JOUR, la sortie reste dans le
+  // fil, sans notification. Compté dans `coach_usage`, que la suppression de compte efface.
+  const cles = recipients.map((r) => `pushSortieClub:${r.user_id}`);
+  let retenus = recipients.map((r) => r.user_id);
+  if (cles.length > 0) {
+    try {
+      const { rows: comptes } = await sql`
+        INSERT INTO coach_usage (key, day, count)
+        SELECT k, CURRENT_DATE, 1 FROM unnest(${cles}::text[]) AS k
+        ON CONFLICT (key, day) DO UPDATE SET count = coach_usage.count + 1
+        RETURNING key, count
+      `;
+      const sousLePlafond = new Set(comptes.filter((c) => c.count <= PUSHS_DE_SORTIES_PAR_JOUR).map((c) => c.key));
+      retenus = recipients.filter((r) => sousLePlafond.has(`pushSortieClub:${r.user_id}`)).map((r) => r.user_id);
+    } catch { /* un compteur en panne ne doit pas couper le club : on prévient comme avant */ }
+  }
+  await sendPushToUsers(sql, retenus, { title: 'Le Club', body: `${posterName} ${text}` });
 }
 
 // LE FIL DU CLUB N'EST PLUS QU'UNE PORTÉE DU MUR.
