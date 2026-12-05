@@ -294,7 +294,7 @@ final class AppState {
                                     isLightMode: self.profile.isLightMode)
         NotificationService.shared.rescheduleDailyReminder(for: self.profile)
         NotificationService.shared.rescheduleInactivityReminder(for: self.profile)
-        NotificationService.shared.scheduleWeeklyRecapReminder(for: self.profile)
+        reprogrammerLeBilanDuDimanche()
         // When HealthKit is connected, `syncDailyGoalsFromHealthKit` below publishes once itself
         // with fresh numbers — publishing here too would just be an immediately-stale extra
         // reload against WidgetKit's per-day budget for no visible benefit.
@@ -604,6 +604,7 @@ final class AppState {
         // La course EXISTE : la séance est faite, que le ressenti soit donné ou non. Voir
         // `AdaptivePlanEngine.markSessionDone`.
         AdaptivePlanEngine.markSessionDone(for: record, profile: profile)
+        reprogrammerLeBilanDuDimanche()
         pendingDebriefs.append(record)
 
         let distance = String(format: "%.1f", locale: Locale.current, record.distanceKm)
@@ -705,6 +706,7 @@ final class AppState {
         }
 
         guard !imported.isEmpty else { return }
+        reprogrammerLeBilanDuDimanche()
         pendingDebriefs.append(contentsOf: imported)
 
         // LES KILOMÈTRES COURUS, ET SEULEMENT S'IL Y EN A. Le texte annonçait un kilométrage
@@ -793,24 +795,16 @@ final class AppState {
         // pouvoir compter dans la semaine que ce même appel s'apprête à évaluer.
         Task { await importRunsFromHealth() }
         Task { await conseillerUnAutreCreneauSiPluie() }
-        let previousWeek = profile.weekNumber
         AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
         AdaptivePlanEngine.resetDailyGoalsIfNewDay(profile)
         rafraichirLaCourseLibre()
-        if profile.weekNumber != previousWeek {
-            let title = String(localized: "Nouvelle semaine")
-            let text = String(localized: "Semaine \(profile.weekNumber) prête, ajustée d'après ta forme de la semaine passée.")
-            notify(icon: "mark", colorHex: AppNotification.accent, title: title, text: text, coachOnly: true)
-            // `notify` above already no-ops the bell entry when this toggle is off (`coachOnly:
-            // true`) — mirror that here so the real notification doesn't fire when the in-app one
-            // didn't either.
-            if profile.coachNotificationsEnabled {
-                NotificationService.shared.postImmediateNotification(title: title, body: text)
-            }
-        }
+        // « NOUVELLE SEMAINE » N'EST PLUS ANNONCÉE (chantier 7 du check-up). Elle partait en
+        // notification système pendant que l'app était ouverte, et sa phrase, « ajustée d'après ta
+        // forme de la semaine passée », était souvent fausse. Ce que la semaine a changé se lit
+        // désormais sur l'accueil, à la ligne du coach (reprise, palier, séance manquée).
         NotificationService.shared.rescheduleDailyReminder(for: profile)
         NotificationService.shared.rescheduleInactivityReminder(for: profile)
-        NotificationService.shared.scheduleWeeklyRecapReminder(for: profile)
+        reprogrammerLeBilanDuDimanche()
         if !profile.connectedSources.contains(.apple) { publishWidgetSnapshot() }
         Task { await syncDailyGoalsFromHealthKit() }
         Task { await checkSameDayAdjustment() }
@@ -1029,13 +1023,26 @@ final class AppState {
         if AdaptivePlanEngine.checkDailyGoalsBonus(profile) {
             postClubActivity(type: "badge", text: String(localized: "a bouclé ses 3 objectifs du jour"), xpEarned: 120, contentKey: "daily_goals")
             notify(icon: "sparkles", colorHex: AppNotification.accent, title: String(localized: "Journée bouclée"), text: String(localized: "Tes 3 objectifs du jour sont faits : +120 XP."))
-            NotificationService.shared.postImmediateNotification(title: String(localized: "Journée bouclée"), body: String(localized: "Tes 3 objectifs du jour sont faits : +120 XP."))
+            // Plus de notification système (chantier 7 du check-up) : elle passait outre le
+            // réglage « Notifications du coach ». L'entrée de la cloche et le toast suffisent.
             toast(String(localized: "Journée bouclée · +120 XP"))
         }
         // The sole publish for this event when HealthKit is connected — `init`/
         // `refreshProgramForCurrentDate` skip their own synchronous publish in that case so this
         // one (with fresh step/calorie numbers) is the only one that fires.
         publishWidgetSnapshot()
+    }
+
+    /// LE BILAN DU DIMANCHE, POUR UNE SEMAINE QUI A QUELQUE CHOSE À DIRE (chantier 7 du check-up).
+    /// Compte les séances de la semaine en cours et (re)pose la notification du dimanche 19 h, ou
+    /// la retire s'il n'y en a aucune. Voir `BilanDuDimanche.quand`.
+    func reprogrammerLeBilanDuDimanche() {
+        let semaine = AdaptivePlanEngine.currentWeekRange(from: .now)
+        let debut = semaine.lowerBound
+        let fin = semaine.upperBound
+        let seances = (try? modelContext.fetchCount(FetchDescriptor<RunRecord>(
+            predicate: #Predicate { $0.date >= debut && $0.date < fin }))) ?? 0
+        NotificationService.shared.scheduleWeeklyRecapReminder(for: profile, seancesDeLaSemaine: seances)
     }
 
     /// Inserts a real bell-icon notification — replaces what used to be a purely decorative UI
@@ -1152,6 +1159,7 @@ final class AppState {
         vm.saveToHealthKit(record)
         modelContext.insert(record)
         AdaptivePlanEngine.markSessionDone(for: record, profile: profile)
+        reprogrammerLeBilanDuDimanche()
         lastRun = record
         go(.recap)
         return record

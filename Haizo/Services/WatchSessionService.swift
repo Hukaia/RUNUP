@@ -152,6 +152,7 @@ final class WatchSessionService: NSObject {
         // `markSessionDone` est idempotent : la validation du ressenti le rappellera sans rien
         // compter deux fois.
         AdaptivePlanEngine.markSessionDone(for: record, profile: appState.profile)
+        appState.reprogrammerLeBilanDuDimanche()
 
         // LE MARQUEUR EST POSÉ APRÈS L'ENREGISTREMENT, ET PAS AVANT.
         //

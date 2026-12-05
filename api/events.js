@@ -121,6 +121,10 @@ const KNOWN_EVENTS = new Set([
   // bouton de plus sur l'écran de fin de course — deux choses qu'on retire sans regret si la
   // réponse est non. Sa prop unique (`discipline`) vaut « run », « bike » ou « trail ».
   'run_video_made',
+  // Une notification touchée (chantier 7 du check-up). Sa prop unique, `kind`, vaut
+  // « weekly_recap », « session_reminder », « inactivity », « push » ou « other » : le genre de la
+  // notification, jamais son texte.
+  'notification_opened',
 ]);
 
 // A real day of heavy use is a few dozen events across a handful of flushes; the client also caps

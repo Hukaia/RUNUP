@@ -217,6 +217,12 @@ final class Analytics: @unchecked Sendable {
         // paliers bruts en une ligne compacte. Aucune durée individuelle, rien qui désigne un
         // lancement en particulier.
         case lancementMesure = "launch_measured"
+        /// Une notification touchée, avec `kind` = son genre, dans une liste fermée (bilan du
+        /// dimanche, rappel de séance, relance d'inactivité, notification du serveur, autre). C'est
+        /// la mesure du chantier 7 du check-up : trois notifications ont été retirées, et la
+        /// question est de savoir si celles qui restent sont ouvertes. Ni texte, ni séance, ni
+        /// personne : le genre seul.
+        case notificationOuverte = "notification_opened"
     }
 
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!

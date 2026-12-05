@@ -154,3 +154,14 @@ test('zéro n’est jamais une fréquence cardiaque', () => {
   assert.equal(sanitizeEntierBorne('152', 30, 250), null, 'une chaîne n’est pas une mesure');
   assert.equal(sanitizeEntierBorne(151.6, 30, 250), 152, 'arrondi, pas tronqué');
 });
+
+// Chantier 7 du check-up : « a bouclé ses 3 objectifs du jour » reste dans le fil, mais ne sonne
+// plus chez chaque membre du club.
+const { previentLeClub } = require('../lib/activityFields');
+
+test('une sortie prévient le club, une journée bouclée non', () => {
+  assert.equal(previentLeClub('run'), true);
+  assert.equal(previentLeClub('strength'), true);
+  assert.equal(previentLeClub('badge'), false);
+  for (const autre of [undefined, null, '', 'RUN', 42]) assert.equal(previentLeClub(autre), false);
+});

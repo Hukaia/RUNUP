@@ -97,5 +97,13 @@ SELECT * FROM (
     (SELECT count(*) FROM dernier WHERE expire_le > now() AND type NOT IN ('EXPIRED', 'REFUND', 'REVOKE'))
     || ' (' || (SELECT count(*) FROM dernier WHERE expire_le > now() AND type NOT IN ('EXPIRED', 'REFUND', 'REVOKE') AND renouvellement_auto = false) || ')'
   UNION ALL SELECT 98, 'Abonnements (Apple)', 'dernière notification reçue', coalesce(to_char(max(recue_le), 'YYYY-MM-DD HH24:MI'), 'aucune') FROM abonnements_apple
+  -- LES NOTIFICATIONS TOUCHÉES (30 j), par genre : la mesure du chantier 7. Le bilan du dimanche
+  -- se lit contre le nombre d'appareils qui ont couru (il ne part que pour une semaine courue).
+  UNION ALL SELECT 100 + o, 'Notifications touchées (30 j)', k,
+    (SELECT count(*) FROM ent WHERE name = 'notification_opened' AND props->>'kind' = k)::text
+    || ' (' || (SELECT count(DISTINCT anonymous_id) FROM ent WHERE name = 'notification_opened' AND props->>'kind' = k) || ' appareils)'
+    FROM (VALUES (1, 'weekly_recap'), (2, 'session_reminder'), (3, 'inactivity'), (4, 'push'), (5, 'other')) AS m(o, k)
+  UNION ALL SELECT 106, 'Notifications touchées (30 j)', 'appareils qui ont terminé une course (repère)',
+    count(DISTINCT anonymous_id)::text FROM ent WHERE name = 'run_completed'
 ) t
 ORDER BY ordre;

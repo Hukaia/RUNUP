@@ -208,7 +208,7 @@ struct SettingsView: View {
                         if granted {
                             NotificationService.shared.rescheduleDailyReminder(for: profile)
                             NotificationService.shared.rescheduleInactivityReminder(for: profile)
-                            NotificationService.shared.scheduleWeeklyRecapReminder(for: profile)
+                            appState.reprogrammerLeBilanDuDimanche()
                         } else {
                             await MainActor.run {
                                 profile.coachNotificationsEnabled = false

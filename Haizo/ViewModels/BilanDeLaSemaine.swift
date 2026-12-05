@@ -110,7 +110,9 @@ struct BilanDeLaSemaine {
     }
 
     var record: Record? {
-        let avant = historique.filter { !semaine.contains($0.date) }
+        // AVANT la semaine regardée, et pas « en dehors » : regardée le lundi, la semaine passée
+        // ne se compare pas aux sorties qui la suivent (chantier 7 du check-up).
+        let avant = historique.filter { $0.date < semaine.lowerBound }
 
         // L'ALLURE SE COMPARE ENTRE COUREUSES À PIED SUR ROUTE, DES DEUX CÔTÉS.
         //
@@ -132,5 +134,49 @@ struct BilanDeLaSemaine {
             return .distance(km: plusLongue.distanceKm)
         }
         return nil
+    }
+}
+
+// MARK: - Le bilan du dimanche, et la semaine qu'il montre
+
+/// LE BILAN DU DIMANCHE QUI RESTE LE BILAN (chantier 7 du check-up, 5 décembre 2026).
+///
+/// Deux défauts, un seul rendez-vous :
+///   • la notification partait chaque dimanche à 19 h, sans condition, même après une semaine sans
+///     aucune course : elle menait à « Pas encore de course cette semaine. », à la dernière heure
+///     de la semaine ;
+///   • touchée le lundi matin, elle ouvrait la semaine qui commence : 0 km. Le bilan attendu était
+///     perdu au moment exact où beaucoup lisent la notification.
+enum BilanDuDimanche {
+    /// L'heure de la notification, le dimanche.
+    static let heure = 19
+    /// Le dimanche est le septième jour d'une semaine qui commence le lundi.
+    static let ecartDuLundiAuDimanche = 6
+
+    /// Le dimanche 19 h de la semaine de `maintenant`, si la semaine compte au moins une séance et
+    /// que ce moment n'est pas passé. `nil` sinon : une semaine vide n'a pas de bilan à annoncer.
+    static func quand(seancesDeLaSemaine: Int, maintenant: Date,
+                      calendrier: Calendar = .current) -> DateComponents? {
+        guard seancesDeLaSemaine > 0 else { return nil }
+        let lundi = AdaptivePlanEngine.currentWeekRange(from: maintenant).lowerBound
+        guard let dimanche = calendrier.date(byAdding: .day, value: ecartDuLundiAuDimanche, to: lundi),
+              let envoi = calendrier.date(bySettingHour: heure, minute: 0, second: 0, of: dimanche),
+              envoi > maintenant else { return nil }
+        return calendrier.dateComponents([.year, .month, .day, .hour, .minute], from: envoi)
+    }
+
+    /// La semaine que l'écran montre. Le lundi, tant que la semaine qui commence n'a aucune séance,
+    /// c'est celle qui vient de finir, si elle en a : c'est le bilan que la notification de la
+    /// veille promettait. Tous les autres jours, la semaine en cours.
+    static func semaineAMontrer(historique: [RunRecord], maintenant: Date) -> (semaine: Range<Date>, passee: Bool) {
+        let enCours = AdaptivePlanEngine.currentWeekRange(from: maintenant)
+        guard AdaptivePlanEngine.weekdayIndex(for: maintenant) == 0,
+              !historique.contains(where: { enCours.contains($0.date) }),
+              let veille = Calendar.current.date(byAdding: .day, value: -1, to: enCours.lowerBound) else {
+            return (enCours, false)
+        }
+        let passee = AdaptivePlanEngine.currentWeekRange(from: veille)
+        guard historique.contains(where: { passee.contains($0.date) }) else { return (enCours, false) }
+        return (passee, true)
     }
 }

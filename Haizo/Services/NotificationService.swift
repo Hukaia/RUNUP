@@ -167,17 +167,16 @@ final class NotificationService: NSObject {
         center.removePendingNotificationRequests(withIdentifiers: [Self.inactivityReminderID])
     }
 
-    /// A recurring "your week is ready" nudge, Sunday evening — same spirit as Strava's weekly
-    /// email, but a local push so it needs no server round-trip. Unlike the daily/inactivity
-    /// reminders, its content never depends on profile state (there's always a real week to look
-    /// back on), so this schedules once with `repeats: true` rather than re-arming from scratch
-    /// on every foreground — still idempotent to call repeatedly, like the others, since
-    /// `add(request:)` with the same identifier just replaces the pending one.
-    func scheduleWeeklyRecapReminder(for profile: UserProfile) {
-        guard profile.coachNotificationsEnabled else {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.weeklyRecapReminderID])
-            return
-        }
+    /// « Ta semaine est prête », le dimanche à 19 h — SEULEMENT si la semaine a au moins une séance
+    /// (chantier 7 du check-up, voir `BilanDuDimanche`). Elle se répétait chaque dimanche sans
+    /// condition. Elle est maintenant posée pour le dimanche de LA semaine en cours, une fois, et
+    /// reposée à chaque retour dans l'app et après chaque séance enregistrée
+    /// (`AppState.reprogrammerLeBilanDuDimanche`). Le même identifiant remplace l'ancienne
+    /// notification répétée chez qui l'avait déjà.
+    func scheduleWeeklyRecapReminder(for profile: UserProfile, seancesDeLaSemaine: Int, maintenant: Date = .now) {
+        center.removePendingNotificationRequests(withIdentifiers: [Self.weeklyRecapReminderID])
+        guard profile.coachNotificationsEnabled,
+              let quand = BilanDuDimanche.quand(seancesDeLaSemaine: seancesDeLaSemaine, maintenant: maintenant) else { return }
         center.getNotificationSettings { [center] settings in
             guard settings.authorizationStatus == .authorized else { return }
             let content = UNMutableNotificationContent()
@@ -185,11 +184,7 @@ final class NotificationService: NSObject {
             content.body = String(localized: "Distance, séances, série : le récap de ta semaine t'attend.")
             content.sound = .default
 
-            var dateComponents = DateComponents()
-            dateComponents.weekday = 1 // Sunday (Foundation's Calendar.component(.weekday) convention)
-            dateComponents.hour = 19
-            dateComponents.minute = 0
-            let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: quand, repeats: false)
             let request = UNNotificationRequest(identifier: Self.weeklyRecapReminderID, content: content, trigger: trigger)
             center.add(request)
         }
@@ -280,6 +275,18 @@ final class NotificationService: NSObject {
     }
 }
 
+extension NotificationService {
+    /// Le genre d'une notification touchée, pour `notification_opened`. Une liste fermée : les
+    /// notifications immédiates (la pluie) ont un identifiant aléatoire et tombent dans « autre ».
+    static func genre(identifiant: String, distante: Bool) -> String {
+        if distante { return "push" }
+        if identifiant == weeklyRecapReminderID { return "weekly_recap" }
+        if identifiant == inactivityReminderID { return "inactivity" }
+        if identifiant.hasPrefix(RappelsDeSeance.prefixe) { return "session_reminder" }
+        return "other"
+    }
+}
+
 extension Notification.Name {
     /// Posted when she taps the weekly-recap notification — `RootTabView` listens and navigates,
     /// since this singleton has no reference to `AppState` to call `.go(.weeklyRecap)` directly.
@@ -306,9 +313,15 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if response.notification.request.identifier == Self.weeklyRecapReminderID {
+        let identifiant = response.notification.request.identifier
+        if identifiant == Self.weeklyRecapReminderID {
             NotificationCenter.default.post(name: .haizoOpenWeeklyRecap, object: nil)
         }
+        // LA MESURE DU CHANTIER 7 : quelles notifications sont touchées. Le genre seulement, jamais
+        // le texte ni la séance. Sans consentement, `Analytics` ne garde rien.
+        let distante = response.notification.request.trigger is UNPushNotificationTrigger
+        Analytics.shared.track(.notificationOuverte,
+                               ["kind": .string(Self.genre(identifiant: identifiant, distante: distante))])
         completionHandler()
     }
 }

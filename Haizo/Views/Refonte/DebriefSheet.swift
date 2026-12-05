@@ -267,7 +267,6 @@ struct DebriefSheet: View {
         if AdaptivePlanEngine.checkDailyGoalsBonus(appState.profile) {
             appState.postClubActivity(type: "badge", text: String(localized: "a bouclé ses 3 objectifs du jour"), xpEarned: HZJournee.xpDUneSeance, contentKey: "daily_goals")
             appState.notify(icon: "sparkles", colorHex: AppNotification.accent, title: String(localized: "Journée bouclée"), text: String(localized: "Tes 3 objectifs du jour sont faits : +120 XP."))
-            NotificationService.shared.postImmediateNotification(title: String(localized: "Journée bouclée"), body: String(localized: "Tes 3 objectifs du jour sont faits : +120 XP."))
             Haptics.impact(.heavy)
         }
         // Today's session is done — an evening reminder for it would be stale now.

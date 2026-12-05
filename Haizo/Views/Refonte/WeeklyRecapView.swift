@@ -18,8 +18,26 @@ struct WeeklyRecapView: View {
     @State private var sortieChoisie: RunRecord?
     private var profile: UserProfile { appState.profile }
 
+    /// LE LUNDI, LA SEMAINE QUI VIENT DE FINIR (chantier 7 du check-up). Voir
+    /// `BilanDuDimanche.semaineAMontrer`.
+    private var choix: (semaine: Range<Date>, passee: Bool) {
+        BilanDuDimanche.semaineAMontrer(historique: allRuns, maintenant: Demonstration.maintenant)
+    }
+
     private var bilan: BilanDeLaSemaine {
-        BilanDeLaSemaine(historique: allRuns, semaine: AdaptivePlanEngine.currentWeekRange())
+        BilanDeLaSemaine(historique: allRuns, semaine: choix.semaine)
+    }
+
+    /// Le numéro de la semaine montrée dans le programme, s'il en a un : la semaine passée peut
+    /// précéder le programme en cours, et n'a alors pas de numéro.
+    private var numeroDeSemaine: Int? {
+        let numero = choix.passee ? profile.weekNumber - 1 : profile.weekNumber
+        return numero > 0 ? numero : nil
+    }
+
+    private var sousTitre: String {
+        guard let numeroDeSemaine else { return weekDateRangeLabel }
+        return String(localized: "Semaine \(numeroDeSemaine) · \(weekDateRangeLabel)")
     }
 
     private var weekDateRangeLabel: String {
@@ -28,7 +46,10 @@ struct WeeklyRecapView: View {
         return "\(start.formatted(.dateTime.day().locale(Locale.current)))-\(end.formatted(.dateTime.day().month(.wide).locale(Locale.current)))"
     }
 
-    private var todayWeekdayIndex: Int { WidgetWeekDay.rangDuJour(Demonstration.maintenant) }
+    /// Aujourd'hui dans la semaine montrée ; aucun jour quand c'est la semaine passée.
+    private var todayWeekdayIndex: Int? {
+        choix.passee ? nil : WidgetWeekDay.rangDuJour(Demonstration.maintenant)
+    }
 
     private var recordAffiche: (label: String, value: String)? {
         switch bilan.record {
@@ -64,7 +85,7 @@ struct WeeklyRecapView: View {
                 Text(bilan.estLaMeilleureSemaine ? "Ta meilleure semaine" : "Bilan de la semaine")
                     .hzAffichage(.titreDEcran)
                     .foregroundStyle(HZCouleur.blanc)
-                Text("Semaine \(profile.weekNumber) · \(weekDateRangeLabel)")
+                Text(sousTitre)
                     .hzTexte(.c15, .semi)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
                 Text(verbatim: String(format: "%.1f", locale: Locale.current, kilometres))
@@ -74,7 +95,7 @@ struct WeeklyRecapView: View {
                     .padding(.leading, -HZStats.debordDuTotal)
                     .minimumScaleFactor(HZStats.reductionDuTotal)
                 HStack(spacing: HZEspace.entreCommandes) {
-                    Text("kilomètres cette semaine")
+                    Text(choix.passee ? "kilomètres la semaine passée" : "kilomètres cette semaine")
                         .hzTexte(.c20, .gras)
                         .foregroundStyle(HZCouleur.blanc)
                         .lineLimit(1)
@@ -186,7 +207,11 @@ struct WeeklyRecapView: View {
     /// précédente, ou son absence.
     private var motDuCoach: String {
         if bilan.nombreDeSeances == 0 {
-            return String(localized: "Pas encore de course cette semaine. Tu as le temps.")
+            // Le dimanche, « tu as le temps » était faux : c'est le dernier jour.
+            let estDimanche = AdaptivePlanEngine.weekdayIndex(for: Demonstration.maintenant) == BilanDuDimanche.ecartDuLundiAuDimanche
+            return estDimanche
+                ? String(localized: "Pas de course cette semaine. La suivante commence demain.")
+                : String(localized: "Pas encore de course cette semaine. Tu as le temps.")
         }
         if bilan.estLaMeilleureSemaine {
             return String(localized: "C'est ta meilleure semaine : \(String(format: "%.1f", locale: Locale.current, bilan.kilometres)) km.")
@@ -196,8 +221,10 @@ struct WeeklyRecapView: View {
         if bilan.kilometresSemainePrecedente <= 0 {
             return String(localized: "Une première semaine à garder : \(String(format: "%.1f", locale: Locale.current, bilan.kilometres)) km.")
         }
-        return ecart >= 0 ? String(localized: "\(valeur) km de plus que la semaine dernière.")
-                          : String(localized: "\(valeur) km de moins que la semaine dernière : une semaine plus légère.")
+        // « La semaine d'avant » et plus « la semaine dernière » : regardée le lundi, la semaine
+        // montrée EST la semaine dernière, et la comparaison porte sur celle qui la précède.
+        return ecart >= 0 ? String(localized: "\(valeur) km de plus que la semaine d'avant.")
+                          : String(localized: "\(valeur) km de moins que la semaine d'avant : une semaine plus légère.")
     }
 
     private var texteDePartage: String {

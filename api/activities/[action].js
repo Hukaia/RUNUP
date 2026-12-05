@@ -14,7 +14,7 @@ const { underDailyCap } = require('../../lib/rateLimit');
 const { canViewActivity, activityMetrics, isBlockedEitherWay } = require('../../lib/social');
 const {
   MAX_TITLE, MAX_NOTE, REJECTED, isLatLngPair, sanitizeOwnText, sanitizeRoutePreview,
-  sanitizeAltitudes, sanitizeSplits, sanitizeEntierBorne,
+  sanitizeAltitudes, sanitizeSplits, sanitizeEntierBorne, previentLeClub,
 } = require('../../lib/activityFields');
 
 const ALLOWED_TYPES = new Set(['run', 'strength', 'badge']);
@@ -308,7 +308,7 @@ async function handleCreate(req, res, userId) {
   // Before the response, deliberately — Vercel may freeze the function the moment the response
   // is sent, silently dropping anything still in flight. Une notification qui n'arrive parfois
   // pas est pire qu'un appel qui prend une demi-seconde de plus.
-  if (clubId) await notifyClubOfNewActivity(clubId, userId, cleanText);
+  if (clubId && previentLeClub(type)) await notifyClubOfNewActivity(clubId, userId, cleanText);
 
   res.status(201).json({ ok: true });
 }

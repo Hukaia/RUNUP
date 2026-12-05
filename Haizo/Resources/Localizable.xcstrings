@@ -43612,6 +43612,74 @@
           }
         }
       }
+    },
+    "kilomètres la semaine passée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kilometers last week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kilómetros la semana pasada"
+          }
+        }
+      }
+    },
+    "Pas de course cette semaine. La suivante commence demain.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No runs this week. The next one starts tomorrow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin carreras esta semana. La próxima empieza mañana."
+          }
+        }
+      }
+    },
+    "%@ km de plus que la semaine d'avant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km more than the week before."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km más que la semana anterior."
+          }
+        }
+      }
+    },
+    "%@ km de moins que la semaine d'avant : une semaine plus légère.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km less than the week before: a lighter week."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km menos que la semana anterior: una semana más ligera."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
