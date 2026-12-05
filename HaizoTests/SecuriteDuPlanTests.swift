@@ -385,4 +385,67 @@ final class SecuriteDuPlanTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - La blessure
+
+    @MainActor
+    private func profilBlesse(_ quand: AncienneteBlessure?, zone: String = "knee") -> UserProfile {
+        let p = profil(distance: .marathon, semainesAvantLaCourse: 16, plusLongueSortie: .de5a10)
+        p.injuryArea = zone
+        p.injuryWhen = quand?.rawValue
+        return p
+    }
+
+    /// La semaine du bloc spécifique : celle qui porte le fractionné VMA et le tempo.
+    @MainActor
+    private func semaineSpecifique(_ p: UserProfile) -> [PlannedDay] {
+        let s = forme(p)
+        let n = (s.baseWeeks + 1...s.baseWeeks + s.specificWeeks)
+            .first { AdaptivePlanEngine.trainingBlock(forWeek: $0, shape: s) == .specifique } ?? s.baseWeeks + 1
+        return AdaptivePlanEngine.generateWeekSessions(weekNumber: n, tier: 1, profile: p)
+    }
+
+    private func dures(_ semaine: [PlannedDay]) -> [WorkoutSession] {
+        semaine.compactMap(\.session).filter { s in
+            s.role == .speed && (s.kind?.disciplines.contains { $0.wearsShoes } ?? true)
+        }
+    }
+
+    /// UNE DOULEUR ACTUELLE AU GENOU recevait ses deux heures de sortie longue et des 800 m à allure
+    /// VMA « en Z2-3 ». Plus de fractionné, et une sortie longue raccourcie d'un tiers environ.
+    @MainActor
+    func testUneDouleurActuelleRetireLeFractionneEtRaccourcitLaSortieLongue() {
+        let saine = semaineSpecifique(profil(distance: .marathon, semainesAvantLaCourse: 16, plusLongueSortie: .de5a10))
+        let blessee = semaineSpecifique(profilBlesse(.enCours))
+        XCTAssertFalse(dures(saine).isEmpty, "le témoin doit avoir du fractionné")
+        XCTAssertTrue(dures(blessee).isEmpty, "une douleur actuelle retire le fractionné")
+        XCTAssertFalse(blessee.contains { $0.session?.intervals != nil }, "aucune répétition ne reste")
+
+        let longue: ([PlannedDay]) -> Int = { $0.compactMap(\.session).filter { $0.role == .longRun }.map(\.durationMinutes).max() ?? 0 }
+        XCTAssertLessThanOrEqual(Double(longue(blessee)), Double(longue(saine)) * 0.7 + 1)
+        // Et chaque séance qui change dit pourquoi.
+        XCTAssertTrue(blessee.compactMap(\.session).allSatisfy { $0.adaptationNote != nil })
+    }
+
+    /// Une blessure récente mais calmée (moins de trois mois) : le fractionné est remplacé, la
+    /// sortie longue ne bouge pas.
+    @MainActor
+    func testUneBlessureRecenteRemplaceLeFractionneSansToucherLaSortieLongue() {
+        let saine = semaineSpecifique(profil(distance: .marathon, semainesAvantLaCourse: 16, plusLongueSortie: .de5a10))
+        let recente = semaineSpecifique(profilBlesse(.moinsDe3Mois))
+        XCTAssertTrue(dures(recente).isEmpty)
+        let longue: ([PlannedDay]) -> Int = { $0.compactMap(\.session).filter { $0.role == .longRun }.map(\.durationMinutes).max() ?? 0 }
+        XCTAssertEqual(longue(recente), longue(saine))
+    }
+
+    /// UNE ZONE SIGNALÉE AU COACH EST UNE DOULEUR D'AUJOURD'HUI. Une ancienneté « plus d'un an » restée
+    /// d'une ancienne inscription laissait le plan intact, et le coach annonçait l'inverse.
+    @MainActor
+    func testUneZoneSignaleeAuCoachAllegeMemeAvecUneVieilleAnciennete() {
+        let p = profilBlesse(.plusDUnAn, zone: "knee")
+        p.programPhase = .active
+        _ = AdaptivePlanEngine.applyCoachAction(.sensitiveArea("ankle"), to: p)
+        XCTAssertEqual(p.injuryWhen, AncienneteBlessure.enCours.rawValue)
+        XCTAssertTrue(dures(semaineSpecifique(p)).isEmpty)
+    }
 }

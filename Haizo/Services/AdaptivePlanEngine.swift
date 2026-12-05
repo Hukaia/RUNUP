@@ -1392,6 +1392,17 @@ enum AdaptivePlanEngine {
 
     /// Real, human-readable label for the raw onboarding id — `CoachService` used to interpolate
     /// the raw id ("knee") straight into the coach's system prompt instead of this.
+    /// Le nom de la zone, À AFFICHER, en début de phrase. `injuryLabel` rend un mot français fixe
+    /// (« genou ») qui partait tel quel au coach et dans des notes jamais traduites.
+    static func libelleDeZone(_ id: String) -> String {
+        switch id {
+        case "knee": return String(localized: "Genou")
+        case "ankle": return String(localized: "Cheville")
+        case "back": return String(localized: "Dos")
+        default: return String(localized: "Zone sensible")
+        }
+    }
+
     static func injuryLabel(_ id: String) -> String {
         switch id {
         case "knee": return "genou"
@@ -1432,8 +1443,8 @@ enum AdaptivePlanEngine {
         // qu'il n'a pas demandé à perdre. C'est le seul endroit de cette série où « pas de
         // réponse » penche du côté prudent plutôt que du côté « comme avant » — parce qu'ici
         // les deux sont la même chose.
-        let blessureRecente = profile.injuryWhen
-            .flatMap(AncienneteBlessure.init(rawValue:))?.demandeUneAdaptation ?? true
+        let anciennete = profile.injuryWhen.flatMap(AncienneteBlessure.init(rawValue:))
+        let blessureRecente = anciennete?.demandeUneAdaptation ?? true
         let hasInjury = injury != nil && injury != "none" && blessureRecente
 
         // L'allègement posé par le coach passe EN PREMIER, et il remplace la séance de vitesse
@@ -1462,16 +1473,47 @@ enum AdaptivePlanEngine {
             }
         }
 
+        // UNE BLESSURE ALLÈGE VRAIMENT (chantier 2 du check-up, 5 décembre 2026).
+        //
+        // Elle ne raccourcissait que les séances de vitesse, de 30 %, en gardant leur titre, leurs
+        // répétitions (6 × 800 m) et leur allure VMA ; footings et sortie longue restaient intacts,
+        // même pour une douleur « en ce moment ». Une douleur actuelle au genou recevait donc ses
+        // deux heures de sortie longue et des 800 m « en Z2-3 » à allure VMA.
+        //
+        // Désormais, dans les deux cas, la séance de qualité qui se court chaussée est REMPLACÉE
+        // par la séance facile du bloc, comme pour l'allègement du coach : une séance de vitesse
+        // rabotée reste une séance de vitesse. Et quand la douleur est actuelle (« ça me gêne en ce
+        // moment »), tout le reste de la semaine baisse aussi : la sortie longue de 30 %, le reste
+        // de 15 %. La règle clinique est de régler la charge sur la douleur (surveillance de la
+        // douleur, Silbernagel et al., Am J Sports Med 2007) ; le conseil de consulter est dit dans
+        // les Réglages, là où la blessure se déclare.
         if hasInjury, let injury {
+            let douleurActuelle = anciennete == .enCours
+            let zone = libelleDeZone(injury)
+            let note = douleurActuelle
+                ? String(localized: "\(zone) : séance allégée, sans fractionné")
+                : String(localized: "\(zone) : fractionné remplacé, par prudence")
+            let remplacante = result.first { $0.role == .easy }
             result = result.map { a in
-                guard a.role == .speed else { return a }
-                var eased = a
-                // Title is left as-is (still "Fractionné VMA 6 × 800 m" etc.) — SessionDetailSheet
-                // parses the real rep count straight out of it; only the load actually eases.
-                eased.adaptationNote = "adapté à ta \(injuryLabel(injury)) sensible · impact réduit"
-                eased.zone = "Z2-3"
-                eased.baseDuration = Int(Double(a.baseDuration) * 0.7)
-                return eased
+                var b = a
+                if a.role == .speed, a.kind.disciplines.contains(where: { $0.wearsShoes }) {
+                    if var facile = remplacante {
+                        facile.baseDuration = Int(Double(a.baseDuration) * 0.7)
+                        b = facile
+                    } else {
+                        // Un bloc sans séance facile (le travail technique HYROX) : on allège sur
+                        // place, sans répétitions ni allure de vitesse.
+                        b.zone = "Z2"
+                        b.intervals = nil
+                        b.baseDuration = Int(Double(a.baseDuration) * 0.7)
+                    }
+                    b.adaptationNote = note
+                } else if douleurActuelle {
+                    let part = a.role == .longRun ? 0.7 : 0.85
+                    b.baseDuration = max(15, Int(Double(a.baseDuration) * part))
+                    b.adaptationNote = note
+                }
+                return b
             }
         }
 
@@ -2662,6 +2704,10 @@ enum AdaptivePlanEngine {
             let previous = normalise(profile.injuryArea)
             guard previous != area else { return nil }
             profile.injuryArea = area
+            // UNE ZONE SIGNALÉE AU COACH EST UNE DOULEUR D'AUJOURD'HUI. Sans cette ligne, une
+            // ancienneté « plus d'un an » restée d'une inscription ancienne laissait le plan
+            // intact, et le coach annonçait « Zone sensible signalée » sans qu'une séance bouge.
+            profile.injuryWhen = area == nil ? nil : AncienneteBlessure.enCours.rawValue
             regenerate()
             guard let area else { return String(localized: "Zone sensible levée") }
             return String(localized: "Zone sensible signalée : \(injuryLabel(area))")

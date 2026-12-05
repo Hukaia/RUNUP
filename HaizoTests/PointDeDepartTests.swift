@@ -495,12 +495,13 @@ final class ContexteDeVieTests: XCTestCase {
     /// L'inscription demandait OÙ, jamais QUAND, et la conséquence était permanente : toute
     /// séance de vitesse raccourcie de 30 %, chaque semaine, indéfiniment.
     func testUneVieilleBlessureNAllegePlusLePlan() {
+        // Depuis le chantier 2 du check-up, une douleur actuelle REMPLACE le fractionné (elle ne le
+        // raccourcit plus) et allège toute la semaine : la comparaison se fait sur la semaine entière.
         let recente = seances(profil(zone: "knee", quand: .enCours))
-            .filter { $0.family == .intervals || $0.family == .tempo }
         let ancienne = seances(profil(zone: "knee", quand: .plusDUnAn))
-            .filter { $0.family == .intervals || $0.family == .tempo }
-        XCTAssertFalse(recente.isEmpty)
-        XCTAssertFalse(ancienne.isEmpty)
+        let dures: ([WorkoutSession]) -> Int = { $0.filter { $0.family == .intervals || $0.family == .tempo }.count }
+        XCTAssertEqual(dures(recente), 0, "une douleur actuelle retire le fractionné")
+        XCTAssertGreaterThan(dures(ancienne), 0, "une blessure d'il y a plus d'un an ne retire rien")
         XCTAssertLessThan(recente.map(\.durationMinutes).reduce(0, +),
                           ancienne.map(\.durationMinutes).reduce(0, +))
     }

@@ -17414,22 +17414,6 @@
         }
       }
     },
-    "Le coach adapte tes séances de fractionné/VMA en conséquence, chaque semaine.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The coach adjusts your interval/VO2max sessions accordingly, every week."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El coach adapta tus sesiones de series/VO2max en consecuencia, cada semana."
-          }
-        }
-      }
-    },
     "Le coach dans tes écouteurs": {
       "localizations": {
         "en": {
@@ -43336,6 +43320,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "De aquí a la carrera, tu plan podrá llevar tu tirada larga a unos %lld km. Para esta distancia, conviene haber corrido al menos %lld km antes de la salida. Una carrera más lejana o más corta te dará tiempo de llegar sin lesionarte."
+          }
+        }
+      }
+    },
+    "Zone sensible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitive area"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona sensible"
+          }
+        }
+      }
+    },
+    "%@ : séance allégée, sans fractionné": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: lighter session, no intervals"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: sesión aligerada, sin series"
+          }
+        }
+      }
+    },
+    "%@ : fractionné remplacé, par prudence": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: intervals replaced, to be safe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: series sustituidas, por prudencia"
+          }
+        }
+      }
+    },
+    "Ton programme s'allège tout de suite : plus de fractionné, et des séances plus courtes si ça te gêne en ce moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan eases off right away: no more intervals, and shorter sessions if it's bothering you right now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan se aligera enseguida: sin series, y sesiones más cortas si te molesta ahora mismo."
+          }
+        }
+      }
+    },
+    "Depuis quand ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since when?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desde cuándo?"
+          }
+        }
+      }
+    },
+    "Une douleur au-delà de 5 sur 10, encore là le lendemain, ou qui change ta foulée : arrête-toi et consulte un médecin ou un kiné.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pain above 5 out of 10, still there the next day, or changing your stride: stop and see a doctor or a physio."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un dolor por encima de 5 sobre 10, que sigue al día siguiente o que cambia tu zancada: para y consulta a un médico o a un fisioterapeuta."
           }
         }
       }

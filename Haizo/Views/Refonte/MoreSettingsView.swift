@@ -436,19 +436,62 @@ struct MoreSettingsView: View {
     private var blessure: some View {
         HZGroupeDeReglages(titre: String(localized: "Santé & blessures")) {
             MoreSettingsBloc(titre: String(localized: "Une douleur ou blessure à surveiller ?"),
-                             precision: String(localized: "Le coach adapte tes séances de fractionné/VMA en conséquence, chaque semaine."),
-                             filet: false) {
+                             precision: String(localized: "Ton programme s'allège tout de suite : plus de fractionné, et des séances plus courtes si ça te gêne en ce moment."),
+                             filet: aUneZoneSensible) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: HZEspace.entrePilules) {
                         ForEach(zonesDeDouleur, id: \.id) { zone in
                             MoreSettingsPastille(libelle: zone.libelle,
                                                  choisie: (profile.injuryArea ?? "none") == zone.id) {
-                                profile.injuryArea = zone.id
+                                changerDeZone(zone.id)
                             }
                         }
                     }
                 }
             }
+            // DEPUIS QUAND, ET QUAND CONSULTER (chantier 2 du check-up, 5 décembre 2026).
+            //
+            // La zone se déclarait seule, sans ancienneté : une coureuse inscrite par l'ancien
+            // parcours avec « plus d'un an » qui signalait aujourd'hui une cheville ne voyait
+            // aucune séance bouger. Et rien, nulle part dans l'app, ne disait quand s'arrêter.
+            if aUneZoneSensible {
+                MoreSettingsBloc(titre: String(localized: "Depuis quand ?"), filet: false) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: HZEspace.entrePilules) {
+                            ForEach(AncienneteBlessure.allCases) { quand in
+                                MoreSettingsPastille(libelle: quand.title,
+                                                     choisie: profile.injuryWhen == quand.rawValue) {
+                                    profile.injuryWhen = quand.rawValue
+                                    regenererApresLaBlessure()
+                                }
+                            }
+                        }
+                    }
+                    Text("Une douleur au-delà de 5 sur 10, encore là le lendemain, ou qui change ta foulée : arrête-toi et consulte un médecin ou un kiné.")
+                        .hzParagraphe(.c13, .medium, interligne: HZReglages.interligne)
+                        .foregroundStyle(HZCouleur.secondaireSurClair)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var aUneZoneSensible: Bool { (profile.injuryArea ?? "none") != "none" }
+
+    /// Une zone NOUVELLE est une douleur d'aujourd'hui : l'ancienneté repart à « en ce moment »,
+    /// et elle la corrige juste en dessous si c'est une vieille histoire. Garder l'ancienneté
+    /// d'une autre zone laissait le plan intact sur une blessure neuve.
+    private func changerDeZone(_ id: String) {
+        guard profile.injuryArea != id else { return }
+        profile.injuryArea = id
+        profile.injuryWhen = id == "none" ? nil : AncienneteBlessure.enCours.rawValue
+        regenererApresLaBlessure()
+    }
+
+    /// Le plan suit tout de suite : la blessure ne s'appliquait qu'au lundi suivant.
+    private func regenererApresLaBlessure() {
+        if profile.programPhase == .active {
+            AdaptivePlanEngine.applyProgramSettingsChange(profile)
         }
     }
 

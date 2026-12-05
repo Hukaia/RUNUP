@@ -304,6 +304,12 @@ struct AccueilView: View {
             }
             return String(localized: String.LocalizationValue(ajustement))
         }
+        // LA RAISON D'UNE SÉANCE ADAPTÉE (chantier 2 du check-up). Blessure, cycle, relief absent,
+        // allègement du jour : le moteur l'écrivait dans `adaptationNote`, et aucun écran ne
+        // l'affichait. La séance d'une coureuse au genou douloureux changeait sans un mot.
+        if let note = session.adaptationNote {
+            return String(localized: String.LocalizationValue(note))
+        }
         return PourquoiCetteSeance.phrase(pour: profile, session: session,
                                           estUnJourDeRepos: profile.isRestDayToday)
     }
