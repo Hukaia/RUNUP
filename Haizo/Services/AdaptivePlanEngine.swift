@@ -1786,7 +1786,7 @@ enum AdaptivePlanEngine {
         )
 
         // ÉTAPE 3 — LES RÈGLES DU JOUR, sur le jour où la séance se trouve VRAIMENT.
-        return (0..<7).map { weekday in
+        let semaine: [PlannedDay] = (0..<7).map { weekday in
             guard var archetype = assignation[weekday] else { return PlannedDay(weekday: weekday, session: nil) }
 
             // La date réelle de ce jour-là, calculée une fois : la phase du cycle et
@@ -1897,6 +1897,81 @@ enum AdaptivePlanEngine {
             if let allegement { session = allegement.appliquee(a: session) }
             return PlannedDay(weekday: weekday, session: session)
         }
+
+        // ÉTAPE 4 — LA COURSE ELLE-MÊME, à sa date.
+        return avecLeJourDeCourse(semaine, profile: profile, lundi: lundiDeLaSemaine, calendrier: calendrier)
+    }
+
+    /// LE JOUR DE LA COURSE EXISTE DANS LE PLAN (chantier 2 du check-up, 5 décembre 2026).
+    ///
+    /// Le moteur ne lisait la date de la course que pour dimensionner le programme, jamais pour y
+    /// poser la course. Le jour J portait donc la séance du jour de sortie longue : le matin d'un
+    /// marathon couru un dimanche, l'accueil affichait « Sortie courte, décharge avant l'objectif »
+    /// de 90 minutes ; une course le samedi était suivie d'une sortie de 15 km le lendemain. Et la
+    /// semaine de course avait exactement le contenu de la semaine d'affûtage précédente.
+    ///
+    /// La semaine qui contient la course :
+    ///   • le jour J porte la course (`SessionKind.raceDay`), à son allure et sa durée prévues ;
+    ///   • la veille est un repos ;
+    ///   • rien après la course : la semaine suivante est la récupération du programme ;
+    ///   • ce qui précède la veille est raccourci de 30 %. L'affûtage garde l'intensité et coupe le
+    ///     volume (Bosquet et al., Med Sci Sports Exerc 2007 : baisse de 41 à 60 % sur environ deux
+    ///     semaines) ; la semaine de course est la seconde moitié de cette baisse.
+    /// Une course un lundi : seule la veille, le dimanche de la semaine d'avant, devient un repos.
+    ///
+    /// Course sur route et ultra seulement. HYROX, triathlon et duathlon ont leur propre semaine
+    /// d'affûtage, et leur jour J n'est pas une course à pied.
+    static func avecLeJourDeCourse(_ semaine: [PlannedDay], profile: UserProfile,
+                                   lundi: Date?, calendrier: Calendar) -> [PlannedDay] {
+        guard profile.goalId == .race || profile.goalId == .ultraTrail,
+              let lundi, let dateDeCourse = profile.raceDate,
+              let ecart = calendrier.dateComponents([.day],
+                                                    from: calendrier.startOfDay(for: lundi),
+                                                    to: calendrier.startOfDay(for: dateDeCourse)).day,
+              (0...7).contains(ecart) else { return semaine }
+        return semaine.map { jour in
+            var jour = jour
+            if ecart == 7 {
+                if jour.weekday == 6 { jour.session = nil }
+            } else if jour.weekday == ecart {
+                jour.session = seanceDeCourse(profile)
+            } else if jour.weekday == ecart - 1 || jour.weekday > ecart {
+                jour.session = nil
+            } else if var seance = jour.session {
+                seance.durationMinutes = max(15, Int((Double(seance.durationMinutes) * 0.7).rounded()))
+                jour.session = seance
+            }
+            return jour
+        }
+    }
+
+    /// La course, comme une séance : sa durée prévue à l'allure de course que donne le VDOT (la
+    /// même méthode que toutes les allures du plan), ou le temps d'effort pour un ultra.
+    private static func seanceDeCourse(_ profile: UserProfile) -> WorkoutSession {
+        let zones = PaceModel.zones(for: profile)
+        let km = referenceRaceKm(profile)
+        let secondes: Double
+        let allure: String
+        if profile.goalId == .ultraTrail {
+            secondes = tempsDeffortCourse(profile)
+            allure = zones.easy
+        } else if km >= Vdot.kmMin, km <= Vdot.kmMax {
+            let parKm = Vdot.allureDeCourse(vdot: zones.vdot, km: km)
+            secondes = parKm * km
+            allure = PaceModel.paceText(parKm)
+        } else {
+            secondes = zones.easySecPerKm * km
+            allure = zones.easy
+        }
+        return WorkoutSession(title: "Jour de course",
+                              subtitle: "échauffement 10 min, départ plus lent que tu ne crois",
+                              durationMinutes: max(10, Int((secondes / 60).rounded())),
+                              pace: allure,
+                              zone: "Z3-4",
+                              kind: .raceDay,
+                              // L'effort long de la semaine, à la place de la sortie longue : il ne
+                              // compte pas contre le plafond de deux séances de qualité.
+                              role: .longRun)
     }
 
     /// Le libellé de l'objectif, tel qu'il est ÉCRIT EN BASE et relu partout ensuite — Profil,

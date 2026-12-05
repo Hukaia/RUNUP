@@ -780,7 +780,9 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
             guard let plusLongueDuBuild = (1...buildWeeks).compactMap({ ultraLongRunMinutes(week: $0, profile: profile) }).max() else {
                 return XCTFail("\(course.nom) : aucune sortie longue sur le build")
             }
-            for semaine in (buildWeeks + 1)...total {
+            // Sans la semaine de la course : la course y remplace la sortie longue (voir
+            // `AdaptivePlanEngine.avecLeJourDeCourse`), et `SecuriteDuPlanTests` la vérifie.
+            for semaine in (buildWeeks + 1)...total where semaine < total {
                 guard let affutage = ultraLongRunMinutes(week: semaine, profile: profile) else {
                     return XCTFail("\(course.nom) : S\(semaine) est en affûtage et n'a pas de sortie longue")
                 }

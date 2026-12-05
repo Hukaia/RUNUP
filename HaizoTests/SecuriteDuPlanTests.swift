@@ -229,4 +229,102 @@ final class SecuriteDuPlanTests: XCTestCase {
             .filter { $0.session?.role == .speed }
         XCTAssertEqual(dures.count, 2, "le bloc spécifique garde son fractionné et son tempo")
     }
+
+    // MARK: - Le jour de la course
+
+    /// Un profil dont la course tombe un jour précis de la semaine : le programme part le lundi
+    /// 4 janvier 2027, et la course a lieu `jour` (0 = lundi, 6 = dimanche) de la semaine `semaines`.
+    @MainActor
+    private func profilAvecCourse(jour: Int, semaines: Int, objectif: GoalType = .race,
+                                  distance: RaceDistance = .marathon) -> UserProfile {
+        var calendrier = Calendar.current
+        calendrier.firstWeekday = 2
+        let lundi = calendrier.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 12))!
+        let p = profil(objectif: objectif, distance: distance, plusLongueSortie: .de5a10)
+        p.programStartDate = lundi
+        p.raceDate = calendrier.date(byAdding: .day, value: 7 * (semaines - 1) + jour, to: lundi)
+        return p
+    }
+
+    @MainActor
+    private func semaine(_ n: Int, _ p: UserProfile) -> [PlannedDay] {
+        AdaptivePlanEngine.generateWeekSessions(weekNumber: n, tier: 1, profile: p)
+    }
+
+    /// LE MATIN D'UN MARATHON COURU UN DIMANCHE, le plan affichait « Sortie courte, décharge avant
+    /// l'objectif » de 90 minutes. Le jour J porte maintenant la course, la veille est un repos, et
+    /// la course n'apparaît dans aucune autre semaine.
+    @MainActor
+    func testLeJourDeLaCourseEstDansLePlan() {
+        let p = profilAvecCourse(jour: 6, semaines: 9)
+        XCTAssertEqual(forme(p).totalWeeks, 9, "la course tombe dans la dernière semaine du programme")
+
+        let derniere = semaine(9, p)
+        XCTAssertEqual(derniere[6].session?.kind, .raceDay, "le dimanche de la course porte la course")
+        XCTAssertNil(derniere[5].session, "la veille de la course est un repos")
+        XCTAssertEqual(derniere.filter { $0.session?.kind == .raceDay }.count, 1)
+
+        // La durée est celle d'un marathon à son allure de course, pas celle d'un footing.
+        let minutes = derniere[6].session?.durationMinutes ?? 0
+        XCTAssertGreaterThan(minutes, 150, "un marathon en \(minutes) min")
+        XCTAssertLessThan(minutes, 360, "un marathon en \(minutes) min")
+
+        for n in 1..<9 {
+            XCTAssertFalse(semaine(n, p).contains { $0.session?.kind == .raceDay },
+                           "S\(n) porte une course qui n'a pas lieu cette semaine-là")
+        }
+    }
+
+    /// UNE COURSE LE SAMEDI ÉTAIT SUIVIE D'UNE SORTIE DE 15 KM LE DIMANCHE. Plus rien après la course.
+    @MainActor
+    func testRienApresLaCourse() {
+        let p = profilAvecCourse(jour: 5, semaines: 10)
+        let derniere = semaine(10, p)
+        XCTAssertEqual(derniere[5].session?.kind, .raceDay)
+        XCTAssertNil(derniere[6].session, "le lendemain de la course, rien")
+        XCTAssertNil(derniere[4].session, "la veille, rien")
+    }
+
+    /// La semaine de course est plus légère que la semaine d'affûtage qui la précède : chaque séance
+    /// qui précède la veille est raccourcie.
+    @MainActor
+    func testLaSemaineDeCourseEstPlusLegereQueLaPrecedente() {
+        let p = profilAvecCourse(jour: 6, semaines: 12)
+        let avant = semaine(11, p)
+        let derniere = semaine(12, p)
+        for jour in 0..<5 {
+            guard let s = derniere[jour].session, let reference = avant[jour].session,
+                  s.kind == reference.kind else { continue }
+            XCTAssertLessThan(s.durationMinutes, reference.durationMinutes,
+                              "jour \(jour) : \(s.durationMinutes) min en semaine de course contre \(reference.durationMinutes) avant")
+        }
+    }
+
+    /// Une course un lundi : sa veille est le dimanche de la semaine d'avant.
+    @MainActor
+    func testUneCourseLeLundiReposeLeDimancheDAvant() {
+        let p = profilAvecCourse(jour: 0, semaines: 10)
+        XCTAssertNil(semaine(9, p)[6].session, "le dimanche qui précède une course du lundi est un repos")
+        let derniere = semaine(10, p)
+        XCTAssertEqual(derniere[0].session?.kind, .raceDay)
+        XCTAssertTrue(derniere.dropFirst().allSatisfy { $0.session == nil }, "rien après une course du lundi")
+    }
+
+    /// L'ultra aussi : le jour J porte la course, au temps d'effort prévu.
+    @MainActor
+    func testLeJourDeLUltraEstDansLePlan() {
+        let p = profilAvecCourse(jour: 6, semaines: 16, objectif: .ultraTrail, distance: .ultra50)
+        p.raceElevationGainM = 2500
+        let derniere = semaine(16, p)
+        XCTAssertEqual(derniere[6].session?.kind, .raceDay)
+        XCTAssertEqual(derniere[6].session?.durationMinutes,
+                       Int((AdaptivePlanEngine.tempsDeffortCourse(p) / 60).rounded()))
+    }
+
+    /// HYROX, triathlon et duathlon gardent leur semaine : leur jour J n'est pas une course à pied.
+    @MainActor
+    func testHyroxNeRecoitPasDeJourDeCourseAPied() {
+        let p = profilAvecCourse(jour: 6, semaines: 12, objectif: .hyrox)
+        XCTAssertFalse(semaine(12, p).contains { $0.session?.kind == .raceDay })
+    }
 }

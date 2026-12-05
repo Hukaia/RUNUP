@@ -43242,6 +43242,52 @@
           }
         }
       }
+    },
+    "session.race_day.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día de carrera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour de course"
+          }
+        }
+      }
+    },
+    "session.race_day.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min warm-up, start slower than you think"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min de calentamiento, sal más despacio de lo que crees"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "échauffement 10 min, départ plus lent que tu ne crois"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

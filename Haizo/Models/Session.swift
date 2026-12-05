@@ -291,6 +291,12 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
     /// RÉPÉTITION GÉNÉRALE, pas un volume de plus.
     case duaRunBikeRun = "dua_run_bike_run"
 
+    /// LE JOUR DE LA COURSE, posé par le plan à sa date (chantier 2 du check-up, 5 décembre 2026).
+    ///
+    /// Le plan ignorait la date de la course : le jour J portait la séance du jour de sortie
+    /// longue, soit « Sortie courte, décharge avant l'objectif » de 90 minutes le matin d'un
+    /// marathon couru un dimanche. Voir `AdaptivePlanEngine.avecLeJourDeCourse`.
+    case raceDay = "race_day"
     case rest = "rest"
     case comeback = "comeback"
     case freeRunMaintenance = "free_run_maintenance"
@@ -391,7 +397,10 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
              .hyroxIntervalles:
             return .intervals
 
-        case .longRun, .specificLongRun, .easedLongRun,
+        // La course elle-même est l'effort long de sa semaine : elle prend la place et la couleur
+        // de la sortie longue, et ne compte pas comme une séance de qualité de plus.
+        case .raceDay,
+             .longRun, .specificLongRun, .easedLongRun,
              .ultraLongRun, .ultraSpecificLongRun, .ultraBackToBackDay1, .ultraBackToBackDay2,
              .ultraNightRun:
             return .longRun
@@ -445,7 +454,8 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
         case .rest:
             return []
 
-        case .easyFooting, .lightIntervals, .longRun, .vo2maxIntervals, .tempoRun,
+        case .raceDay,
+             .easyFooting, .lightIntervals, .longRun, .vo2maxIntervals, .tempoRun,
              .enduranceFooting, .specificLongRun, .maintenanceFooting, .racePaceReminder,
              .shortRun, .recoveryFooting, .stridesFooting, .easedLongRun,
              .comeback, .freeRunMaintenance, .freeRunLightIntervals, .freeRunDiscovery:
