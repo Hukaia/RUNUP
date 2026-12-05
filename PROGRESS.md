@@ -9532,7 +9532,7 @@ Charlotte : « pas que les marathons, aussi les semis, les 10 km, les 5 km, tout
 
 ### Chantier 2 du check-up : la sécurité du plan (5 décembre)
 
-Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance ses tests (`HaizoTests/SecuriteDuPlanTests.swift`, 21 cas). Sans Mac ici, chaque correctif a d'abord été rejoué sur le port Python ligne à ligne du moteur (`audit/plans_sim/sim_chantier2.py`, `garde2.py` dans le scratchpad).
+Quatre lots, chacun poussé seul pour que la chaîne TestFlight compile et lance ses tests (`HaizoTests/SecuriteDuPlanTests.swift`, 20 cas). Sans Mac ici, chaque correctif a d'abord été rejoué sur le port Python ligne à ligne du moteur (`audit/plans_sim/sim_chantier2.py`, `garde2.py` dans le scratchpad).
 
 - **Sortie longue (49aec0a, a1864e0)** : le spécifique repart de la fin réelle de la base, comme l'ultra ; un bloc d'une seule semaine de charge fait un pas de +10 % au lieu de sauter à sa cible ; les plans sans date montent depuis la plus longue sortie déclarée sur 10 semaines ; l'affûtage garde au plus les trois quarts du pic ; la semaine allégée n'a plus de plancher de 5 km ; le plafond de 14 km sur la cible de base est retiré (un marathon plafonnait à 20,5 km). Mesuré sur 10 km, semi et marathon, de 4 à 20 semaines, trois niveaux, départs de 3 à 25 km : pire hausse d'une semaine de charge à la suivante **+14 %** (avant : +829 %) ; décharges plus longues que la semaine d'avant : **0 sur 1 107** (avant : 216).
 - **Séances dures (49aec0a)** : deux séances de qualité chaussées ne tombent plus deux jours de suite ; la seconde échange avec un footing, ou devient un footing s'il n'y a aucune place.
