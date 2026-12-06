@@ -1,6 +1,6 @@
 # Politique de confidentialité — Haizo
 
-**Dernière mise à jour : 24 novembre 2026**
+**Dernière mise à jour : 5 décembre 2026**
 
 Cette politique explique quelles données l'application Haizo collecte, comment elles sont utilisées, et avec qui elles sont partagées.
 
@@ -33,11 +33,16 @@ Tu peux signaler l'itinéraire de quelqu'un d'autre, et supprimer ton compte eff
 
 ### Historique de course et données de progression
 Distance, durée, allure, fréquence cardiaque moyenne et splits de chaque course sont enregistrés localement sur ton appareil pour alimenter tes statistiques, ton historique et l'adaptation de ton programme.
+Quand tu publies une sortie dans ton club ou ton fil (si tu es connectée au Club), ses chiffres partent sur notre serveur : distance, durée, allure, dénivelé, kilomètres un par un, profil du terrain et forme du tracé rogné. La fréquence cardiaque et les calories, elles, n'y sont jamais enregistrées.
 
 ### Messages envoyés au coach
 Les messages que tu écris au coach, ainsi qu'un résumé de ton profil et de ta forme du jour (nécessaires pour que le coach te réponde de façon pertinente), sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
 
 Voir la politique de confidentialité d'Anthropic : https://www.anthropic.com/legal/privacy
+
+Le coach est une **intelligence artificielle**, et l'app le dit sur l'écran du coach. Avant le premier message, elle te demande ton accord en nommant Anthropic ; tu peux le retirer à tout moment dans Profil › Réglages › Plus de réglages, et plus rien n'est alors envoyé au coach, écrit ou vocal. Le coach ne donne pas d'avis médical.
+
+Pour vérifier ton abonnement Haizo Plus, l'app joint à chaque message la preuve d'achat signée par Apple (le produit, ses dates et le numéro de transaction). Notre serveur la vérifie et n'en garde qu'une empreinte (SHA-256) du numéro de transaction, qui sert à compter les messages du jour et est effacée après 30 jours.
 
 ### Compte Le Club (optionnel)
 Le Club (classement, fil d'activité entre membres) est la seule fonctionnalité de Haizo qui nécessite un vrai compte — tout le reste de l'app fonctionne sans jamais te connecter. Si tu choisis de te connecter (Apple, ou email/mot de passe), nous créons un compte sur notre serveur contenant :
@@ -50,6 +55,24 @@ Le Club (classement, fil d'activité entre membres) est la seule fonctionnalité
 
 Ces données Club **sont stockées sur notre serveur** (contrairement au reste de tes données, voir ci-dessous) puisque c'est ce qui permet à un classement et un fil d'activité d'être réellement partagés entre plusieurs personnes. Elles ne sont jamais vendues ni partagées avec un tiers en dehors des sous-traitants nécessaires à la connexion (Apple — voir sa propre politique de confidentialité) de l'hébergement (Vercel) et de l'envoi du code de mot de passe oublié (Resend, voir plus bas).
 
+### Ce que ton compte contient aussi
+si tu les renseignes ou les utilises : ton nom de famille, ton pseudo, ta bio et ta photo de profil ; les personnes que tu suis et qui te suivent ; les messages que tu écris dans ton club et sur les pages de course, y compris les annonces de dossard et de recherche de partenaire, et tes commentaires. Les photos (profil, sorties, itinéraires, couverture de club) sont hébergées chez Vercel (Vercel Blob) et accessibles par leur adresse ; elles sont effacées quand tu les remplaces, quand tu supprimes l'élément concerné ou ton compte. Pour t'envoyer les notifications du Club, nous gardons l'identifiant de notification de ton appareil, fourni par Apple.
+
+### Ce que voient les autres
+les membres de ton club et les personnes que tu as acceptées voient tes sorties publiées (chiffres, titre, note, photo et forme du tracé rogné). Si ton profil est public, une personne connectée qui ne te suit pas voit les chiffres et le titre de tes sorties, mais ni leur tracé, ni leur note, ni leur photo. Quand tu quittes un club, ses membres ne voient plus tes sorties. La fréquence cardiaque et les calories ne sont jamais montrées aux autres.
+
+### Retrouver tes contacts
+si tu le demandes, l'app calcule sur ton téléphone une empreinte (SHA-256) des adresses email de ton carnet et n'envoie que ces empreintes, pour te dire lesquels de tes contacts utilisent déjà Haizo. Ni les adresses ni les noms de ton carnet ne quittent le téléphone, et les empreintes ne sont pas conservées.
+
+### Liens partagés
+Quand tu invites quelqu'un depuis l'app en étant connectée au Club, le lien mène à une page web qui affiche ton prénom et ta photo de profil, et propose de te suivre. Quand tu partages une sortie déjà publiée au Club, le lien mène à une page qui affiche ton prénom, la distance, la durée, l'allure, le titre et le jour de la sortie : jamais son tracé, ta fréquence cardiaque, tes calories, ta note ni sa photo. Si ton profil est privé, cette page n'affiche aucun chiffre. Ces pages ne sont visibles que par qui a reçu le lien, et ne sont pas indexées par les moteurs de recherche.
+
+### Coach vocal
+quand tu parles au coach pendant une course, ta voix est transcrite en texte par la reconnaissance vocale d'Apple (sur ton iPhone ou sur les serveurs d'Apple, selon ton appareil et ta langue), puis ce texte suit le même chemin que les messages au coach décrits plus haut.
+
+### Adresse IP
+pour limiter le nombre de messages envoyés au coach, notre serveur compte les demandes par empreinte d'abonnement (voir plus haut), à défaut par compte, à défaut par adresse IP. Ces compteurs sont effacés après 30 jours.
+
 ### Mot de passe oublié
 Si ton compte utilise un email et un mot de passe et que tu demandes à le réinitialiser, notre serveur t'envoie un code à six chiffres par courriel. Ce courriel part par Resend, un service d'envoi de courriels : Resend reçoit ton adresse email et le texte du message, qui ne contient que le code et la façon de s'en servir. Le code est valable 15 minutes, et notre serveur n'en garde qu'une empreinte, jamais le code lui-même. Rien n'est envoyé à Resend tant que tu ne fais pas cette demande. Voir la [politique de confidentialité de Resend](https://resend.com/legal/privacy-policy).
 
@@ -57,9 +80,14 @@ Si ton compte utilise un email et un mot de passe et que tu demandes à le réin
 Le nom d'un club et ton prénom sont filtrés automatiquement pour bloquer les contenus manifestement injurieux. Depuis Le Club, tu peux à tout moment **signaler** un club, une personne ou une activité (Profil du club/classement/fil → appui long → "Signaler"), ou **bloquer** quelqu'un pour ne plus voir son score ni ses activités (sans avoir à quitter le club). Les signalements sont conservés (qui signale, quoi, pourquoi) le temps qu'on les traite. Un lien "Signaler un problème ou nous contacter" est aussi visible directement dans Le Club.
 
 ### Statistiques d'usage
-Pour savoir où l'application est confuse ou cassée (par exemple à quelle étape de l'inscription les gens abandonnent), Haizo enregistre une courte liste d'événements d'usage sur notre propre serveur : ouverture de l'app, étapes de l'inscription vues et validées, course démarrée et course terminée, message envoyé au coach, club créé ou rejoint. Chaque événement est accompagné de quelques informations techniques sur l'action elle-même (numéro d'étape, distance et durée arrondies d'une course, ressenti indiqué) — **jamais le contenu de ce que tu écris**, en particulier jamais tes messages au coach.
+Pour savoir où l'application est confuse ou cassée (par exemple à quelle étape de l'inscription les gens abandonnent), Haizo enregistre une courte liste d'événements d'usage sur notre propre serveur : ouverture de l'app, étapes de l'inscription vues et validées, course démarrée et course terminée, message envoyé au coach, club créé ou rejoint, notification touchée (son genre seulement : bilan de la semaine, rappel de séance, relance ou message du Club, jamais son texte), « Signaler un problème » touché (l'écran d'où il part et si l'app de courriel s'est ouverte, jamais le message). Chaque événement est accompagné de quelques informations techniques sur l'action elle-même (numéro d'étape, distance et durée arrondies d'une course, ressenti indiqué) — **jamais le contenu de ce que tu écris**, en particulier jamais tes messages au coach.
 
 Ces événements sont rattachés à un identifiant aléatoire généré par l'application sur ton appareil, qui n'est lié à aucune donnée personnelle et change si tu réinstalles l'application. Si tu es connectée au Club, ils sont aussi rattachés à ton compte. Ils sont conservés au maximum 400 jours, puis supprimés automatiquement.
+
+**Tu choisis** : la question t'est posée à la fin de l'inscription (ou une fois sur l'accueil, si tu t'étais inscrite avant qu'elle existe), avec deux réponses et rien de coché d'avance, et tu peux revenir sur ta réponse à tout moment dans Profil › Réglages › Plus de réglages. Si tu refuses, aucun événement n'est plus enregistré ni envoyé, et ceux qui attendaient sur ton appareil sont effacés. Ce choix porte sur les statistiques d'usage seules : les rapports de panne décrits plus bas ne sont pas couverts par ce refus.
+
+### Abonnements
+Quand tu commences un essai gratuit, t'abonnes, renouvelles, résilies ou es remboursée, Apple en prévient notre serveur. Nous en gardons le type d'événement, la formule (mensuelle ou annuelle), l'offre (essai gratuit ou non), le prix et la devise, les dates, et une empreinte (SHA-256) du numéro de transaction d'Apple, qui sert uniquement à relier les événements d'un même abonnement. Rien de tout cela n'est rattaché à ton compte Haizo, à ton appareil ni à ton identité : Apple ne nous transmet ni ton nom, ni ton adresse email, ni ton identifiant Apple. Ces informations servent à savoir combien d'essais deviennent des abonnements et combien de temps on reste abonnée. Elles sont conservées au maximum 400 jours, puis supprimées automatiquement.
 
 ### Rapports de panne
 Quand l'application plante, se bloque plusieurs secondes, consomme anormalement le processeur ou le disque, ou met trop longtemps à démarrer, iOS en établit un rapport technique. Haizo le reçoit au lancement suivant et l'envoie à notre propre serveur.
@@ -83,7 +111,7 @@ Les seules autres données qui quittent ton appareil sont celles envoyées à no
 
 ## Tes droits
 
-- **Supprimer tes données locales** : désinstalle l'application, ou utilise "Refaire l'onboarding" pour repartir de zéro.
+- **Supprimer tes données locales** : désinstalle l'application, ou utilise "Désinstaller l'application" pour repartir de zéro.
 - **Supprimer ton compte Le Club** : Profil → Compte → "Supprimer mon compte" — supprime immédiatement et définitivement ton compte, ton XP, ton appartenance au club et tes activités postées de notre serveur.
 - **Se déconnecter sans supprimer le compte** : Profil → Compte → "Se déconnecter".
 - **Révoquer l'accès à Apple Santé ou à la localisation** : Réglages iOS → Confidentialité et sécurité → Santé / Service de localisation → Haizo.
