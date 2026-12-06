@@ -381,23 +381,23 @@ struct ClubView: View {
                             in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
                 .padding(.top, HZEspace.entreCommandes)
         }
-        if auth.isSignedIn {
-            // Le contact publié, ici et pas seulement dans la politique de confidentialité :
-            // App Store, règle 1.2. Le même message préparé que partout ailleurs (`Signalement`) :
-            // un signalement de contenu dans le Club se trie mieux avec l'écran et la version.
-            Button {
-                Signalement.envoyer(ecran: .club, corps: Signalement.corps(ecran: .club),
-                                    avec: openURL, appState: appState)
-            } label: {
-                Text("Signaler un problème ou nous contacter")
-                    .hzTexte(.c13, .medium)
-                    .foregroundStyle(HZCouleur.secondaireSurClair)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: HZBoutonRond.zoneTactile)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, HZEspace.entreCommandes)
+        // Aussi SANS COMPTE (check-up, section 6) : qui hésite à se connecter doit pouvoir nous
+        // écrire, et c'était le seul écran du Club où rien ne le permettait.
+        // Le contact publié, ici et pas seulement dans la politique de confidentialité :
+        // App Store, règle 1.2. Le même message préparé que partout ailleurs (`Signalement`) :
+        // un signalement de contenu dans le Club se trie mieux avec l'écran et la version.
+        Button {
+            Signalement.envoyer(ecran: .club, corps: Signalement.corps(ecran: .club),
+                                avec: openURL, appState: appState)
+        } label: {
+            Text("Signaler un problème ou nous contacter")
+                .hzTexte(.c13, .medium)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: HZBoutonRond.zoneTactile)
         }
+        .buttonStyle(.plain)
+        .padding(.top, HZEspace.entreCommandes)
     }
 
     private var invitationAConnexion: some View {

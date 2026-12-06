@@ -33,13 +33,14 @@ struct MoreSettingsView: View {
     @State private var gesteAConfirmer: GesteAConfirmer?
 
     private enum GesteAConfirmer {
-        case courseLibre, terminerLeProgramme, deconnexion
+        case courseLibre, terminerLeProgramme, deconnexion, effacerCetIPhone
 
         var titre: String {
             switch self {
             case .courseLibre: return String(localized: "Passer en course libre ?")
             case .terminerLeProgramme: return String(localized: "Terminer le programme ?")
             case .deconnexion: return String(localized: "Se déconnecter ?")
+            case .effacerCetIPhone: return String(localized: "Effacer les données de cet iPhone ?")
             }
         }
 
@@ -51,6 +52,10 @@ struct MoreSettingsView: View {
                 return String(localized: "Le programme s'arrête maintenant et une période de récupération commence.")
             case .deconnexion:
                 return String(localized: "Tes données restent sur ce téléphone. Les sorties pas encore envoyées au club ne le seront pas.")
+            case .effacerCetIPhone:
+                return Accord.selon(
+                    f: String(localized: "Ton profil, ton programme, tes sorties, ta conversation avec le coach et tes réglages sont effacés de ce téléphone, et tu es déconnectée du Club. Restent : tes données dans Apple Santé, et ton compte du Club tant que tu ne le supprimes pas."),
+                    m: String(localized: "Ton profil, ton programme, tes sorties, ta conversation avec le coach et tes réglages sont effacés de ce téléphone, et tu es déconnecté du Club. Restent : tes données dans Apple Santé, et ton compte du Club tant que tu ne le supprimes pas."))
             }
         }
 
@@ -59,6 +64,7 @@ struct MoreSettingsView: View {
             case .courseLibre: return String(localized: "Passer en course libre")
             case .terminerLeProgramme: return String(localized: "Terminer le programme")
             case .deconnexion: return String(localized: "Se déconnecter")
+            case .effacerCetIPhone: return String(localized: "Tout effacer")
             }
         }
     }
@@ -73,6 +79,8 @@ struct MoreSettingsView: View {
             appState.toast(String(localized: "Programme terminé · récupération en cours"))
         case .deconnexion:
             appState.auth.signOut()
+        case .effacerCetIPhone:
+            guard appState.effacerLesDonneesDeCetAppareil() else { return }
         }
         dismiss()
     }
@@ -641,7 +649,7 @@ struct MoreSettingsView: View {
             // question posée dans l'onglet Coach. Retiré, plus rien ne part au coach, écrit ou vocal.
             MoreSettingsLigne(titre: String(localized: "Coach IA"),
                               precision: AccordDuCoach.ceQuiPart,
-                              filet: false) {
+                              filet: true) {
                 interrupteur(Binding(
                     get: { accordDuCoach },
                     set: { accepte in
@@ -650,6 +658,16 @@ struct MoreSettingsView: View {
                     }))
                     .accessibilityLabel("Envoyer mes messages au coach IA")
             }
+            // LA SEULE FAÇON D'EFFACER CE QUE L'APP GARDE ÉTAIT DE LA DÉSINSTALLER (check-up,
+            // section 1). Confirmé avant, comme les autres gestes qui défont quelque chose.
+            Button { gesteAConfirmer = .effacerCetIPhone } label: {
+                MoreSettingsLigne(titre: String(localized: "Effacer les données de cet iPhone"),
+                                  hauteur: HZReglages.hauteurDeDestination, filet: false) {
+                    EmptyView()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 

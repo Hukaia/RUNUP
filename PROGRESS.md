@@ -9662,6 +9662,18 @@ Charlotte : « Publie tout et fais tout. »
 - **Bloqué ici, faute d'accès** : l'API GitHub refuse cette session (dépôt renommé en `Hukaia/RUNUP`, qu'elle ne peut pas joindre), donc ni la fiche 3.4 envoyée par l'action « App Store », ni la lecture de la CI. Aucun accès Vercel ni base : `COACH_EXIGE_ABONNEMENT` reste à poser à la main quand « sans_preuve » approche de 0.
 - **Pas fait, et pourquoi** : export vers Instagram Stories (Instagram exige l'identifiant d'une app Meta, à créer) ; consigne du coach construite côté serveur et App Attest (gros chantiers, App Attest ajoute un droit de signature qu'on ne peut pas valider sans voir la CI).
 
+### Après le check-up, suite : promesses vraies et manques de l'audit (6 décembre)
+
+- **Trois promesses fausses retirées** de l'écran d'offre et de la fiche :
+  - « un plan qui se recalcule après chaque sortie » : le moteur réajuste à la semaine (ressenti et séances faites), et une séance « trop dure » la veille allège celle du jour ; rien ne se recalcule sur le moment. Nouvelle phrase, qui dit exactement ça, dans l'app (`PlusFeature`) et la fiche, en trois langues ;
+  - « Il a lu tes dernières séances » (verrou du coach) et « un coach qui connaît ton historique » (écran d'offre) : le coach ne reçoit aucune séance passée (`CoachService.systemPrompt`), seulement profil, programme, forme du jour et séance du jour. Remplacées par « ton objectif, ton programme et ta forme du jour ». Lui envoyer les dernières semaines élargirait les données de santé couvertes par l'accord : décision laissée à Charlotte.
+  - Les légendes des captures (« chaque semaine, sur ce que tu as couru ») sont vraies depuis le chantier 6 : gardées.
+- **Effacer les données de cet iPhone** (Plus de réglages › Confidentialité, après confirmation) : magasin entier, réglages et accords, identifiant des statistiques, course gardée pour la reprise, widget, rappels, et déconnexion du Club. Restent Apple Santé et le compte du Club. Le changement de compte et cet effacement partagent la même suppression vérifiée. Politique mise à jour dans le dépôt (à republier quand la version sortira).
+- **Le créneau habituel se change** dans les réglages (matin, midi, soir, ça varie) ; il règle les rappels de séance et le conseil de pluie, et n'était demandé qu'à l'inscription. Les rappels sont reposés au changement.
+- **Santé, écriture refusée** : iOS ne dit jamais si la lecture est refusée, mais l'écriture oui. Les réglages l'affichent sous l'interrupteur, avec le chemin pour l'autoriser.
+- **Club sans compte** : « Signaler un problème ou nous contacter » y est aussi.
+- **Preuves** : `tout.sh` vert hors les six contrôles d'images, catalogue complet (2610 clés), accords vérifiés. **Non vu** : compilation Swift (CI), et l'effacement sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

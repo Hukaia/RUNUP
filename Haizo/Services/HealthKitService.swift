@@ -87,6 +87,18 @@ final class HealthKitService {
         guard Self.isHealthDataAvailable else { return }
         try await store.requestAuthorization(toShare: Self.writeTypes, read: Self.readTypes)
         isAuthorized = true
+        relireLAutorisationDEcriture()
+    }
+
+    /// L'ENREGISTREMENT DES SORTIES DANS SANTÉ A-T-IL ÉTÉ REFUSÉ ? (check-up, section 2 :
+    /// « si on la refuse, rien ne le montre »). iOS ne dit JAMAIS à une app si la LECTURE a été
+    /// refusée, c'est voulu par Apple ; l'écriture, si. C'est le seul refus qu'on peut montrer
+    /// sans deviner, et les réglages le disent sous l'interrupteur.
+    private(set) var ecritureDesSortiesRefusee = false
+
+    func relireLAutorisationDEcriture() {
+        guard Self.isHealthDataAvailable else { return }
+        ecritureDesSortiesRefusee = store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingDenied
     }
 
     /// Long-lived observer queries — kept so `startObservingDailyGoals` is idempotent (called on

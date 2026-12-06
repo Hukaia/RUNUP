@@ -53,7 +53,7 @@ Enregistre tes courses, rejoins le Club, garde tes stats — gratuitement, sans 
 
 ## Description (4000 caractères max)
 ```
-Enregistre tes courses, retrouve tes amis, suis tes progrès — gratuitement, sans limite de temps. Et quand tu veux un vrai programme, Haizo le construit sur mesure et l'ajuste après chaque sortie selon ta forme et ton ressenti.
+Enregistre tes courses, retrouve tes amis, suis tes progrès — gratuitement, sans limite de temps. Et quand tu veux un vrai programme, Haizo le construit sur mesure, et ton ressenti après chaque sortie règle la suite.
 
 GRATUIT, POUR TOUJOURS
 Le suivi GPS de tes courses : distance, allure, tracé, dénivelé, fréquence cardiaque. Ton historique complet et tes statistiques. Tes trois objectifs du jour et ta série. Ton bilan de la semaine. Apple Santé, l'Apple Watch, les widgets et l'écran verrouillé. Et tout le Club : classements, défis, fil d'activité, amis, itinéraires partagés. Sans compte à rebours et sans publicité.
@@ -181,7 +181,7 @@ Track your runs, join the Club, keep your stats — free, with no time limit. Th
 
 ## Description (4000 characters max)
 ```
-Track your runs, find your friends, follow your progress — free, with no time limit. And when you want a real plan, Haizo builds it around your goal and reshapes it after every run based on how you actually felt.
+Track your runs, find your friends, follow your progress — free, with no time limit. And when you want a real plan, Haizo builds it around your goal, and how each run felt shapes what comes next.
 
 FREE, FOREVER
 GPS tracking for every run: distance, pace, route, elevation, heart rate. Your full history and your stats. Today's three goals and your streak. Your weekly recap. Apple Health, Apple Watch, widgets and the Lock Screen. And the whole Club: leaderboards, challenges, activity feed, friends, shared routes. No countdown, no ads.
@@ -288,7 +288,7 @@ Registra tus carreras, únete al Club y guarda tus estadísticas: gratis y sin l
 
 ## Descripción (4000 caracteres máx.)
 ```
-Registra tus carreras, encuentra a tus amigos, sigue tu progreso: gratis y sin límite de tiempo. Y cuando quieras un plan de verdad, Haizo lo construye a partir de tu objetivo y lo reajusta después de cada salida según cómo te sentiste.
+Registra tus carreras, encuentra a tus amigos, sigue tu progreso: gratis y sin límite de tiempo. Y cuando quieras un plan de verdad, Haizo lo construye a partir de tu objetivo, y tus sensaciones tras cada salida marcan lo que viene.
 
 GRATIS, PARA SIEMPRE
 El seguimiento GPS de cada carrera: distancia, ritmo, recorrido, desnivel y frecuencia cardiaca. Tu historial completo y tus estadísticas. Tus tres objetivos del día y tu racha. Tu resumen semanal. Apple Salud, Apple Watch, widgets y pantalla bloqueada. Y todo el Club: clasificaciones, retos, muro de actividad, amigos y rutas compartidas. Sin cuenta atrás y sin publicidad.

@@ -43,6 +43,8 @@ struct SettingsView: View {
             MoreSettingsView()
                 .hzFeuille(detents: [.large])
         }
+        // Le refus peut avoir changé dans l'app Santé depuis la dernière fois.
+        .task { appState.healthKit.relireLAutorisationDEcriture() }
         // Le bloc du cycle n'est pas dans CETTE feuille : il est derrière « Plus de réglages ».
         #if DEBUG
         .onAppear {
@@ -109,7 +111,11 @@ struct SettingsView: View {
     /// ne fonctionnent pas (aucune mention visible d'un service qui ne l'est pas).
     private var sources: some View {
         HZGroupeDeReglages(titre: String(localized: "Sources de données")) {
-            HZLigneDeReglage(titre: ConnectedSource.apple.title, filet: false) {
+            HZLigneDeReglage(titre: ConnectedSource.apple.title,
+                             precision: santeConnectee.wrappedValue && appState.healthKit.ecritureDesSortiesRefusee
+                                ? String(localized: "L'enregistrement de tes sorties est refusé dans Santé. Pour l'autoriser : app Santé, ton profil, Apps, Haizo.")
+                                : nil,
+                             filet: false) {
                 Toggle("", isOn: santeConnectee)
                     .labelsHidden()
                     .toggleStyle(HZStyleDInterrupteur())
@@ -144,6 +150,39 @@ struct SettingsView: View {
 
     // MARK: - Préférences
 
+    /// LE CRÉNEAU HABITUEL SE CHANGE (check-up, section 3 : « le créneau n'est pas modifiable »).
+    /// Il n'était demandé qu'à l'inscription, et il règle l'heure des rappels de séance et le
+    /// conseil de la pluie : qui passait du soir au matin recevait ses rappels à la mauvaise heure,
+    /// sans aucun moyen de le corriger. Mêmes choix et mêmes mots qu'à l'inscription.
+    private var creneauHabituel: some View {
+        let choix = OnboardingChoices.momentsDeLaJournee
+        let actuel = OnboardingChoices.libelle(profile.preferredTimeOfDay, dans: choix)
+            ?? String(localized: "À choisir")
+        return HZLigneDeReglage(titre: String(localized: "Créneau habituel"),
+                                precision: String(localized: "L'heure de tes rappels de séance et du conseil s'il pleut.")) {
+            Menu {
+                ForEach(choix, id: \.id) { moment in
+                    Button(moment.label) {
+                        profile.preferredTimeOfDay = moment.id
+                        NotificationService.shared.rescheduleDailyReminder(for: profile)
+                        Haptics.selection()
+                    }
+                }
+            } label: {
+                HStack(spacing: HZEspace.entrePilules) {
+                    Text(actuel)
+                        .hzTexte(.c16, .semi)
+                        .foregroundStyle(HZCouleur.encre)
+                    HZChevron()
+                        .rotationEffect(.degrees(HZHub.quartDeTour))
+                }
+                .frame(minHeight: HZBoutonRond.zoneTactile)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text(String(localized: "Créneau habituel : \(actuel)")))
+        }
+    }
+
     private var preferences: some View {
         HZGroupeDeReglages(titre: String(localized: "Préférences")) {
             HZLigneDeReglage(titre: String(localized: "Notifications du coach")) {
@@ -152,6 +191,7 @@ struct SettingsView: View {
                     .toggleStyle(HZStyleDInterrupteur())
                     .accessibilityLabel("Notifications du coach")
             }
+            creneauHabituel
             HZLigneDeReglage(
                 titre: String(localized: "Prévenir s'il va pleuvoir"),
                 precision: String(localized: "Quand ton créneau habituel tombe sous l'averse et qu'un autre moment de la journée est au sec."),

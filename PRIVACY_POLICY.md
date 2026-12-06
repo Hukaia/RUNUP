@@ -111,7 +111,7 @@ Les seules autres données qui quittent ton appareil sont celles envoyées à no
 
 ## Tes droits
 
-- **Supprimer tes données locales** : désinstalle l'application, ou utilise "Désinstaller l'application" pour repartir de zéro.
+- **Supprimer tes données locales** : Profil › Réglages › Plus de réglages › Confidentialité › « Effacer les données de cet iPhone » (profil, programme, sorties, conversation avec le coach, réglages ; tu es aussi déconnectée du Club), ou désinstalle l'application.
 - **Supprimer ton compte Le Club** : Profil → Compte → "Supprimer mon compte" — supprime immédiatement et définitivement ton compte, ton XP, ton appartenance au club et tes activités postées de notre serveur.
 - **Se déconnecter sans supprimer le compte** : Profil → Compte → "Se déconnecter".
 - **Révoquer l'accès à Apple Santé ou à la localisation** : Réglages iOS → Confidentialité et sécurité → Santé / Service de localisation → Haizo.

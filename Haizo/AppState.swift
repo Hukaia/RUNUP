@@ -9,6 +9,7 @@ import SwiftUI
 import WidgetKit
 import CoreLocation
 import ActivityKit
+import UserNotifications
 
 /// Central app store + router — mirrors the `store`/`ctx` object threaded through the
 /// prototype via React context. Held once at the root and read via `@Environment(AppState.self)`.
@@ -526,12 +527,7 @@ final class AppState {
         // Le `save()` explicite compte autant : sans lui, on refermait l'écran bloquant avant
         // d'avoir la moindre confirmation que le magasin avait suivi.
         do {
-            try modelContext.delete(model: RunRecord.self)
-            try modelContext.delete(model: ChatMessage.self)
-            try modelContext.delete(model: AppNotification.self)
-            try modelContext.delete(model: Shoe.self)
-            modelContext.delete(profile)
-            try modelContext.save()
+            try effacerLesDonneesDuMagasin()
         } catch {
             // On ne se déconnecte pas tout seul : la personne a demandé à repartir à neuf, pas à
             // perdre sa session. On lui dit, et on la laisse décider — `cancelAccountSwitch`
@@ -548,6 +544,62 @@ final class AppState {
         profileOwnerConflict = nil
         go(.home)
         Analytics.shared.track(.accountSwitchedFresh)
+    }
+
+    /// Les cinq modèles du magasin, profil compris, et un `save()` qui confirme. Partagé par le
+    /// changement de compte et par « Effacer les données de cet iPhone ».
+    private func effacerLesDonneesDuMagasin() throws {
+        try modelContext.delete(model: RunRecord.self)
+        try modelContext.delete(model: ChatMessage.self)
+        try modelContext.delete(model: AppNotification.self)
+        try modelContext.delete(model: Shoe.self)
+        modelContext.delete(profile)
+        try modelContext.save()
+    }
+
+    /// EFFACER LES DONNÉES DE CET IPHONE (check-up, section 1 : « pas de suppression des données
+    /// locales dans l'app »). La seule voie était de désinstaller. Tout ce que l'app garde sur le
+    /// téléphone part : le magasin (profil, programme, sorties, conversation, notifications,
+    /// chaussures), les réglages et accords (`UserDefaults`, y compris l'identifiant aléatoire des
+    /// statistiques), la course en cours gardée pour la reprise, ce que lisent le widget et la
+    /// montre, les rappels programmés ; et la session du Club est fermée. Ce qui reste, et le
+    /// dialogue le dit : Apple Santé (ses données sont à elle, dans l'app Santé) et le compte du
+    /// Club sur le serveur (« Supprimer mon compte » s'en charge).
+    ///
+    /// Renvoie `false` si le magasin a refusé : rien d'autre n'est alors touché.
+    @discardableResult
+    func effacerLesDonneesDeCetAppareil() -> Bool {
+        do {
+            try effacerLesDonneesDuMagasin()
+        } catch {
+            toast(String(localized: "Les données n'ont pas pu être effacées. Réessaie, ou redémarre l'app."))
+            return false
+        }
+        // Avant d'effacer les réglages : le refus vide aussi le tampon des statistiques.
+        Analytics.shared.consentir(.refuse)
+        if auth.isSignedIn { auth.signOut() }
+        LiveRunSnapshotStore.clear()
+        LiveRunWidgetSnapshot.clear()
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        if let domaine = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: domaine)
+        }
+        UserDefaults(suiteName: DailyGoalsSnapshot.appGroupID)?
+            .removePersistentDomain(forName: DailyGoalsSnapshot.appGroupID)
+
+        // Ce qui, en mémoire, pointait encore sur des sorties effacées.
+        lastRun = nil
+        pendingDebriefs.removeAll()
+        incidents.removeAll()
+
+        let neuf = UserProfile()
+        modelContext.insert(neuf)
+        try? modelContext.save()
+        profile = neuf
+        publishWidgetSnapshot()
+        go(.home)
+        return true
     }
 
     /// L'autre issue : ce n'était pas le bon compte. On se déconnecte, et rien n'est touché.

@@ -13787,22 +13787,6 @@
         }
       }
     },
-    "Il a lu tes dernières séances. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "He has read your recent sessions. Ask a question before heading out, get advice, or some reassurance after a hard run."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ha leído tus últimas sesiones. Hazle una pregunta antes de salir, pide consejo o tranquilízate tras una salida dura."
-          }
-        }
-      }
-    },
     "Il connaît ton objectif, ton historique, et te répond comme un humain le ferait.": {
       "localizations": {
         "en": {
@@ -31693,22 +31677,6 @@
         }
       }
     },
-    "Un plan périodisé calé sur ton objectif, qui se recalcule après chaque sortie selon ta forme et ton ressenti.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A periodised plan built around your goal, recalculated after every run from your shape and how it felt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un plan periodizado según tu objetivo, que se recalcula tras cada salida según tu forma y tus sensaciones."
-          }
-        }
-      }
-    },
     "Un plan qui vit avec toi": {
       "localizations": {
         "en": {
@@ -41784,23 +41752,6 @@
         }
       }
     },
-    "Un coach qui connaît ton objectif et ton historique": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A coach who knows your goal and your history"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un coach que conoce tu objetivo y tu historial"
-          }
-        }
-      }
-    },
     "Ta charge d'entraînement et tes temps possibles en course": {
       "extractionState": "manual",
       "localizations": {
@@ -44053,6 +44004,225 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escucha interrumpida. Vuelve a tocar el micro para repetir tu pregunta."
+          }
+        }
+      }
+    },
+    "Un plan périodisé calé sur ton objectif. Ton ressenti après chaque sortie règle la difficulté des semaines suivantes, et une séance trop dure la veille allège celle du jour.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A periodised plan built around your goal. How each run felt sets the difficulty of the weeks ahead, and a session that was too hard yesterday eases today's."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un plan periodizado según tu objetivo. Tus sensaciones tras cada salida ajustan la dificultad de las semanas siguientes, y una sesión demasiado dura ayer suaviza la de hoy."
+          }
+        }
+      }
+    },
+    "Il connaît ton objectif, ton programme et ta forme du jour. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It knows your goal, your plan and how you feel today. Ask a question before heading out, get advice, or some reassurance after a hard run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce tu objetivo, tu plan y tu forma del día. Hazle una pregunta antes de salir, pide consejo o tranquilízate tras una salida dura."
+          }
+        }
+      }
+    },
+    "Un coach qui connaît ton objectif et ta forme du jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A coach who knows your goal and how you feel today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un coach que conoce tu objetivo y tu forma del día"
+          }
+        }
+      }
+    },
+    "L'enregistrement de tes sorties est refusé dans Santé. Pour l'autoriser : app Santé, ton profil, Apps, Haizo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving your runs is turned off in Health. To allow it: Health app, your profile, Apps, Haizo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar tus salidas está desactivado en Salud. Para permitirlo: app Salud, tu perfil, Apps, Haizo."
+          }
+        }
+      }
+    },
+    "Effacer les données de cet iPhone ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase this iPhone's data?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar los datos de este iPhone?"
+          }
+        }
+      }
+    },
+    "Effacer les données de cet iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase this iPhone's data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar los datos de este iPhone"
+          }
+        }
+      }
+    },
+    "Ton profil, ton programme, tes sorties, ta conversation avec le coach et tes réglages sont effacés de ce téléphone, et tu es déconnectée du Club. Restent : tes données dans Apple Santé, et ton compte du Club tant que tu ne le supprimes pas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile, plan, runs, coach conversation and settings are erased from this phone, and you're signed out of the Club. What stays: your data in Apple Health, and your Club account until you delete it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu perfil, tu plan, tus salidas, tu conversación con el coach y tus ajustes se borran de este teléfono, y se cierra tu sesión del Club. Se quedan: tus datos en Apple Salud y tu cuenta del Club mientras no la elimines."
+          }
+        }
+      }
+    },
+    "Ton profil, ton programme, tes sorties, ta conversation avec le coach et tes réglages sont effacés de ce téléphone, et tu es déconnecté du Club. Restent : tes données dans Apple Santé, et ton compte du Club tant que tu ne le supprimes pas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your profile, plan, runs, coach conversation and settings are erased from this phone, and you're signed out of the Club. What stays: your data in Apple Health, and your Club account until you delete it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu perfil, tu plan, tus salidas, tu conversación con el coach y tus ajustes se borran de este teléfono, y se cierra tu sesión del Club. Se quedan: tus datos en Apple Salud y tu cuenta del Club mientras no la elimines."
+          }
+        }
+      }
+    },
+    "Les données n'ont pas pu être effacées. Réessaie, ou redémarre l'app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data couldn't be erased. Try again, or restart the app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron borrar los datos. Inténtalo de nuevo o reinicia la app."
+          }
+        }
+      }
+    },
+    "Créneau habituel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario habitual"
+          }
+        }
+      }
+    },
+    "À choisir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por elegir"
+          }
+        }
+      }
+    },
+    "L'heure de tes rappels de séance et du conseil s'il pleut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When your session reminders and the rain tip arrive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La hora de tus recordatorios de sesión y del aviso de lluvia."
+          }
+        }
+      }
+    },
+    "Créneau habituel : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual time: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horario habitual: %@"
           }
         }
       }
