@@ -36,7 +36,7 @@ struct PaywallView: View {
     /// prédictions sont dans l'offre (`StatsView`).
     private var avantages: [String] {
         [String(localized: "Un programme qui s'adapte à ta forme chaque semaine"),
-         String(localized: "Un coach qui connaît ton objectif et ta forme du jour"),
+         String(localized: "Un coach qui connaît ton objectif et tes dernières sorties"),
          String(localized: "Ta charge d'entraînement et tes temps possibles en course")]
     }
 

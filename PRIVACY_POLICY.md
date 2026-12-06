@@ -1,6 +1,6 @@
 # Politique de confidentialité — Haizo
 
-**Dernière mise à jour : 5 décembre 2026**
+**Dernière mise à jour : 6 décembre 2026**
 
 Cette politique explique quelles données l'application Haizo collecte, comment elles sont utilisées, et avec qui elles sont partagées.
 
@@ -36,7 +36,7 @@ Distance, durée, allure, fréquence cardiaque moyenne et splits de chaque cours
 Quand tu publies une sortie dans ton club ou ton fil (si tu es connectée au Club), ses chiffres partent sur notre serveur : distance, durée, allure, dénivelé, kilomètres un par un, profil du terrain et forme du tracé rogné. La fréquence cardiaque et les calories, elles, n'y sont jamais enregistrées.
 
 ### Messages envoyés au coach
-Les messages que tu écris au coach, ainsi qu'un résumé de ton profil et de ta forme du jour (nécessaires pour que le coach te réponde de façon pertinente), sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
+Les messages que tu écris au coach, ainsi qu'un résumé de ton profil, de ta forme du jour et de tes sorties des deux dernières semaines (jour, discipline, distance, durée, et tes derniers ressentis ; jamais le tracé, l'heure, la fréquence cardiaque ni les calories), nécessaires pour que le coach te réponde de façon pertinente, sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
 
 Voir la politique de confidentialité d'Anthropic : https://www.anthropic.com/legal/privacy
 

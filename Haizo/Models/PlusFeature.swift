@@ -65,7 +65,7 @@ enum PlusFeature: String, CaseIterable, Identifiable, Sendable {
         case .adaptivePlan:
             return String(localized: "Un plan périodisé calé sur ton objectif. Ton ressenti après chaque sortie règle la difficulté des semaines suivantes, et une séance trop dure la veille allège celle du jour.")
         case .coach:
-            return String(localized: "Il connaît ton objectif, ton programme et ta forme du jour. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.")
+            return String(localized: "Il connaît ton objectif, ton programme, ta forme du jour et tes sorties des deux dernières semaines. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.")
         case .voiceCoach:
             return String(localized: "Appuie, pose ta question à voix haute, il te répond dans les écouteurs, sans sortir le téléphone.")
         case .raceGoal:

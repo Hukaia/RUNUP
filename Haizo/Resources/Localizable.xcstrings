@@ -43600,23 +43600,6 @@
         }
       }
     },
-    "Le coach Haizo est une intelligence artificielle, un modèle d'Anthropic. Pour te répondre, tes messages et un résumé de ton profil (prénom, âge, objectif, programme, et ton poids ou ta blessure si tu les as indiqués) sont envoyés à Anthropic. Ce n'est pas un avis médical.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Haizo coach is an artificial intelligence, a model made by Anthropic. To answer you, your messages and a summary of your profile (first name, age, goal, plan, and your weight or injury if you entered them) are sent to Anthropic. It is not medical advice."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El coach de Haizo es una inteligencia artificial, un modelo de Anthropic. Para responderte, tus mensajes y un resumen de tu perfil (nombre, edad, objetivo, plan, y tu peso o tu lesión si los indicaste) se envían a Anthropic. No es un consejo médico."
-          }
-        }
-      }
-    },
     "J'accepte, parler au coach": {
       "extractionState": "manual",
       "localizations": {
@@ -44024,39 +44007,6 @@
         }
       }
     },
-    "Il connaît ton objectif, ton programme et ta forme du jour. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "It knows your goal, your plan and how you feel today. Ask a question before heading out, get advice, or some reassurance after a hard run."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conoce tu objetivo, tu plan y tu forma del día. Hazle una pregunta antes de salir, pide consejo o tranquilízate tras una salida dura."
-          }
-        }
-      }
-    },
-    "Un coach qui connaît ton objectif et ta forme du jour": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A coach who knows your goal and how you feel today"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un coach que conoce tu objetivo y tu forma del día"
-          }
-        }
-      }
-    },
     "L'enregistrement de tes sorties est refusé dans Santé. Pour l'autoriser : app Santé, ton profil, Apps, Haizo.": {
       "extractionState": "manual",
       "localizations": {
@@ -44223,6 +44173,73 @@
           "stringUnit": {
             "state": "translated",
             "value": "Horario habitual: %@"
+          }
+        }
+      }
+    },
+    "Le coach Haizo est une intelligence artificielle, un modèle d'Anthropic. Pour te répondre, tes messages, un résumé de ton profil (prénom, âge, objectif, programme, et ton poids ou ta blessure si tu les as indiqués) et tes sorties des deux dernières semaines (jour, discipline, distance, durée, ressenti) sont envoyés à Anthropic. Jamais ton tracé ni ton cœur. Ce n'est pas un avis médical.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Haizo coach is an artificial intelligence, a model by Anthropic. To answer you, your messages, a summary of your profile (first name, age, goal, plan, and your weight or injury if you entered them) and your activities from the last two weeks (day, discipline, distance, duration, how it felt) are sent to Anthropic. Never your route or your heart rate. This is not medical advice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El coach de Haizo es una inteligencia artificial, un modelo de Anthropic. Para responderte, tus mensajes, un resumen de tu perfil (nombre, edad, objetivo, plan, y tu peso o tu lesión si los indicaste) y tus salidas de las dos últimas semanas (día, disciplina, distancia, duración, sensaciones) se envían a Anthropic. Nunca tu recorrido ni tu frecuencia cardiaca. No es un consejo médico."
+          }
+        }
+      }
+    },
+    "Nouveau : le coach lit aussi tes sorties des deux dernières semaines, pour des conseils qui en tiennent compte. Ton accord est redemandé pour ça.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New: the coach also reads your activities from the last two weeks, so its advice takes them into account. That's why we're asking for your consent again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedad: el coach también lee tus salidas de las dos últimas semanas, para que sus consejos las tengan en cuenta. Por eso volvemos a pedir tu consentimiento."
+          }
+        }
+      }
+    },
+    "Il connaît ton objectif, ton programme, ta forme du jour et tes sorties des deux dernières semaines. Pose-lui une question avant de partir, demande un conseil, fais-toi rassurer après une sortie difficile.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It knows your goal, your plan, how you feel today and your runs from the last two weeks. Ask a question before heading out, get advice, or some reassurance after a hard run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce tu objetivo, tu plan, tu forma del día y tus salidas de las dos últimas semanas. Hazle una pregunta antes de salir, pide consejo o tranquilízate tras una salida dura."
+          }
+        }
+      }
+    },
+    "Un coach qui connaît ton objectif et tes dernières sorties": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A coach who knows your goal and your recent runs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un coach que conoce tu objetivo y tus últimas salidas"
           }
         }
       }

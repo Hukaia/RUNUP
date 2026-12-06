@@ -86,9 +86,10 @@ enum CoachService {
     /// l'exécuteur global. Le fil principal ne fait donc que ce qu'il est seul à pouvoir faire —
     /// lire les modèles et construire deux chaînes — puis rend la main.
     @MainActor
-    static func send(history: [ChatMessage], profile: UserProfile) async throws -> CoachReply {
+    static func send(history: [ChatMessage], profile: UserProfile,
+                     sorties: [DernieresSorties.Sortie] = []) async throws -> CoachReply {
         try await performRequest(
-            system: systemPrompt(for: profile),
+            system: systemPrompt(for: profile, sorties: sorties),
             messages: history
                 // Les bulles d'erreur ET les lignes d'action sont exclues : les premières ne sont
                 // pas de la conversation, les secondes sont un compte rendu de ce que le coach
@@ -229,7 +230,7 @@ enum CoachService {
     /// la règle 5.1.2(i) de l'App Store et à l'article 50 du règlement européen sur l'IA, et
     /// trompeur pour quelqu'un qui demande conseil sur une douleur.
     @MainActor
-    private static func systemPrompt(for s: UserProfile) -> String {
+    private static func systemPrompt(for s: UserProfile, sorties: [DernieresSorties.Sortie]) -> String {
         var extra: [String] = []
         if let now = s.weightNowKg, let target = s.weightTargetKg {
             extra.append("Poids actuel \(Int(now))kg, objectif \(Int(target))kg (taille \(s.heightCm.map { "\(Int($0))" } ?? "?")cm).")
@@ -281,6 +282,8 @@ enum CoachService {
         if let age = s.age {
             extra.append("\(age) ans.")
         }
+        // Ses deux dernières semaines, couvertes par l'accord (version 2). Voir `DernieresSorties`.
+        extra.append(DernieresSorties.resume(sorties, severitesDesRessentis: s.recentRPESeverities, maintenant: .now))
         let extraBlock = extra.joined(separator: " ")
 
         let raceDateStr: String

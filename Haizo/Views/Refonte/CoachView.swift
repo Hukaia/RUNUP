@@ -251,6 +251,12 @@ struct CoachView: View {
     private var accord: some View {
         VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
             HZTitreDeSection(titre: AccordDuCoach.titre)
+            if AccordDuCoach.aAccepteLaVersionPrecedente() {
+                Text(AccordDuCoach.nouveaute)
+                    .hzParagraphe(.c13, .semi, interligne: HZBandeauDuCoach.interligne)
+                    .foregroundStyle(HZCouleur.encre)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(AccordDuCoach.ceQuiPart)
                 .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
                 .foregroundStyle(HZCouleur.secondaireSurClair)

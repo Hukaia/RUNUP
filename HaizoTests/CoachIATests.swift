@@ -17,6 +17,21 @@ final class CoachIATests: XCTestCase {
         defaults.removePersistentDomain(forName: suite)
     }
 
+    /// Un accord de la version 1 ne couvre pas les sorties : il ne vaut plus, et il est reconnu
+    /// pour dire ce qui a changé. Le redonner efface l'ancien.
+    func testLAccordDeLaVersion1NeCouvrePasLesSorties() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(Date(), forKey: AccordDuCoach.cleDeLaVersionPrecedente)
+        XCTAssertFalse(AccordDuCoach.estDonne(defaults))
+        XCTAssertTrue(AccordDuCoach.aAccepteLaVersionPrecedente(defaults))
+        AccordDuCoach.donner(defaults)
+        XCTAssertTrue(AccordDuCoach.estDonne(defaults))
+        XCTAssertFalse(AccordDuCoach.aAccepteLaVersionPrecedente(defaults))
+        XCTAssertNil(defaults.object(forKey: AccordDuCoach.cleDeLaVersionPrecedente))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
     func testLeTexteNommeAnthropicEtDitCeQuiPart() {
         let texte = AccordDuCoach.ceQuiPart
         XCTAssertTrue(texte.contains("Anthropic"))

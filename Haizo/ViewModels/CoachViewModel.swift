@@ -76,6 +76,17 @@ final class CoachViewModel {
         request(history: history)
     }
 
+    /// Les sorties des quatorze derniers jours, réduites à ce que l'accord couvre.
+    private func sortiesRecentes() -> [DernieresSorties.Sortie] {
+        let debut = Calendar.current.date(byAdding: .day, value: -DernieresSorties.jours, to: .now) ?? .now
+        let descripteur = FetchDescriptor<RunRecord>(predicate: #Predicate { $0.date >= debut },
+                                                     sortBy: [SortDescriptor(\.date, order: .reverse)])
+        return ((try? modelContext.fetch(descripteur)) ?? []).map {
+            DernieresSorties.Sortie(date: $0.date, discipline: $0.discipline,
+                                    distanceKm: $0.distanceKm, secondes: $0.durationSeconds)
+        }
+    }
+
     private func request(history: [ChatMessage]) {
         isTyping = true
         // La `Task` hérite de l'isolation `@MainActor`, d'où la disparition des deux
@@ -83,7 +94,8 @@ final class CoachViewModel {
         // `CoachService`, quitte le fil principal.
         Task {
             do {
-                let reply = try await CoachService.send(history: history, profile: profile)
+                let reply = try await CoachService.send(history: history, profile: profile,
+                                                        sorties: sortiesRecentes())
                 // A successful reply makes the old "Connexion coupée" bubbles (persisted, so
                 // they'd otherwise litter the thread forever) obsolete — clear them.
                 for stale in history.filter({ $0.role == .error }) {

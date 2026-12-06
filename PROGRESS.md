@@ -9674,6 +9674,15 @@ Charlotte : « Publie tout et fais tout. »
 - **Club sans compte** : « Signaler un problème ou nous contacter » y est aussi.
 - **Preuves** : `tout.sh` vert hors les six contrôles d'images, catalogue complet (2610 clés), accords vérifiés. **Non vu** : compilation Swift (CI), et l'effacement sur un téléphone.
 
+### Le coach lit tes deux dernières semaines (6 décembre)
+
+Décision de Charlotte (« Oui fais tout ») : donner au coach les dernières semaines, avec un accord redemandé.
+
+- **Ce qui part** (`DernieresSorties`) : au plus les dix sorties des quatorze derniers jours (jour, discipline, distance, durée) et les derniers ressentis du débrief. Jamais le tracé, l'heure, la fréquence cardiaque, les calories ni le titre. Ajouté à la consigne écrite du coach (`CoachService.systemPrompt`). Le coach vocal en course n'en reçoit pas (il a la course en cours).
+- **L'accord passe en version 2** (`AccordDuCoach.cle` = `…v2`) : un accord de la version 1 ne couvrait pas ces données, la question revient une fois, précédée de « Nouveau : le coach lit aussi tes sorties des deux dernières semaines… ». Le texte de l'accord nomme ce qui part et ce qui ne part pas.
+- **Promesses remises d'accord avec la réalité** : verrou du coach (« … et tes sorties des deux dernières semaines »), écran d'offre (« Un coach qui connaît ton objectif et tes dernières sorties »), fiche dans les trois langues (sous les 4 000 caractères), note pour la revue Apple, politique (md et html, datée du 6 décembre) **publiée sur `main`**.
+- **Preuves** : `DernieresSortiesTests.swift` (6 cas : jour et chiffres, fenêtre de 14 jours, dix au plus, nage sans distance, ordre des ressentis, ni heure ni cœur ni calories) ; `CoachIATests` (+1 : l'accord v1 ne vaut plus, et le redonner efface l'ancien). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), une vraie réponse du coach qui s'appuie sur les sorties.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
