@@ -809,7 +809,12 @@ final class LiveRunViewModel {
             // A deliberate tap — isAutoPaused stays false, so this only ever un-pauses on another
             // explicit tap, never on movement alone.
             pauseBeganAt = Date()
-            location.stop()
+            // LE GPS RESTE ALLUMÉ PENDANT UNE PAUSE, comme pour la pause automatique : seule la
+            // distance est gelée. `stop()` coupait les mises à jour ET le droit d'arrière-plan ;
+            // téléphone verrouillé, iOS suspendait l'app, et une longue pause (un café, un feu
+            // interminable) pouvait la faire fermer : la course revenait « récupérée », terminée,
+            // impossible à reprendre. Le prix est un peu de batterie pendant la pause.
+            location.pauseAccumulation()
         } else {
             if let pauseBeganAt {
                 accumulatedPauseSeconds += Date().timeIntervalSince(pauseBeganAt)

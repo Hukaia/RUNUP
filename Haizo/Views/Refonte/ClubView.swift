@@ -8,6 +8,7 @@ import SwiftData
 /// intrinsically needs one, so sign-in is gated here rather than forced at onboarding.
 struct ClubView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.openURL) private var openURL
     @Query(sort: \RunRecord.date, order: .reverse) private var runs: [RunRecord]
 
     /// LES DONNÉES DU CLUB ET LE RÉSEAU VIVENT À PART — voir `ClubStore`.
@@ -382,14 +383,19 @@ struct ClubView: View {
         }
         if auth.isSignedIn {
             // Le contact publié, ici et pas seulement dans la politique de confidentialité :
-            // App Store, règle 1.2.
-            Link(destination: Liens.courrielDeContact) {
+            // App Store, règle 1.2. Le même message préparé que partout ailleurs (`Signalement`) :
+            // un signalement de contenu dans le Club se trie mieux avec l'écran et la version.
+            Button {
+                Signalement.envoyer(ecran: .club, corps: Signalement.corps(ecran: .club),
+                                    avec: openURL, appState: appState)
+            } label: {
                 Text("Signaler un problème ou nous contacter")
                     .hzTexte(.c13, .medium)
                     .foregroundStyle(HZCouleur.secondaireSurClair)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: HZBoutonRond.zoneTactile)
             }
+            .buttonStyle(.plain)
             .padding(.top, HZEspace.entreCommandes)
         }
     }

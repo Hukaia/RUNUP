@@ -111,7 +111,7 @@ SELECT * FROM (
   UNION ALL SELECT 107 + o, 'Signalements (30 j)', s,
     (SELECT count(*) FROM ent WHERE name = 'problem_report_opened' AND props->>'screen' = s)::text
     || ' (dont copiés : ' || (SELECT count(*) FROM ent WHERE name = 'problem_report_opened' AND props->>'screen' = s AND props->>'channel' = 'copied') || ')'
-    FROM (VALUES (0, 'end_of_run'), (1, 'activity'), (2, 'settings')) AS r(o, s)
+    FROM (VALUES (0, 'end_of_run'), (1, 'activity'), (2, 'settings'), (3, 'club')) AS r(o, s)
   -- L'ACCÈS AU COACH (7 j), la mesure du chantier 9. « sans_preuve » doit tomber à 0 avant de
   -- poser COACH_EXIGE_ABONNEMENT=1 sur Vercel : ce sont les versions de l'app qui n'envoient pas
   -- encore la preuve d'abonnement. Après la bascule, les refus s'y comptent sous « preuve_… ».

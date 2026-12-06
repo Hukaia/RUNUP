@@ -21,6 +21,7 @@ enum Signalement {
         case finDeCourse = "fin de course"
         case sortie = "sortie"
         case reglages = "réglages"
+        case club = "club"
 
         /// Le nom de l'écran dans la mesure (`problem_report_opened`), stable quelle que soit la langue.
         var mesure: String {
@@ -28,6 +29,7 @@ enum Signalement {
             case .finDeCourse: return "end_of_run"
             case .sortie: return "activity"
             case .reglages: return "settings"
+            case .club: return "club"
             }
         }
     }

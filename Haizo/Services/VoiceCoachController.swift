@@ -72,11 +72,55 @@ final class VoiceCoachController: NSObject {
     private var recognitionTask: SFSpeechRecognitionTask?
     private let synthesizer = AVSpeechSynthesizer()
 
+    /// L'abonnement aux interruptions audio, retiré à la destruction.
+    @ObservationIgnored nonisolated(unsafe) private var observateurDInterruption: NSObjectProtocol?
+
     init(profile: UserProfile, liveContextProvider: @escaping () -> String) {
         self.profile = profile
         self.liveContextProvider = liveContextProvider
         super.init()
         synthesizer.delegate = self
+        observateurDInterruption = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            guard Self.interruptionCommence(note.userInfo) else { return }
+            Task { @MainActor in self?.interrompre() }
+        }
+    }
+
+    deinit {
+        if let observateurDInterruption { NotificationCenter.default.removeObserver(observateurDInterruption) }
+    }
+
+    // MARK: - Les interruptions (appel, Siri, alarme)
+    //
+    // UN APPEL EN PLEINE ANNONCE TAISAIT LA VOIX JUSQU'À LA FIN DE LA COURSE. iOS met la synthèse
+    // en pause sans prévenir le délégué : l'état restait « parle », et `announce` ne parle qu'au
+    // repos. Plus une seule alerte d'allure après le premier appel. Même chose en écoute : le micro
+    // restait « à l'écoute » d'un moteur arrêté. Au début d'une interruption, on lâche tout et on
+    // revient au repos ; la phrase suivante réactive la session elle-même (`speak`).
+
+    /// Vrai pour le DÉBUT d'une interruption. La fin ne demande rien : on ne reprend pas une
+    /// phrase coupée, elle serait déjà fausse (l'allure a changé pendant l'appel).
+    nonisolated static func interruptionCommence(_ infos: [AnyHashable: Any]?) -> Bool {
+        guard let brut = infos?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: brut) else { return false }
+        return type == .began
+    }
+
+    private func interrompre() {
+        let ecoutait = state == .listening
+        stop()
+        if ecoutait {
+            reportError(String(localized: "Écoute interrompue. Retouche le micro pour reposer ta question."))
+        }
+    }
+
+    /// Rend la main à la musique ou au podcast une fois la phrase dite. La session restait active
+    /// avec `.duckOthers` : la musique pouvait rester baissée pour le reste de la course.
+    private func rendreLaSessionAudio() {
+        guard state == .idle, !audioEngine.isRunning else { return }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     /// Call once before offering the mic button — both permissions only ever prompt once per
@@ -254,6 +298,7 @@ final class VoiceCoachController: NSObject {
         recognitionTask = nil
         synthesizer.stopSpeaking(at: .immediate)
         state = .idle
+        rendreLaSessionAudio()
     }
 }
 
@@ -261,10 +306,16 @@ final class VoiceCoachController: NSObject {
 // depuis le fil principal — le saut est donc écrit là où il se produit.
 extension VoiceCoachController: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.state = .idle }
+        Task { @MainActor in
+            self.state = .idle
+            self.rendreLaSessionAudio()
+        }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.state = .idle }
+        Task { @MainActor in
+            self.state = .idle
+            self.rendreLaSessionAudio()
+        }
     }
 }

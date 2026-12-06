@@ -309,7 +309,6 @@ final class AppState {
         ThemeStore.shared.appliquer(themeID: self.profile.accentThemeID,
                                     isLightMode: self.profile.isLightMode)
         NotificationService.shared.rescheduleDailyReminder(for: self.profile)
-        NotificationService.shared.rescheduleInactivityReminder(for: self.profile)
         reprogrammerLeBilanDuDimanche()
         // When HealthKit is connected, `syncDailyGoalsFromHealthKit` below publishes once itself
         // with fresh numbers — publishing here too would just be an immediately-stale extra
@@ -674,8 +673,25 @@ final class AppState {
         await service.conseiller(profile: profile, source: .app)
     }
 
+    /// Un seul import à la fois : l'ouverture de l'app et le réveil par Santé peuvent tomber
+    /// ensemble. Le second ne se perd pas, il repasse une fois le premier fini.
+    @ObservationIgnored private var importSanteEnCours = false
+    @ObservationIgnored private var importSanteARefaire = false
+
     private func importRunsFromHealth() async {
         guard profile.connectedSources.contains(.apple) else { return }
+        guard !importSanteEnCours else {
+            importSanteARefaire = true
+            return
+        }
+        importSanteEnCours = true
+        defer {
+            importSanteEnCours = false
+            if importSanteARefaire {
+                importSanteARefaire = false
+                Task { await importRunsFromHealth() }
+            }
+        }
 
         // PAR ANCRE, PLUS PAR FENÊTRE (chantier 8 du check-up) : voir
         // `HealthKitService.seancesAjoutees`. L'ancre n'est écrite qu'une fois les séances
@@ -833,7 +849,6 @@ final class AppState {
         // forme de la semaine passée », était souvent fausse. Ce que la semaine a changé se lit
         // désormais sur l'accueil, à la ligne du coach (reprise, palier, séance manquée).
         NotificationService.shared.rescheduleDailyReminder(for: profile)
-        NotificationService.shared.rescheduleInactivityReminder(for: profile)
         reprogrammerLeBilanDuDimanche()
         if !profile.connectedSources.contains(.apple) { publishWidgetSnapshot() }
         Task { await syncDailyGoalsFromHealthKit() }
@@ -906,13 +921,10 @@ final class AppState {
         // `WorkoutSession`) — l'afficher tel quel remettait du français dans une notification
         // par ailleurs traduite.
         let sessionName = profile.todaySession.displayTitle
+        // Dans la cloche seulement. Elle partait AUSSI en notification système, alors que ce
+        // contrôle ne tourne qu'à l'ouverture de l'app : la bannière tombait sur l'app ouverte,
+        // en double de l'accueil qui montre déjà la séance allégée (check-up, chantier 7).
         notify(icon: "moon.zzz.fill", colorHex: AppNotification.avertissement, title: String(localized: "Séance allégée aujourd'hui"), text: "\(sessionName) · \(reason).")
-        if profile.coachNotificationsEnabled {
-            NotificationService.shared.postImmediateNotification(
-                title: String(localized: "Séance allégée aujourd'hui"),
-                body: String(localized: "On lève un peu le pied sur « \(sessionName) ». Le programme s'ajuste à ta forme du jour.")
-            )
-        }
         publishWidgetSnapshot()
     }
 
@@ -1072,6 +1084,10 @@ final class AppState {
             // principal — ce qui est précisément ce qu'on veut ici.
             Task { await self.syncDailyGoalsFromHealthKit() }
         }
+        healthKit.startObservingWorkouts { @Sendable [weak self] in
+            guard let self else { return }
+            Task { await self.importRunsFromHealth() }
+        }
         async let steps = healthKit.stepsToday()
         async let calories = healthKit.activeCaloriesToday()
         profile.stepsToday = await steps
@@ -1122,6 +1138,16 @@ final class AppState {
         let seances = (try? modelContext.fetchCount(FetchDescriptor<RunRecord>(
             predicate: #Predicate { $0.date >= debut && $0.date < fin }))) ?? 0
         NotificationService.shared.scheduleWeeklyRecapReminder(for: profile, seancesDeLaSemaine: seances)
+        reprogrammerLaRelance()
+    }
+
+    /// « Ça fait un moment », comptée depuis la dernière sortie enregistrée. Appelée par
+    /// `reprogrammerLeBilanDuDimanche`, donc à chaque ouverture et après chaque sortie.
+    func reprogrammerLaRelance() {
+        var derniere = FetchDescriptor<RunRecord>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        derniere.fetchLimit = 1
+        let date = (try? modelContext.fetch(derniere).first)?.date
+        NotificationService.shared.rescheduleInactivityReminder(for: profile, derniereSortie: date)
     }
 
     /// Inserts a real bell-icon notification — replaces what used to be a purely decorative UI

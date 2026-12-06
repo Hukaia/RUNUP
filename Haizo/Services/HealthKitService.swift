@@ -122,6 +122,27 @@ final class HealthKitService {
         }
     }
 
+    /// LES SÉANCES QUI ARRIVENT DANS SANTÉ PENDANT QUE L'APP DORT (check-up, chantier 8, reste).
+    /// Une sortie faite avec la montre ou une Garmin n'était importée qu'à la prochaine ouverture :
+    /// le bilan, la série, le rappel « Ça fait un moment » et le widget restaient sur l'état
+    /// d'avant. Santé réveille maintenant l'app dès qu'une séance est écrite (livraison immédiate,
+    /// avec le droit `healthkit.background-delivery` déjà présent pour les pas), et l'import par
+    /// ancre fait le reste. Limite : un réveil d'une app que iOS a FERMÉE ne construit pas
+    /// l'interface, donc pas `AppState` ; c'est le cas de l'app suspendue qui est couvert.
+    @ObservationIgnored private var observateurDeSeances: HKObserverQuery?
+
+    func startObservingWorkouts(onChange: @escaping @Sendable () -> Void) {
+        guard Self.isHealthDataAvailable, observateurDeSeances == nil else { return }
+        let type = HKObjectType.workoutType()
+        let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completionHandler, error in
+            if error == nil { onChange() }
+            completionHandler()
+        }
+        store.execute(query)
+        observateurDeSeances = query
+        store.enableBackgroundDelivery(for: type, frequency: .immediate) { _, _ in }
+    }
+
     /// Steps recorded today — used as-is (not literally isolated from step-during-a-run time) for
     /// the "Pas" daily goal; a reasonable proxy since a single run is a small fraction of most
     /// days' total steps, and RunRecord doesn't store precise start/end timestamps to subtract by.

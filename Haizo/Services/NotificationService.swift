@@ -140,15 +140,18 @@ final class NotificationService: NSObject {
         }
     }
 
-    /// Re-arms a 3-day-out "on ne t'a pas vu" nudge every time the app comes to the foreground —
-    /// cancelled and rescheduled from scratch each time (see `AppState.refreshProgramForCurrentDate`
-    /// and `init`), so it only actually fires if she genuinely doesn't reopen the app for 3 real
-    /// days. Same authorization/toggle as the daily session reminder, no separate opt-in — and
-    /// unlike that one, fires regardless of `programPhase` (recovery/free-run included), since the
-    /// point is bringing her back to the app at all, not to one specific planned session.
-    func rescheduleInactivityReminder(for profile: UserProfile) {
+    /// « ÇA FAIT UN MOMENT », TROIS JOURS APRÈS LA DERNIÈRE SORTIE, PAS APRÈS LA DERNIÈRE OUVERTURE
+    /// (check-up, ligne « Notifications »). Elle était reposée à trois jours de chaque ouverture :
+    /// qui ouvrait l'app tous les jours sans courir ne la recevait jamais, et qui courait sans
+    /// ouvrir l'app (montre, Santé) la recevait en pleine semaine d'entraînement. Elle se compte
+    /// maintenant depuis la dernière sortie enregistrée (voir `dateDeLaRelance`), et elle est
+    /// reposée à chaque ouverture et après chaque sortie (`AppState.reprogrammerLaRelance`).
+    /// Même réglage que le rappel de séance, sans condition de phase : le but est de revenir.
+    func rescheduleInactivityReminder(for profile: UserProfile, derniereSortie: Date?, maintenant: Date = .now) {
         center.removePendingNotificationRequests(withIdentifiers: [Self.inactivityReminderID])
         guard profile.coachNotificationsEnabled else { return }
+        let delai = Self.dateDeLaRelance(derniereSortie: derniereSortie, maintenant: maintenant)
+            .timeIntervalSince(maintenant)
 
         center.getNotificationSettings { [center] settings in
             guard settings.authorizationStatus == .authorized else { return }
@@ -156,10 +159,35 @@ final class NotificationService: NSObject {
             content.title = String(localized: "Ça fait un moment…")
             content.body = String(localized: "Ton programme t'attend toujours : une petite séance aujourd'hui ?")
             content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3 * 24 * 60 * 60, repeats: false)
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(delai, 60), repeats: false)
             let request = UNNotificationRequest(identifier: Self.inactivityReminderID, content: content, trigger: trigger)
             center.add(request)
         }
+    }
+
+    static let joursAvantLaRelance = 3
+    /// La relance ne tombe ni la nuit ni au petit matin : entre 8 h et 21 h.
+    static let heuresDeLaRelance = 8..<21
+
+    /// Trois jours après la dernière sortie. Si c'est déjà passé (elle n'a pas couru depuis plus
+    /// de trois jours et vient d'ouvrir l'app), le lendemain à la même heure : reposée à chaque
+    /// ouverture, elle part le premier jour où l'app n'est pas ouverte, une fois. Sans aucune
+    /// sortie, trois jours après maintenant. Toujours ramenée dans `heuresDeLaRelance`.
+    static func dateDeLaRelance(derniereSortie: Date?, maintenant: Date,
+                                calendrier: Calendar = .current) -> Date {
+        let reference = derniereSortie ?? maintenant
+        var date = calendrier.date(byAdding: .day, value: joursAvantLaRelance, to: reference) ?? reference
+        if date <= maintenant.addingTimeInterval(60) {
+            date = calendrier.date(byAdding: .day, value: 1, to: maintenant) ?? maintenant
+        }
+        let heure = calendrier.component(.hour, from: date)
+        if heure < heuresDeLaRelance.lowerBound {
+            date = calendrier.date(bySettingHour: heuresDeLaRelance.lowerBound, minute: 0, second: 0, of: date) ?? date
+        } else if heure >= heuresDeLaRelance.upperBound {
+            let lendemain = calendrier.date(byAdding: .day, value: 1, to: date) ?? date
+            date = calendrier.date(bySettingHour: heuresDeLaRelance.lowerBound, minute: 0, second: 0, of: lendemain) ?? lendemain
+        }
+        return date
     }
 
     /// Call when the user turns "Notifications du coach" off — same reasoning as `cancelDailyReminder`.

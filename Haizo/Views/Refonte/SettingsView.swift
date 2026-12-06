@@ -207,7 +207,6 @@ struct SettingsView: View {
                         let granted = await NotificationService.shared.requestAuthorization()
                         if granted {
                             NotificationService.shared.rescheduleDailyReminder(for: profile)
-                            NotificationService.shared.rescheduleInactivityReminder(for: profile)
                             appState.reprogrammerLeBilanDuDimanche()
                         } else {
                             await MainActor.run {

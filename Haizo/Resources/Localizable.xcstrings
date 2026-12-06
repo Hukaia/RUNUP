@@ -20692,23 +20692,6 @@
         }
       }
     },
-    "On lève un peu le pied sur « %@ ». Le programme s'ajuste à ta forme du jour.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Easing off on “%@”. Your plan is adapting to how you feel today."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bajamos un poco el ritmo en «%@». El plan se adapta a tu forma de hoy."
-          }
-        }
-      }
-    },
     "On ne mange pas dans l'eau": {
       "extractionState": "manual",
       "localizations": {
@@ -44053,6 +44036,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Las preguntas que más nos hacen, y sus respuestas."
+          }
+        }
+      }
+    },
+    "Écoute interrompue. Retouche le micro pour reposer ta question.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening interrupted. Tap the mic again to ask your question."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha interrumpida. Vuelve a tocar el micro para repetir tu pregunta."
           }
         }
       }

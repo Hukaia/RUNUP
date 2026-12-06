@@ -224,7 +224,7 @@ final class Analytics: @unchecked Sendable {
         /// personne : le genre seul.
         case notificationOuverte = "notification_opened"
         /// « Signaler un problème » touché (chantier 12 du check-up), avec `screen` = l'écran d'où il
-        /// part (« end_of_run », « activity », « settings ») et `channel` = ce qui s'est passé
+        /// part (« end_of_run », « activity », « settings », « club ») et `channel` = ce qui s'est passé
         /// (« mail » : l'app de courriel s'est ouverte ; « copied » : pas d'app, le message a été
         /// copié). Ni le texte, ni la sortie : la mesure est le nombre de signalements, et le
         /// message lui-même n'arrive que si la personne l'envoie.

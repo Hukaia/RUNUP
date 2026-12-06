@@ -126,7 +126,7 @@ const KNOWN_EVENTS = new Set([
   // notification, jamais son texte.
   'notification_opened',
   // « Signaler un problème » touché (chantier 12 du check-up). Deux props dans des listes
-  // fermées : `screen` (« end_of_run », « activity », « settings ») et `channel` (« mail » ou
+  // fermées : `screen` (« end_of_run », « activity », « settings », « club ») et `channel` (« mail » ou
   // « copied »). Jamais le message, qui part par courriel si la personne l'envoie.
   'problem_report_opened',
 ]);
