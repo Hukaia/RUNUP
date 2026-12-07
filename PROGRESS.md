@@ -9683,6 +9683,12 @@ Décision de Charlotte (« Oui fais tout ») : donner au coach les dernières se
 - **Promesses remises d'accord avec la réalité** : verrou du coach (« … et tes sorties des deux dernières semaines »), écran d'offre (« Un coach qui connaît ton objectif et tes dernières sorties »), fiche dans les trois langues (sous les 4 000 caractères), note pour la revue Apple, politique (md et html, datée du 6 décembre) **publiée sur `main`**.
 - **Preuves** : `DernieresSortiesTests.swift` (6 cas : jour et chiffres, fenêtre de 14 jours, dix au plus, nage sans distance, ordre des ressentis, ni heure ni cœur ni calories) ; `CoachIATests` (+1 : l'accord v1 ne vaut plus, et le redonner efface l'ancien). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), une vraie réponse du coach qui s'appuie sur les sorties.
 
+### Retrouver des amis depuis l'onglet du Club (7 décembre)
+
+- **Constat de Charlotte** : « le fait de pouvoir chercher des amis a disparu ». La recherche existe toujours (écran Amis, champ « Pseudo, email ou nom… », compte connecté), mais on n'y arrivait plus que par Profil › Communauté › Amis, ou par le bouton du fil VIDE, qui s'efface dès le premier abonnement. Depuis l'onglet du Club, plus aucun chemin visible.
+- **Correction** : un bouton rond « Retrouver mes amis » (icône groupe) en haut du fil, à côté de « Inviter », pour tout compte connecté, club ou pas. Il ouvre l'écran Amis, champ de recherche en tête.
+- **Preuves** : `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation (CI), et l'écran sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

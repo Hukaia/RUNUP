@@ -219,6 +219,18 @@ struct WallView: View {
                     .hzAffichage(.titreDEcran)
                     .foregroundStyle(HZCouleur.blanc)
                 Spacer(minLength: 0)
+                // RETROUVER DES AMIS, TOUJOURS À PORTÉE. La recherche n'était atteignable que par le
+                // Profil (faire défiler jusqu'à « Communauté », puis « Amis ») ou par le fil VIDE :
+                // dès le premier abonnement, le bouton du fil vide disparaissait, et avec lui le
+                // seul chemin visible depuis l'onglet du Club. Charlotte : « le fait de pouvoir
+                // chercher des amis a disparu ».
+                if appState.auth.isSignedIn {
+                    HZBoutonRond(dessin: .groupe, nom: String(localized: "Retrouver mes amis"),
+                                 fond: HZCouleur.surfaceSombre) {
+                        appState.openFriendsTabOnNextVisit = true
+                        appState.go(.club)
+                    }
+                }
                 if appState.auth.isSignedIn, let club {
                     // « INVITER » PARTAGE LE LIEN DU CLUB. Il menait à l'écran du club, où aucun
                     // partage n'attendait : le seul lien à partager était sur la carte d'un club
