@@ -9722,6 +9722,14 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 - Tests d'interface : « Triathlon » remplace « Clubs » dans les deux tests de catégories et d'Explorer.
 - **Preuves** : `tout.sh` vert hors les six contrôles d'images ; icône vérifiée par `icones.py --verifier` et dessinée dans Chromium. **Non vu** : compilation Swift (CI), les écrans sur un téléphone.
 
+### Plan pratique, chantiers C et D : une course pour toi, le défi de la semaine (11 décembre)
+
+- **C, « Une course pour toi »** (`UneCoursePourToi`) : à qui suit un objectif SANS date (progresser, poids, santé, reprise), l'accueil propose trois courses sur route à sa portée : un format adapté au niveau déclaré (jusqu'au 10 km pour une débutante, au semi, au marathon pour une confirmée), dans 6 à 16 semaines, inscriptions ni closes ni complètes. La tuile dit le format proposé et « Dans N semaines » ; elle ouvre la page de la course, où « Je prépare cette course » cale le programme. « Pas maintenant » la retire trente jours. Compte connecté nécessaire (le calendrier en demande un).
+- **D, « Défi de la semaine »** (`DefiDeLaSemaine`) : sur l'accueil, un segment par séance prévue, plein quand elle est faite, et une phrase qui dit ce qui reste (jamais ce qui manque). Le compte est celui du moteur (`bilanDeLaSemaine`). Défi relevé : vibration et message, une fois par semaine. Les records étaient déjà fêtés en fin de sortie et dans le bilan.
+- **E (la question à l'inscription) n'est pas ajouté**, et c'est un choix : un écran de plus irait contre le chantier 4 (moins de gestes avant le plan), et la carte C couvre déjà tous les objectifs sans date, avec « Pas maintenant » pour qui ne veut pas.
+- **Pas fait** : le défi « entre amis » (il demande le serveur : à faire après la mesure des défis solo).
+- **Preuves** : `UneCoursePourToiTests` (6 cas), `DefiDeLaSemaineTests` (3 cas). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), l'accueil sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

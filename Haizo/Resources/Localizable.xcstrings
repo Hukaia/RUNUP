@@ -44515,6 +44515,210 @@
           }
         }
       }
+    },
+    "Une course pour toi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A race for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carrera para ti"
+          }
+        }
+      }
+    },
+    "Le calendrier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calendar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calendario"
+          }
+        }
+      }
+    },
+    "Un dossard donne un cap à l'entraînement. Celles-ci sont à ta portée, avec le temps de t'y préparer : ton programme se calera dessus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A race bib gives your training a direction. These are within reach, with time to prepare: your plan will be set to them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un dorsal da rumbo al entrenamiento. Estas están a tu alcance, con tiempo para prepararte: tu plan se ajustará a ellas."
+          }
+        }
+      }
+    },
+    "Dans %lld semaines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %lld weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro de %lld semanas"
+          }
+        }
+      }
+    },
+    "Toutes tes séances de la semaine sont faites. Le programme de la semaine prochaine en tient compte.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your sessions this week are done. Next week's plan takes it into account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas tus sesiones de la semana están hechas. El plan de la semana que viene lo tiene en cuenta."
+          }
+        }
+      }
+    },
+    "%lld séance au programme cette semaine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld session planned this week."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sesión prevista esta semana."
+          }
+        }
+      }
+    },
+    "%lld séances au programme cette semaine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions planned this week."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sesiones previstas esta semana."
+          }
+        }
+      }
+    },
+    "Plus que %lld séance pour relever le défi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just %lld more session to complete the challenge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %lld sesión más para superar el reto."
+          }
+        }
+      }
+    },
+    "Plus que %lld séances pour relever le défi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just %lld more sessions to complete the challenge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %lld sesiones más para superar el reto."
+          }
+        }
+      }
+    },
+    "Défi relevé": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Challenge complete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reto superado"
+          }
+        }
+      }
+    },
+    "Défi de la semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week's challenge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reto de la semana"
+          }
+        }
+      }
+    },
+    "Défi de la semaine relevé. Bravo !": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly challenge complete. Well done!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reto de la semana superado. ¡Bravo!"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

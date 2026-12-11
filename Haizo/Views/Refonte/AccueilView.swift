@@ -38,6 +38,9 @@ struct AccueilView: View {
     /// Ce que son ressenti changera la semaine prochaine, calculé par le moteur. Voir
     /// `AdaptivePlanEngine.apercuDuRessenti`.
     @State private var apercuDuRessenti: AdaptivePlanEngine.ApercuDuRessenti?
+    /// Les courses proposées à qui suit un objectif sans date. Voir `UneCoursePourToi`.
+    @State private var coursesPourToi: [RaceEvent] = []
+    @State private var uneCourseMasquee = UneCoursePourToi.estMasquee()
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -90,6 +93,18 @@ struct AccueilView: View {
         .task(id: "\(profile.weekNumber)-\(profile.weekTier)-\(planDebloque)") {
             apercuDuRessenti = planDebloque && profile.weekNumber == 1 && profile.programPhase == .active
                 ? AdaptivePlanEngine.apercuDuRessenti(profile) : nil
+        }
+        .task(id: profile.goalId) { await chargerLesCoursesPourToi() }
+        // LE DÉFI RELEVÉ SE FÊTE, une fois par semaine : au retour sur l'accueil après la séance qui
+        // le boucle. Jamais sur une capture.
+        .task(id: etatDuDefi) {
+            guard let etat = etatDuDefi, !Demonstration.enCours else { return }
+            let semaine = DefiDeLaSemaine.identifiant(semaine: profile.weekNumber,
+                                                       debutDuProgramme: profile.programStartDate)
+            guard DefiDeLaSemaine.doitFeter(etat, semaine: semaine) else { return }
+            DefiDeLaSemaine.noterFete(semaine: semaine)
+            Haptics.success()
+            appState.toast(String(localized: "Défi de la semaine relevé. Bravo !"))
         }
     }
 
@@ -273,7 +288,9 @@ struct AccueilView: View {
                 HZBandeauDuCoach(texte: texte)
             }
             if let apercuDuRessenti { ressenti(apercuDuRessenti) }
+            if let etatDuDefi { defi(etatDuDefi) }
             if !prochaines.isEmpty { laSuite }
+            if !coursesPourToi.isEmpty && !uneCourseMasquee { uneCoursePourToi }
             // Jamais sur une capture : une image de l'App Store montre le produit, pas une question.
             if statistiquesARepondre && !Demonstration.enCours {
                 CarteDesStatistiques { statistiquesARepondre = false }
@@ -473,6 +490,100 @@ struct AccueilView: View {
             }
             .padding(.top, HZEspace.sousUnTitre)
         }
+    }
+
+    // MARK: - Le défi de la semaine
+
+    /// Seulement pour un programme en cours et débloqué, et une semaine qui a des séances.
+    private var etatDuDefi: DefiDeLaSemaine.Etat? {
+        guard planDebloque, profile.programPhase == .active else { return nil }
+        let bilan = AdaptivePlanEngine.bilanDeLaSemaine(profile)
+        guard bilan.prevues > 0 else { return nil }
+        return DefiDeLaSemaine.Etat(faites: bilan.faites, prevues: bilan.prevues)
+    }
+
+    private func defi(_ etat: DefiDeLaSemaine.Etat) -> some View {
+        VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+            HZTitreDeSection(titre: etat.releve ? String(localized: "Défi relevé")
+                                                : String(localized: "Défi de la semaine"))
+            // Un segment par séance, plein quand elle est faite.
+            HZSegments(total: etat.prevues, courant: etat.faites - 1)
+                .accessibilityHidden(true)
+            Text(DefiDeLaSemaine.phrase(etat))
+                .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.top, HZAccueil.avantUneSectionBasse)
+    }
+
+    // MARK: - Une course pour toi
+
+    private var uneCoursePourToi: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
+            HZTitreDeSection(titre: String(localized: "Une course pour toi"),
+                             lien: String(localized: "Le calendrier")) {
+                appState.allerALOnglet(.explorer)
+            }
+            Text("Un dossard donne un cap à l'entraînement. Celles-ci sont à ta portée, avec le temps de t'y préparer : ton programme se calera dessus.")
+                .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
+                    ForEach(Array(coursesPourToi.enumerated()), id: \.element.id) { index, course in
+                        HZTuileDeCourse(mois: moisDeLaCourse(course),
+                                        distance: UneCoursePourToi.formatPropose(course, niveau: profile.level)
+                                            .map { Distances.valeur($0) } ?? course.grandeEtiquette,
+                                        nom: course.name,
+                                        note: UneCoursePourToi.semainesAvant(course).map {
+                                            String(localized: "Dans \($0) semaines")
+                                        },
+                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                            appState.ouvrirLaCourse(course)
+                        }
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            Button {
+                UneCoursePourToi.masquer()
+                withAnimation { uneCourseMasquee = true }
+            } label: {
+                Text("Pas maintenant")
+                    .hzTexte(.c13, .semi)
+                    .foregroundStyle(HZCouleur.secondaireSurClair)
+                    .frame(minHeight: HZBoutonRond.zoneTactile)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, HZAccueil.avantUneSectionBasse)
+    }
+
+    /// Le mois d'une course, lu en UTC : la date du calendrier est « AAAA-MM-JJ », sans fuseau.
+    private func moisDeLaCourse(_ course: RaceEvent) -> String {
+        guard let jour = course.jour else { return course.raceDate }
+        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
+                                               capitalizationContext: .beginningOfSentence)
+            .month(.wide))
+    }
+
+    /// Seulement pour un objectif sans date, un compte connecté (le calendrier en demande un), et
+    /// tant que « Pas maintenant » n'a pas été touché ces trente derniers jours.
+    private func chargerLesCoursesPourToi() async {
+        guard UneCoursePourToi.concerne(profile.goalId), !uneCourseMasquee else {
+            coursesPourToi = []
+            return
+        }
+        let candidates: [RaceEvent]
+        if Demonstration.enCours {
+            candidates = appState.cachedUpcomingRaces ?? []
+        } else {
+            guard appState.auth.isSignedIn else { return }
+            candidates = (try? await ClubService(auth: appState.auth).upcomingRaces(discipline: "run")) ?? []
+        }
+        coursesPourToi = UneCoursePourToi.choisir(parmi: candidates, niveau: profile.level)
     }
 
     // MARK: - Dernières sorties
