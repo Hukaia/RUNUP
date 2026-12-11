@@ -9722,6 +9722,16 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 - Tests d'interface : « Triathlon » remplace « Clubs » dans les deux tests de catégories et d'Explorer.
 - **Preuves** : `tout.sh` vert hors les six contrôles d'images ; icône vérifiée par `icones.py --verifier` et dessinée dans Chromium. **Non vu** : compilation Swift (CI), les écrans sur un téléphone.
 
+### Plan pratique, chantier B : toutes les disciplines dans le calendrier (11 décembre)
+
+- **Le calendrier** (`db/semer_courses.js`) : 82 épreuves de plus, chacune relue le 11 décembre sur le site de l'organisateur, avec son adresse. Courses à venir écrites : **293** (avant : 218). Par discipline : route 198 (205 avant, sept sont passées depuis), **trail 44** (10), **triathlon 30** (2), **HYROX 21** (1).
+  - Trail : 34 épreuves de la saison 2027, dont 14 en France (Templiers, Grand Raid des Pyrénées, Ventoux, Alsace, Saint-Jacques, Restonica, Mont-Saint-Michel, 6000D, Volvic, Ultra Marin, Beaufortain, Camargue, Sancy, Fer à Cheval). Date retenue : le jour du format le plus long, la plage est en commentaire.
+  - Triathlon : 28 épreuves (Embrunman, Alpe d'Huez, Altriman, Natureman, VentouxMan, Deauville, OPENLAKES, Challenge, Norseman, Alcatraz…). Le format reste demandé par l'app au moment de « Je prépare cette course ».
+  - HYROX : 20 étapes de la saison 2026-2027 (Paris, Toulouse, Paris Grand Palais, Lyon et l'Europe), date du premier jour de compétition.
+  - **Pas dedans, et pourquoi** : aucun IRONMAN (ironman.com illisible, dates relayées contradictoires), ni UTMB Mont-Blanc (programme 2027 annoncé pour décembre), ni Tor des Géants, UT4M, Transgrancanaria, Marathon des Sables (date du jour de course non publiée ou site illisible). Les distances du Lakeland sont absentes : la page les donne en miles, et une conversion n'est pas une valeur publiée.
+- **Les courses passées depuis leur relevé** ne bloquent plus le script : elles restent dans la liste avec leur source, mais ne sont plus écrites (8 aujourd'hui : SaintéLyon, Florence, Valence…). Une course déjà passée le jour même de son relevé reste une erreur qui arrête tout (une année mal tapée) : essayé en mettant l'Arc of Attrition en janvier 2026, le script s'arrête sur « était déjà passée le 2026-12-11 ».
+- **À faire par Charlotte** : coller `db/courses_semees.sql` dans la console Neon. Sans ce collage, l'app ne voit rien de nouveau : le calendrier vit dans la base, pas dans l'app.
+
 ### Plan pratique, chantiers C et D : une course pour toi, le défi de la semaine (11 décembre)
 
 - **C, « Une course pour toi »** (`UneCoursePourToi`) : à qui suit un objectif SANS date (progresser, poids, santé, reprise), l'accueil propose trois courses sur route à sa portée : un format adapté au niveau déclaré (jusqu'au 10 km pour une débutante, au semi, au marathon pour une confirmée), dans 6 à 16 semaines, inscriptions ni closes ni complètes. La tuile dit le format proposé et « Dans N semaines » ; elle ouvre la page de la course, où « Je prépare cette course » cale le programme. « Pas maintenant » la retire trente jours. Compte connecté nécessaire (le calendrier en demande un).

@@ -41,3 +41,13 @@ C, D et E s'appuient dessus.
 - Le Run Club reste dans l'app, avec ce qui le distingue de Strava (sorties de groupe, défis,
   classement), au même rang qu'une course qu'on prépare.
 - Données de santé minimales, textes sans tiret cadratin, états vide, erreur et chargement partout.
+
+## Où on en est (11 décembre, fin de journée)
+
+- **A, les onglets** : fait (Courses, Communauté, Tes groupes, triathlon dans les filtres).
+- **B, les disciplines** : fait dans le code ; le calendrier passe à 293 courses à venir (trail 44, triathlon 30, HYROX 21). Il entre en production quand `db/courses_semees.sql` est collé dans Neon.
+- **C, une course pour toi** : fait sur l'accueil.
+- **D, le plaisir** : défi de la semaine fait ; défi entre amis pas fait (il demande le serveur).
+- **E, la question à l'inscription** : pas ajoutée, volontairement (voir PROGRESS) ; la carte C en tient lieu.
+
+Rien de tout cela n'a été compilé ici : c'est la construction TestFlight qui le dira.

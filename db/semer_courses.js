@@ -28,7 +28,7 @@
 // un format unique aussi : il n'y a pas de D+ « de l'événement ».
 //
 // CE QUI N'EST PAS DANS LA LISTE, FAUTE DE SOURCE AU 22 NOVEMBRE 2026 : UTMB Mont-Blanc 2027 et
-// Tor des Géants 2027 (dates non publiées), Festival des Templiers 2027, Marseille-Cassis 2027,
+// Tor des Géants 2027 (dates non publiées), Marseille-Cassis 2027,
 // Melbourne 2027, Auckland 2027, Marine Corps 2027, Toronto 2027, Marathon de Mexico 2027 (aucune
 // date 2027 annoncée), Ironman Hawaï 2027 (date donnée par les calendriers, pas encore confirmée par
 // Ironman), Singapour 2026 (le jour du marathon n'est pas écrit sur la page), Seoul, Kigali, Tel
@@ -36,6 +36,8 @@
 // Amsterdam 2027 (le site écrit « samedi 30 et dimanche 31 octobre » sans dire quel jour est celui
 // du marathon).
 // Une course absente se rajoute ; une date fausse se retrouve sur un plan d'entraînement.
+// (Le Festival des Templiers 2027 y est entré au relevé du 11 décembre 2026, avec les trails,
+// triathlons et HYROX de la saison : voir leurs trois blocs à la fin de la liste.)
 //
 // LES COURSES DÉJÀ SEMÉES REÇOIVENT LEURS CARACTÉRISTIQUES. Le script est idempotent, et il
 // distingue deux sortes de lignes quand la course existe déjà :
@@ -60,7 +62,7 @@ const {
 
 // Le jour où cette liste a été relue à ses sources. Aucune course d'avant ce jour n'y entre : l'app
 // ne montre que les courses dont la date est >= aujourd'hui.
-const AUJOURDHUI = '2026-11-25';
+const AUJOURDHUI = '2026-12-11';
 
 // `distanceKm` et `elevationGainM` restent absents pour les événements à plusieurs formats
 // (EcoTrail, Marathon du Mont-Blanc) : annoncer une distance quand il y en a six serait faux pour
@@ -495,6 +497,641 @@ const COURSES = [
     discipline: 'run', surface: 'route', website: 'https://goldcoastmarathon.com.au',
     source: 'https://goldcoastmarathon.com.au/?p=431', verifie: '2026-11-22',
   },
+  // =============================================== Trail, saison 2027 (relevé du 11 décembre 2026) ===============================================
+  // Chaque date lue sur le site de l'organisateur (pour l'UTMB World Series, la page de l'épreuve sur
+  // utmb.world, qui est le site de l'organisateur). Un événement de trail dure souvent plusieurs
+  // jours : `raceDate` est le jour du format le plus long, dit « jour phare », la plage est en
+  // commentaire. Statut « complete » seulement là où la page écrit « Full » sur ce format.
+  // Pas dans la liste, faute de date sûre : UTMB Mont-Blanc (programme complet annoncé en décembre,
+  // horaires affichés à « 12:00 AM »), UT4M et Swiss Canyon Trail (week-end publié, pas le jour de
+  // chaque course), Transgrancanaria Classic, Marathon des Sables, Tor des Géants et Hardrock (sites
+  // illisibles), Infernal Trail des Vosges et Ceven' Trail (sources qui se contredisent).
+  {
+    name: 'Grand Raid Ventoux by UTMB',
+    // Du 23 au 25 avril 2027 ; jour phare : départ de l'Ultra Géant de Provence (125 km, 5700 m D+) le vendredi 23. Tous les formats affichent « Full ».
+    city: 'Malaucène', country: 'FR', raceDate: '2027-04-23', distancesKm: [26, 51, 87, 125],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'complete', website: 'https://ventoux.utmb.world/',
+    source: 'https://ventoux.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Trail Alsace by UTMB',
+    // Du 13 au 16 mai 2027 ; jour phare : Ultra-Trail des Chevaliers (158 km, 5100 m D+) le vendredi 14. Toutes les courses adultes sont « Full » ; seul le Trail des Ecuyers (10,5 km, 14-19 ans) est encore ouvert.
+    city: 'Obernai', country: 'FR', raceDate: '2027-05-14', distancesKm: [10.5, 18, 29, 47, 108, 158],
+    discipline: 'trail', surface: 'trail',
+    registrationStatus: 'complete', website: 'https://alsace.utmb.world/',
+    source: 'https://alsace.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Trail du Saint-Jacques by UTMB',
+    // Du 18 au 20 juin 2027 ; jour phare : Ultra du Saint-Jacques (140 km, 6000 m D+) le vendredi 18, encore ouvert. Le Grand Trail (88 km, samedi 19) et les autres formats sont « Full ».
+    city: 'Le Puy-en-Velay', country: 'FR', raceDate: '2027-06-18', distancesKm: [12, 28, 55, 88, 140],
+    discipline: 'trail', surface: 'trail',
+    registrationStatus: 'ouverte', website: 'https://saint-jacques.utmb.world/',
+    source: 'https://saint-jacques.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Restonica Trail by UTMB',
+    // Du 6 au 10 juillet 2027 ; jour phare : UTC100M (110 km, 7200 m D+) le jeudi 8. Inscriptions ouvertes sur tous les formats.
+    city: 'Corte', country: 'FR', raceDate: '2027-07-08', distancesKm: [17, 33, 52, 69, 110],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'ouverte', website: 'https://restonica.utmb.world/',
+    source: 'https://restonica.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Baie du Mont-Saint-Michel by UTMB',
+    // Du 14 au 17 octobre 2027 ; jour phare : Ultra-Trail Baie du Mont-Saint-Michel (153 km) le vendredi 15. Édition 2027 annoncée « sold out », des dossards solidaires sont prévus.
+    city: 'Granville', country: 'FR', raceDate: '2027-10-15', distancesKm: [25, 50, 111, 153],
+    discipline: 'trail', surface: 'trail',
+    registrationStatus: 'complete', website: 'https://montsaintmichel.utmb.world/',
+    source: 'https://montsaintmichel.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Festival des Templiers',
+    // Du 21 au 24 octobre 2027 ; jour phare : le Grand Trail des Templiers (80 km, 3497 m D+), annoncé le dimanche, soit le 24. Plus de 15 courses, sans statut d'inscription affiché.
+    city: 'Millau', country: 'FR', raceDate: '2027-10-24', distancesKm: [7.7, 13.2, 17.8, 23, 31.5, 33.5, 33.6, 46.5, 50.5, 60.1, 80, 100.5],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://www.festivaldestempliers.com/',
+    source: 'https://www.festivaldestempliers.com/courses/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Grand Raid des Pyrénées',
+    // Du 18 au 22 août 2027 ; jour phare : Ultra Tour (160 km, 10000 m D+) le vendredi 20 à 5 h. Pré-inscriptions au tirage au sort « fin janvier », sans date précise.
+    city: 'Vielle-Aure', country: 'FR', raceDate: '2027-08-20', distancesKm: [40, 50, 60, 80, 120, 160],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'tirage_au_sort', website: 'https://www.grandraidpyrenees.com/',
+    source: 'https://www.grandraidpyrenees.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'La 6000D',
+    // Du 29 au 31 juillet 2027 ; jour phare : La 6000D (69 km, 3400 m D+) le samedi 31, avec le 6D Marathon (43 km) le même jour.
+    city: 'La Plagne', country: 'FR', raceDate: '2027-07-31', distancesKm: [5, 11, 21, 30, 43, 69],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://www.la6000d.com/',
+    source: 'https://www.la6000d.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Volvic Volcanic Experience',
+    // Du 6 au 8 mai 2027 (week-end de l'Ascension) ; jour phare : Chaîne des Puys-Faille de Limagne (114 km) et Impluvium (46 km) le vendredi 7. Pas de dénivelé publié ; le Trail Patrimoine (21 ou 23 km selon l'endroit de la page) est laissé de côté.
+    city: 'Volvic', country: 'FR', raceDate: '2027-05-07', distancesKm: [17, 46, 114],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://www.volvic-vvx.com/',
+    source: 'https://www.volvic-vvx.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Ultra Marin Grand Raid du Golfe du Morbihan',
+    // Du 23 au 27 juin 2027 ; jour phare : Le Grand Raid (175 km) le vendredi 25. Le Raid (100 km) part le jeudi 24.
+    city: 'Vannes', country: 'FR', raceDate: '2027-06-25', distancesKm: [13, 34, 60, 70, 100, 175],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://www.ultra-marin.fr/',
+    source: 'https://www.ultra-marin.fr/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Ultra Tour du Beaufortain',
+    // Les 17 et 18 juillet 2027 : course unique sur deux jours (solo ou relais), départ le samedi 17. Ouverture des inscriptions le 5 janvier à 18 h.
+    city: 'Queige', country: 'FR', raceDate: '2027-07-17', distanceKm: 110, elevationGainM: 7800,
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'bientot', registrationOpens: '2027-01-05', website: 'https://www.ultratour-beaufortain.fr/',
+    source: 'https://www.ultratour-beaufortain.fr/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Grand Raid de Camargue',
+    // Samedi 25 septembre 2027 ; phare : 100 km solo d'Aigues-Mortes à Salin-de-Giraud, départ 4 h 30, « D+ faible ».
+    city: 'Salin-de-Giraud', country: 'FR', raceDate: '2027-09-25', distancesKm: [12, 21, 30, 42, 100],
+    discipline: 'trail', surface: 'trail', profile: 'plat',
+    website: 'https://grandraidcamargue.fr/',
+    source: 'https://grandraidcamargue.fr/courses/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Trail hivernal du Sancy Oxsitis GR Invest',
+    // Dimanche 10 janvier 2027, départs à 8 h 30 et 9 h, au Guéry : 23 km (870 m D+) et 33 km (1540 m D+). « Les compétitions sont désormais complètes. » Distances lues sur la fiche de l'office de tourisme : https://www.sancy.com/fr/fiche/fete-et-manifestation/trail-hivernal-du-sancy-mont-dore_TFO4828791/
+    city: 'Le Mont-Dore', country: 'FR', raceDate: '2027-01-10', distancesKm: [23, 33],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'complete', website: 'http://www.xttr63.com/nos-evenements/trail-hivernal-sancy-mont-dore/',
+    source: 'http://www.xttr63.com/nos-evenements/trail-hivernal-sancy-mont-dore/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Trail du Cirque du Fer à Cheval',
+    // Samedi 20 mars 2027 ; phare : 85 km (3500 m D+), départ 6 h. Certaines courses sont complètes, une bourse aux dossards est ouverte.
+    city: 'Arbois', country: 'FR', raceDate: '2027-03-20', distancesKm: [10, 22, 32, 46, 85],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://tcfc.fr/',
+    source: 'https://tcfc.fr/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Trail Verbier St-Bernard by UTMB',
+    // Du 9 au 11 juillet 2027 ; jour phare : X-Alpine (140 km, 9300 m D+) le vendredi 9.
+    city: 'Verbier', country: 'CH', raceDate: '2027-07-09', distancesKm: [28, 43, 47, 77, 140],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://verbier.utmb.world/',
+    source: 'https://verbier.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Eiger Ultra Trail by UTMB',
+    // Du 14 au 18 juillet 2027 ; jour phare retenu : E101 (101 km, 6700 m D+) le samedi 17 à 4 h. L'E250 (261 km) part le mercredi 14.
+    city: 'Grindelwald', country: 'CH', raceDate: '2027-07-17', distancesKm: [15, 16, 35, 51, 101, 261],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://eiger.utmb.world/',
+    source: 'https://eiger.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Wildstrubel by UTMB',
+    // Du 9 au 12 septembre 2027 ; jour phare : Wild 110 Crans-Montana (113 km, 6600 m D+) le vendredi 10.
+    city: 'Crans-Montana', country: 'CH', raceDate: '2027-09-10', distancesKm: [10, 26, 41, 55, 72, 113],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://wildstrubel.utmb.world/',
+    source: 'https://wildstrubel.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Jungfrau-Marathon',
+    // Samedi 11 septembre 2027 (événement les 10 et 11). Marathon de montagne, une partie sur route. Inscriptions le 14 février 2027 à 8 h ; 4000 places, premier arrivé premier servi.
+    city: 'Interlaken', country: 'CH', raceDate: '2027-09-11', distanceKm: 42.195,
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'bientot', registrationOpens: '2027-02-14', website: 'https://www.jungfrau-marathon.ch/',
+    source: 'https://www.jungfrau-marathon.ch/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Chianti Ultra Trail by UTMB',
+    // Du 18 au 21 mars 2027 ; jour phare : Ultra Trail Chianti Castles (123 km, 5200 m D+) le samedi 20, avec le 73 km le même jour.
+    city: 'Radda in Chianti', country: 'IT', raceDate: '2027-03-20', distancesKm: [10, 20, 46, 73, 123],
+    discipline: 'trail', surface: 'trail', profile: 'vallonne',
+    website: 'https://chianti.utmb.world/',
+    source: 'https://chianti.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Dolomiti Extreme Trail',
+    // Du 11 au 13 juin 2027 ; jour phare : DXT 103K (102 km, ±6500 m) le vendredi 11. Les distances sont les kilomètres réels publiés.
+    city: 'Val di Zoldo', country: 'IT', raceDate: '2027-06-11', distancesKm: [13, 21, 38, 58, 76, 102],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://www.dolomitiextremetrail.com/',
+    source: 'https://www.dolomitiextremetrail.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Ultrabericus',
+    // Samedi 20 mars 2027, départ Piazza dei Signori. Phare : l'Integrale (66,7 km, 2120 m D+), aussi courue en duo. « Iscrizioni aperte ».
+    city: 'Vicenza', country: 'IT', raceDate: '2027-03-20', distancesKm: [23.9, 46.7, 66.7],
+    discipline: 'trail', surface: 'trail', profile: 'vallonne',
+    registrationStatus: 'ouverte', website: 'https://www.ultrabericus.it/',
+    source: 'https://www.ultrabericus.it/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Valtellina Wine Trail',
+    // Samedi 6 novembre 2027 ; phare : 42 km (1750 m D+) dans les vignes. Date d'inscription affichée périmée, donc non reprise.
+    city: 'Sondrio', country: 'IT', raceDate: '2027-11-06', distancesKm: [13, 21, 42],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://www.valtellinawinetrail.com/',
+    source: 'https://www.valtellinawinetrail.com/', verifie: '2026-12-11',
+  },
+  {
+    name: "Val d'Aran by UTMB",
+    // Du 7 au 11 juillet 2027 ; jour phare : Torn dera Val d'Aran (163 km, 10000 m D+) le vendredi 9.
+    city: 'Vielha', country: 'ES', raceDate: '2027-07-09', distancesKm: [10, 18, 32, 55, 75, 110, 163],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://valdaran.utmb.world/',
+    source: 'https://valdaran.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Tenerife Bluetrail by UTMB',
+    // Du 8 au 10 avril 2027 ; jour phare : Bluetrail 110k (6250 m D+) le vendredi 9.
+    city: 'Puerto de la Cruz', country: 'ES', raceDate: '2027-04-09', distancesKm: [6.5, 24, 47, 68, 82, 110],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://tenerife.utmb.world/',
+    source: 'https://tenerife.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'FUGA Penyagolosa Trails',
+    // Samedi 24 avril 2027 : CSP (106 km, 5600 m D+) et MiM (60 km, 3300 m D+). Le tirage au sort courait du 19 novembre au 8 décembre.
+    city: 'Castelló de la Plana', country: 'ES', raceDate: '2027-04-24', distancesKm: [60, 106],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://www.penyagolosatrails.com/',
+    source: 'https://www.penyagolosatrails.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Salomon Ultra Pirineu',
+    // Du 1er au 3 octobre 2027 ; jour phare : Ultra Pirineu 100K (6600 m D+) le samedi 2 à 5 h 30, à Bagà. « Properament inscripcions ».
+    city: 'Bagà', country: 'ES', raceDate: '2027-10-02', distancesKm: [10, 21, 42, 100],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'bientot', website: 'https://www.ultrapirineu.com/',
+    source: 'https://ultrapirineu.com/curses/ultra-pirineu-100k/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Legends Trail',
+    // Départ le jeudi 25 février 2027 à 18 h : 350 km non-stop et en autonomie dans les Ardennes belges, en hiver.
+    city: 'Ferrières', country: 'BE', raceDate: '2027-02-25', distanceKm: 350,
+    discipline: 'trail', surface: 'trail', profile: 'vallonne',
+    website: 'https://www.legendstrail.be/',
+    source: 'https://www.legendstrail.be/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Arc of Attrition by UTMB',
+    // Du 22 au 24 janvier 2027 ; jour phare : Arc 100M (174,4 km, 5534 m D+) le vendredi 22, sur le sentier côtier de Cornouailles.
+    city: 'Perranporth', country: 'GB', raceDate: '2027-01-22', distancesKm: [24.4, 47.3, 83.8, 174.4],
+    discipline: 'trail', surface: 'trail', profile: 'vallonne',
+    website: 'https://arcofattrition.utmb.world/',
+    source: 'https://arcofattrition.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Eryri by UTMB',
+    // Du 14 au 16 mai 2027 ; jour phare : Eryri 100M (163 km, 9200 m D+) le vendredi 14. Le 100K part le samedi 15.
+    city: 'Llanberis', country: 'GB', raceDate: '2027-05-14', distancesKm: [25, 56, 78, 108, 163],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://eryri.utmb.world/',
+    source: 'https://eryri.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Skyline Scotland by UTMB',
+    // Du 17 au 19 septembre 2027 ; jour phare : samedi 18, avec le Ben Nevis Skyline (38 km, 2100 m D+) et le Grand Tour of The Ben (90 km).
+    city: 'Fort William', country: 'GB', raceDate: '2027-09-18', distancesKm: [6, 7, 21, 38, 63, 90],
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    website: 'https://skylinescotland.utmb.world/',
+    source: 'https://skylinescotland.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Montane Lakeland 50 & 100',
+    // Du 23 au 25 juillet 2027 : le 100 miles part le vendredi 23 à 18 h de Coniston, le 50 miles le samedi 24 de Dalemain. « Full and closed ». Pas de distance : la page les donne en miles, une conversion n'est pas une valeur publiée.
+    city: 'Coniston', country: 'GB', raceDate: '2027-07-23',
+    discipline: 'trail', surface: 'trail', profile: 'montagneux',
+    registrationStatus: 'complete', website: 'https://www.lakeland100.com/',
+    source: 'https://lakeland100.com/thelakeland50100/', verifie: '2026-12-11',
+  },
+  {
+    name: 'West Highland Way Race',
+    // Samedi 19 juin 2027 : 41e édition, de Milngavie à Fort William, 300 coureurs. Distance non affichée sur la page, donc absente.
+    city: 'Milngavie', country: 'GB', raceDate: '2027-06-19',
+    discipline: 'trail', surface: 'trail',
+    website: 'https://westhighlandwayrace.org/',
+    source: 'https://westhighlandwayrace.org/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Tarawera Ultra-Trail by UTMB',
+    // Les 13 et 14 février 2027 ; jour phare : TMiler (163 km) et T102 le samedi 13.
+    city: 'Rotorua', country: 'NZ', raceDate: '2027-02-13', distancesKm: [14, 23, 52, 102, 163],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://tarawera.utmb.world/',
+    source: 'https://tarawera.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Canyons Endurance Runs by UTMB',
+    // Du 22 au 25 avril 2027 ; jour phare retenu : 100M (161 km, 5550 m D+) le vendredi 23. Le 100K et le 50K partent le samedi 24.
+    city: 'Auburn', country: 'US', raceDate: '2027-04-23', distancesKm: [25, 50, 100, 161],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://canyons.utmb.world/',
+    source: 'https://canyons.utmb.world/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Ultra-Trail Australia by UTMB',
+    // Du 13 au 16 mai 2027 ; jour phare : UTA100 (101 km, 4400 m D+) le samedi 15. L'UTAMiler (161 km) part le vendredi 14.
+    city: 'Katoomba', country: 'AU', raceDate: '2027-05-15', distancesKm: [11.4, 22, 51, 101, 161.1],
+    discipline: 'trail', surface: 'trail',
+    website: 'https://uta.utmb.world/',
+    source: 'https://uta.utmb.world/', verifie: '2026-12-11',
+  },
+  // =============================================== Triathlon (relevé du 11 décembre 2026) ===============================================
+  // Chaque date lue sur le site de l'organisateur. Le format est en commentaire : l'app le DEMANDE
+  // au moment de « Je prépare cette course » (le calendrier n'a pas de colonne pour lui). Pas d'IRONMAN :
+  // ironman.com n'a pas pu être lu, et les dates relayées ailleurs se contredisent (Nice : juin ou
+  // septembre 2027). Pas d'épreuve réservée aux qualifiés.
+  {
+    name: 'Embrunman',
+    // Longue distance (3,8 / 188 / 42 km), dimanche 15 août à 6 h ; le Quart le même jour. Inscriptions le 15 décembre 2026.
+    city: 'Embrun', country: 'FR', raceDate: '2027-08-15', discipline: 'triathlon',
+    registrationStatus: 'bientot', registrationOpens: '2026-12-15', website: 'https://www.embrunman.com/',
+    source: 'https://www.embrunman.com/', verifie: '2026-12-11',
+  },
+  {
+    name: "Triathlon de l'Alpe d'Huez (L)",
+    // Half montagne (2,2 / 118 km, 3 200 m D+ / 20 km), mercredi 28 juillet ; le M le lendemain.
+    city: "Alpe d'Huez", country: 'FR', raceDate: '2027-07-28', discipline: 'triathlon',
+    website: 'https://www.alpetriathlon.com/',
+    source: 'https://www.alpetriathlon.com/triathlon-de-lalpe-dhuez-l/', verifie: '2026-12-11',
+  },
+  {
+    name: "Triathlon de l'Alpe d'Huez (M)",
+    // Format M (1,5 / 28 km, 1 415 m D+ / 6,4 km), jeudi 29 juillet.
+    city: "Alpe d'Huez", country: 'FR', raceDate: '2027-07-29', discipline: 'triathlon',
+    website: 'https://www.alpetriathlon.com/',
+    source: 'https://www.alpetriathlon.com/triathlon-de-lalpe-dhuez-m/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Altriman',
+    // Longue distance (3,8 / 193 km, environ 4 940 m D+ / 42 km), samedi 10 juillet ; Half le même jour, M et S le dimanche.
+    city: 'Matemale', country: 'FR', raceDate: '2027-07-10', discipline: 'triathlon',
+    website: 'https://www.altriman.fr/',
+    source: 'https://altriman.fr/programme-2027/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Médoc Atlantique Frenchman',
+    // Longue distance (3,8 / 180 / 42 km), samedi 8 mai ; M et XS le jeudi 6, L le vendredi 7.
+    city: 'Carcans', country: 'FR', raceDate: '2027-05-08', discipline: 'triathlon',
+    website: 'https://www.frenchmantriathlon.com/',
+    source: 'https://www.frenchmantriathlon.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Natureman Var',
+    // Half nature (2 / 90 km, 1 900 m D+ / 19,5 km de trail), samedi 25 septembre ; un M le dimanche.
+    city: 'Les Salles-sur-Verdon', country: 'FR', raceDate: '2027-09-25', discipline: 'triathlon',
+    website: 'https://www.natureman-var.fr/',
+    source: 'https://www.natureman-var.fr/', verifie: '2026-12-11',
+  },
+  {
+    name: 'VentouxMan',
+    // Half (2 / 104 km, 2 200 m D+ / 18 km), dimanche 19 septembre ; un S le samedi.
+    city: 'Monteux', country: 'FR', raceDate: '2027-09-19', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://www.ventouxman.com/',
+    source: 'https://www.ventouxman.com/races/triathlon-l-solo', verifie: '2026-12-11',
+  },
+  {
+    name: 'Triathlon de Deauville (Longue distance)',
+    // Half (1,9 / 90 / 21 km), samedi 19 juin ; l'olympique le dimanche 20.
+    city: 'Deauville', country: 'FR', raceDate: '2027-06-19', discipline: 'triathlon',
+    website: 'https://triathlondeauville.com/',
+    source: 'https://triathlondeauville.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Triathlon de Deauville (Distance olympique)',
+    // Olympique (1,5 / 40 / 10 km), dimanche 20 juin.
+    city: 'Deauville', country: 'FR', raceDate: '2027-06-20', discipline: 'triathlon',
+    website: 'https://triathlondeauville.com/',
+    source: 'https://triathlondeauville.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'OPENLAKES Champagne',
+    // Longue distance (3,8 / 180 / 42 km) et Half le samedi 19 juin ; olympique le dimanche 20.
+    city: 'Lac du Der', country: 'FR', raceDate: '2027-06-19', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://www.openlakes.eu/openlakeschampagne',
+    source: 'https://www.openlakes.eu/openlakeschampagneepreuves', verifie: '2026-12-11',
+  },
+  {
+    name: 'OPENLAKES Lyon Métropole',
+    // Half (1,9 / 93 / 21 km) et olympique le samedi 15 mai, Grand Parc Miribel Jonage.
+    city: 'Lyon', country: 'FR', raceDate: '2027-05-15', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://www.openlakes.eu/openlakeslyonm%C3%A9tropole',
+    source: 'https://www.openlakes.eu/openlakeslyonepreuves', verifie: '2026-12-11',
+  },
+  {
+    name: 'OPENLAKES Atlantique',
+    // Half (1,9 / 93 / 21 km), samedi 4 septembre ; olympique le dimanche 5.
+    city: 'Royan', country: 'FR', raceDate: '2027-09-04', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://www.openlakes.eu/openlakesatlantique',
+    source: 'https://www.openlakes.eu/openlakesatlantiqueepreuves', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Vieux-Boucau',
+    // Half au format Challenge (2 / 80 / 18 km), 2 octobre ; olympique et sprint le même week-end.
+    city: 'Vieux-Boucau-les-Bains', country: 'FR', raceDate: '2027-10-02', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-vieux-boucau/',
+    source: 'https://challengefamily.com/races/challenge-vieux-boucau/', verifie: '2026-12-11',
+  },
+  {
+    name: 'OPENLAKES Belgium',
+    // Half (1,9 / 92 / 21 km), samedi 18 septembre ; olympique le dimanche 19. La page dit « Hainaut » sans ville.
+    city: 'Hainaut', country: 'BE', raceDate: '2027-09-18', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://www.openlakes.eu/openlakesbelgium',
+    source: 'https://www.openlakes.eu/openlakesbelgiumepreuves', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Almere-Amsterdam',
+    // Longue distance (3,8 / 180 / 42,2 km), 11 septembre ; Middle le même week-end.
+    city: 'Almere', country: 'NL', raceDate: '2027-09-11', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-almere-amsterdam/',
+    source: 'https://challengefamily.com/races/challenge-almere-amsterdam/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Kaiserwinkl-Walchsee',
+    // Half au format Challenge (2 / 80 / 18 km), 27 juin.
+    city: 'Walchsee', country: 'AT', raceDate: '2027-06-27', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-kaiserwinkl-walchsee/',
+    source: 'https://challengefamily.com/races/challenge-kaiserwinkl-walchsee/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Salou-Costa Daurada',
+    // Half au format Challenge (2 / 80 / 18 km), 9 mai ; un « Standard » le même week-end.
+    city: 'Salou', country: 'ES', raceDate: '2027-05-09', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-salou-costa-daurada/',
+    source: 'https://challengefamily.com/races/challenge-salou-costa-daurada/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Cesenatico',
+    // Half au format Challenge, 16 mai ; sprint le même week-end.
+    city: 'Cesenatico', country: 'IT', raceDate: '2027-05-16', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-cesenatico/',
+    source: 'https://challengefamily.com/races/challenge-cesenatico/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Anfi Challenge Mogán-Gran Canaria',
+    // Half au format Challenge (2 / 80 / 18 km), samedi 17 avril.
+    city: 'Mogán', country: 'ES', raceDate: '2027-04-17', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-mogan-gran-canaria/',
+    source: 'https://challengefamily.com/races/challenge-mogan-gran-canaria/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Gdańsk',
+    // Half au format Challenge (2 / 80 / 18 km), 20 juin ; sprint le même week-end.
+    city: 'Gdańsk', country: 'PL', raceDate: '2027-06-20', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-gdansk/',
+    source: 'https://challengefamily.com/races/challenge-gdansk/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Peguera-Mallorca',
+    // Half au format Challenge (2 / 80 / 18 km), 16 octobre.
+    city: 'Peguera', country: 'ES', raceDate: '2027-10-16', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-peguera-mallorca/',
+    source: 'https://challengefamily.com/races/challenge-peguera-mallorca/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Forte Village',
+    // Half au format Challenge (2 / 80 / 18 km), 24 octobre ; sprint le même week-end.
+    city: 'Santa Margherita di Pula', country: 'IT', raceDate: '2027-10-24', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-forte-village/',
+    source: 'https://challengefamily.com/races/challenge-forte-village/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Norseman Xtreme Triathlon',
+    // Longue distance extrême, samedi 7 août au départ d'Eidfjord ; tirage au sort clos le 11 octobre 2026.
+    city: 'Eidfjord', country: 'NO', raceDate: '2027-08-07', discipline: 'triathlon',
+    registrationStatus: 'fermee', website: 'https://www.nxtri.com/',
+    source: 'https://www.nxtri.com/', verifie: '2026-12-11',
+  },
+  {
+    name: 'INFERNO Triathlon',
+    // Longue distance extrême de Thoune à Mürren (5 500 m D+), samedi 21 août ; inscriptions ouvertes.
+    city: 'Mürren', country: 'CH', raceDate: '2027-08-21', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://inferno.ch/',
+    source: 'https://inferno.ch/assets/2027_inferno_ausschreibung_de.pdf', verifie: '2026-12-11',
+  },
+  {
+    name: 'OstseeMan',
+    // Longue distance et Middle, 1er août ; complet, bourse aux dossards seulement.
+    city: 'Glücksburg', country: 'DE', raceDate: '2027-08-01', discipline: 'triathlon',
+    registrationStatus: 'complete', website: 'https://www.ostseeman.de/startseite.html',
+    source: 'https://www.ostseeman.de/startseite.html', verifie: '2026-12-11',
+  },
+  {
+    name: 'Challenge Wānaka',
+    // Half au format Challenge (2 / 80 / 18 km), 20 février.
+    city: 'Wānaka', country: 'NZ', raceDate: '2027-02-20', discipline: 'triathlon',
+    website: 'https://challengefamily.com/races/challenge-wanaka/',
+    source: 'https://challengefamily.com/races/challenge-wanaka/', verifie: '2026-12-11',
+  },
+  {
+    name: 'Escape From Alcatraz Triathlon',
+    // Format proche de l'olympique (2,4 / 29 / 13 km), dimanche 6 juin ; tirage clos, liste d'attente seulement.
+    city: 'San Francisco', country: 'US', raceDate: '2027-06-06', discipline: 'triathlon',
+    registrationStatus: 'fermee', website: 'https://www.escapealcatraztri.com/',
+    source: 'https://www.escapealcatraztri.com/frequently-asked-questions', verifie: '2026-12-11',
+  },
+  {
+    name: 'Gold Coast T100 Triathlon',
+    // Half au format T100 (2 / 80 / 18 km), dimanche 21 mars, inscriptions ouvertes ; olympique le samedi 20.
+    city: 'Gold Coast', country: 'AU', raceDate: '2027-03-21', discipline: 'triathlon',
+    registrationStatus: 'ouverte', website: 'https://t100triathlon.com/gold-coast/participate/',
+    source: 'https://t100triathlon.com/gold-coast/participate/', verifie: '2026-12-11',
+  },
+  // =============================================== HYROX, saison 2026-2027 (relevé du 11 décembre 2026) ===============================================
+  // Chaque date lue sur la page de l'épreuve sur hyrox.com, recoupée avec la liste « find my race ». Une
+  // épreuve HYROX dure plusieurs jours : `raceDate` est le PREMIER jour de compétition, la plage est en
+  // commentaire. Statut seulement là où la page écrit « Ticket sales start soon! » (bientot). Málaga
+  // n'y est pas : sa date n'a été lue que sur la liste, pas sur sa page.
+  {
+    name: 'HYROX Paris',
+    // Du 12 au 20 décembre 2026, Paris Expo Porte de Versailles.
+    city: 'Paris', country: 'FR', raceDate: '2026-12-12', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-paris-s26-27/',
+    source: 'https://hyrox.com/event/hyrox-paris-s26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Toulouse',
+    // Du 3 au 7 février 2027, MEETT Parc des Expositions.
+    city: 'Toulouse', country: 'FR', raceDate: '2027-02-03', discipline: 'hyrox',
+    registrationStatus: 'bientot', website: 'https://hyrox.com/event/hyrox-toulouse-s26-27/',
+    source: 'https://hyrox.com/event/hyrox-toulouse-s26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Paris Grand Palais',
+    // Du 8 au 12 avril 2027, Grand Palais.
+    city: 'Paris', country: 'FR', raceDate: '2027-04-08', discipline: 'hyrox',
+    registrationStatus: 'bientot', website: 'https://hyrox.com/event/hyrox-paris-grand-palais-s26-27/',
+    source: 'https://hyrox.com/event/hyrox-paris-grand-palais-s26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Lyon',
+    // Du 12 au 16 mai 2027, Eurexpo, Chassieu (2e édition).
+    city: 'Lyon', country: 'FR', raceDate: '2027-05-12', discipline: 'hyrox',
+    registrationStatus: 'bientot', website: 'https://hyrox.com/event/hyrox-lyon-s26-27/',
+    source: 'https://hyrox.com/event/hyrox-lyon-s26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Gent',
+    // Du 17 au 20 décembre 2026, Flanders Expo.
+    city: 'Ghent', country: 'BE', raceDate: '2026-12-17', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-gent/',
+    source: 'https://hyrox.com/event/hyrox-gent/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Manchester',
+    // Du 20 au 31 janvier 2027, Manchester Central.
+    city: 'Manchester', country: 'GB', raceDate: '2027-01-20', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-manchester/',
+    source: 'https://hyrox.com/event/hyrox-manchester/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Amsterdam',
+    // Du 22 au 24 puis du 27 au 31 janvier 2027, RAI Amsterdam.
+    city: 'Amsterdam', country: 'NL', raceDate: '2027-01-22', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-amsterdam/',
+    source: 'https://hyrox.com/event/hyrox-amsterdam/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Verona',
+    // Du 28 au 31 janvier 2027, Fiera di Verona.
+    city: 'Verona', country: 'IT', raceDate: '2027-01-28', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-verona/',
+    source: 'https://hyrox.com/event/hyrox-verona/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Basel',
+    // Du 12 au 14 février 2027, Messe Basel.
+    city: 'Basel', country: 'CH', raceDate: '2027-02-12', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-basel/',
+    source: 'https://hyrox.com/event/hyrox-basel/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Vienna',
+    // Du 19 au 21 février 2027, Vienna Congress and Convention Center.
+    city: 'Vienna', country: 'AT', raceDate: '2027-02-19', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-vienna/',
+    source: 'https://hyrox.com/event/hyrox-vienna/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Glasgow',
+    // Du 10 au 14 mars 2027, Scottish Event Campus.
+    city: 'Glasgow', country: 'GB', raceDate: '2027-03-10', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-glasgow-2/',
+    source: 'https://hyrox.com/event/hyrox-glasgow-2/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Madrid',
+    // Du 17 au 21 mars 2027, Barajas.
+    city: 'Madrid', country: 'ES', raceDate: '2027-03-17', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-madrid/',
+    source: 'https://hyrox.com/event/hyrox-madrid/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Copenhagen',
+    // Du 25 au 28 mars 2027, Bella Center.
+    city: 'Copenhagen', country: 'DK', raceDate: '2027-03-25', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-copenhagen/',
+    source: 'https://hyrox.com/event/hyrox-copenhagen/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Rotterdam',
+    // Du 1er au 4 avril 2027, Ahoy Rotterdam.
+    city: 'Rotterdam', country: 'NL', raceDate: '2027-04-01', discipline: 'hyrox',
+    registrationStatus: 'bientot', website: 'https://hyrox.com/event/hyrox-rotterdam/',
+    source: 'https://hyrox.com/event/hyrox-rotterdam/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Warsaw',
+    // Du 7 au 11 avril 2027, stade national.
+    city: 'Warsaw', country: 'PL', raceDate: '2027-04-07', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-warsaw-26-27/',
+    source: 'https://hyrox.com/event/hyrox-warsaw-26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Cologne',
+    // Du 8 au 11 avril 2027, Koelnmesse (FIBO).
+    city: 'Cologne', country: 'DE', raceDate: '2027-04-08', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/all-inclusive-fitness-hyrox-cologne/',
+    source: 'https://hyrox.com/event/all-inclusive-fitness-hyrox-cologne/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX London Olympia',
+    // Du 24 avril au 2 mai 2027, Olympia London.
+    city: 'London', country: 'GB', raceDate: '2027-04-24', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-london-olympia-2/',
+    source: 'https://hyrox.com/event/hyrox-london-olympia-2/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Hong Kong',
+    // Du 7 au 10 janvier 2027, AsiaWorld-Expo (épreuve de saison, pas les championnats du monde).
+    city: 'Hong Kong', country: 'HK', raceDate: '2027-01-07', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-hong-kong/',
+    source: 'https://hyrox.com/event/hyrox-hong-kong/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Chicago',
+    // Du 11 au 15 février 2027, Navy Pier.
+    city: 'Chicago', country: 'US', raceDate: '2027-02-11', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-chicago-26-27/',
+    source: 'https://hyrox.com/event/hyrox-chicago-26-27/', verifie: '2026-12-11',
+  },
+  {
+    name: 'HYROX Las Vegas',
+    // Du 12 au 14 mars 2027, Las Vegas Convention Center.
+    city: 'Las Vegas', country: 'US', raceDate: '2027-03-12', discipline: 'hyrox',
+    website: 'https://hyrox.com/event/hyrox-las-vegas-26-27/',
+    source: 'https://hyrox.com/event/hyrox-las-vegas-26-27/', verifie: '2026-12-11',
+  },
 ];
 
 // Ce qui sort en SQL, dans l'ordre des colonnes de l'INSERT.
@@ -532,6 +1169,8 @@ COURSES.push(...require('./courses_route.json').courses);
 
 const vues = new Set();
 const lignes = [];
+const passees = [];
+const ecrites = [];
 for (const brute of COURSES) {
   // Même porte que le serveur : si une entrée de cette liste ne passerait pas `create`, elle ne
   // doit pas entrer par la porte de service.
@@ -551,11 +1190,16 @@ for (const brute of COURSES) {
   }
 
   // Les courses déjà passées ne sont pas rendues par l'app : y en avoir une serait une ligne morte.
-  // La seule dont la date est antérieure est une course semée AVANT cette liste (Nice-Cannes), que
-  // l'index UNIQUE garde.
-  if (course.raceDate < AUJOURDHUI && brute.name !== 'Marathon des Alpes-Maritimes Nice-Cannes') {
-    throw new Error(`« ${brute.name} » est passée : ${course.raceDate}`);
+  // Deux cas à ne pas confondre. Une course dont la date était DÉJÀ passée le jour où elle a été
+  // relue (`verifie`) est une erreur de saisie (2026 tapé pour 2027) : le script s'arrête. Une
+  // course passée DEPUIS son relevé a simplement vieilli : elle reste ici, avec sa source, mais
+  // n'est plus écrite dans le SQL (sa ligne en base est gardée par l'index UNIQUE). La seule
+  // exception est Nice-Cannes, semée avant cette liste.
+  if (brute.name !== 'Marathon des Alpes-Maritimes Nice-Cannes') {
+    const relue = jourValide(brute.verifie) || AUJOURDHUI;
+    if (course.raceDate < relue) throw new Error(`« ${brute.name} » était déjà passée le ${relue} : ${course.raceDate}`);
   }
+  const vieillie = course.raceDate < AUJOURDHUI && brute.name !== 'Marathon des Alpes-Maritimes Nice-Cannes';
   const doublon = `${course.nameKey}|${course.raceDate}`;
   if (vues.has(doublon)) throw new Error(`doublon dans la liste : ${brute.name}`);
   vues.add(doublon);
@@ -575,7 +1219,9 @@ for (const brute of COURSES) {
   if (course.registrationOpens && course.registrationStatus !== 'bientot') {
     throw new Error(`« ${brute.name} » : registrationOpens sans statut « bientot »`);
   }
+  if (vieillie) { passees.push(`${brute.name} (${course.raceDate})`); continue; }
 
+  ecrites.push(course);
   lignes.push('  (' + [
     litteral(course.name), litteral(course.nameKey), litteral(course.city),
     litteral(course.raceDate), litteral(course.distanceKm), litteral(course.elevationGainM),
@@ -617,7 +1263,7 @@ ${miseAJour};
 const corps = `-- GÉNÉRÉ PAR db/semer_courses.js — NE PAS MODIFIER À LA MAIN.
 -- Relancer \`node db/semer_courses.js\` après avoir mis la liste à jour dans ce script.
 --
--- Les ${COURSES.length} courses que l'app connaît d'avance, avec leurs caractéristiques relevées à la
+-- Les ${ecrites.length} courses que l'app connaît d'avance, avec leurs caractéristiques relevées à la
 -- source de l'organisateur le ${AUJOURDHUI} (adresse et jour de chaque relevé : dans le script). Tout le
 -- reste se crée depuis l'app, par les coureurs eux-mêmes : une page de course n'a pas besoin d'un
 -- catalogue mondial pour servir, elle a besoin que la course que TOI tu prépares existe.
@@ -638,7 +1284,7 @@ const colonnes = `-- À COLLER DANS LA CONSOLE NEON (SQL Editor), EN UNE FOIS.
 -- GÉNÉRÉ PAR db/semer_courses.js — NE PAS MODIFIER À LA MAIN.
 --
 -- Deux temps : les colonnes des caractéristiques d'une course (pays, formats, surface, profil,
--- heure de départ, statut d'inscription), puis les ${COURSES.length} courses que l'app connaît d'avance.
+-- heure de départ, statut d'inscription), puis les ${ecrites.length} courses que l'app connaît d'avance.
 -- Tout est idempotent — \`ADD COLUMN IF NOT EXISTS\`, \`ON CONFLICT … DO UPDATE\` limité aux colonnes
 -- nouvelles — donc le relancer ne crée rien en double, n'efface rien, et ne touche à aucune valeur
 -- qu'un coureur a saisie.
@@ -664,7 +1310,7 @@ CREATE INDEX IF NOT EXISTS idx_races_country ON races (country);
 
 ${instruction}
 -- ===== 3. VÉRIFICATION (facultatif) =====
--- Devrait rendre ${COURSES.length} lignes, de la plus proche à la plus lointaine.
+-- Devrait rendre ${ecrites.length} lignes, de la plus proche à la plus lointaine.
 SELECT name, city, country, race_date, distances_km, registration_status, verified_on
 FROM races
 WHERE is_seeded
@@ -677,7 +1323,8 @@ fs.writeFileSync(cible, corps, 'utf8');
 fs.writeFileSync(aColler, colonnes, 'utf8');
 
 const parPays = {};
-for (const c of COURSES) parPays[c.country] = (parPays[c.country] || 0) + 1;
-process.stdout.write(`${COURSES.length} courses écrites dans ${cible}\n`);
+for (const c of ecrites) parPays[c.country] = (parPays[c.country] || 0) + 1;
+process.stdout.write(`${ecrites.length} courses écrites dans ${cible}\n`);
+if (passees.length) process.stdout.write(`${passees.length} passées depuis leur relevé, gardées ici mais pas écrites : ${passees.join(', ')}\n`);
 process.stdout.write(`et dans ${aColler}\n`);
 process.stdout.write(`${Object.keys(parPays).length} pays : ${Object.entries(parPays).map(([k, v]) => `${k} ${v}`).join(', ')}\n`);
