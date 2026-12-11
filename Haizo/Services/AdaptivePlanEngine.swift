@@ -768,7 +768,15 @@ enum AdaptivePlanEngine {
         // nominal target — finishing a block safely under-distance beats an overuse injury.
         let safeTarget = min(target, start * pow(1.10, Double(blockWeeks - 1)))
         let progress = Double(max(0, min(weekInBlock, blockWeeks - 1))) / Double(blockWeeks - 1)
-        return start + (safeTarget - start) * progress
+        // UNE RAMPE GÉOMÉTRIQUE, PAS LINÉAIRE (11 décembre 2026). Le plafond ci-dessus est composé,
+        // mais il était atteint en ligne droite : des pas égaux en kilomètres pèsent le plus en
+        // pourcentage au début, quand la sortie est la plus courte. Sur un bloc de dix semaines de
+        // charge, la cible vaut 2,36 fois le départ et le premier pas faisait +15 % (mesuré en CI
+        // par `SecuriteDuPlanTests` : +16 % et +18 % chez une débutante, marathon à vingt
+        // semaines). En géométrique, chaque pas a le même rapport, qui ne dépasse jamais 1,10 ; le
+        // départ et l'arrivée ne changent pas.
+        guard start > 0 else { return start + (safeTarget - start) * progress }
+        return start * pow(safeTarget / start, progress)
     }
 
     /// How many BUILD weeks (deloads excluded) precede `week` inside its own block, and how many
