@@ -49,8 +49,12 @@ enum DernieresSorties {
     }
 
     private static func ligne(_ s: Sortie, calendrier: Calendar) -> String {
-        let jour = s.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted)
-            .locale(Locale(identifier: "fr_FR")).timeZone(calendrier.timeZone))
+        // Le fuseau se donne à l'initialiseur : le modificateur `.timeZone(_:)` d'un FormatStyle
+        // sert à AFFICHER le fuseau (« UTC+1 »), pas à le choisir, et ne prend pas une `TimeZone`.
+        let jour = s.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted,
+                                                     locale: Locale(identifier: "fr_FR"),
+                                                     calendar: calendrier,
+                                                     timeZone: calendrier.timeZone))
         let duree = "\(max(1, Int((Double(s.secondes) / 60).rounded()))) min"
         guard s.distanceKm > 0 else { return "\(jour), \(nom(s.discipline)), \(duree)" }
         let km = s.distanceKm.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "fr_FR")))

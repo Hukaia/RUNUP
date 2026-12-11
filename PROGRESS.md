@@ -9753,6 +9753,7 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 
 - **Ce qui s'est passé** : les exécutions 755, 756 et 757 du workflow TestFlight ont échoué à l'étape « Compiler les tests d'interface, sans les lancer », avec `PanneReseau.swift:56:13: error: switch must be exhaustive` (cas manquants `.abonnementNonVerifie` et `.sansAccord`). Le chantier 9 avait ajouté ces deux cas à `CoachServiceError` sans compléter le `switch` de `PanneReseau.cause(de:)`. Aucune version n'est donc partie depuis.
 - **Correction** : les deux cas renvoient `.serveur` (ni le réseau ni la session) ; les écrans du coach gardent leur phrase propre (`AccordDuCoach`). C'était le seul `switch` exhaustif sur cette énumération.
+- **Deuxième erreur, révélée par l'exécution 758** (déjà vue en 753 et 754) : `DernieresSorties.swift:53:70: error: cannot convert value of type 'TimeZone' to expected argument type 'Date.FormatStyle.Symbol.TimeZone'`. Le modificateur `.timeZone(_:)` d'un `Date.FormatStyle` choisit comment AFFICHER le fuseau ; le fuseau du calcul se donne à l'initialiseur (`locale:`, `calendar:`, `timeZone:`). Corrigé ainsi. C'était le seul appel de ce genre.
 - **Preuves** : 280 tests serveur, `tout.sh` vert. La compilation Swift ne se voit qu'en CI : voir l'exécution suivante.
 
 ### Constaté, pas encore corrigé
