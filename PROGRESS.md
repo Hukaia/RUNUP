@@ -9749,6 +9749,12 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 - Au passage : le « mois de la course » des tuiles était recopié dans quatre écrans (accueil, Courses, Communauté, découverte) ; il vit maintenant dans `RaceEvent.moisAffiche`.
 - **Preuves** : `PalierDeDistanceTests` (10 cas : tolérance du GPS, un palier fêté une seule fois, le plus haut, la fenêtre, la distance suivante, le pays d'abord, rien après le marathon, la mesure une fois). `tout.sh` vert hors les six contrôles d'images, `check_events.py` d'accord (31 événements), 280 tests serveur. **Non vu** : compilation Swift (CI), l'écran sur un téléphone.
 
+### TestFlight ne recevait plus rien : un `switch` incomplet (11 décembre)
+
+- **Ce qui s'est passé** : les exécutions 755, 756 et 757 du workflow TestFlight ont échoué à l'étape « Compiler les tests d'interface, sans les lancer », avec `PanneReseau.swift:56:13: error: switch must be exhaustive` (cas manquants `.abonnementNonVerifie` et `.sansAccord`). Le chantier 9 avait ajouté ces deux cas à `CoachServiceError` sans compléter le `switch` de `PanneReseau.cause(de:)`. Aucune version n'est donc partie depuis.
+- **Correction** : les deux cas renvoient `.serveur` (ni le réseau ni la session) ; les écrans du coach gardent leur phrase propre (`AccordDuCoach`). C'était le seul `switch` exhaustif sur cette énumération.
+- **Preuves** : 280 tests serveur, `tout.sh` vert. La compilation Swift ne se voit qu'en CI : voir l'exécution suivante.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

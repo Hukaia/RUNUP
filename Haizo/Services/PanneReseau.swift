@@ -60,6 +60,11 @@ enum PanneReseau {
             // Ce n'est ni le réseau ni la session. Un refus demande en plus une phrase à lui, que
             // les deux écrans du coach écrivent eux-mêmes — voir `CoachServiceError.refused`.
             case .emptyReply, .refused: return .serveur
+            // Abonnement non vérifié (402) : le serveur a répondu et refusé, ce n'est ni le réseau
+            // ni la session. Sans accord : rien n'est parti. Les écrans du coach écrivent leur
+            // propre phrase pour ces deux cas (voir `AccordDuCoach`) ; ici on ne renvoie que la
+            // cause la moins trompeuse.
+            case .abonnementNonVerifie, .sansAccord: return .serveur
             }
         }
         // Une `URLError` nue : tous les appels de l'app ne passent pas par ces trois services.
