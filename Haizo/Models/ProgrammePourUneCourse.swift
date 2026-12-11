@@ -204,7 +204,8 @@ enum ProgrammePourUneCourse {
         let resultat = AdaptivePlanEngine.NewGoalResult(
             goal: objectif, distance: distance, chrono: chronoLu, raceDate: date,
             runningDays: joursDeCourse,
-            raceElevationGainM: objectif == .ultraTrail ? course.elevationGainM : nil)
+            raceElevationGainM: objectif == .ultraTrail ? course.elevationGainM : nil,
+            distanceLibre: libre)
         return Calage(resultat: resultat, distanceLibre: libre, denivele: course.elevationGainM,
                       nomDeLaCourse: course.name, distanceKm: km)
     }
@@ -232,14 +233,9 @@ enum ProgrammePourUneCourse {
 
     /// Reconstruit le programme vers la date de la course.
     static func appliquer(_ calage: Calage, a profil: UserProfile) {
+        // La distance libre voyage dans le résultat (`NewGoalResult.distanceLibre`) : le moteur la
+        // pose avant de construire la première semaine. Elle était rétablie ici, APRÈS, et la
+        // semaine 1 d'un 15 km se construisait sans elle.
         AdaptivePlanEngine.startNewProgram(calage.resultat, profile: profil)
-        // `startNewProgram` efface la distance libre d'un programme précédent : les formats nommés
-        // n'en ont pas. Celle d'une course hors format se rétablit ici, avec l'intitulé qui la dit.
-        if let libre = calage.distanceLibre {
-            profil.raceDistanceCustom = libre
-            profil.goalDisplay = AdaptivePlanEngine.goalDisplay(
-                goal: calage.resultat.goal, distance: calage.resultat.distance, custom: libre,
-                chrono: calage.resultat.chrono, denivele: profil.raceElevationGainM)
-        }
     }
 }

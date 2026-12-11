@@ -182,8 +182,8 @@ final class ProgrammePourUneCourseTests: XCTestCase {
         XCTAssertNotNil(forme.totalWeeks, "sans date, le plan reste ouvert")
     }
 
-    /// `startNewProgram` efface la distance libre ; le calage la rétablit, sinon « 15 km » redeviendrait
-    /// « Ta course » et le moteur perdrait la distance.
+    /// La distance libre voyage dans le résultat : sinon « 15 km » redeviendrait « Ta course » et le
+    /// moteur perdrait la distance.
     func testLaDistanceLibreSurvitAuCalage() throws {
         let profil = UserProfile(name: "Test")
         let c = try XCTUnwrap(calage(course(km: 15)))
@@ -192,6 +192,22 @@ final class ProgrammePourUneCourseTests: XCTestCase {
         XCTAssertEqual(profil.raceDistanceCustom, "15 km")
         XCTAssertEqual(profil.effectiveRaceDistanceKm, 15)
         XCTAssertTrue(profil.goalDisplay.contains("15 km"), profil.goalDisplay)
+    }
+
+    /// « Autre distance » de l'assistant : la distance est posée par le moteur AVANT la première
+    /// semaine, et un format nommé efface celle d'un programme précédent.
+    func testLeMoteurPoseLaDistanceLibreAvantLaPremiereSemaine() {
+        let profil = UserProfile(name: "Test")
+        let date = Calendar.current.date(byAdding: .month, value: 4, to: .now)
+        AdaptivePlanEngine.startNewProgram(.init(goal: .race, distance: .other, chrono: nil, raceDate: date,
+                                                 runningDays: [0, 2, 5], distanceLibre: "15 km"), profile: profil)
+        XCTAssertEqual(profil.raceDistanceCustom, "15 km")
+        XCTAssertEqual(profil.effectiveRaceDistanceKm, 15)
+        XCTAssertTrue(profil.goalDisplay.contains("15 km"), profil.goalDisplay)
+
+        AdaptivePlanEngine.startNewProgram(.init(goal: .race, distance: .k10, chrono: nil, raceDate: date,
+                                                 runningDays: [0, 2, 5], distanceLibre: "15 km"), profile: profil)
+        XCTAssertNil(profil.raceDistanceCustom, "un format nommé n'a pas de distance libre")
     }
 
     func testUnProfilDejaCaleNeSeVoitRienProposer() throws {

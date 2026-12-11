@@ -9696,6 +9696,20 @@ Décision de Charlotte (« Oui fais tout ») : donner au coach les dernières se
 - **Le calage** (`ProgrammePourUneCourse.calage`) : un HYROX se cale sur sa date (comme l'assistant de nouvel objectif) ; un triathlon se cale avec le format et le niveau de nage, demandés dans « Je prépare cette course » (le calendrier n'a ni l'un ni l'autre : on ne devine toujours pas). Juste après l'inscription, « Enregistrer » attend ces deux réponses ; ailleurs elles sont facultatives. Les jours sont portés au minimum de l'objectif (trois pour un triathlon). Pour un HYROX, la catégorie (facultative) nomme les charges des séances.
 - **Preuves** : `ProgrammePourUneCourseTests` (+4 cas : triathlon complet, triathlon à moitié répondu, HYROX sur sa date, jours portés à trois ; l'ancien cas « HYROX ne cale rien » est remplacé). `tout.sh` vert hors les six contrôles d'images, 280 tests serveur verts. **Non vu** : compilation Swift (CI), l'inscription et le formulaire sur un téléphone.
 
+### Commencer un nouveau programme, simplement (11 décembre)
+
+- **Constat de Charlotte** : « J'ai voulu commencer un programme HYROX, je ne le trouve pas. Je ne sais pas où le démarrer. Pareil pour une course lambda. » Trois causes :
+  1. la rangée « Passer à un objectif », sous la semaine du Plan, ne montrait que **quatre** objectifs (`HZPlan.objectifsAffiches`) : course, progresser, poids, santé. **HYROX, ultra-trail et triathlon n'y apparaissaient jamais** ;
+  2. les autres portes étaient cachées : « Refaire un programme » au fond de Plus de réglages, la pastille d'objectif du Profil seulement sans objectif ;
+  3. l'assistant ne proposait que 5 km, 10 km, semi et marathon : une course de 15 km n'avait pas de place.
+- **Corrections** :
+  - un bouton **« Changer de programme »** en haut du Plan, toujours visible, et le même en haut de l'écran d'objectif (celui qu'ouvre le Profil). L'objectif suivi passe sous « Ta semaine », au-dessus des dates ;
+  - la feuille du Plan liste **tous** les objectifs (« Changer de programme »), en lignes avec ce que chacun prépare ; un toucher ouvre l'assistant directement sur l'objectif ;
+  - l'assistant montre ce que chaque objectif prépare, et accepte **« Autre distance »** (kilomètres tapés, chrono libre, garde-fou de distance compris) ;
+  - la distance libre passe par le moteur (`NewGoalResult.distanceLibre`), posée **avant** la première semaine. Le calage d'une course du calendrier la posait après : la semaine 1 d'un 15 km se construisait sans elle.
+- **Sans abonnement**, le bouton mène à l'offre : un programme est dans Haizo Plus.
+- **Preuves** : `ProgrammePourUneCourseTests` (+1 : la distance libre posée par le moteur, effacée par un format nommé). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), les écrans sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

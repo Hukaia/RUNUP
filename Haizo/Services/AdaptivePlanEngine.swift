@@ -2742,6 +2742,10 @@ enum AdaptivePlanEngine {
         /// Le format du duathlon visé. Un seul champ, pas deux comme le triathlon : il n'y a
         /// pas de question de natation à poser, et donc rien à oublier de demander ici.
         var duathlonFormat: String? = nil
+        /// « 15 km », « 22,5 km » : une course hors format nommé (`RaceDistance.other`). Posée par le
+        /// moteur AVANT la première semaine : posée après, comme le faisait le calage d'une course
+        /// du calendrier, la semaine 1 se construisait sans elle.
+        var distanceLibre: String? = nil
     }
 
     // MARK: Le coach écrit dans le programme
@@ -2896,10 +2900,10 @@ enum AdaptivePlanEngine {
     static func startNewProgram(_ result: NewGoalResult, profile: UserProfile) {
         profile.goalId = result.goal
         profile.raceDistance = result.distance
-        // La distance libre d'un programme PRÉCÉDENT n'a plus rien à faire ici : l'assistant de
-        // nouvel objectif ne propose que des formats nommés, et laisser « Trail 22 km » traîner
-        // ferait parler `effectiveRaceDistanceKm` d'une course qui n'existe plus.
-        profile.raceDistanceCustom = nil
+        // La distance libre d'un programme PRÉCÉDENT n'a plus rien à faire ici : laisser
+        // « Trail 22 km » traîner ferait parler `effectiveRaceDistanceKm` d'une course qui n'existe
+        // plus. Celle du NOUVEAU programme, s'il en a une, la remplace.
+        profile.raceDistanceCustom = result.distance == .other ? result.distanceLibre : nil
         profile.raceChrono = result.chrono
         // `periodiseVersUneDate` et non `== .race` : un ultra-trail a une date de course, et la
         // lui effacer ici aurait rendu son plan ouvert — donc sans spécifique ni affûtage.
@@ -2912,7 +2916,7 @@ enum AdaptivePlanEngine {
         profile.triathlonFormat = result.goal == .triathlon ? result.triathlonFormat : nil
         profile.duathlonFormat = result.goal == .duathlon ? result.duathlonFormat : nil
         profile.nageNiveau = result.goal == .triathlon ? result.nageNiveau : nil
-        profile.goalDisplay = goalDisplay(goal: result.goal, distance: result.distance, custom: nil, chrono: result.chrono, denivele: profile.raceElevationGainM, triathlonFormat: profile.triathlonFormat, duathlonFormat: profile.duathlonFormat)
+        profile.goalDisplay = goalDisplay(goal: result.goal, distance: result.distance, custom: profile.raceDistanceCustom, chrono: result.chrono, denivele: profile.raceElevationGainM, triathlonFormat: profile.triathlonFormat, duathlonFormat: profile.duathlonFormat)
         profile.runningDays = result.runningDays
         profile.preferredLongRunDay = result.runningDays.max()
         profile.programPhase = .active

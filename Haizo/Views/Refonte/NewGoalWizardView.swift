@@ -15,6 +15,8 @@ struct NewGoalWizardView: View {
     /// Le D+ de la course, saisi en texte libre — même champ, mêmes règles qu'à l'inscription :
     /// vide et zéro sont la même réponse, « je ne sais pas ».
     @State private var raceElevationGain: String = ""
+    /// La distance d'une course hors format (« Autre distance »), en kilomètres, telle que tapée.
+    @State private var distanceLibreKm: String = ""
     /// Le format du triathlon, et ce qu'elle nage aujourd'hui.
     ///
     /// Le format a une valeur par défaut — l'olympique, le plus couru — et le niveau de natation
@@ -53,9 +55,23 @@ struct NewGoalWizardView: View {
     private var estHyrox: Bool { goal == .hyrox }
     private var aUneDeuxiemeEtape: Bool { estCourseOuUltra || estTriathlon || estDuathlon || estHyrox }
 
-    /// Les formats à proposer, selon l'objectif. « Autre distance » n'en fait pas partie : cet
-    /// assistant n'a pas de champ de texte libre, contrairement à l'inscription.
-    private var formats: [RaceDistance] { RaceDistance.choix(pour: goal).filter { $0 != .other } }
+    /// Les formats à proposer, selon l'objectif, « Autre distance » compris : une course de 15 km
+    /// ou un trail de 30 km n'avaient aucune place ici, et c'était le seul endroit où démarrer un
+    /// programme sans passer par le calendrier (Charlotte, 11 décembre : « pareil pour une course
+    /// lambda »). Sa distance se tape juste en dessous.
+    private var formats: [RaceDistance] { RaceDistance.choix(pour: goal) }
+
+    /// La distance tapée, lue (« 15 », « 21,5 »), ou nil tant qu'elle ne se lit pas.
+    private var kmLibre: Double? {
+        let texte = distanceLibreKm.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let km = Double(texte), km > 0 else { return nil }
+        return km
+    }
+
+    private var distanceLibreManquante: Bool { estCourseOuUltra && distance == .other && kmLibre == nil }
+
+    /// La distance de la course en kilomètres, format nommé ou distance tapée.
+    private var kmDeLaCourse: Double? { distance == .other ? kmLibre : distance.km }
 
     /// Le D+ exigé pour un ultra, et seulement pour lui — même règle qu'à l'inscription.
     private var deniveleManquant: Bool {
@@ -205,7 +221,7 @@ struct NewGoalWizardView: View {
                 step = aUneDeuxiemeEtape ? 1 : HZObjectif.etapeDesJours
             }
         case .course:
-            boutonDuPied(String(localized: "Continuer"), actif: !deniveleManquant) { step = HZObjectif.etapeDesJours }
+            boutonDuPied(String(localized: "Continuer"), actif: !deniveleManquant && !distanceLibreManquante) { step = HZObjectif.etapeDesJours }
         case .triathlon:
             boutonDuPied(String(localized: "Continuer"), actif: !nageManquante) { step = HZObjectif.etapeDesJours }
         case .duathlon, .hyrox:
@@ -306,7 +322,7 @@ struct NewGoalWizardView: View {
 
     /// Course sur route seulement : l'ultra se prépare en temps d'effort.
     private var avertissementDeLaDate: ProgrammePourUneCourse.Avertissement? {
-        guard goal == .race, let km = distance.km else { return nil }
+        guard goal == .race, let km = kmDeLaCourse else { return nil }
         return ProgrammePourUneCourse.avertissement(
             distanceKm: km, dateDeCourse: raceDate,
             departKm: PlusLongueSortie(rawValue: appState.profile.plusLongueSortie ?? "")?.km)
@@ -318,7 +334,7 @@ struct NewGoalWizardView: View {
         questionDuWizard(String(localized: "Quel est ton objectif ?")) {
             pileDeReponses {
                 ForEach(goals) { g in
-                    HZReponse(titre: g.title, choisie: goal == g) { goal = g }
+                    HZReponse(titre: g.title, precision: g.subtitle, choisie: goal == g) { goal = g }
                 }
             }
         }
@@ -359,12 +375,24 @@ struct NewGoalWizardView: View {
                     }
                 }
             }
+            if distance == .other {
+                HZChampDeTexte(titre: String(localized: "La distance, en km"),
+                               invite: String(localized: "Ex. 15"),
+                               texte: $distanceLibreKm, clavier: .decimalPad)
+            }
             if goal == .ultraTrail {
                 HZChampDeTexte(titre: String(localized: "Le dénivelé positif"),
                                invite: String(localized: "Ex. 4000"),
                                texte: $raceElevationGain, clavier: .numberPad)
             }
-            choixDuChrono(distance.chronoPresets)
+            if distance == .other {
+                // Pas de temps à proposer pour une distance qu'on ne connaît pas d'avance : il se
+                // tape, ou reste vide (« finir » est un objectif).
+                HZChampDeTexte(titre: String(localized: "Chrono visé · facultatif"),
+                               invite: String(localized: "3:30, sub-4, finir…"), texte: $chrono)
+            } else {
+                choixDuChrono(distance.chronoPresets)
+            }
             choixDeLaDate(String(localized: "Date de la course"))
         }
     }
@@ -529,13 +557,18 @@ struct NewGoalWizardView: View {
             // l'ultra-trail, reproduit un objectif plus loin.
             // Pas de chrono pour HYROX : son étape ne le demande pas, et celui qui traîne dans
             // l'état est le préréglage d'un 10 km.
-            chrono: aUneDeuxiemeEtape && !estHyrox ? chrono : nil,
+            // Vide (« Autre distance » sans chrono tapé) : pas d'objectif de temps, plutôt qu'un
+            // chrono vide que l'affichage écrirait tel quel.
+            chrono: aUneDeuxiemeEtape && !estHyrox && !chrono.trimmingCharacters(in: .whitespaces).isEmpty
+                ? chrono : nil,
             raceDate: aUneDeuxiemeEtape ? raceDate : nil,
             runningDays: Array(days),
             raceElevationGainM: goal == .ultraTrail ? Int(raceElevationGain.trimmingCharacters(in: .whitespaces)) : nil,
             triathlonFormat: estTriathlon ? triathlonFormat.rawValue : nil,
             nageNiveau: estTriathlon ? nageNiveau?.rawValue : nil,
-            duathlonFormat: estDuathlon ? duathlonFormat.rawValue : nil
+            duathlonFormat: estDuathlon ? duathlonFormat.rawValue : nil,
+            distanceLibre: estCourseOuUltra && distance == .other
+                ? kmLibre.map(ProgrammePourUneCourse.distanceEcrite) : nil
         )
         AdaptivePlanEngine.startNewProgram(result, profile: appState.profile)
         NotificationService.shared.rescheduleDailyReminder(for: appState.profile)

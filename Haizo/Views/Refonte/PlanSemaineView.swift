@@ -141,8 +141,15 @@ struct PlanSemaineView: View {
                 appState.go(.home)
             }
             Spacer(minLength: 0)
-            if let etat = etatDuProgramme {
-                HZPilule(texte: etat, style: .etat, fond: HZCouleur.surfaceSombre)
+            // CHANGER DE PROGRAMME, EN HAUT ET TOUJOURS. Démarrer un HYROX ou une autre course
+            // demandait de trouver, sous la semaine, une rangée de quatre tuiles qui n'en montrait
+            // jamais trois (HYROX, ultra, triathlon), ou « Refaire un programme » au fond des
+            // réglages. Charlotte, 11 décembre : « je ne sais pas où le faire, où le démarrer ».
+            // Sans abonnement, l'assistant montre l'offre : c'est Haizo Plus qui construit un
+            // programme, et le bouton le dit en y menant plutôt qu'en disparaissant.
+            HZBoutonPilule(libelle: String(localized: "Changer de programme"), hauteur: .petite,
+                           fond: HZCouleur.surfaceSombre) {
+                appState.ouvrirLAssistant()
             }
         }
         .padding(.horizontal, HZEspace.marge)
@@ -159,6 +166,13 @@ struct PlanSemaineView: View {
             Text(String(localized: "Ta semaine"))
                 .hzAffichage(.titreDePage)
                 .foregroundStyle(HZCouleur.blanc)
+            // L'objectif était une pastille en haut à droite : la place est au bouton qui le change,
+            // et l'objectif passe au-dessus des dates, où il se lit avec elles.
+            if let etat = etatDuProgramme {
+                Text(etat)
+                    .hzTexte(.c15, .gras)
+                    .foregroundStyle(HZCouleur.blanc)
+            }
             Text(sousLeTitre)
                 .hzTexte(.c15, .semi)
                 .foregroundStyle(HZCouleur.secondaireSurSombre)
@@ -433,43 +447,29 @@ struct PlanSemaineView: View {
 
     // MARK: - Passer à un objectif
 
-    /// Les objectifs que l'app propose, hors celui qu'on suit déjà. Toucher une tuile ouvre
+    /// TOUS les objectifs que l'app propose, hors celui qu'on suit déjà. Toucher une ligne ouvre
     /// l'assistant de programme SUR CET OBJECTIF (`AppState.ouvrirLAssistant(sur:)`).
-    /// Sans « (Re)commencer » : l'assistant ne le propose pas, la tuile menait à une liste où il
-    /// n'était pas.
+    ///
+    /// La rangée de tuiles s'arrêtait aux quatre premiers : course, progresser, poids, santé.
+    /// HYROX, ultra-trail et triathlon n'y paraissaient jamais, à moins de suivre déjà l'un des
+    /// quatre. Une liste montre tout, avec ce que chaque objectif prépare.
+    /// Sans « (Re)commencer » : l'assistant ne le propose pas.
     private var autresObjectifs: [GoalType] {
-        Array(GoalType.allCases.filter { $0.estProposable && $0 != .restart && $0 != profile.goalId }
-            .prefix(HZPlan.objectifsAffiches))
-    }
-
-    /// Les teintes des tuiles : le noir, puis les trois couleurs du canvas, qui sont aussi celles de
-    /// l'intensité. Ici elles ne disent PAS une intensité, seulement une rangée de choix.
-    private var fondsDesObjectifs: [Color] {
-        [HZCouleur.noir, HZIntensite.recuperation.couleur, HZIntensite.facile.couleur, HZIntensite.longue.couleur]
+        GoalType.allCases.filter { $0.estProposable && $0 != .restart && $0 != profile.goalId }
     }
 
     @ViewBuilder private var objectifs: some View {
         if !autresObjectifs.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                HZTitreDeSection(titre: String(localized: "Passer à un objectif"))
+                HZTitreDeSection(titre: String(localized: "Changer de programme"))
                     .padding(.top, HZPlan.avantLesObjectifs)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: HZEspace.entreTuiles) {
-                        ForEach(autresObjectifs) { objectif in
-                            let rang = autresObjectifs.firstIndex(of: objectif) ?? 0
-                            Button {
-                                appState.ouvrirLAssistant(sur: objectif)
-                            } label: {
-                                HZTuile(libelle: precision(de: objectif), valeur: objectif.title,
-                                        format: .objectif,
-                                        fond: fondsDesObjectifs[rang % fondsDesObjectifs.count],
-                                        encreDuLibelle: rang == 0 ? HZCouleur.secondaireSurSombre : HZCouleur.blanc)
-                            }
-                            .buttonStyle(.plain)
+                VStack(spacing: HZEntree.ecartDesReponses) {
+                    ForEach(autresObjectifs) { objectif in
+                        HZReponse(titre: objectif.title, precision: precision(de: objectif)) {
+                            appState.ouvrirLAssistant(sur: objectif)
                         }
                     }
                 }
-                .padding(.trailing, -HZEspace.marge)
                 .padding(.top, HZEspace.sousUnTitre)
             }
         }

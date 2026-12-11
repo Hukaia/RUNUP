@@ -21107,23 +21107,6 @@
         }
       }
     },
-    "Passer à un objectif": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch to a goal"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasar a un objetivo"
-          }
-        }
-      }
-    },
     "Plat": {
       "extractionState": "manual",
       "localizations": {
@@ -44308,6 +44291,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu categoría · opcional"
+          }
+        }
+      }
+    },
+    "Changer de programme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de plan"
+          }
+        }
+      }
+    },
+    "La distance, en km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance, in km"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La distancia, en km"
+          }
+        }
+      }
+    },
+    "Ex. 15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 15"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ej. 15"
           }
         }
       }

@@ -196,7 +196,14 @@ struct RaceGoalView: View {
 
     private var hautDePage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HZCommandesDuHaut(retour: { appState.retour(parDefaut: .profile) }) { EmptyView() }
+            // Le même bouton qu'en haut du Plan : c'est ici qu'on arrive en touchant son objectif
+            // dans le Profil, et c'est donc ici qu'on cherche à en changer.
+            HZCommandesDuHaut(retour: { appState.retour(parDefaut: .profile) }) {
+                HZBoutonPilule(libelle: String(localized: "Changer de programme"), hauteur: .petite,
+                               fond: HZCouleur.surfaceSombre) {
+                    appState.ouvrirLAssistant()
+                }
+            }
             Text("Ton objectif")
                 .hzTexte(.c15, .semi)
                 .foregroundStyle(HZCouleur.secondaireSurSombre)

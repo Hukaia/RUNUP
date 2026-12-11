@@ -107,8 +107,6 @@ enum HZPlan {
     /// L'opacité d'un bouton éteint, et celle d'un bouton allumé.
     static let eteint: Double = 0.4
     static let pleine: Double = 1
-    /// Un objectif proposé à la fois au plus : au-delà, la rangée n'est plus un choix.
-    static let objectifsAffiches = 4
 }
 
 enum HZStats {
