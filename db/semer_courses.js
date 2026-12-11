@@ -1232,6 +1232,13 @@ for (const brute of COURSES) {
   ].join(', ') + ')');
 }
 
+// Ce que la requête de vérification doit retrouver : les courses écrites dont la date n'est pas
+// passée (Nice-Cannes, gardée pour l'index, l'est).
+const aVenir = ecrites.filter((c) => c.raceDate >= AUJOURDHUI);
+const parDiscipline = {};
+for (const c of aVenir) parDiscipline[c.discipline] = (parDiscipline[c.discipline] || 0) + 1;
+const resume = Object.entries(parDiscipline).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
+
 // Comment une ligne qui existe DÉJÀ reçoit ses caractéristiques. `races.is_seeded` : la ligne est à
 // ce script, qui réécrit ; sinon c'est celle d'un coureur, dont on ne complète que le vide.
 const STABLES = ['country', 'distances_km', 'surface', 'profile', 'start_time'];
@@ -1310,11 +1317,15 @@ CREATE INDEX IF NOT EXISTS idx_races_country ON races (country);
 
 ${instruction}
 -- ===== 3. VÉRIFICATION (facultatif) =====
--- Devrait rendre ${ecrites.length} lignes, de la plus proche à la plus lointaine.
-SELECT name, city, country, race_date, distances_km, registration_status, verified_on
+-- Le nombre de courses semées à venir, par discipline. Ce fichier en écrit ${aVenir.length} à partir du
+-- ${AUJOURDHUI} : ${resume}.
+-- La base peut en avoir un peu plus (courses semées les fois précédentes et pas reprises ici),
+-- jamais moins.
+SELECT discipline, count(*) AS courses
 FROM races
-WHERE is_seeded
-ORDER BY race_date;
+WHERE is_seeded AND race_date >= DATE '${AUJOURDHUI}'
+GROUP BY discipline
+ORDER BY courses DESC;
 `;
 
 const cible = path.join(__dirname, 'courses_semees.sql');

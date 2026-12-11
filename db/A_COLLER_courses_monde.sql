@@ -342,8 +342,12 @@ ON CONFLICT (name_key, race_date) DO UPDATE SET
   website = COALESCE(races.website, EXCLUDED.website);
 
 -- ===== 3. VÉRIFICATION (facultatif) =====
--- Devrait rendre 293 lignes, de la plus proche à la plus lointaine.
-SELECT name, city, country, race_date, distances_km, registration_status, verified_on
+-- Le nombre de courses semées à venir, par discipline. Ce fichier en écrit 292 à partir du
+-- 2026-12-11 : run 197, trail 44, triathlon 30, hyrox 21.
+-- La base peut en avoir un peu plus (courses semées les fois précédentes et pas reprises ici),
+-- jamais moins.
+SELECT discipline, count(*) AS courses
 FROM races
-WHERE is_seeded
-ORDER BY race_date;
+WHERE is_seeded AND race_date >= DATE '2026-12-11'
+GROUP BY discipline
+ORDER BY courses DESC;

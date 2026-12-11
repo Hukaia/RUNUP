@@ -9724,7 +9724,7 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 
 ### Plan pratique, chantier B : toutes les disciplines dans le calendrier (11 décembre)
 
-- **Le calendrier** (`db/semer_courses.js`) : 82 épreuves de plus, chacune relue le 11 décembre sur le site de l'organisateur, avec son adresse. Courses à venir écrites : **293** (avant : 218). Par discipline : route 198 (205 avant, sept sont passées depuis), **trail 44** (10), **triathlon 30** (2), **HYROX 21** (1).
+- **Le calendrier** (`db/semer_courses.js`) : 82 épreuves de plus, chacune relue le 11 décembre sur le site de l'organisateur, avec son adresse. Courses écrites : **293**, dont 292 à venir (avant : 218). À venir au 11 décembre : route 197, **trail 44**, **triathlon 30**, **HYROX 21** (le fichier d'avant écrivait 205 route, 10 trails, 2 triathlons, 1 HYROX, passées comprises).
   - Trail : 34 épreuves de la saison 2027, dont 14 en France (Templiers, Grand Raid des Pyrénées, Ventoux, Alsace, Saint-Jacques, Restonica, Mont-Saint-Michel, 6000D, Volvic, Ultra Marin, Beaufortain, Camargue, Sancy, Fer à Cheval). Date retenue : le jour du format le plus long, la plage est en commentaire.
   - Triathlon : 28 épreuves (Embrunman, Alpe d'Huez, Altriman, Natureman, VentouxMan, Deauville, OPENLAKES, Challenge, Norseman, Alcatraz…). Le format reste demandé par l'app au moment de « Je prépare cette course ».
   - HYROX : 20 étapes de la saison 2026-2027 (Paris, Toulouse, Paris Grand Palais, Lyon et l'Europe), date du premier jour de compétition.
