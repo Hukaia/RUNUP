@@ -91,7 +91,10 @@ targets:
         # Ce numéro monte donc DÈS que la version précédente est publiée, et pas au moment de
         # préparer la suivante. `CFBundleVersion` reste là pour mémoire : la chaîne l'impose aux
         # trois cibles depuis `prepare_project.sh` (1000 + numéro d'exécution).
-        CFBundleShortVersionString: "3.4"
+        #
+        # 11 décembre 2026 : même refus pour la 3.4, publiée entre-temps (exécution TestFlight 761,
+        # tout vert jusqu'à l'envoi). Passée en 3.5.
+        CFBundleShortVersionString: "3.5"
         CFBundleVersion: "14"
         # Synthesized launch storyboard (no custom .storyboard file) — a plain color is all it
         # can show (the real animated wordmark only runs once app code is live, see
@@ -293,7 +296,7 @@ targets:
         CFBundleDisplayName: Haizo
         # App Store validation requires an extension's version to match its host app's — keep
         # these two in step with `Haizo`'s `CFBundleShortVersionString`/`CFBundleVersion` above.
-        CFBundleShortVersionString: "3.4"
+        CFBundleShortVersionString: "3.5"
         CFBundleVersion: "14"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -417,7 +420,7 @@ targets:
       properties:
         CFBundleDisplayName: Haizo
         # Must track the iOS app's version pair exactly — App Store validation requires it.
-        CFBundleShortVersionString: "3.4"
+        CFBundleShortVersionString: "3.5"
         CFBundleVersion: "14"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.hicsuntco.runup
