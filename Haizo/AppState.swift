@@ -105,6 +105,10 @@ final class AppState {
     /// déclare une course qu'elle prépare, il se recale dessus sans rien lui demander (il n'y a pas
     /// de programme à perdre). Sans ce drapeau, le même geste passe par une confirmation.
     var calerLeProgrammeSurLaCourseChoisie = false
+    /// La discipline sur laquelle le calendrier des courses s'ouvre à son prochain passage : posée
+    /// à la fin de l'inscription (« Préparer un triathlon » ouvre les triathlons), lue et effacée
+    /// par `RaceDiscoveryView`.
+    var epreuveDuCalendrierAuProchainPassage: EpreuveAPreparer?
 
     /// LA PAGE DE QUELQU'UN, OUVRABLE DE PARTOUT.
     ///

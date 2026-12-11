@@ -49,6 +49,14 @@ struct RacePageView: View {
     @State private var cherchePartenaire = false
     @State private var partageEntrainement = false
     @State private var formulairePresente = false
+    /// Pour un triathlon seulement : le format et ce qu'elle nage. Le calendrier ne porte ni l'un
+    /// ni l'autre, et sans eux le programme ne peut pas être calé (`ProgrammePourUneCourse`).
+    @State private var formatDuTriathlon: TriathlonFormat?
+    @State private var nage: NiveauDeNage?
+    /// Pour un HYROX : la catégorie d'inscription, facultative. Elle ne change pas le plan, elle
+    /// nomme les charges des séances (`ChargesHyrox`) ; sans elle, les séances disent « charge
+    /// standard ».
+    @State private var divisionHyrox: HyroxDivision?
     /// Le retrait de la page demande confirmation — voir le bouton « RETIRER ».
     @State private var retraitAConfirmer = false
     /// Le calage proposé après « Je prépare cette course », en attente de la réponse.
@@ -365,6 +373,11 @@ struct RacePageView: View {
         chrono = page?.me?.targetChrono ?? ""
         cherchePartenaire = page?.me?.lookingForPartner ?? false
         partageEntrainement = page?.me?.sharesTraining ?? false
+        // Ce qu'elle a déjà répondu pour un autre triathlon : le niveau de nage ne change pas
+        // d'une course à l'autre.
+        formatDuTriathlon = appState.profile.triathlonFormat.flatMap(TriathlonFormat.init(rawValue:))
+        nage = appState.profile.nageNiveau.flatMap(NiveauDeNage.init(rawValue:))
+        divisionHyrox = appState.profile.hyroxDivision.flatMap(HyroxDivision.init(rawValue:))
         formulairePresente = true
     }
 
@@ -374,6 +387,8 @@ struct RacePageView: View {
         HZFeuilleModale(titre: String(localized: "Ce que tu vises")) {
             ScrollView {
                 VStack(alignment: .leading, spacing: HZEspace.entreSections) {
+                    if estUnTriathlon { questionsDuTriathlon }
+                    if courante.discipline == "hyrox" { questionDeLaDivision }
                     champDuChrono
                     interrupteursDeLaParticipation
                 }
@@ -382,7 +397,62 @@ struct RacePageView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             HZActionEpinglee(libelle: enCours ? String(localized: "Enregistrement…") : String(localized: "Enregistrer"),
-                             eteinte: enCours) { Task { await enregistrerMaParticipation() } }
+                             eteinte: enCours || triathlonExigeEtIncomplet) { Task { await enregistrerMaParticipation() } }
+        }
+    }
+
+    private var estUnTriathlon: Bool { courante.discipline == "triathlon" }
+
+    /// Juste après l'inscription, elle a choisi « Préparer un triathlon » : le programme ne se cale
+    /// qu'avec ces deux réponses, donc « Enregistrer » les attend. Ailleurs elles restent
+    /// facultatives : suivre un triathlon sur le Club ne demande pas son niveau de nage.
+    private var triathlonExigeEtIncomplet: Bool {
+        estUnTriathlon && appState.calerLeProgrammeSurLaCourseChoisie && (formatDuTriathlon == nil || nage == nil)
+    }
+
+    /// Les deux questions de l'assistant de nouvel objectif, avec les mêmes mots.
+    private var questionsDuTriathlon: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreSections) {
+            VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+                Text("Format")
+                    .hzAffichage(.section)
+                    .foregroundStyle(HZCouleur.encre)
+                VStack(spacing: HZEntree.ecartDesReponses) {
+                    ForEach(TriathlonFormat.allCases) { f in
+                        HZReponse(titre: f.title, precision: f.resume, choisie: formatDuTriathlon == f) {
+                            formatDuTriathlon = f
+                        }
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+                Text("Aujourd'hui, tu nages combien sans t'arrêter ?")
+                    .hzAffichage(.section)
+                    .foregroundStyle(HZCouleur.encre)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: HZEntree.ecartDesReponses) {
+                    ForEach(NiveauDeNage.allCases) { n in
+                        HZReponse(titre: n.title, precision: n.subtitle, choisie: nage == n) { nage = n }
+                    }
+                }
+            }
+            Text("Le calendrier ne dit ni le format ni ce que tu nages : sans ces deux réponses, ton programme ne peut pas se caler sur ce triathlon.")
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var questionDeLaDivision: some View {
+        VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+            Text("Ta catégorie · facultatif")
+                .hzAffichage(.section)
+                .foregroundStyle(HZCouleur.encre)
+            VStack(spacing: HZEntree.ecartDesReponses) {
+                ForEach(HyroxDivision.proposees) { d in
+                    HZReponse(titre: d.title, choisie: divisionHyrox == d) { divisionHyrox = d }
+                }
+            }
         }
     }
 
@@ -977,7 +1047,8 @@ struct RacePageView: View {
     private func caler(chrono: String) {
         let profil = appState.profile
         guard let calage = ProgrammePourUneCourse.calage(pour: courante, chrono: chrono,
-                                                         joursDeCourse: profil.runningDays),
+                                                         joursDeCourse: profil.runningDays,
+                                                         formatDuTriathlon: formatDuTriathlon, nage: nage),
               !ProgrammePourUneCourse.estDejaCale(profil, sur: calage)
         else { return }
         let avertissement = ProgrammePourUneCourse.avertissement(
@@ -1000,6 +1071,7 @@ struct RacePageView: View {
     private func appliquerLeCalage(_ calage: ProgrammePourUneCourse.Calage) {
         let profil = appState.profile
         ProgrammePourUneCourse.appliquer(calage, a: profil)
+        if calage.resultat.goal == .hyrox, let divisionHyrox { profil.hyroxDivision = divisionHyrox.rawValue }
         NotificationService.shared.rescheduleDailyReminder(for: profil)
         appState.calerLeProgrammeSurLaCourseChoisie = false
         calageAConfirmer = nil

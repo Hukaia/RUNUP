@@ -44243,6 +44243,74 @@
           }
         }
       }
+    },
+    "Préparer une course sur route": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train for a road race"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar una carrera en asfalto"
+          }
+        }
+      }
+    },
+    "Préparer un trail ou un ultra": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train for a trail or an ultra"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar un trail o un ultra"
+          }
+        }
+      }
+    },
+    "Le calendrier ne dit ni le format ni ce que tu nages : sans ces deux réponses, ton programme ne peut pas se caler sur ce triathlon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calendar says neither the format nor how much you swim: without these two answers, your plan can't be set to this triathlon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El calendario no dice ni el formato ni cuánto nadas: sin estas dos respuestas, tu plan no puede ajustarse a este triatlón."
+          }
+        }
+      }
+    },
+    "Ta catégorie · facultatif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your division · optional"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu categoría · opcional"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

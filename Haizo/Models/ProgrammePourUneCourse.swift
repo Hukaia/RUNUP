@@ -14,12 +14,16 @@ import Foundation
 /// choisissent l'objectif, la date de la course ancre le plan (`AdaptivePlanEngine.startNewProgram`
 /// sait déjà construire base, spécifique et affûtage vers une date).
 ///
-/// # CE QUE LE CALENDRIER NE DIT PAS, ET QUI RESTE SANS PROGRAMME
+/// # CE QUE LE CALENDRIER NE DIT PAS
 ///
-/// Le calendrier porte une discipline, une distance et un dénivelé. Il ne porte ni le format d'un
-/// triathlon ou d'un duathlon, ni la division d'un HYROX : sans eux le moteur construirait un plan
-/// sans distances de natation ni de transitions. Pour ces disciplines, comme pour une course sans
-/// distance ou déjà passée, il n'y a PAS de calage : on ne devine pas.
+/// Le calendrier porte une discipline, une distance et un dénivelé. Il ne porte pas le format d'un
+/// triathlon, ni ce que la personne nage : sans eux le moteur construirait un plan sans distances
+/// de natation. On ne devine toujours pas : le formulaire « Je prépare cette course » les DEMANDE
+/// pour un triathlon (`formatDuTriathlon`, `nage`), et sans les deux réponses il n'y a pas de
+/// calage. Un HYROX n'a qu'un format, donc sa date suffit, comme dans l'assistant de nouvel
+/// objectif (11 décembre 2026 : les deux restaient sans programme, alors que l'inscription
+/// envoyait vers le calendrier pour les préparer). Le duathlon reste fermé (`estProposable`).
+/// Une course sans distance (route, trail) ou déjà passée n'a pas de calage.
 enum ProgrammePourUneCourse {
 
     /// Ce que le calage fera, prêt à être appliqué ou proposé.
@@ -135,15 +139,37 @@ enum ProgrammePourUneCourse {
 
     /// Le calage que cette course permet, ou nil quand elle ne dit pas de quoi caler un programme.
     static func calage(pour course: RaceEvent, chrono: String?, joursDeCourse: [Int],
+                       formatDuTriathlon: TriathlonFormat? = nil, nage: NiveauDeNage? = nil,
                        maintenant: Date = .now, calendrier: Calendar = .current) -> Calage? {
-        guard let km = course.distanceKm, km > 0,
-              let date = jourLocal(de: course, calendrier: calendrier), date > maintenant
+        guard let date = jourLocal(de: course, calendrier: calendrier), date > maintenant
         else { return nil }
 
         let propre = chrono?.trimmingCharacters(in: .whitespaces)
         // Un chrono qui ne se lit pas comme un temps n'est pas un objectif : on ne le recopie pas.
         let chronoLu = (propre?.isEmpty == false && PaceModel.parseChronoSeconds(propre!, distance: nil) != nil)
             ? propre : nil
+
+        switch course.discipline {
+        case "hyrox":
+            // Pas de chrono, comme dans l'assistant : son étape ne le demande pas.
+            let resultat = AdaptivePlanEngine.NewGoalResult(
+                goal: .hyrox, distance: nil, chrono: nil, raceDate: date,
+                runningDays: jours(joursDeCourse, pour: .hyrox))
+            return Calage(resultat: resultat, distanceLibre: nil, denivele: nil,
+                          nomDeLaCourse: course.name, distanceKm: course.distanceKm ?? 0)
+        case "triathlon":
+            guard let formatDuTriathlon, let nage else { return nil }
+            let resultat = AdaptivePlanEngine.NewGoalResult(
+                goal: .triathlon, distance: nil, chrono: chronoLu, raceDate: date,
+                runningDays: jours(joursDeCourse, pour: .triathlon),
+                triathlonFormat: formatDuTriathlon.rawValue, nageNiveau: nage.rawValue)
+            return Calage(resultat: resultat, distanceLibre: nil, denivele: nil,
+                          nomDeLaCourse: course.name, distanceKm: course.distanceKm ?? 0)
+        default:
+            break
+        }
+
+        guard let km = course.distanceKm, km > 0 else { return nil }
 
         let objectif: GoalType
         let distance: RaceDistance
@@ -181,6 +207,20 @@ enum ProgrammePourUneCourse {
             raceElevationGainM: objectif == .ultraTrail ? course.elevationGainM : nil)
         return Calage(resultat: resultat, distanceLibre: libre, denivele: course.elevationGainM,
                       nomDeLaCourse: course.name, distanceKm: km)
+    }
+
+    /// Les jours de la semaine, portés au minimum de l'objectif. Un triathlon demande trois jours
+    /// (la natation sauterait la première) : deux jours choisis pour un autre programme ne
+    /// suffisent pas, et c'est l'assistant qui le refuse d'habitude. Les jours déjà choisis sont
+    /// gardés ; on complète avec les jours habituels de l'app.
+    static func jours(_ choisis: [Int], pour objectif: GoalType) -> [Int] {
+        let minimum = objectif.joursMinimumParSemaine
+        guard choisis.count < minimum else { return choisis }
+        var complets = choisis
+        for jour in HZEntree.joursDeQuatre where !complets.contains(jour) && complets.count < minimum {
+            complets.append(jour)
+        }
+        return complets.sorted()
     }
 
     /// Ce profil est-il déjà calé sur cette course ? Alors il n'y a rien à proposer.

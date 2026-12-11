@@ -36,21 +36,30 @@ struct OnboardingContainerView: View {
     /// du check-up : « la première minute »). Envoyé avec `onboarding_finished`, en secondes.
     @State private var debutDeLInscription = Date.now
 
-    /// Les objectifs sans date, et « Préparer une course » qui mène à la liste des courses.
+    /// Les quatre courses à préparer (route, trail, triathlon, HYROX), chacune menant au calendrier
+    /// filtré sur sa discipline, puis les objectifs sans date. Voir `EpreuveAPreparer`.
     private enum Objectif: Hashable, Identifiable {
         case but(GoalType)
-        case course
+        case course(EpreuveAPreparer)
 
         var id: String {
             switch self {
             case .but(let but): return but.rawValue
-            case .course: return "course"
+            case .course(let epreuve): return "course-" + epreuve.rawValue
             }
         }
 
         static var proposes: [Objectif] {
-            [.course] + GoalType.allCases.filter { $0.estProposable && !$0.periodiseVersUneDate }.map { .but($0) }
+            EpreuveAPreparer.allCases.map { .course($0) }
+                + GoalType.allCases.filter { $0.estProposable && !$0.periodiseVersUneDate }.map { .but($0) }
         }
+    }
+
+    /// Le minimum de jours de l'objectif choisi : un triathlon en demande trois, même quand le
+    /// programme construit ici n'est qu'un programme d'attente, en attendant la course.
+    private var joursMinimum: Int {
+        if case .course(let epreuve) = objectif { return epreuve.objectif.joursMinimumParSemaine }
+        return butChoisi.joursMinimumParSemaine
     }
 
     /// Les questions, dans l'ordre : le rang de l'écran dit laquelle on pose.
@@ -187,7 +196,7 @@ struct OnboardingContainerView: View {
                           precision: nombre == HZEntree.choixDeJours.first
                               ? String(localized: "Tu pourras déplacer chaque séance.") : nil,
                           choisie: jours == nombre,
-                          disponible: nombre >= butChoisi.joursMinimumParSemaine) {
+                          disponible: nombre >= joursMinimum) {
                     jours = nombre
                 }
             }
@@ -239,7 +248,7 @@ struct OnboardingContainerView: View {
     private func titre(de choix: Objectif) -> String {
         switch choix {
         case .but(let but): return but.title
-        case .course: return GoalType.race.title
+        case .course(let epreuve): return epreuve.titre
         }
     }
 
@@ -271,7 +280,7 @@ struct OnboardingContainerView: View {
         }
         if etape < HZEntree.ecrans - 1 {
             // Un objectif plus exigeant que les jours déjà choisis les remet en question.
-            if question == .objectif, let jours, jours < butChoisi.joursMinimumParSemaine { self.jours = nil }
+            if question == .objectif, let jours, jours < joursMinimum { self.jours = nil }
             // Le nom donné passe dans le profil avant le compte : c'est lui qui prend le relais quand Apple
             // ne rend pas le sien, et qui préremplit le formulaire.
             if question == .niveau {
@@ -314,6 +323,9 @@ struct OnboardingContainerView: View {
             "level": .string(vm.level.rawValue),
             "running_days": .int(vm.runningDays.count),
             "duration_s": .int(Int(Date.now.timeIntervalSince(debutDeLInscription))),
+            // Quelle course, quand c'en est une : sans elle, les quatre se comptent en « progress »,
+            // le programme d'attente qu'elles reçoivent toutes en attendant la course.
+            "race": .string({ if case .course(let e) = objectif { return e.rawValue } else { return "none" } }()),
         ])
         vm.clearDraft()
         // Les trois jours où le plan complet est ouvert commencent ici. Voir `Decouverte`.
@@ -326,8 +338,9 @@ struct OnboardingContainerView: View {
             ?? String(localized: "Ton programme sur mesure est prêt")
         Haptics.success()
         appState.toast(message)
-        if objectif == .course {
+        if case .course(let epreuve) = objectif {
             appState.calerLeProgrammeSurLaCourseChoisie = true
+            appState.epreuveDuCalendrierAuProchainPassage = epreuve
             appState.openRacesTabOnNextVisit = true
             appState.go(.club)
         }

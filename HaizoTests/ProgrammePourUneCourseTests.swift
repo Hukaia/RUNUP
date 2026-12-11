@@ -83,12 +83,54 @@ final class ProgrammePourUneCourseTests: XCTestCase {
 
     // MARK: Ce qu'on ne devine pas
 
-    /// Le triathlon, le duathlon et le HYROX ont besoin d'un format ou d'une division que le
-    /// calendrier ne porte pas : pas de calage plutôt qu'un plan sans natation ni transitions.
+    /// Le triathlon a besoin d'un format et d'un niveau de nage que le calendrier ne porte pas :
+    /// sans les deux réponses du formulaire, pas de calage plutôt qu'un plan sans natation. Le
+    /// duathlon reste fermé.
     func testLesDisciplinesSansFormatNeCalentRien() throws {
-        for discipline in ["triathlon", "duathlon", "hyrox", "inconnue"] {
+        for discipline in ["triathlon", "duathlon", "inconnue"] {
             XCTAssertNil(try calage(course(discipline: discipline, km: 10)), discipline)
         }
+        let tri = try course(discipline: "triathlon", km: nil)
+        XCTAssertNil(ProgrammePourUneCourse.calage(pour: tri, chrono: nil, joursDeCourse: [0, 2, 5],
+                                                   formatDuTriathlon: .olympique, nage: nil,
+                                                   maintenant: maintenant, calendrier: utc),
+                     "le format seul ne suffit pas")
+        XCTAssertNil(ProgrammePourUneCourse.calage(pour: tri, chrono: nil, joursDeCourse: [0, 2, 5],
+                                                   formatDuTriathlon: nil, nage: .jusqua800,
+                                                   maintenant: maintenant, calendrier: utc),
+                     "le niveau de nage seul ne suffit pas")
+    }
+
+    /// Avec ses deux réponses, un triathlon du calendrier (qui n'a pas de distance) cale un
+    /// programme de triathlon sur sa date, avec le format et la nage.
+    func testUnTriathlonAvecSesDeuxReponsesCaleUnProgrammeDeTriathlon() throws {
+        let tri = try course(discipline: "triathlon", km: nil, nom: "Triathlon de Test")
+        let c = try XCTUnwrap(ProgrammePourUneCourse.calage(
+            pour: tri, chrono: "2:45", joursDeCourse: [0, 2, 5],
+            formatDuTriathlon: .olympique, nage: .jusqua800, maintenant: maintenant, calendrier: utc))
+        XCTAssertEqual(c.resultat.goal, .triathlon)
+        XCTAssertEqual(c.resultat.triathlonFormat, TriathlonFormat.olympique.rawValue)
+        XCTAssertEqual(c.resultat.nageNiveau, NiveauDeNage.jusqua800.rawValue)
+        XCTAssertNotNil(c.resultat.raceDate)
+        XCTAssertEqual(c.resultat.chrono, "2:45")
+    }
+
+    /// Un HYROX n'a qu'un format : sa date suffit, comme dans l'assistant de nouvel objectif.
+    func testUnHyroxCaleSurSaDateSansDistance() throws {
+        let c = try XCTUnwrap(calage(course(discipline: "hyrox", km: nil), chrono: "1:20:00"))
+        XCTAssertEqual(c.resultat.goal, .hyrox)
+        XCTAssertNotNil(c.resultat.raceDate)
+        XCTAssertNil(c.resultat.chrono, "pas de chrono, comme dans l'assistant")
+    }
+
+    /// Deux jours choisis pour un autre programme ne portent pas un triathlon : on complète
+    /// jusqu'à trois, sans toucher aux jours déjà choisis.
+    func testUnTriathlonPorteLesJoursATrois() {
+        let jours = ProgrammePourUneCourse.jours([0, 5], pour: .triathlon)
+        XCTAssertEqual(jours.count, GoalType.triathlon.joursMinimumParSemaine)
+        XCTAssertTrue(jours.contains(0) && jours.contains(5))
+        XCTAssertEqual(ProgrammePourUneCourse.jours([0, 2, 5, 6], pour: .triathlon), [0, 2, 5, 6])
+        XCTAssertEqual(ProgrammePourUneCourse.jours([0, 5], pour: .hyrox), [0, 5])
     }
 
     func testSansDistanceOuUneDatePasseeOuIllisiblePasDeCalage() throws {

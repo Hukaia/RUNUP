@@ -9689,6 +9689,13 @@ Décision de Charlotte (« Oui fais tout ») : donner au coach les dernières se
 - **Correction** : un bouton rond « Retrouver mes amis » (icône groupe) en haut du fil, à côté de « Inviter », pour tout compte connecté, club ou pas. Il ouvre l'écran Amis, champ de recherche en tête.
 - **Preuves** : `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation (CI), et l'écran sur un téléphone.
 
+### Le trail et le triathlon reviennent à l'inscription (11 décembre)
+
+- **Constat de Charlotte** : « Où sont passés le triathlon et le trail ? ». Depuis le 18 novembre (inscription en cinq écrans), l'objectif ne proposait qu'un « Préparer une course » qui menait au calendrier entier : ni trail, ni triathlon, ni HYROX dans la liste. Et depuis le 20 novembre, une course choisie dans le calendrier ne calait le programme que pour la route et le trail : **un triathlon ou un HYROX choisi ne donnait aucun programme**, la personne restait sur le programme d'attente.
+- **Décision de Charlotte** : les choix directs. L'inscription propose « Préparer une course sur route », « Préparer un trail ou un ultra », « Préparer un triathlon », « Préparer un HYROX », puis les objectifs sans date (`EpreuveAPreparer`). Chacun ouvre le calendrier déjà filtré sur sa discipline. Un triathlon exige trois jours par semaine dès l'inscription.
+- **Le calage** (`ProgrammePourUneCourse.calage`) : un HYROX se cale sur sa date (comme l'assistant de nouvel objectif) ; un triathlon se cale avec le format et le niveau de nage, demandés dans « Je prépare cette course » (le calendrier n'a ni l'un ni l'autre : on ne devine toujours pas). Juste après l'inscription, « Enregistrer » attend ces deux réponses ; ailleurs elles sont facultatives. Les jours sont portés au minimum de l'objectif (trois pour un triathlon). Pour un HYROX, la catégorie (facultative) nomme les charges des séances.
+- **Preuves** : `ProgrammePourUneCourseTests` (+4 cas : triathlon complet, triathlon à moitié répondu, HYROX sur sa date, jours portés à trois ; l'ancien cas « HYROX ne cale rien » est remplacé). `tout.sh` vert hors les six contrôles d'images, 280 tests serveur verts. **Non vu** : compilation Swift (CI), l'inscription et le formulaire sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

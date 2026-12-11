@@ -119,6 +119,10 @@ struct RaceDiscoveryView: View {
             .hzFeuille(detents: [.large], gereSonBas: true)
         }
         .task {
+            if let demandee = appState.epreuveDuCalendrierAuProchainPassage {
+                appState.epreuveDuCalendrierAuProchainPassage = nil
+                epreuve = Epreuve.allCases.first { $0.clef == demandee.rawValue }
+            }
             if isLoading { await charger() }
             #if DEBUG
             if CaptureSeed.courseDemandee { ouverte = appState.cachedRacePage?.race }
