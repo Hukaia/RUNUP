@@ -179,7 +179,7 @@ final class SecuriteDuPlanTests: XCTestCase {
         ]
         for p in profils {
             let s = forme(p)
-            let fin = s.totalWeeks.map { s.baseWeeks + s.specificWeeks } ?? 16
+            let fin = s.totalWeeks.map { _ in s.baseWeeks + s.specificWeeks } ?? 16
             for semaine in 2...max(2, fin) where AdaptivePlanEngine.trainingBlock(forWeek: semaine, shape: s) == .deload {
                 guard let allegee = sortieLongueKm(semaine: semaine, p),
                       let avant = sortieLongueKm(semaine: semaine - 1, p) else { continue }
