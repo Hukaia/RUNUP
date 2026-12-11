@@ -29,13 +29,19 @@ enum FiltreDExplorer: CaseIterable, Identifiable {
     // rejoindre un club devenait invisible, et le test de capture ne pouvait plus la toucher. Les
     // itinéraires, eux, sont déjà sous « Pour toi ».
     // « Dossards » en dernier, pour la même raison : ne pas pousser « Clubs » hors de l'écran.
-    case pourToi, route, trail, hyrox, clubs, itineraires, dossards
+    //
+    // « TRIATHLON » ENTRE LE TRAIL ET LE HYROX (chantier A du plan pratique) : il n'avait aucun
+    // filtre, ni ici ni sur l'accueil. « Clubs » passe sixième, donc hors de l'écran à l'arrivée :
+    // la rangée défile jusqu'au filtre choisi (`filtres`), et l'entrée habituelle des clubs est
+    // désormais « Rejoindre un club », dans la Communauté.
+    case pourToi, route, trail, triathlon, hyrox, clubs, itineraires, dossards
     var id: Self { self }
     var libelle: String {
         switch self {
         case .pourToi: return String(localized: "Pour toi")
         case .route: return String(localized: "Route")
         case .trail: return String(localized: "Trail")
+        case .triathlon: return String(localized: "Triathlon")
         case .hyrox: return String(localized: "HYROX")
         case .itineraires: return String(localized: "Itinéraires")
         case .clubs: return String(localized: "Clubs")
@@ -47,6 +53,7 @@ enum FiltreDExplorer: CaseIterable, Identifiable {
 struct ExplorerView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var filtre: Filtre = .pourToi
     @State private var itineraires: [SharedRoute] = []
@@ -56,6 +63,7 @@ struct ExplorerView: View {
     @State private var coursesDeRoute: [RaceEvent] = []
     @State private var coursesDeTrail: [RaceEvent] = []
     @State private var coursesHyrox: [RaceEvent] = []
+    @State private var coursesDeTriathlon: [RaceEvent] = []
     @State private var clubs: [ClubSearchResult] = []
     /// LA BOURSE AUX DOSSARDS (chantier 10 du check-up), chargée à la première ouverture du filtre.
     /// `nil` : pas encore demandée. Sa panne est à part : elle ne doit pas vider les autres filtres.
@@ -86,9 +94,13 @@ struct ExplorerView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HZChampDExploration(question: String(localized: "Où cours-tu aujourd'hui ?"),
-                                    precision: String(localized: "Autour de toi · toutes distances")) {
-                    appState.openRoutesTabOnNextVisit = true
+                // L'ONGLET DES COURSES S'OUVRE SUR LA QUESTION DES COURSES. Le champ demandait « Où
+                // cours-tu aujourd'hui ? » et menait aux itinéraires, qui ont leur filtre juste
+                // dessous. Il mène au calendrier entier : toutes les disciplines, la recherche par
+                // nom, ses propres courses, et la création d'une course qui n'y est pas.
+                HZChampDExploration(question: String(localized: "Quelle course vises-tu ?"),
+                                    precision: String(localized: "Route, trail, triathlon, HYROX · tout le calendrier")) {
+                    appState.openRacesTabOnNextVisit = true
                     appState.go(.club)
                 }
                 filtres
@@ -159,19 +171,29 @@ struct ExplorerView: View {
     private var filtres: some View {
         // Les filtres défilent au-delà de la marge, comme sur le canvas : le dernier peut sortir de
         // l'écran sans être coupé net.
-        ScrollView(.horizontal) {
-            HStack(spacing: HZEspace.entrePilules) {
-                ForEach(Filtre.allCases) { option in
-                    HZFiltre(libelle: option.libelle, actif: filtre == option, fond: .clair) {
-                        Haptics.selection()
-                        filtre = option
+        ScrollViewReader { lecteur in
+            ScrollView(.horizontal) {
+                HStack(spacing: HZEspace.entrePilules) {
+                    ForEach(Filtre.allCases) { option in
+                        HZFiltre(libelle: option.libelle, actif: filtre == option, fond: .clair) {
+                            Haptics.selection()
+                            filtre = option
+                        }
+                        .id(option)
                     }
                 }
             }
+            .scrollIndicators(.hidden)
+            .padding(.horizontal, -HZEspace.marge)
+            .contentMargins(.horizontal, HZEspace.marge, for: .scrollContent)
+            // Arrivé par « Rejoindre un club » ou une catégorie de l'accueil, le filtre choisi peut
+            // être hors de l'écran : la rangée défile jusqu'à lui, sinon rien ne dit où l'on est.
+            .onChange(of: filtre) { _, choisi in
+                withAnimation(HZMouvement.respecter(reduceMotion, HZMouvement.ecran)) {
+                    lecteur.scrollTo(choisi, anchor: .center)
+                }
+            }
         }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -HZEspace.marge)
-        .contentMargins(.horizontal, HZEspace.marge, for: .scrollContent)
     }
 
     // MARK: - Ce que chaque filtre montre
@@ -194,6 +216,9 @@ struct ExplorerView: View {
             case .trail:
                 listeDeCourses(coursesDeTrail,
                                vide: String(localized: "Aucune course de trail à venir pour l'instant."))
+            case .triathlon:
+                listeDeCourses(coursesDeTriathlon,
+                               vide: String(localized: "Aucun triathlon à venir pour l'instant."))
             case .hyrox:
                 listeDeCourses(coursesHyrox,
                                vide: String(localized: "Aucune course HYROX à venir pour l'instant."))
@@ -596,6 +621,7 @@ struct ExplorerView: View {
             coursesDeRoute = courses.filter { $0.discipline == "run" }
             coursesDeTrail = courses.filter { $0.discipline == "trail" }
             coursesHyrox = courses.filter { $0.discipline == "hyrox" }
+            coursesDeTriathlon = courses.filter { $0.discipline == "triathlon" }
             clubs = appState.cachedSuggestedClubs ?? []
             enChargement = false
             return
@@ -616,6 +642,8 @@ struct ExplorerView: View {
             .filter { $0.discipline == "trail" }
         coursesHyrox = ((try? await service.upcomingRaces(discipline: "hyrox")) ?? courses)
             .filter { $0.discipline == "hyrox" }
+        coursesDeTriathlon = ((try? await service.upcomingRaces(discipline: "triathlon")) ?? courses)
+            .filter { $0.discipline == "triathlon" }
         adopter(await suggeres)
         enChargement = false
         await chargerLesItineraires()

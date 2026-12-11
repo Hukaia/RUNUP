@@ -282,6 +282,21 @@ struct ClubView: View {
     private var hautDePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             HZCommandesDuHaut(retour: { appState.retour(parDefaut: .profile) }) {
+                // « INVITER » VIENT DU FIL (chantier A du plan pratique) : le fil ne met plus le
+                // club en tête, et c'est sur la page du club qu'on cherche à y faire venir quelqu'un.
+                if let club, auth.isSignedIn {
+                    ShareLink(item: Liens.invitationAuClub(nom: club.name, id: club.id)) {
+                        Text("Inviter")
+                            .hzTexte(HZHauteurDeBouton.petite.corps, .gras)
+                            .foregroundStyle(HZCouleur.noir)
+                            .lineLimit(1)
+                            .padding(.horizontal, HZHauteurDeBouton.petite.marge)
+                            .frame(height: HZHauteurDeBouton.petite.rawValue)
+                            .background(HZCouleur.blanc, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
                 if club != nil {
                     // Le nom du club est aussi l'entrée de « Gestion du club » (code d'invitation,
                     // membres, réglages) : la carte l'ouvre, et ce bouton la rend visible.

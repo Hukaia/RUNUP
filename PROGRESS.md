@@ -9710,6 +9710,18 @@ Décision de Charlotte (« Oui fais tout ») : donner au coach les dernières se
 - **Sans abonnement**, le bouton mène à l'offre : un programme est dans Haizo Plus.
 - **Preuves** : `ProgrammePourUneCourseTests` (+1 : la distance libre posée par le moteur, effacée par un format nommé). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), les écrans sur un téléphone.
 
+### Plan pratique, chantier A : les onglets (11 décembre)
+
+Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur le Run Club ; un club, au même titre qu'une course ».
+
+- **Onglets** : « Aujourd'hui · Courses · Communauté · Stats · Coach ». « Explorer » devient **Courses** (icône drapeau), « Club » devient **Communauté**.
+- **Courses** : le champ du haut demande « Quelle course vises-tu ? » et ouvre le calendrier entier (recherche, toutes disciplines, ses courses, création). Filtre **Triathlon** ajouté (il n'en avait aucun), entre Trail et HYROX. La rangée de filtres défile jusqu'au filtre demandé (arrivée par « Rejoindre un club »).
+- **Communauté** : titre « Communauté » ; plus de grande carte du club ni de bouton « Inviter » en tête. **« Tes groupes »** : les courses que je prépare et mon club, en tuiles de même taille ; sans club ni course, « Rejoindre un club » et « Préparer une course ». Filtres : Tout, Amis, Courses, Club. « Inviter » passe sur la page du club.
+- **Accueil** : la rangée « Les courses » : Route, Trail, **Triathlon** (nouvelle icône « vagues », dessinée dans `design/icones.json`), HYROX, Courses. Les clubs n'y sont plus.
+- **Profil** : « Communauté » garde Amis, Courses, Itinéraires ; « Le fil » et « Running Club » partent (ils sont l'onglet Communauté).
+- Tests d'interface : « Triathlon » remplace « Clubs » dans les deux tests de catégories et d'Explorer.
+- **Preuves** : `tout.sh` vert hors les six contrôles d'images ; icône vérifiée par `icones.py --verifier` et dessinée dans Chromium. **Non vu** : compilation Swift (CI), les écrans sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

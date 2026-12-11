@@ -453,7 +453,7 @@ struct AccueilView: View {
 
     private var explorer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HZTitreDeSection(titre: String(localized: "Explorer"))
+            HZTitreDeSection(titre: String(localized: "Les courses"))
                 .padding(.top, HZAccueil.avantUneSectionBasse)
             // CHAQUE CATÉGORIE MÈNE À CE QU'ELLE NOMME. Les cinq menaient au hub du Club, un raccourci
             // provisoire d'avant l'écran Explorer, resté en place : « HYROX » ouvrait la page d'un club.
@@ -462,8 +462,10 @@ struct AccueilView: View {
             HStack(spacing: 0) {
                 HZCategorie(dessin: .route, libelle: String(localized: "Route")) { appState.ouvrirExplorer(.route) }
                 HZCategorie(dessin: .relief, libelle: String(localized: "Trail")) { appState.ouvrirExplorer(.trail) }
+                // LE TRIATHLON À LA PLACE DES CLUBS (chantier A du plan pratique) : les quatre
+                // disciplines, puis le calendrier. Les clubs se rejoignent depuis la Communauté.
+                HZCategorie(dessin: .vagues, libelle: String(localized: "Triathlon")) { appState.ouvrirExplorer(.triathlon) }
                 HZCategorie(dessin: .haltere, libelle: String(localized: "HYROX")) { appState.ouvrirExplorer(.hyrox) }
-                HZCategorie(dessin: .groupe, libelle: String(localized: "Clubs")) { appState.ouvrirExplorer(.clubs) }
                 HZCategorie(dessin: .drapeau, libelle: String(localized: "Courses")) {
                     appState.openRacesTabOnNextVisit = true
                     appState.go(.club)

@@ -35,6 +35,8 @@ struct WallView: View {
     /// d'autre à montrer. Voir `pourCommencer`.
     @State private var clubsAProposer: [ClubSearchResult] = []
     @State private var coursesAProposer: [RaceEvent] = []
+    /// Les courses que je prépare : avec le club, ce sont « Tes groupes », en tête du fil.
+    @State private var mesCourses: [RaceEvent] = []
 
     // Ce que les cartes ouvrent.
     @State private var commentsFor: FeedItem?
@@ -62,8 +64,10 @@ struct WallView: View {
 
     /// Les quatre portées, dans l'ordre où l'on s'en sert : tout d'abord, puis ce qu'on vient
     /// chercher précisément.
+    ///
+    /// Les amis avant le club (chantier A du plan pratique) : le fil est d'abord celui des gens.
     private enum Filtre: String, CaseIterable, Identifiable {
-        case tout, club, amis, courses
+        case tout, amis, courses, club
         var id: String { rawValue }
         var libelle: String {
             switch self {
@@ -215,7 +219,10 @@ struct WallView: View {
     private var hautDePage: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(String(localized: "Club"))
+                // « COMMUNAUTÉ », PLUS « CLUB » (chantier A du plan pratique) : le fil est celui des
+                // amis, des abonnements et des courses. Le club en est un groupe, dans « Tes
+                // groupes » juste dessous, et c'est sa page qui porte « Inviter ».
+                Text(String(localized: "Communauté"))
                     .hzAffichage(.titreDEcran)
                     .foregroundStyle(HZCouleur.blanc)
                 Spacer(minLength: 0)
@@ -231,33 +238,13 @@ struct WallView: View {
                         appState.go(.club)
                     }
                 }
-                if appState.auth.isSignedIn, let club {
-                    // « INVITER » PARTAGE LE LIEN DU CLUB. Il menait à l'écran du club, où aucun
-                    // partage n'attendait : le seul lien à partager était sur la carte d'un club
-                    // d'une seule personne. Même pilule qu'avant, mais c'est la feuille de partage
-                    // qui s'ouvre.
-                    ShareLink(item: Liens.invitationAuClub(nom: club.name, id: club.id)) {
-                        Text("Inviter")
-                            .hzTexte(HZHauteurDeBouton.petite.corps, .gras)
-                            .foregroundStyle(HZCouleur.noir)
-                            .lineLimit(1)
-                            .padding(.horizontal, HZHauteurDeBouton.petite.marge)
-                            .frame(height: HZHauteurDeBouton.petite.rawValue)
-                            .background(HZCouleur.blanc, in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
             }
             .padding(.horizontal, HZEspace.marge)
 
             if appState.auth.isSignedIn {
-                carteDuClub
-                    .padding(.horizontal, HZEspace.marge)
-                    .padding(.top, HZFil.sousLEntete)
                 filtres
                     .padding(.horizontal, HZEspace.marge)
-                    .padding(.top, HZFil.sousLaCarteDeClub)
+                    .padding(.top, HZFil.sousLEntete)
             }
         }
         .padding(.top, HZEspace.haut)
@@ -279,28 +266,59 @@ struct WallView: View {
             .min { $0.startsAt < $1.startsAt }
     }
 
-    @ViewBuilder private var carteDuClub: some View {
-        if let club {
-            HZCarteDeClub(
-                membres: Pluriel.choisir(club.memberCount,
-                                         String(localized: "\(club.memberCount) membre"),
-                                         String(localized: "\(club.memberCount) membres")),
-                nom: club.name,
-                prochaineSortie: prochaineSortie.map {
-                    String(localized: "Prochaine sortie \($0.startsAt.formatted(.dateTime.weekday(.wide).hour()))")
-                },
-                boutonDeSortie: prochaineSortie.map {
-                    $0.goingByMe ? String(localized: "Tu y vas") : String(localized: "J'y vais")
-                },
-                actionDeSortie: { if let sortie = prochaineSortie { Task { await repondre(sortie) } } },
-                ouvrir: { appState.go(.club) })
-        } else {
-            // Pas (encore) de club : la carte le dit et mène à l'écran où l'on en trouve un, c'est-à-dire
-            // la découverte des clubs d'Explorer (les clubs à rejoindre, la recherche par nom, l'entrée
-            // par un code). Elle ouvrait la page du club, vide pour qui n'en a pas.
-            HZCarteDeClub(membres: String(localized: "Pas encore de club"),
-                          nom: String(localized: "Rejoins un club"),
-                          ouvrir: { appState.ouvrirExplorer(.clubs) })
+    /// « TES GROUPES » : les courses que je prépare et mon club, en tuiles de même taille (chantier A
+    /// du plan pratique). Le club avait une grande carte en tête du fil ; il est ici un groupe
+    /// parmi les courses, rejoint comme on prépare une course. Sans club ni course, deux tuiles
+    /// disent où en trouver.
+    private var tesGroupes: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
+            HZTitreDeSection(titre: String(localized: "Tes groupes"),
+                             lien: String(localized: "Toutes les courses")) {
+                appState.allerALOnglet(.explorer)
+            }
+            ScrollView(.horizontal) {
+                LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
+                    ForEach(Array(mesCourses.enumerated()), id: \.element.id) { index, course in
+                        HZTuileDeCourse(mois: moisDeLaCourse(course),
+                                        distance: course.grandeEtiquette,
+                                        nom: course.name,
+                                        note: String(localized: "Tu la prépares"),
+                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                            appState.ouvrirLaCourse(course)
+                        }
+                    }
+                    if let club {
+                        HZTuileDeCourse(mois: String(localized: "Ton club"),
+                                        distance: Pluriel.choisir(club.memberCount,
+                                                                  String(localized: "\(club.memberCount) membre"),
+                                                                  String(localized: "\(club.memberCount) membres")),
+                                        nom: club.name,
+                                        note: prochaineSortie.map {
+                                            String(localized: "Prochaine sortie \($0.startsAt.formatted(.dateTime.weekday(.wide).hour()))")
+                                        },
+                                        couleur: HZIntensite.pourClub(id: club.id).couleur) {
+                            appState.go(.club)
+                        }
+                    } else {
+                        HZTuileDeCourse(mois: String(localized: "Club"), distance: "+",
+                                        nom: String(localized: "Rejoindre un club"),
+                                        note: String(localized: "Des sorties à plusieurs"),
+                                        couleur: HZCouleur.noir) {
+                            appState.ouvrirExplorer(.clubs)
+                        }
+                    }
+                    if mesCourses.isEmpty {
+                        HZTuileDeCourse(mois: String(localized: "Course"), distance: "+",
+                                        nom: String(localized: "Préparer une course"),
+                                        note: String(localized: "Route, trail, triathlon, HYROX"),
+                                        couleur: HZCouleur.noir) {
+                            appState.openRacesTabOnNextVisit = true
+                            appState.go(.club)
+                        }
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
         }
     }
 
@@ -322,6 +340,10 @@ struct WallView: View {
             //
             // Les filtres partent avec le fil : « Tout / Club / Amis / Courses » posés au-dessus
             // d'une invitation à se connecter proposeraient de restreindre quatre listes vides.
+            if appState.auth.isSignedIn && !isLoading {
+                tesGroupes
+                    .padding(.bottom, HZEspace.entreSections)
+            }
             if !appState.auth.isSignedIn {
                 invitationAConnexion
             } else if isLoading {
@@ -621,21 +643,6 @@ struct WallView: View {
         }
     }
 
-    // MARK: - Répondre à la prochaine sortie du club
-
-    private func repondre(_ sortie: ClubEvent) async {
-        do {
-            let reponse = try await clubService.toggleEventRsvp(eventId: sortie.id)
-            if let i = appState.cachedClubBoard?.events?.firstIndex(where: { $0.id == sortie.id }) {
-                appState.cachedClubBoard?.events?[i].goingByMe = reponse.going
-                appState.cachedClubBoard?.events?[i].going = reponse.count
-            }
-            Haptics.impact(.light)
-        } catch {
-            appState.toast(String(localized: "Impossible de répondre. Réessaie."))
-        }
-    }
-
     // MARK: - Chargement et actions
 
     private func charger() async {
@@ -644,6 +651,7 @@ struct WallView: View {
         // de quelqu'un : pas de serveur en face d'un simulateur.
         if Demonstration.enCours {
             page = appState.cachedWall
+            mesCourses = [appState.cachedNextRace].compactMap { $0 }
             isLoading = false
             return
         }
@@ -663,6 +671,9 @@ struct WallView: View {
             loadError = PanneReseau.motif(pour: error)
         }
         isLoading = false
+        // Mes courses APRÈS le fil : le fil s'affiche sans les attendre. Un échec ne coûte que
+        // leurs tuiles ; « Préparer une course » et « Rejoindre un club » restent.
+        if let miennes = try? await clubService.myRaces() { mesCourses = miennes }
     }
 
     /// LA PAGE SUIVANTE.

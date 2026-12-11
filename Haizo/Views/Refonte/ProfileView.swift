@@ -322,17 +322,13 @@ struct ProfileView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, HZProfil.attente)
         } else {
+            // DEUX ENTRÉES DE MOINS (chantier A du plan pratique) : « Le fil » est l'onglet
+            // Communauté, et le club y est un groupe parmi les courses qu'on prépare. Restent ce
+            // que les onglets ne montrent pas d'un coup d'œil : les amis, ses courses, ses routes.
             VStack(alignment: .leading, spacing: 0) {
-                destination(.fil, titre: String(localized: "Le fil"),
-                            ligne: String(localized: "Club, abonnements et courses")) {
-                    appState.go(.fil)
-                }
                 destination(.groupe, titre: String(localized: "Amis"), ligne: ligneDesAmis,
                             pastille: pastilleDesDemandes, etiquette: etiquetteDesDemandes) {
                     appState.openFriendsTabOnNextVisit = true
-                    appState.go(.club)
-                }
-                destination(.trophee, titre: String(localized: "Running Club"), ligne: ligneDuClub) {
                     appState.go(.club)
                 }
                 destination(.drapeau, titre: String(localized: "Courses"), ligne: ligneDesCourses) {
@@ -552,20 +548,6 @@ struct ProfileView: View {
         return Pluriel.choisir(friendsList.incomingRequests.count,
                                String(localized: "\(friendsList.incomingRequests.count) demande en attente"),
                                String(localized: "\(friendsList.incomingRequests.count) demandes en attente"))
-    }
-
-    /// La prochaine sortie prime sur le nom du club : le nom est écrit sur l'écran d'arrivée, la
-    /// sortie a une date et peut se manquer.
-    private var ligneDuClub: String {
-        if let event = board?.events?.first { return event.title }
-        if let club = board?.club {
-            return Pluriel.choisir(club.memberCount,
-                                   String(localized: "\(club.name) · \(club.memberCount) membre"),
-                                   String(localized: "\(club.name) · \(club.memberCount) membres"))
-        }
-        // La phrase disait « avec un code d'invitation » — un code qui n'existe plus : on
-        // rejoint un club en le cherchant par son nom depuis que les codes ont été retirés.
-        return String(localized: "Rejoins-en un, ou crée le tien")
     }
 
     /// « Marathon de Paris · J-162 ». La course la plus proche, celle que le serveur rend en

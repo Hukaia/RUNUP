@@ -345,6 +345,19 @@ extension HZDessin {
             .ligne(16, 20),
         ])
 
+    static let vagues = HZDessin(
+        boite: 24, plein: false, bout: .round, joint: .round,
+        traces: [
+            .depart(2, 9),
+            .courbe(4.5, 6, 7, 6, 9.5, 9),
+            .courbe(12, 12, 14.5, 12, 17, 9),
+            .courbe(19.5, 6, 20.5, 7, 22, 9),
+            .depart(2, 15),
+            .courbe(4.5, 12, 7, 12, 9.5, 15),
+            .courbe(12, 18, 14.5, 18, 17, 15),
+            .courbe(19.5, 12, 20.5, 13, 22, 15),
+        ])
+
     /// Toutes, dans l'ordre alphabétique — pour la planche, qui les montre d'un coup.
     static let toutes: [(nom: String, dessin: HZDessin)] = [
         ("aujourdhui", .aujourdhui),
@@ -376,5 +389,6 @@ extension HZDessin {
         ("retour", .retour),
         ("route", .route),
         ("trophee", .trophee),
+        ("vagues", .vagues),
     ]
 }

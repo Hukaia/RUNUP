@@ -204,7 +204,7 @@ final class RefonteUITests: XCTestCase {
     func test10CategoriesDeLAccueil() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["Haizo_REFONTE"] != nil,
                           "réservé à refonte.yml")
-        for (categorie, nom) in [("Trail", "accueil-vers-trail"), ("Clubs", "accueil-vers-clubs")] {
+        for (categorie, nom) in [("Trail", "accueil-vers-trail"), ("Triathlon", "accueil-vers-triathlon")] {
             let app = lancer(arguments: ["--ecran=prog"])
             let bouton = app.buttons[categorie].firstMatch
             XCTAssertTrue(bouton.waitForExistence(timeout: 5), "la catégorie « \(categorie) » doit être sur l'accueil")
@@ -232,10 +232,12 @@ final class RefonteUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.0)
         photographier("explorer-trail", app: app)
         XCTAssertNotEqual(avant, app.screenshot().pngRepresentation, "« Trail » doit changer le contenu")
-        let clubs = app.buttons["Clubs"]
-        clubs.tap()
+        // « Triathlon » et non plus « Clubs » : les clubs sont passés sixièmes, hors de l'écran à
+        // l'arrivée, et se rejoignent désormais depuis la Communauté.
+        let triathlon = app.buttons["Triathlon"]
+        triathlon.tap()
         Thread.sleep(forTimeInterval: 1.0)
-        photographier("explorer-clubs", app: app)
+        photographier("explorer-triathlon", app: app)
         app.terminate()
     }
 

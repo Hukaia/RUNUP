@@ -14,7 +14,7 @@ enum HZOnglet: String, CaseIterable, Identifiable {
     var dessin: HZDessin {
         switch self {
         case .aujourdhui: return .aujourdhui
-        case .explorer: return .recherche
+        case .explorer: return .drapeau
         case .club: return .groupe
         case .stats: return .barres
         case .coach: return .bulle
@@ -24,8 +24,12 @@ enum HZOnglet: String, CaseIterable, Identifiable {
     var nom: String {
         switch self {
         case .aujourdhui: return String(localized: "Aujourd'hui")
-        case .explorer: return String(localized: "Explorer")
-        case .club: return String(localized: "Club")
+        // « COURSES » ET « COMMUNAUTÉ » (chantier A du plan pratique, 11 décembre 2026). Explorer
+        // ne disait pas ce qu'on y trouve, et « Club » mettait le Run Club en tête de l'app :
+        // l'onglet mène au fil des amis et des abonnements, où un club n'est qu'un groupe parmi
+        // les courses qu'on prépare. Voir `PLAN_PRATIQUE.md`.
+        case .explorer: return String(localized: "Courses")
+        case .club: return String(localized: "Communauté")
         case .stats: return String(localized: "Statistiques")
         case .coach: return String(localized: "Coach")
         }
