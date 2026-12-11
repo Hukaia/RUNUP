@@ -296,7 +296,7 @@ struct RaceDiscoveryView: View {
     private func grille(_ courses: [RaceEvent], distance: FiltreDeDistance?) -> some View {
         LazyVGrid(columns: colonnes, alignment: .leading, spacing: HZEspace.entreSections) {
             ForEach(Array(courses.enumerated()), id: \.element.id) { index, course in
-                HZTuileDeCourse(mois: mois(de: course),
+                HZTuileDeCourse(mois: course.moisAffiche,
                                 distance: course.grandeEtiquette(pour: distance),
                                 nom: course.name,
                                 note: course.noteDAffiche,
@@ -304,13 +304,6 @@ struct RaceDiscoveryView: View {
                                 largeur: nil) { ouverte = course }
             }
         }
-    }
-
-    private func mois(de course: RaceEvent) -> String {
-        guard let jour = course.jour else { return course.raceDate }
-        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
-                                               capitalizationContext: .beginningOfSentence)
-            .month(.wide))
     }
 
     @ViewBuilder private var videHonnete: some View {

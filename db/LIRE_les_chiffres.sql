@@ -119,5 +119,15 @@ SELECT * FROM (
     coalesce((SELECT sum(count) FROM coach_usage WHERE key = 'acces:' || m AND day >= CURRENT_DATE - 6), 0)::text
     FROM (VALUES (1, 'abonnement'), (2, 'admin'), (3, 'sans_preuve'), (4, 'preuve_refusee_toleree'),
                  (5, 'preuve_signature'), (6, 'preuve_expire')) AS a(o, m)
+  -- LES PALIERS ET LES COURSES PROPOSÉES (30 j), la mesure du chantier C du plan pratique : combien
+  -- franchissent un premier 5 km, 10 km, semi ou marathon, à combien on a pu proposer des courses,
+  -- et combien de courses proposées ont été ouvertes, depuis l'accueil ou depuis un palier.
+  UNION ALL SELECT 120 + o, 'Paliers et courses proposées (30 j)', 'premier ' || d,
+    (SELECT count(*) FROM ent WHERE name = 'milestone_reached' AND props->>'distance' = d)::text
+    || ' (avec des courses proposées : ' || (SELECT count(*) FROM ent WHERE name = 'milestone_reached' AND props->>'distance' = d AND props->>'races' <> '0') || ')'
+    FROM (VALUES (0, '5k'), (1, '10k'), (2, 'semi'), (3, 'marathon')) AS p(o, d)
+  UNION ALL SELECT 125 + o, 'Paliers et courses proposées (30 j)', 'courses proposées ouvertes depuis ' || f,
+    (SELECT count(*) FROM ent WHERE name = 'suggested_race_opened' AND props->>'from' = f)::text
+    FROM (VALUES (0, 'home'), (1, 'milestone')) AS s(o, f)
 ) t
 ORDER BY ordre;

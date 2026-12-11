@@ -279,7 +279,7 @@ struct WallView: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                     ForEach(Array(mesCourses.enumerated()), id: \.element.id) { index, course in
-                        HZTuileDeCourse(mois: moisDeLaCourse(course),
+                        HZTuileDeCourse(mois: course.moisAffiche,
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
                                         note: String(localized: "Tu la prépares"),
@@ -597,7 +597,7 @@ struct WallView: View {
                         LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                             ForEach(Array(coursesAProposer.prefix(HZFil.coursesDuVide).enumerated()),
                                     id: \.element.id) { index, course in
-                                HZTuileDeCourse(mois: moisDeLaCourse(course),
+                                HZTuileDeCourse(mois: course.moisAffiche,
                                                 distance: course.grandeEtiquette,
                                                 nom: course.name,
                                                 note: nil,
@@ -618,13 +618,6 @@ struct WallView: View {
         }
     }
 
-    /// Le mois d'une course, lu en UTC : la date du calendrier est « AAAA-MM-JJ », sans fuseau.
-    private func moisDeLaCourse(_ course: RaceEvent) -> String {
-        guard let jour = course.jour else { return course.raceDate }
-        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
-                                               capitalizationContext: .beginningOfSentence)
-            .month(.wide))
-    }
 
     /// Les suggestions du fil vide. Un échec ne coûte que la section concernée : le fil vide reste
     /// lisible et le bouton des amis reste là.

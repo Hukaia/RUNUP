@@ -100,6 +100,17 @@ struct RaceEvent: Decodable, Identifiable, Hashable {
         return jour.formatted(Self.styleDuJour)
     }
 
+    /// Le mois de la course (« Avril »), en tête des tuiles de course. Lu en UTC : la date du
+    /// calendrier est « AAAA-MM-JJ », sans fuseau. Un seul endroit : l'accueil, Courses, la
+    /// Communauté et la fin de sortie le recopiaient chacun.
+    private static let styleDuMois = Date.FormatStyle(timeZone: utc, capitalizationContext: .beginningOfSentence)
+        .month(.wide)
+
+    var moisAffiche: String {
+        guard let jour else { return raceDate }
+        return jour.formatted(Self.styleDuMois)
+    }
+
     /// Combien de jours il reste, du jour qu'il est CHEZ MOI au jour de la course. Négatif
     /// n'arrive quasiment pas : le serveur ne rend aucune course passée, mais la veille est
     /// acceptée à la création (voir lib/courses.js), donc l'appel reste honnête s'il arrive.

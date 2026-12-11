@@ -44719,6 +44719,142 @@
           }
         }
       }
+    },
+    "Ton premier 5 km !": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first 5K!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Tus primeros 5 km!"
+          }
+        }
+      }
+    },
+    "Ton premier 10 km !": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first 10K!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Tus primeros 10 km!"
+          }
+        }
+      }
+    },
+    "Ton premier semi-marathon !": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first half marathon!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Tu primera media maratón!"
+          }
+        }
+      }
+    },
+    "Ton premier marathon !": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first marathon!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Tu primera maratón!"
+          }
+        }
+      }
+    },
+    "La marche suivante : un 10 km. En voici trois, avec le temps de t'y préparer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step: a 10K. Here are three, with time to get ready."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El siguiente paso: unos 10 km. Aquí tienes tres, con tiempo para prepararte."
+          }
+        }
+      }
+    },
+    "La marche suivante : un semi-marathon. En voici trois, avec le temps de t'y préparer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step: a half marathon. Here are three, with time to get ready."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El siguiente paso: una media maratón. Aquí tienes tres, con tiempo para prepararte."
+          }
+        }
+      }
+    },
+    "La marche suivante : un marathon. En voici trois, avec le temps de t'y préparer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next step: a marathon. Here are three, with time to get ready."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El siguiente paso: una maratón. Aquí tienes tres, con tiempo para prepararte."
+          }
+        }
+      }
+    },
+    "42,195 km. Celui-là, tu le garderas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "42.195 km. That one stays with you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "42,195 km. Esa no se olvida."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

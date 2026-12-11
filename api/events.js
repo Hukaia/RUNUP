@@ -129,6 +129,11 @@ const KNOWN_EVENTS = new Set([
   // fermées : `screen` (« end_of_run », « activity », « settings », « club ») et `channel` (« mail » ou
   // « copied »). Jamais le message, qui part par courriel si la personne l'envoie.
   'problem_report_opened',
+  // Le chantier C du plan pratique : un palier de distance franchi (`distance` dans « 5k », « 10k »,
+  // « semi », « marathon » ; `races` de « 0 » à « 3 », les courses proposées), et une course
+  // proposée touchée (`from` : « home » ou « milestone »). Jamais la course ni la sortie.
+  'milestone_reached',
+  'suggested_race_opened',
 ]);
 
 // A real day of heavy use is a few dozen events across a handful of flushes; the client also caps

@@ -533,7 +533,7 @@ struct AccueilView: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                     ForEach(Array(coursesPourToi.enumerated()), id: \.element.id) { index, course in
-                        HZTuileDeCourse(mois: moisDeLaCourse(course),
+                        HZTuileDeCourse(mois: course.moisAffiche,
                                         distance: UneCoursePourToi.formatPropose(course, niveau: profile.level)
                                             .map { Distances.valeur($0) } ?? course.grandeEtiquette,
                                         nom: course.name,
@@ -541,6 +541,7 @@ struct AccueilView: View {
                                             String(localized: "Dans \($0) semaines")
                                         },
                                         couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                            Analytics.shared.track(.courseProposeeOuverte, ["from": .string("home")])
                             appState.ouvrirLaCourse(course)
                         }
                     }
@@ -561,13 +562,6 @@ struct AccueilView: View {
         .padding(.top, HZAccueil.avantUneSectionBasse)
     }
 
-    /// Le mois d'une course, lu en UTC : la date du calendrier est « AAAA-MM-JJ », sans fuseau.
-    private func moisDeLaCourse(_ course: RaceEvent) -> String {
-        guard let jour = course.jour else { return course.raceDate }
-        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
-                                               capitalizationContext: .beginningOfSentence)
-            .month(.wide))
-    }
 
     /// Seulement pour un objectif sans date, un compte connecté (le calendrier en demande un), et
     /// tant que « Pas maintenant » n'a pas été touché ces trente derniers jours.

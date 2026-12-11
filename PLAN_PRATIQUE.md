@@ -46,7 +46,7 @@ C, D et E s'appuient dessus.
 
 - **A, les onglets** : fait (Courses, Communauté, Tes groupes, triathlon dans les filtres).
 - **B, les disciplines** : fait dans le code ; le calendrier passe à 292 courses à venir (trail 44, triathlon 30, HYROX 21). Il entre en production quand `db/courses_semees.sql` est collé dans Neon.
-- **C, une course pour toi** : fait sur l'accueil.
+- **C, une course pour toi** : fait sur l'accueil, et après chaque premier 5 km, 10 km ou semi, l'écran de fin de sortie propose trois courses de la distance suivante.
 - **D, le plaisir** : défi de la semaine fait ; défi entre amis pas fait (il demande le serveur).
 - **E, la question à l'inscription** : pas ajoutée, volontairement (voir PROGRESS) ; la carte C en tient lieu.
 

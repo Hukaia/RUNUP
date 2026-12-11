@@ -39,6 +39,8 @@ struct RecapView: View {
     /// La couleur du texte de la carte de partage, rendue à nouveau sur-le-champ quand on en touche une.
     @State private var shareTextColor: ShareCardTextColor = .blanc
     @State private var showPublishRoute = false
+    /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
+    @State private var coursesDeLaSuite: [RaceEvent] = []
 
     // MARK: La vidéo de la course
     //
@@ -108,6 +110,11 @@ struct RecapView: View {
         return pace < priorBestPace
     }
 
+    /// Le premier 5 km, 10 km, semi ou marathon que cette sortie vient de courir, s'il y en a un.
+    private func palier(de run: RunRecord) -> PalierDeDistance? {
+        PalierDeDistance.franchi(par: run, parmi: allRuns)
+    }
+
     private enum RecordKind { case overall, route }
     private func recordKind(for run: RunRecord) -> RecordKind? {
         if isPersonalRecord(run) { return .overall }
@@ -153,7 +160,7 @@ struct RecapView: View {
             }
             .onAppear {
                 splitsRevealed = true
-                if recordKind(for: run) != nil { Haptics.success() }
+                if palier(de: run) != nil || recordKind(for: run) != nil { Haptics.success() }
                 guard shareImage == nil else { return }
                 // `ImageRenderer` vit sur l'acteur principal : le rendu ne peut pas en sortir, mais il
                 // n'a pas à tourner pendant la transition d'entrée, quand il faisait saccader l'écran à
@@ -167,6 +174,7 @@ struct RecapView: View {
             // dix secondes d'écran qui répond mal, pour un fichier que personne n'attend. Le rendu sait
             // s'annuler (voir `RunVideoRenderer`), il suffisait de le lui demander.
             .onDisappear { videoEnCours?.cancel() }
+            .task(id: run.date) { await chargerLaSuite(apres: run) }
         } else {
             Color.clear.onAppear { closeRecap() }
         }
@@ -253,7 +261,12 @@ struct RecapView: View {
             mesures(run)
                 .padding(.top, HZResume.sousLeTitre)
 
-            if let kind = recordKind(for: run) {
+            // Un palier dit plus qu'un record : un premier 10 km EST un record de distance, et
+            // « Ton premier 10 km ! » le dit mieux que « Nouveau record personnel ! ».
+            if let palier = palier(de: run) {
+                palierFranchi(palier)
+                    .padding(.top, HZEspace.entreTuiles)
+            } else if let kind = recordKind(for: run) {
                 recordBanner(kind)
                     .padding(.top, HZEspace.entreTuiles)
             }
@@ -358,6 +371,87 @@ struct RecapView: View {
         .padding(.vertical, HZEspace.tuile)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
+    }
+
+    // MARK: Le palier, et la marche suivante
+
+    /// Le bandeau du trophée, avec « Ton premier 10 km ! » ; puis, quand il y en a, trois courses de
+    /// la distance suivante. Sans course à proposer (objectif daté, pas de compte, rien dans la
+    /// fenêtre), le bandeau reste seul : il ne promet rien qu'il ne montre.
+    private func palierFranchi(_ palier: PalierDeDistance) -> some View {
+        VStack(alignment: .leading, spacing: HZEspace.entreTuiles) {
+            HStack(spacing: HZEspace.entreTuiles) {
+                HZIcone(dessin: .trophee, cote: HZResume.coteDuTrophee, couleur: HZCouleur.blanc)
+                    .frame(width: HZResume.disqueDuTrophee, height: HZResume.disqueDuTrophee)
+                    .background(HZCouleur.encre, in: Circle())
+                VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                    Text(palier.felicitation)
+                        .hzTexte(.c15, .gras)
+                        .foregroundStyle(HZCouleur.encre)
+                    if !coursesDeLaSuite.isEmpty || palier.suivant == nil {
+                        Text(palier.phraseDeLaSuite)
+                            .hzParagraphe(.c14, .medium, interligne: HZLive.interligne)
+                            .foregroundStyle(HZCouleur.secondaireSurClair)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            if !coursesDeLaSuite.isEmpty {
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
+                        ForEach(Array(coursesDeLaSuite.enumerated()), id: \.element.id) { index, course in
+                            HZTuileDeCourse(mois: course.moisAffiche,
+                                            distance: PalierDeDistance.formatDeLaSuite(course, apres: palier)
+                                                .map { Distances.valeur($0) } ?? course.grandeEtiquette,
+                                            nom: course.name,
+                                            note: UneCoursePourToi.semainesAvant(course).map {
+                                                String(localized: "Dans \($0) semaines")
+                                            },
+                                            couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                Analytics.shared.track(.courseProposeeOuverte, ["from": .string("milestone")])
+                                appState.ouvrirLaCourse(course)
+                            }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+        .padding(.horizontal, HZEspace.groupe)
+        .padding(.vertical, HZEspace.tuile)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
+    }
+
+    /// Les courses de la marche suivante : seulement à la fin d'une sortie (pas en relisant une
+    /// ancienne), pour un objectif SANS date (qui prépare déjà une course n'a pas besoin qu'on lui
+    /// en propose une autre), avec un compte (le calendrier en demande un). La mesure part une fois
+    /// par sortie, avec le nombre de courses montrées.
+    private func chargerLaSuite(apres run: RunRecord) async {
+        guard !isHistorical, let palier = palier(de: run) else { return }
+        var courses: [RaceEvent] = []
+        if palier.suivant != nil, UneCoursePourToi.concerne(appState.profile.goalId) {
+            let candidates: [RaceEvent]
+            if Demonstration.enCours {
+                candidates = appState.cachedUpcomingRaces ?? []
+            } else if appState.auth.isSignedIn, let suite = palier.suivant {
+                candidates = (try? await ClubService(auth: appState.auth)
+                    .upcomingRaces(discipline: "run", distance: suite.filtre)) ?? []
+            } else {
+                candidates = []
+            }
+            courses = PalierDeDistance.coursesSuivantes(apres: palier, parmi: candidates,
+                                                        pays: Locale.current.region?.identifier)
+        }
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : .default) { coursesDeLaSuite = courses }
+        if PalierDeDistance.doitMesurer(run.date) {
+            PalierDeDistance.noterLaMesure(run.date)
+            Analytics.shared.track(.palierFranchi, ["distance": .string(palier.mesure),
+                                                   "races": .string(String(courses.count))])
+        }
     }
 
     // MARK: Les actions

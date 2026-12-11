@@ -322,7 +322,7 @@ struct ExplorerView: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                     ForEach(Array(courses.prefix(HZExplorer.itinerairesRetenus).enumerated()), id: \.element.id) { index, course in
-                        HZTuileDeCourse(mois: mois(de: course),
+                        HZTuileDeCourse(mois: course.moisAffiche,
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
                                         note: noteDeCourse(course),
@@ -341,13 +341,6 @@ struct ExplorerView: View {
     private func couleur(_ index: Int) -> Color {
         let palette = HZIntensite.allCases
         return palette[index % palette.count].couleur
-    }
-
-    private func mois(de course: RaceEvent) -> String {
-        guard let jour = course.jour else { return course.raceDate }
-        return jour.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC") ?? .gmt,
-                                               capitalizationContext: .beginningOfSentence)
-            .month(.wide))
     }
 
     private func noteDeCourse(_ course: RaceEvent) -> String? {
@@ -380,7 +373,7 @@ struct ExplorerView: View {
             }
             LazyVGrid(columns: colonnesDAffiches, alignment: .leading, spacing: HZEspace.entreSections) {
                 ForEach(Array(liste.enumerated()), id: \.element.id) { index, course in
-                    HZTuileDeCourse(mois: mois(de: course),
+                    HZTuileDeCourse(mois: course.moisAffiche,
                                     distance: course.grandeEtiquette,
                                     nom: course.name,
                                     note: course.noteDAffiche,
@@ -437,7 +430,7 @@ struct ExplorerView: View {
                                            sousTitre: String(localized: "\(annonce.genre) · \(annonce.author.name) : \(annonce.text)"),
                                            marge: HZMesuresDeLigne.margeDeSortie, filet: index < dossards.count - 1) {
                                 HZVignette {
-                                    Text(verbatim: mois(de: annonce.race))
+                                    Text(verbatim: annonce.race.moisAffiche)
                                         .hzTexte(.c12, .gras)
                                         .foregroundStyle(HZCouleur.blanc)
                                 }

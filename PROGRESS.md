@@ -9740,6 +9740,15 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 - **Pas fait** : le défi « entre amis » (il demande le serveur : à faire après la mesure des défis solo).
 - **Preuves** : `UneCoursePourToiTests` (6 cas), `DefiDeLaSemaineTests` (3 cas). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), l'accueil sur un téléphone.
 
+### Plan pratique, chantier C (suite) : les paliers donnent envie de la course suivante (11 décembre)
+
+- **Le palier** (`PalierDeDistance`) : la première sortie à pied (route ou trail) qui atteint 5 km, 10 km, un semi ou un marathon. Le GPS rognant d'un ou deux pour cent, 4,9 km comptent pour un 5 km, 4,85 non. Comparée aux sorties à pied d'AVANT elle seulement ; le vélo et la natation n'en ont pas. S'il en franchit plusieurs d'un coup, le plus haut.
+- **À la fin de la sortie** : à la place de « Nouveau record personnel ! » (un premier 10 km en est un), le bandeau dit « Ton premier 10 km ! ». À qui suit un objectif sans date, il ajoute « La marche suivante : un semi-marathon » et trois vraies courses de cette distance, dans la fenêtre où l'on peut s'y préparer (10 km : 6 à 16 semaines ; semi : 8 à 20 ; marathon : 16 à 28), inscriptions ni closes ni complètes, celles du pays de l'iPhone d'abord. Une tuile ouvre la page de la course, où « Je prépare cette course » cale le programme. Après le marathon, rien n'est proposé : « 42,195 km. Celui-là, tu le garderas. »
+- Sans course à proposer (objectif daté, pas de compte, rien dans la fenêtre), le bandeau reste seul et ne promet rien.
+- **Mesure** : `milestone_reached` (`distance`, `races` = combien de courses montrées), une fois par sortie ; `suggested_race_opened` (`from` : « home » ou « milestone »), aussi branché sur « Une course pour toi » de l'accueil. Lignes 120 à 126 de `db/LIRE_les_chiffres.sql`.
+- Au passage : le « mois de la course » des tuiles était recopié dans quatre écrans (accueil, Courses, Communauté, découverte) ; il vit maintenant dans `RaceEvent.moisAffiche`.
+- **Preuves** : `PalierDeDistanceTests` (10 cas : tolérance du GPS, un palier fêté une seule fois, le plus haut, la fenêtre, la distance suivante, le pays d'abord, rien après le marathon, la mesure une fois). `tout.sh` vert hors les six contrôles d'images, `check_events.py` d'accord (31 événements), 280 tests serveur. **Non vu** : compilation Swift (CI), l'écran sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

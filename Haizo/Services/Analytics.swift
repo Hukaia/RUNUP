@@ -229,6 +229,16 @@ final class Analytics: @unchecked Sendable {
         /// copié). Ni le texte, ni la sortie : la mesure est le nombre de signalements, et le
         /// message lui-même n'arrive que si la personne l'envoie.
         case signalementOuvert = "problem_report_opened"
+        /// Une sortie à pied qui atteint pour la première fois 5 km, 10 km, un semi ou un marathon
+        /// (chantier C du plan pratique), avec `distance` = « 5k », « 10k », « semi » ou
+        /// « marathon », et `races` = le nombre de courses de la distance suivante proposées
+        /// (« 0 » à « 3 » ; « 0 » pour qui prépare déjà une course). Ni la distance exacte, ni
+        /// l'allure, ni la sortie.
+        case palierFranchi = "milestone_reached"
+        /// Une course PROPOSÉE touchée, avec `from` = « home » (« Une course pour toi », sur
+        /// l'accueil) ou « milestone » (après un palier). Ni la course, ni son lieu : la mesure est
+        /// de savoir si ces propositions donnent envie d'aller voir.
+        case courseProposeeOuverte = "suggested_race_opened"
     }
 
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!
