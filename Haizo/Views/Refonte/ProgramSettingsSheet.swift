@@ -7,6 +7,8 @@ struct ProgramSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var days: Set<Int> = []
     @State private var goal: String = ""
+    /// Où elle s'entraîne, pour un programme HYROX seulement. Voir `MaterielHyrox`.
+    @State private var materiel: MaterielHyrox = .salleHyrox
 
     /// Le minimum exigé par l'objectif en cours. Voir `GoalType.joursMinimumParSemaine`.
     private var minimumJours: Int { appState.profile.goalId.joursMinimumParSemaine }
@@ -16,6 +18,7 @@ struct ProgramSettingsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: HZEspace.entreSections) {
                     joursDeCourse
+                    if appState.profile.goalId == .hyrox { materielHyrox }
                     HZChampDeTexte(titre: String(localized: "Objectif"),
                                    invite: String(localized: "Objectif"), texte: $goal)
                     Text("Le coach recalcule tes prochaines séances dès l'enregistrement.")
@@ -34,6 +37,7 @@ struct ProgramSettingsSheet: View {
         .onAppear {
             days = Set(appState.profile.runningDays)
             goal = appState.profile.goalDisplay
+            materiel = MaterielHyrox.du(appState.profile)
         }
     }
 
@@ -72,6 +76,23 @@ struct ProgramSettingsSheet: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    // MARK: - Le matériel HYROX
+
+    /// Les stations qu'elle n'a pas sont remplacées dans les fiches par un geste qui travaille la même
+    /// chose. Ça ne change pas la semaine, seulement ce que chaque fiche propose.
+    private var materielHyrox: some View {
+        VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+            Text("Où tu t'entraînes")
+                .hzTexte(.c13, .semi)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+            VStack(spacing: HZEntree.ecartDesReponses) {
+                ForEach(MaterielHyrox.allCases) { m in
+                    HZReponse(titre: m.titre, precision: m.precision, choisie: materiel == m) { materiel = m }
+                }
+            }
+        }
+    }
+
     // MARK: - Enregistrer
 
     private var enregistrer: some View {
@@ -82,6 +103,7 @@ struct ProgramSettingsSheet: View {
         return HZBoutonPilule(libelle: String(localized: "Enregistrer"), etendu: true) {
             appState.profile.runningDays = Array(days)
             appState.profile.goalDisplay = goal
+            if appState.profile.goalId == .hyrox { appState.profile.hyroxMateriel = materiel.rawValue }
             // Rend vraie la phrase ci-dessus : la semaine est recalculée autour des nouveaux jours
             // tout de suite, au lieu d'attendre la prochaine frontière de semaine.
             AdaptivePlanEngine.applyProgramSettingsChange(appState.profile)

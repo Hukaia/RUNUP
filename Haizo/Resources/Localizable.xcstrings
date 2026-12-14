@@ -45202,6 +45202,499 @@
           }
         }
       }
+    },
+    "Une salle équipée HYROX": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A HYROX-equipped gym"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gimnasio equipado para HYROX"
+          }
+        }
+      }
+    },
+    "Une salle classique": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A regular gym"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gimnasio clásico"
+          }
+        }
+      }
+    },
+    "À la maison": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At home"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En casa"
+          }
+        }
+      }
+    },
+    "SkiErg, rameur, sleds, sac, wall balls : les vraies stations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SkiErg, rower, sleds, sandbag, wall balls: the real stations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SkiErg, remo, trineos, saco, wall balls: las estaciones de verdad"
+          }
+        }
+      }
+    },
+    "barres, haltères, kettlebells, rameur, sans sled ni SkiErg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barbells, dumbbells, kettlebells, rower, no sled or SkiErg"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barras, mancuernas, kettlebells, remo, sin trineo ni SkiErg"
+          }
+        }
+      }
+    },
+    "des haltères ou un sac à dos lesté, un élastique": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dumbbells or a weighted backpack, a resistance band"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mancuernas o una mochila con peso, una banda elástica"
+          }
+        }
+      }
+    },
+    "à la place du SkiErg : la même distance, en tirant fort avec le dos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the SkiErg: the same distance, pulling hard with your back"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del SkiErg: la misma distancia, tirando fuerte con la espalda"
+          }
+        }
+      }
+    },
+    "Fentes marchées lestées": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weighted walking lunges"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zancadas caminando con peso"
+          }
+        }
+      }
+    },
+    "à la place du sled push : un haltère dans chaque main, la distance des allers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sled push: a dumbbell in each hand, the distance of the lengths"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del sled push: una mancuerna en cada mano, la distancia de los tramos"
+          }
+        }
+      }
+    },
+    "Rowing lourd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remo pesado"
+          }
+        }
+      }
+    },
+    "à la place du sled pull : à la barre ou à un bras avec un haltère, lourd et sans à-coups": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sled pull: with a barbell or one arm with a dumbbell, heavy and without jerking"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del sled pull: con barra o a una mano con mancuerna, pesado y sin tirones"
+          }
+        }
+      }
+    },
+    "Fentes avec une barre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbell lunges"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zancadas con barra"
+          }
+        }
+      }
+    },
+    "à la place du sac : la barre sur les épaules ou un haltère contre la poitrine, la même distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sandbag: the bar on your shoulders or a dumbbell at your chest, the same distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del saco: la barra sobre los hombros o una mancuerna contra el pecho, la misma distancia"
+          }
+        }
+      }
+    },
+    "Tirages à l'élastique": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band pull-downs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirones con banda elástica"
+          }
+        }
+      }
+    },
+    "à la place du SkiErg : bras tendus, de haut en bas, le temps que prendrait la station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the SkiErg: straight arms, from top to bottom, for as long as the station would take"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del SkiErg: brazos estirados, de arriba abajo, el tiempo que llevaría la estación"
+          }
+        }
+      }
+    },
+    "à la place du sled push : un sac à dos lesté ou des haltères, la distance des allers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sled push: a weighted backpack or dumbbells, the distance of the lengths"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del sled push: una mochila con peso o mancuernas, la distancia de los tramos"
+          }
+        }
+      }
+    },
+    "Rowing avec un sac lesté": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weighted bag row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remo con saco con peso"
+          }
+        }
+      }
+    },
+    "à la place du sled pull : buste penché, dos plat, tire le sac vers le ventre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sled pull: lean forward, flat back, pull the bag to your belly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del sled pull: tronco inclinado, espalda recta, tira del saco hacia el vientre"
+          }
+        }
+      }
+    },
+    "Squats sautés": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump squats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentadillas con salto"
+          }
+        }
+      }
+    },
+    "à la place du rameur : des séries courtes, le temps que prendrait la station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the rower: short sets, for as long as the station would take"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del remo: series cortas, el tiempo que llevaría la estación"
+          }
+        }
+      }
+    },
+    "à la place du farmers carry : deux sacs lestés, deux bidons ou deux haltères, la même distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the farmers carry: two weighted bags, two jugs or two dumbbells, the same distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del farmers carry: dos sacos con peso, dos garrafas o dos mancuernas, la misma distancia"
+          }
+        }
+      }
+    },
+    "Fentes avec un sac à dos lesté": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weighted backpack lunges"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zancadas con mochila con peso"
+          }
+        }
+      }
+    },
+    "à la place du sac : le sac à dos sur les épaules, la même distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the sandbag: the backpack on your shoulders, the same distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar del saco: la mochila sobre los hombros, la misma distancia"
+          }
+        }
+      }
+    },
+    "Thrusters": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thrusters"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thrusters"
+          }
+        }
+      }
+    },
+    "à la place des wall balls : squat complet puis bras tendus au-dessus de la tête, avec un sac ou des haltères": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instead of the wall balls: full squat then arms straight overhead, with a bag or dumbbells"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en lugar de los wall balls: sentadilla completa y luego brazos estirados por encima de la cabeza, con un saco o mancuernas"
+          }
+        }
+      }
+    },
+    "%lld s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        }
+      }
+    },
+    "%lld par bras": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld per arm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld por brazo"
+          }
+        }
+      }
+    },
+    "Où tu t'entraînes · facultatif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you train · optional"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde entrenas · opcional"
+          }
+        }
+      }
+    },
+    "Où tu t'entraînes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you train"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde entrenas"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

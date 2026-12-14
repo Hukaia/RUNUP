@@ -146,6 +146,9 @@ final class UserProfile {
     /// they mean the same thing for a HYROX goal; `PaceModel.referenceVdot`'s
     /// `.race`-only guard already keeps `raceChrono` from being misparsed as a running-race split.
     var hyroxDivision: String? = nil
+    /// Le matériel qu'on a pour s'entraîner au HYROX (`MaterielHyrox.rawValue`). Nil tant qu'on n'a
+    /// pas répondu : le programme reste alors celui d'une salle équipée.
+    var hyroxMateriel: String? = nil
     /// « sprint » | « olympique » | « half » | « longueDistance » — peuplé seulement quand
     /// `goalId == .triathlon`. Comme HYROX, il réutilise `raceDate` (la date de l'épreuve) et
     /// `raceChrono` (le temps visé) plutôt que d'ouvrir des champs parallèles qui voudraient dire
@@ -417,6 +420,7 @@ final class UserProfile {
         self.weeklyTimeBudget = nil
         self.preferredTimeOfDay = nil
         self.hyroxDivision = nil
+        self.hyroxMateriel = nil
         self.triathlonFormat = nil
         self.nageNiveau = nil
         self.goalDisplay = String(localized: "Rester en forme")

@@ -180,6 +180,8 @@ struct SessionDetailSheet: View {
                             cooldown: (String, String, Color)) -> [(String, String, Color)] {
         let charges = appState.profile.hyroxDivision
             .flatMap { HyroxDivision(rawValue: $0) }?.charges
+        // Où elle s'entraîne : les stations qu'elle n'a pas sont remplacées (voir `MaterielHyrox`).
+        let materiel = MaterielHyrox.du(appState.profile)
 
         /// Les stations, avec leur charge quand on la connaît. `rangs` les restreint à une
         /// famille ; sans lui, les huit dans l'ordre de la course.
@@ -208,14 +210,20 @@ struct SessionDetailSheet: View {
                 return (toutes[station.rang].nom, toutes[station.rang].prescription, HZCouleur.accent)
             } ?? (station.nom, String(localized: "choisis ta division pour voir ta charge"),
                   HZCouleur.secondaireSurClair)
-            return [
+            var lignes: [(String, String, Color)] = [
                 warmup,
                 (String(localized: "La séance"), station.format(phase: phase, palier: palier).texte, HZCouleur.accent),
+            ]
+            if let r = station.remplacement(materiel) {
+                lignes.append((r.nom, r.consigne, HZCouleur.accent))
+            }
+            lignes += [
                 (String(localized: "À l'épreuve"), "\(ligne.0) · \(ligne.1)", HZCouleur.secondaireSurClair),
                 (String(localized: "Le geste validé"), station.standard, HZCouleur.secondaireSurClair),
                 (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
                 cooldown
             ]
+            return lignes
         }
 
         // LE TRAVAIL COMPLÉMENTAIRE : les gestes, ce qui les relie à l'épreuve, et leur volume.
@@ -254,11 +262,14 @@ struct SessionDetailSheet: View {
                         course + " · " + String(localized: "\(c.reposSecondes) s de repos à la fin du tour"),
                         HZCouleur.accent)
             let postes: [(String, String, Color)] = c.stations.map { station in
-                var detail = String(localized: "\(station.texte(quantite: station.quantiteDansUnCircuit(c.part))) par tour")
-                if c.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
+                let quantite = station.texte(quantite: station.quantiteDansUnCircuit(c.part), materiel: materiel)
+                var detail = String(localized: "\(quantite) par tour")
+                if let r = station.remplacement(materiel) {
+                    detail += " · \(r.consigne)"
+                } else if c.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
                     detail += " · \(kilos)"
                 }
-                return (station.nom, detail, HZCouleur.accent)
+                return (station.nom(materiel), detail, HZCouleur.accent)
             }
             var fin: [(String, String, Color)] = []
             if c.intensite == .deuxTiers {
@@ -321,16 +332,19 @@ struct SessionDetailSheet: View {
                                                          simulation: kind == .hyroxSimulation)
             let stationsDuJour = Array(seance.stations.prefix(session.intervals?.reps ?? seance.tours))
             let lignes: [(String, String, Color)] = stationsDuJour.enumerated().map { rang, station in
-                var apres = station.texte(seance.part)
+                var apres = station.texte(quantite: station.quantite(seance.part), materiel: materiel)
                 // Les kilos ne s'écrivent que quand ce sont ceux de l'épreuve : aux deux tiers, la
-                // ligne « Les charges » le dit une fois pour toutes.
-                if seance.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
+                // ligne « Les charges » le dit une fois pour toutes. Une station remplacée dit son
+                // remplacement à la place.
+                if let r = station.remplacement(materiel) {
+                    apres += " · \(r.consigne)"
+                } else if seance.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
                     apres += " · \(kilos)"
                 }
                 let suite = allure != nil
                     ? String(localized: "\(session.pace) /km, puis \(apres)")
                     : String(localized: "puis \(apres)")
-                return (String(localized: "Tour \(rang + 1) · 1 km + \(station.nom)"), suite, HZCouleur.accent)
+                return (String(localized: "Tour \(rang + 1) · 1 km + \(station.nom(materiel))"), suite, HZCouleur.accent)
             }
             var fin: [(String, String, Color)] = []
             if seance.estLaSimulation {

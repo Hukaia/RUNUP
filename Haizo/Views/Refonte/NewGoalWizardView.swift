@@ -28,6 +28,8 @@ struct NewGoalWizardView: View {
     /// donc il n'y a rien à demander dessus. Voir `DuathlonFormat`.
     @State private var duathlonFormat: DuathlonFormat = .standard
     @State private var nageNiveau: NiveauDeNage?
+    /// Le matériel pour un HYROX, facultatif : sans réponse, celui d'une salle équipée.
+    @State private var materielHyrox: MaterielHyrox?
     @State private var days: Set<Int> = Set(HZEntree.joursDeQuatre)
     @State private var building = false
     @State private var buildPct: Double = 0
@@ -409,6 +411,15 @@ struct NewGoalWizardView: View {
     private var hyroxStep: some View {
         questionDuWizard((goal ?? .hyrox).etapeTitre) {
             choixDeLaDate(String(localized: "Date de l'épreuve"))
+            blocDeQuestion(String(localized: "Où tu t'entraînes · facultatif")) {
+                pileDeReponses {
+                    ForEach(MaterielHyrox.allCases) { m in
+                        HZReponse(titre: m.titre, precision: m.precision, choisie: materielHyrox == m) {
+                            materielHyrox = m
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -571,6 +582,9 @@ struct NewGoalWizardView: View {
                 ? kmLibre.map(ProgrammePourUneCourse.distanceEcrite) : nil
         )
         AdaptivePlanEngine.startNewProgram(result, profile: appState.profile)
+        // Le matériel n'est pas dans le résultat : il ne change pas la semaine, seulement ce que la
+        // fiche d'une station propose à la place. Une réponse vide garde la précédente.
+        if estHyrox, let materielHyrox { appState.profile.hyroxMateriel = materielHyrox.rawValue }
         NotificationService.shared.rescheduleDailyReminder(for: appState.profile)
         Haptics.success()
         appState.toast(String(localized: "Ton nouveau programme est prêt"))

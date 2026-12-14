@@ -57,6 +57,8 @@ struct RacePageView: View {
     /// nomme les charges des séances (`ChargesHyrox`) ; sans elle, les séances disent « charge
     /// standard ».
     @State private var divisionHyrox: HyroxDivision?
+    /// Le matériel pour s'entraîner : il décide des stations remplacées. Voir `MaterielHyrox`.
+    @State private var materielHyrox: MaterielHyrox?
     /// Le retrait de la page demande confirmation — voir le bouton « RETIRER ».
     @State private var retraitAConfirmer = false
     /// Le calage proposé après « Je prépare cette course », en attente de la réponse.
@@ -378,6 +380,7 @@ struct RacePageView: View {
         formatDuTriathlon = appState.profile.triathlonFormat.flatMap(TriathlonFormat.init(rawValue:))
         nage = appState.profile.nageNiveau.flatMap(NiveauDeNage.init(rawValue:))
         divisionHyrox = appState.profile.hyroxDivision.flatMap(HyroxDivision.init(rawValue:))
+        materielHyrox = appState.profile.hyroxMateriel.flatMap(MaterielHyrox.init(rawValue:))
         formulairePresente = true
     }
 
@@ -388,7 +391,10 @@ struct RacePageView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: HZEspace.entreSections) {
                     if estUnTriathlon { questionsDuTriathlon }
-                    if courante.discipline == "hyrox" { questionDeLaDivision }
+                    if courante.discipline == "hyrox" {
+                        questionDeLaDivision
+                        questionDuMateriel
+                    }
                     champDuChrono
                     interrupteursDeLaParticipation
                 }
@@ -451,6 +457,21 @@ struct RacePageView: View {
             VStack(spacing: HZEntree.ecartDesReponses) {
                 ForEach(HyroxDivision.proposees) { d in
                     HZReponse(titre: d.title, choisie: divisionHyrox == d) { divisionHyrox = d }
+                }
+            }
+        }
+    }
+
+    /// Où elle s'entraîne : la salle équipée garde les vraies stations, les autres reçoivent leurs
+    /// remplacements (voir `MaterielHyrox`).
+    private var questionDuMateriel: some View {
+        VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+            Text("Où tu t'entraînes · facultatif")
+                .hzAffichage(.section)
+                .foregroundStyle(HZCouleur.encre)
+            VStack(spacing: HZEntree.ecartDesReponses) {
+                ForEach(MaterielHyrox.allCases) { m in
+                    HZReponse(titre: m.titre, precision: m.precision, choisie: materielHyrox == m) { materielHyrox = m }
                 }
             }
         }
@@ -1072,6 +1093,7 @@ struct RacePageView: View {
         let profil = appState.profile
         ProgrammePourUneCourse.appliquer(calage, a: profil)
         if calage.resultat.goal == .hyrox, let divisionHyrox { profil.hyroxDivision = divisionHyrox.rawValue }
+        if calage.resultat.goal == .hyrox, let materielHyrox { profil.hyroxMateriel = materielHyrox.rawValue }
         NotificationService.shared.rescheduleDailyReminder(for: profil)
         appState.calerLeProgrammeSurLaCourseChoisie = false
         calageAConfirmer = nil
