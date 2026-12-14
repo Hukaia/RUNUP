@@ -466,6 +466,12 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
 - **Course en direct** : une carte de 400 de haut, qui cède la place au panneau sur un écran plus court, puis un panneau en
   `noirFranc` — l'allure en `direct`, trois mesures en `chiffreDuDirect`, les commandes du pouce (terminer 62, pause 88, coach 62).
   Les chiffres sont tabulaires et rétrécissent plutôt que de se couper. Les bandeaux GPS sont noirs, texte blanc.
+  **Pendant un fractionné, le panneau prend la couleur de la phase** (`HZPhaseDuDirect`, 14 décembre) : l'accent plein
+  pendant l'effort (tout à l'encre de l'accent), le bleu de la récupération pendant la récup (tout en blanc, 5,3:1), le noir
+  sinon. **Le kilomètre bouclé** passe une seconde et demie en bandeau blanc (`HZBandeauDuKilometre`) : son numéro en `record`
+  à l'accent, son temps, et « ton plus rapide aujourd'hui » quand il l'est. Les vibrations ont chacune un sens
+  (`Haptics.kilometre`, `debutDEffort`, `debutDeRecuperation`) : deux petits coups au kilomètre, un coup franc au début d'un
+  effort, un coup doux au début d'une récupération.
 - `HZCourseEnCours` : la pastille qui ramène à une course commencée quand on a quitté son écran — accent plein, encre sur l'accent,
   chrono tabulaire pour qu'elle ne tremble pas. Elle se pose au-dessus de la barre flottante.
 - `HZToast` (avec `ToastCenter`) : le message qui passe, une pilule noire au-dessus de la barre, 2,2 s à l'écran. Avec les repères

@@ -27,6 +27,9 @@ struct LiveRunView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Armé à l'apparition, pour que le point d'enregistrement respire. Voir `pointEnDirect`.
     @State private var pulse = false
+    /// Le kilomètre qui vient de se boucler, le temps de son bandeau. Voir `HZBandeauDuKilometre`.
+    @State private var kilometreBoucle: KilometreBoucle?
+
     @Environment(\.openURL) private var openURL
     @Environment(SubscriptionService.self) private var subscriptions
 
@@ -359,13 +362,61 @@ struct LiveRunView: View {
         // au système. C'est le seul geste de l'écran qu'on fait sans regarder.
         .padding(.bottom, HZLive.basDuPanneau)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // LE KILOMÈTRE BOUCLÉ passe en bandeau, une seconde et demie, par-dessus le haut du panneau.
+        .overlay(alignment: .top) {
+            if let kilometreBoucle {
+                bandeau(kilometreBoucle)
+                    .padding(.horizontal, HZEspace.marge)
+                    .padding(.top, HZLive.hautDuPanneau)
+                    .transition(reduceMotion ? .opacity
+                                : .asymmetric(insertion: .move(edge: .leading).combined(with: .opacity),
+                                              removal: .move(edge: .trailing).combined(with: .opacity)))
+            }
+        }
+        .onChange(of: vm?.splitSecondsPerKm.count ?? 0) { _, nombre in
+            guard nombre > 0, let boucle = KilometreBoucle.dernier(vm?.splitSecondsPerKm ?? []) else { return }
+            withAnimation(HZMouvement.respecter(reduceMotion, HZMouvement.glisse)) { kilometreBoucle = boucle }
+            Task { @MainActor in
+                try? await Task.sleep(for: HZBandeauDuKilometre.duree)
+                guard kilometreBoucle == boucle else { return }
+                withAnimation(HZMouvement.respecter(reduceMotion, HZMouvement.glisse)) { kilometreBoucle = nil }
+            }
+        }
         .background {
             UnevenRoundedRectangle(topLeadingRadius: HZRayon.feuille, topTrailingRadius: HZRayon.feuille,
                                    style: .circular)
-                .fill(HZCouleur.noirFranc)
+                .fill(phase.fond)
                 .ignoresSafeArea(edges: .bottom)
         }
-        .foregroundStyle(HZCouleur.blanc)
+        .foregroundStyle(phase.encre)
+        // La couleur glisse d'une phase à l'autre, elle ne claque pas.
+        .animation(HZMouvement.respecter(reduceMotion, HZMouvement.glisse), value: phase)
+    }
+
+    private func bandeau(_ boucle: KilometreBoucle) -> some View {
+        HStack(alignment: .center, spacing: HZBandeauDuKilometre.marge) {
+            Text(verbatim: "\(boucle.numero)")
+                .hzAffichage(.record)
+                .foregroundStyle(HZCouleur.accent)
+            VStack(alignment: .leading, spacing: HZBandeauDuKilometre.entreLesLignes) {
+                Text(String(localized: "Kilomètre \(boucle.numero)"))
+                    .hzTexte(.c15, .semi)
+                Text(boucle.plusRapide
+                     ? String(localized: "\(boucle.temps) · ton plus rapide aujourd'hui")
+                     : boucle.temps)
+                    .hzTexte(.c17, .gras, tabulaire: true)
+            }
+            .foregroundStyle(HZCouleur.encreFixe)
+            Spacer(minLength: 0)
+        }
+        .padding(HZBandeauDuKilometre.marge)
+        .background(HZCouleur.blanc, in: RoundedRectangle(cornerRadius: HZBandeauDuKilometre.rayon, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// La phase du fractionné, pour sa couleur. Voir `HZPhaseDuDirect`.
+    private var phase: HZPhaseDuDirect {
+        HZPhaseDuDirect.de(vm?.currentSegment, suitLePlan: vm?.suitLePlan ?? false)
     }
 
     // MARK: Les blocs de la séance
@@ -393,7 +444,7 @@ struct LiveRunView: View {
                     }
                 }
                 .hzTexte(.c13, .semi)
-                .foregroundStyle(HZCouleur.secondaireSurSombre)
+                .foregroundStyle(phase.secondaire)
             }
             .padding(.bottom, HZLive.sousLesBlocs)
             .accessibilityElement(children: .combine)
@@ -416,12 +467,12 @@ struct LiveRunView: View {
     private func barre(_ index: Int, faites: Int, courante: Int?) -> some View {
         let faite = index < faites
         return Capsule()
-            .fill(faite ? HZCouleur.blanc : HZCouleur.filetSombre)
+            .fill(faite ? phase.barreFaite : phase.barreEteinte)
             .frame(height: HZLive.hauteurDesBarres)
             .overlay(alignment: .leading) {
                 if index == courante, let progress = vm?.segmentProgress {
                     GeometryReader { geo in
-                        Capsule().fill(HZCouleur.accent)
+                        Capsule().fill(phase.barreCourante)
                             .frame(width: geo.size.width * min(max(progress, 0), HZLive.progressionPleine))
                     }
                     .animation(HZMouvement.respecter(reduceMotion, HZMouvement.glisse), value: progress)
@@ -498,10 +549,10 @@ struct LiveRunView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(libelle)
                     .hzTexte(.c15, .semi)
-                    .foregroundStyle(derive ? HZCouleur.accent : HZCouleur.secondaireSurSombre)
+                    .foregroundStyle(derive ? phase.alerte : phase.secondaire)
                 Text(verbatim: valeur)
                     .hzAffichage(.direct)
-                    .foregroundStyle(HZCouleur.accent)
+                    .foregroundStyle(phase.chiffre)
                     // PAS ENCORE DE LECTURE (« --:-- ») : à cette taille et dans cette fonte, les traits
                     // sont des pavés. Éteints, ils restaient cinq pavés gris en croix au milieu de
                     // l'écran, ce qui se lit comme un affichage cassé. Ils gardent leur place (rien ne
@@ -512,7 +563,7 @@ struct LiveRunView: View {
                         if !aUneLecture {
                             Text("Dès tes premiers mètres")
                                 .hzTexte(.c17, .semi)
-                                .foregroundStyle(HZCouleur.secondaireSurSombre)
+                                .foregroundStyle(phase.secondaire)
                                 .padding(.leading, HZLive.debordDeLAllure)
                                 .padding(.bottom, HZLive.sousLaCible)
                         }
@@ -533,7 +584,7 @@ struct LiveRunView: View {
                 VStack(alignment: .trailing, spacing: HZLive.entreCibleEtValeur) {
                     Text("Cible")
                         .hzTexte(.c13, .semi)
-                        .foregroundStyle(HZCouleur.secondaireSurSombre)
+                        .foregroundStyle(phase.secondaire)
                     Text(verbatim: appState.profile.todaySession.pace)
                         .hzAffichage(.chiffreDeLigne)
                 }
@@ -554,7 +605,7 @@ struct LiveRunView: View {
         }
         .padding(.top, HZLive.sousLeFiletDesMesures)
         .overlay(alignment: .top) {
-            Rectangle().fill(HZCouleur.filetSombre).frame(height: HZMesuresDeLigne.filet)
+            Rectangle().fill(phase.filet).frame(height: HZMesuresDeLigne.filet)
         }
         .padding(.top, HZLive.sousLAllure)
     }
@@ -575,7 +626,7 @@ struct LiveRunView: View {
                 .animation(HZMouvement.respecter(reduceMotion, HZMouvement.chiffre), value: valeur)
             Text(libelle)
                 .hzTexte(.c13, .semi)
-                .foregroundStyle(HZCouleur.secondaireSurSombre)
+                .foregroundStyle(phase.secondaire)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Le libellé nomme la mesure, la valeur porte le chiffre : VoiceOver ne relit que la valeur,
@@ -674,7 +725,7 @@ struct LiveRunView: View {
             }
             .foregroundStyle(HZCouleur.blanc)
             .frame(width: HZDiametre.controle.rawValue, height: HZDiametre.controle.rawValue)
-            .background(state == .listening ? HZCouleur.accent : HZCouleur.surfaceSombre, in: Circle())
+            .background(state == .listening ? (phase == .effort ? HZCouleur.noirFranc : HZCouleur.accent) : HZCouleur.surfaceSombre, in: Circle())
             .overlay(alignment: .bottomTrailing) {
                 if locked {
                     Image(systemName: "lock.fill")

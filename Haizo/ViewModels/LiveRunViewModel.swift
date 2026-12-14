@@ -563,8 +563,8 @@ final class LiveRunViewModel {
             lastSplitKm = currentKm
             // The runner isn't looking at the screen mid-run — a buzz at each completed km is how
             // Nike Run Club/Strava mark the boundary, and it's the one live moment worth physical
-            // feedback (the voice cues cover the rest).
-            Haptics.impact(.medium)
+            // feedback (the voice cues cover the rest). Deux petits coups : voir `Haptics.kilometre`.
+            Haptics.kilometre()
         }
         // Le chiffre se périme ici, et pas dans le flux : un flux qui n'émet plus n'a par
         // définition aucun moment où se faire entendre.
@@ -642,7 +642,13 @@ final class LiveRunViewModel {
         currentSegment = segment
         segmentStartDistanceKm = distanceKm
         segmentStartElapsed = elapsedSeconds
-        Haptics.impact(.medium)
+        // Un coup franc au début d'un effort, un coup doux au début d'une récupération : on sait,
+        // sans regarder, dans quelle phase on vient d'entrer.
+        switch segment {
+        case .rep: Haptics.debutDEffort()
+        case .recovery: Haptics.debutDeRecuperation()
+        case .warmup, .cooldown: Haptics.impact(.medium)
+        }
 
         // RIEN DE TOUT CECI N'A DE SENS SUR UN VÉLO. `segmentLabel` se tait déjà pour une
         // cycliste, et la consigne la suit : « Répétition 2/5 — vise 4:30/km » n'a pas de

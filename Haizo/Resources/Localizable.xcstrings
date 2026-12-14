@@ -47106,6 +47106,23 @@
           }
         }
       }
+    },
+    "%@ · ton plus rapide aujourd'hui": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · your fastest today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · tu más rápido hoy"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

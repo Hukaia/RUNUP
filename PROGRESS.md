@@ -9846,6 +9846,16 @@ Décidé avec Charlotte sur la page « La signature Haizo » : trois idées pour
 - **Garde** : « XL » ajouté aux sigles de `check_majuscules.py`, avec sa raison.
 - **Preuves** : `tout.sh` (les six échecs habituels), 106 étapes, `npm test` (280) verts ici. **Non vu** : compilation Swift (CI), le rendu de la mosaïque sur un téléphone.
 
+### Deuxième passe, 1 : la course en direct (14 décembre)
+
+Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la course en direct, les images, l'accueil et le départ, le plan, stats et profil, les transitions.
+
+- **La couleur de la phase** (`HZPhaseDuDirect`) : pendant un fractionné, le panneau passe à l'accent plein pendant l'effort et au bleu de récupération pendant la récup ; il reste noir pour une sortie continue, l'échauffement et le retour au calme, et à vélo. Le grand chiffre, les libellés, les barres et le filet prennent l'encre de la phase ; « Accélère » et « Ralentis » restent écrits. La couleur glisse (`HZMouvement.glisse`), sauf avec « Réduire les animations ».
+- **Le bandeau du kilomètre** : à chaque kilomètre bouclé, un bandeau blanc passe une seconde et demie en haut du panneau, avec le numéro, le temps, et « ton plus rapide aujourd'hui » à partir du deuxième kilomètre quand il bat tous les précédents (égaler ne compte pas). `KilometreBoucle` le calcule.
+- **Les vibrations ont un sens** : deux petits coups au kilomètre (c'était un coup moyen), un coup franc au début d'un effort, un coup doux au début d'une récupération (c'était le même coup moyen pour tout).
+- **Tests** : `CourseEnDirectTests` (la phase et sa couleur, le kilomètre bouclé et le plus rapide).
+- **Preuves** : `tout.sh` (six échecs habituels), 106 étapes verts ici. **Non vu** : compilation Swift (CI), et surtout la lisibilité en courant, au soleil : c'est à essayer dehors.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
