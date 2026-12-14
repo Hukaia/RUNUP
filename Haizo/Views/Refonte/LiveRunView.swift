@@ -78,11 +78,13 @@ struct LiveRunView: View {
     private func voileDeDepart(_ reste: Int) -> some View {
         Button { vm?.lancerMaintenant() } label: {
             ZStack {
-                Rectangle().fill(HZCouleur.noirFranc)
+                // L'ACCENT PLEIN ÉCRAN, ET LE CHIFFRE EN TRÈS GRAND (deuxième passe) : le départ est le
+                // moment le plus attendu de la journée, il a la couleur de l'app.
+                Rectangle().fill(HZCouleur.accent)
                 VStack(spacing: HZLive.sousLeDecompte) {
                     Text("\(reste)")
-                        .hzAffichage(.direct)
-                        .hzVedette()
+                        .hzAffichage(.total)
+                        .foregroundStyle(HZCouleur.encreSurAccent)
                         // Chaque chiffre entre en grandissant et sort en s'effaçant : un décompte, et
                         // non un texte qui se remplace.
                         .transition(reduceMotion ? .opacity
@@ -90,7 +92,7 @@ struct LiveRunView: View {
                         .id(reste)
                     Text("Appuie pour partir tout de suite")
                         .hzTexte(.c14, .medium)
-                        .foregroundStyle(HZCouleur.secondaireSurSombre)
+                        .foregroundStyle(HZCouleur.encreSurAccent)
                 }
             }
             .contentShape(Rectangle())

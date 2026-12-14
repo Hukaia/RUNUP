@@ -9867,6 +9867,12 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 - **À savoir** : Apple reçoit le nom d'une ville et la zone de chaque image (comme pour la carte d'une sortie), jamais un tracé. Le quartier et les rues ne sont que sur l'écran de la personne. À ajouter à la politique de confidentialité avec le reste (images, vidéo, GPX).
 - **Tests** : `VuesDuCielTests` (le nom du cache stable). **Non vu** : tout le rendu, qui dépend des tuiles Apple sur un téléphone.
 
+### Deuxième passe, 3 : le départ (14 décembre)
+
+- **« Démarrer » sur l'accueil se garde appuyé** (`HZActionAppuiLong`) : une demi-seconde, un anneau à l'accent se remplit autour du disque, deux vibrations montent, puis un coup franc lance la sortie. Un toucher bref ne lance plus rien : il vibre légèrement et dit « Garde le doigt appuyé pour partir ». VoiceOver garde le double-toucher, qui lance directement. Les autres « Démarrer » (fiche de séance, semaine) restent un toucher : on y arrive après avoir lu la séance.
+- **Le décompte prend l'accent plein écran**, le chiffre en `total` (156) à l'encre de l'accent ; « Appuie pour partir tout de suite » reste.
+- **Non vu** : compilation, et le geste lui-même sur un téléphone (le partage entre toucher bref et appui long).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

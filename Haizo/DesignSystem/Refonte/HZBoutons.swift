@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Les diamètres des boutons ronds. Le canvas en emploie sept, chacun pour un usage.
 enum HZDiametre: CGFloat {
@@ -98,6 +99,83 @@ struct HZAction: View {
     static let coteDeLecture: CGFloat = 18
     /// Un libellé allemand ou espagnol plus long rétrécit avant de se couper.
     static let retraitDuLibelle: CGFloat = 0.8
+}
+
+/// « DÉMARRER », EN GARDANT LE DOIGT APPUYÉ (deuxième passe, 14 décembre 2026).
+///
+/// Un toucher par erreur sur l'accueil lançait une sortie. Ici, il faut garder le doigt une demi-
+/// seconde : un anneau à l'accent se remplit autour du disque, deux vibrations montent, puis un
+/// coup franc, et le décompte prend l'écran. Un toucher bref ne lance rien : il dit quoi faire.
+///
+/// VoiceOver ne fait pas d'appui long au doigt : son action par défaut lance la sortie directement.
+struct HZActionAppuiLong: View {
+    let dessin: HZDessin
+    let libelle: String
+    var cote: CGFloat = HZAction.coteDeLecture
+    var encreDuLibelle: Color = HZCouleur.blanc
+    /// Un toucher bref : dire qu'il faut garder le doigt appuyé.
+    let indice: () -> Void
+    let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
+    @State private var remplissage: CGFloat = 0
+    @State private var vibrations: Task<Void, Never>?
+
+    static let duree: Double = 0.5
+    static let traitDeLAnneau: CGFloat = 4
+    static let ecartDeLAnneau: CGFloat = 5
+    static let retourDeLAnneau: Double = 0.2
+    /// L'anneau part de midi, comme une montre.
+    static let departDeLAnneau = Angle.degrees(-90)
+    /// Les deux vibrations qui montent, à un tiers et deux tiers de l'appui.
+    static let partsDeLAppui: Double = 3
+
+    var body: some View {
+        VStack(spacing: HZAction.ecart) {
+            HZIcone(dessin: dessin, cote: cote, couleur: HZCouleur.noir)
+                .frame(width: HZDiametre.action.rawValue, height: HZDiametre.action.rawValue)
+                .background(HZCouleur.blanc, in: Circle())
+                .overlay {
+                    Circle()
+                        .trim(from: 0, to: remplissage)
+                        .stroke(HZCouleur.accent, style: StrokeStyle(lineWidth: Self.traitDeLAnneau, lineCap: .round))
+                        .rotationEffect(Self.departDeLAnneau)
+                        .padding(-Self.ecartDeLAnneau)
+                }
+            Text(libelle)
+                .hzTexte(.c13, .gras)
+                .foregroundStyle(encreDuLibelle)
+                .lineLimit(1)
+                .minimumScaleFactor(HZAction.retraitDuLibelle)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        // Le toucher bref d'abord, l'appui long ensuite : l'un ou l'autre, jamais les deux.
+        .onTapGesture { indice() }
+        .onLongPressGesture(minimumDuration: Self.duree) {
+            vibrations?.cancel()
+            Haptics.impact(.heavy)
+            action()
+        } onPressingChanged: { enCours in
+            if enCours {
+                withAnimation(reduireLeMouvement ? nil : .linear(duration: Self.duree)) { remplissage = 1 }
+                vibrations = Task { @MainActor in
+                    for style in [UIImpactFeedbackGenerator.FeedbackStyle.light, .medium] {
+                        try? await Task.sleep(for: .seconds(Self.duree / Self.partsDeLAppui))
+                        guard !Task.isCancelled else { return }
+                        Haptics.impact(style)
+                    }
+                }
+            } else {
+                vibrations?.cancel()
+                withAnimation(reduireLeMouvement ? nil : .easeOut(duration: Self.retourDeLAnneau)) { remplissage = 0 }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(libelle)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
+    }
 }
 
 /// Les quatre hauteurs d'un bouton en pilule.

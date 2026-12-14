@@ -47157,6 +47157,23 @@
           }
         }
       }
+    },
+    "Garde le doigt appuyé pour partir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your finger pressed to start"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el dedo pulsado para salir"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

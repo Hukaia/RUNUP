@@ -450,8 +450,10 @@ struct AccueilView: View {
 
     private var actions: some View {
         HStack(spacing: 0) {
-            HZAction(dessin: .lecture, libelle: String(localized: "Démarrer"), pleine: true,
-                     cote: HZAction.coteDeLecture, encreDuLibelle: HZCouleur.blanc) {
+            HZActionAppuiLong(dessin: .lecture, libelle: String(localized: "Démarrer"), indice: {
+                Haptics.selection()
+                appState.toast(String(localized: "Garde le doigt appuyé pour partir"))
+            }) {
                 appState.startRun()
             }
             if planDebloque && appState.peutDeplacerUneSeance {
