@@ -13,6 +13,8 @@ struct CollectionView: View {
     @Environment(AppState.self) private var appState
     @Query(sort: \RunRecord.date) private var sorties: [RunRecord]
     @State private var sortieOuverte: RunRecord?
+    /// L'affiche d'où la sortie se déploie. Voir `HZSourceDeZoom`.
+    @Namespace private var zoom
 
     private var colonnes: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: HZAffiche.entreLesAffiches),
@@ -27,6 +29,7 @@ struct CollectionView: View {
         }
         .sheet(item: $sortieOuverte) { course in
             RecapView(historicalRun: course).hzFeuille(detents: [.large], gereSonBas: true)
+                .hzDestinationDeZoom(Self.idDeZoom(course), dans: zoom)
         }
     }
 
@@ -61,6 +64,10 @@ struct CollectionView: View {
         return nombre + " · " + String(localized: "\(kilometres) km courus depuis \(depuis)")
     }
 
+    private static func idDeZoom(_ course: RunRecord) -> String {
+        "affiche|\(Int(course.date.timeIntervalSince1970))"
+    }
+
     @ViewBuilder private var feuille: some View {
         if sorties.isEmpty {
             HZPhrase(texte: String(localized: "Chaque sortie devient une affiche, numérotée. Termine ta première sortie : elle sera la Nº 1."),
@@ -74,6 +81,7 @@ struct CollectionView: View {
                         AfficheReduite(affiche: .de(course, numero: rang + 1), rayon: HZAffiche.rayonDansLaCollection)
                     }
                     .buttonStyle(HZStyleDAppui())
+                    .hzSourceDeZoom(Self.idDeZoom(course), dans: zoom)
                 }
             }
         }

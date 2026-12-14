@@ -9887,6 +9887,12 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 - **Pas fait** : le scintillement d'une médaille tout juste gagnée.
 - **Tests** : `AnneeEnCasesTests` (5 cas, dont les familles de médailles). **Non vu** : compilation, rendu.
 
+### Deuxième passe, 6 : la tuile qui s'ouvre en page (14 décembre)
+
+- **`HZSourceDeZoom` et `HZDestinationDeZoom`** : sur iOS 18, une tuile de course (Explorer, ses deux rangées ; la liste des courses) s'agrandit jusqu'à la page de la course, et une affiche de la collection jusqu'à sa sortie ; la page se referme dans sa tuile. L'identifiant dit aussi la rangée, parce qu'une même course peut être dans les deux rangées d'Explorer. Sur iOS 17, rien ne change.
+- **Pas fait** : la course ouverte depuis l'accueil (« Une course pour toi ») passe par la présentation globale de l'app, loin de sa tuile ; l'affiche du jour qui s'ouvre en fiche de séance.
+- **Non vu** : compilation, et la transition elle-même (seulement sur un iPhone en iOS 18).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

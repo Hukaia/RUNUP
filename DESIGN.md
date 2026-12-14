@@ -569,6 +569,10 @@ seule ; le défaut ne vit que dans leur somme, et `check_lancement.py` refait l'
 
 ---
 
+**La tuile qui s'ouvre en page** (`HZSourceDeZoom`, `HZDestinationDeZoom`, 14 décembre) : sur iOS 18, une tuile de course
+d'Explorer ou de la liste des courses s'agrandit jusqu'à sa page, et une affiche de la collection jusqu'à sa sortie ; la page
+se referme dans sa tuile. Sur iOS 17, la présentation d'avant, sans rien qui la simule.
+
 ## 8. Les trois langues et l'accessibilité
 
 **Les trois langues.** Français, anglais, espagnol, au catalogue `Localizable.xcstrings` (le français est la langue de développement).

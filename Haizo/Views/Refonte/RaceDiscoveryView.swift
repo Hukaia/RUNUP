@@ -24,6 +24,8 @@ struct RaceDiscoveryView: View {
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var ouverte: RaceEvent?
+    /// La tuile d'où la page se déploie. Voir `HZSourceDeZoom`.
+    @Namespace private var zoom
     @State private var creationPresentee = false
     @State private var filtre: Filtre = .tout
     /// Le type d'épreuve montré : `nil` pour tous. Le serveur filtre la liste « Ça approche », qui est
@@ -105,6 +107,7 @@ struct RaceDiscoveryView: View {
         .fullScreenCover(item: $ouverte) { course in
             RacePageView(race: course) { Task { await charger() } }
                 .toastDeModale()
+                .hzDestinationDeZoom(course.id, dans: zoom)
         }
         .sheet(isPresented: $creationPresentee) {
             CreateRaceSheet(nomPropose: recherche) { creee in
@@ -303,6 +306,7 @@ struct RaceDiscoveryView: View {
                                 couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
                                 largeur: nil,
                                 discipline: HZDiscipline(discipline: course.discipline)) { ouverte = course }
+                    .hzSourceDeZoom(course.id, dans: zoom)
             }
         }
     }

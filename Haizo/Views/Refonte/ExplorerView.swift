@@ -83,6 +83,9 @@ struct ExplorerView: View {
     @State private var panne: String?
     @State private var itineraireOuvert: SharedRoute?
     @State private var courseOuverte: RaceEvent?
+    /// D'où la course a été ouverte, pour que sa page s'en déploie. Voir `HZSourceDeZoom`.
+    @State private var sourceDuZoom = ""
+    @Namespace private var zoom
     @State private var position = LocationPermission()
 
     private typealias Filtre = FiltreDExplorer
@@ -154,6 +157,7 @@ struct ExplorerView: View {
         .fullScreenCover(item: $courseOuverte) { course in
             RacePageView(race: course) { Task { await charger() } }
                 .toastDeModale()
+                .hzDestinationDeZoom(sourceDuZoom, dans: zoom)
         }
         // La fiche d'un club, et l'entrée par un code : deux feuilles, portées par le corps (qui est à
         // l'écran quel que soit le filtre) et non par la liste, qui n'existe que sous « Clubs ».
@@ -327,7 +331,11 @@ struct ExplorerView: View {
                                         nom: course.name,
                                         note: noteDeCourse(course),
                                         couleur: couleur(index),
-                                        discipline: HZDiscipline(discipline: course.discipline)) { courseOuverte = course }
+                                        discipline: HZDiscipline(discipline: course.discipline)) {
+                            sourceDuZoom = "rangee|\(course.id)"
+                            courseOuverte = course
+                        }
+                        .hzSourceDeZoom("rangee|\(course.id)", dans: zoom)
                     }
                 }
             }
@@ -380,7 +388,11 @@ struct ExplorerView: View {
                                     note: course.noteDAffiche,
                                     couleur: couleur(index),
                                     largeur: nil,
-                                    discipline: HZDiscipline(discipline: course.discipline)) { courseOuverte = course }
+                                    discipline: HZDiscipline(discipline: course.discipline)) {
+                        sourceDuZoom = "grille|\(course.id)"
+                        courseOuverte = course
+                    }
+                    .hzSourceDeZoom("grille|\(course.id)", dans: zoom)
                 }
             }
         }
