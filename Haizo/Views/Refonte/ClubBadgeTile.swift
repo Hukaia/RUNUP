@@ -32,20 +32,30 @@ struct ClubBadge: Identifiable {
     var fraction: Double?
 }
 
-/// LE DISQUE D'UN BADGE : noir avec son symbole en blanc quand il est gagné, gris clair et symbole
-/// gris sinon. C'est le dessin du Profil, écrit une fois pour les quatre endroits qui montrent un
+/// LE DISQUE D'UN BADGE : une médaille à la couleur de sa famille quand il est gagné (`HZMedaille`),
+/// gris clair et symbole gris sinon. C'est le dessin du Profil, écrit une fois pour les quatre endroits qui montrent un
 /// badge (la grille, la feuille de détail, la page d'un coureur, la célébration).
 struct ClubBadgeDisque: View {
     let badge: ClubBadge
     var cote: CGFloat = HZProfil.disqueDeBadge
     var police: Font = HZAffichage.badge.fonte
 
+    private var famille: HZMedaille.Famille { HZMedaille.famille(cle: badge.key) }
+
     var body: some View {
         Image(systemName: badge.symbole)
             .font(police)
-            .foregroundStyle(badge.earned ? HZCouleur.blanc : HZCouleur.secondaireSurClair)
+            .foregroundStyle(badge.earned ? HZMedaille.encre(famille) : HZCouleur.secondaireSurClair)
             .frame(width: cote, height: cote)
-            .background(badge.earned ? HZCouleur.noir : HZCouleur.surfaceClaire, in: Circle())
+            .background(badge.earned ? HZMedaille.teinte(famille) : HZCouleur.surfaceClaire, in: Circle())
+            // UNE MÉDAILLE, PAS UNE PASTILLE : un cercle intérieur, de l'encre de son symbole.
+            .overlay {
+                if badge.earned {
+                    Circle()
+                        .strokeBorder(HZMedaille.encre(famille), lineWidth: HZMedaille.traitDuCercle)
+                        .frame(width: cote * HZMedaille.cercleInterieur, height: cote * HZMedaille.cercleInterieur)
+                }
+            }
             .accessibilityHidden(true)
     }
 }

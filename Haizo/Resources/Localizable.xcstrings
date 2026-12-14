@@ -47242,6 +47242,74 @@
           }
         }
       }
+    },
+    "Ton année, jour par jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your year, day by day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu año, día a día"
+          }
+        }
+      }
+    },
+    "%lld jour actif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld día activo"
+          }
+        }
+      }
+    },
+    "%lld jours actifs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld active days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld días activos"
+          }
+        }
+      }
+    },
+    "Ton année : %lld jours actifs sur les cinquante-trois dernières semaines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your year: %lld active days over the last fifty-three weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu año: %lld días activos en las últimas cincuenta y tres semanas"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

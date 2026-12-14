@@ -9880,6 +9880,13 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 - **Pas fait dans cette passe** : la frise des phases et le compte à rebours sur le plan complet (le plan a déjà ses phases en jauge), et le tampon « Fait » animé.
 - **Tests** : `SeanceEnBlocsTests` (6 cas). **Non vu** : compilation, rendu.
 
+### Deuxième passe, 5 : stats et profil (14 décembre)
+
+- **Ton année, jour par jour** (`AnneeEnCases`, `HZAnnee`) sur les stats, sous les quatre chiffres : 53 semaines en colonnes, sept jours en rangées, la plus récente à droite ; la case vide en gris de tuile, puis l'accent de plus en plus plein (moins de 5 km ou une activité sans distance, moins de 10 km, au-delà). Toutes disciplines, indépendante de la période choisie. Dessous : le mois de départ et le nombre de jours actifs.
+- **De vraies médailles** (`HZMedaille`) : un badge gagné prend la couleur de sa famille (régularité à l'accent, distance au violet, terrain au vert du trail, moments au bleu, vitesse à l'orange) avec un cercle intérieur, au lieu du même disque noir pour tous. Le dessin vit dans `ClubBadgeDisque`, que le profil utilise maintenant aussi (la grille en avait une copie). La célébration et la carte de partage d'un badge gardent leur dessin.
+- **Pas fait** : le scintillement d'une médaille tout juste gagnée.
+- **Tests** : `AnneeEnCasesTests` (5 cas, dont les familles de médailles). **Non vu** : compilation, rendu.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

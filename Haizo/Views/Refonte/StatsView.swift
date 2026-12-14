@@ -170,6 +170,7 @@ struct StatsView: View {
                 HZBandeauDuCoach(texte: String(localized: "Dès ta première sortie, cet écran affichera ton allure moyenne, ta charge d'entraînement et tes records, calculés sur tes courses, pas sur des moyennes."))
             } else {
                 chiffres
+                annee
                 if !bikeRuns.isEmpty { velo }
                 allure
                 records
@@ -185,6 +186,35 @@ struct StatsView: View {
             Color.clear.frame(height: HZStats.basDePage)
         }
         .frame(minHeight: HZStats.hauteurMiniDeLaFeuille, alignment: .top)
+    }
+
+    /// TON ANNÉE, JOUR PAR JOUR (deuxième passe) : cinquante-trois semaines, une case par jour,
+    /// plus pleine les jours où l'on a couru loin. Toutes disciplines, indépendante de la période
+    /// choisie au-dessus. Voir `AnneeEnCases`.
+    private var annee: some View {
+        let maintenant = Demonstration.maintenant
+        let cases = AnneeEnCases.cases(activites: runs.allDisciplines.map { (date: $0.date, km: $0.distanceKm) },
+                                       maintenant: maintenant)
+        let joursActifs = cases.joined().filter { $0 > 0 }.count
+        return VStack(alignment: .leading, spacing: 0) {
+            HZTitreDeSection(titre: String(localized: "Ton année, jour par jour"))
+            HZAnnee(cases: cases)
+                .padding(.top, HZEspace.sousUnTitre)
+            HStack {
+                if let debut = AnneeEnCases.debut(maintenant: maintenant) {
+                    Text(debut.formatted(.dateTime.month(.abbreviated).year()))
+                }
+                Spacer(minLength: 0)
+                Text(Pluriel.choisir(joursActifs, String(localized: "\(joursActifs) jour actif"),
+                                     String(localized: "\(joursActifs) jours actifs")))
+            }
+            .hzTexte(.c12, .semi, tabulaire: true)
+            .foregroundStyle(HZCouleur.secondaireSurClair)
+            .padding(.top, HZEspace.entrePilules)
+        }
+        .padding(.top, HZEspace.entreSections)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(String(localized: "Ton année : \(joursActifs) jours actifs sur les cinquante-trois dernières semaines"))
     }
 
     /// Les quatre chiffres : sorties et temps de la période, la semaine en cours, la série.

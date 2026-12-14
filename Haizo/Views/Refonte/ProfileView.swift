@@ -476,11 +476,7 @@ struct ProfileView: View {
                 ForEach(ordonnes) { badge in
                     Button(action: { selectedBadge = badge }) {
                         VStack(spacing: HZProfil.sousUnBadge) {
-                            Image(systemName: badge.symbole)
-                                .font(HZAffichage.badge.fonte)
-                                .foregroundStyle(badge.earned ? HZCouleur.blanc : HZCouleur.secondaireSurClair)
-                                .frame(width: HZProfil.disqueDeBadge, height: HZProfil.disqueDeBadge)
-                                .background(badge.earned ? HZCouleur.noir : HZCouleur.surfaceClaire, in: Circle())
+                            ClubBadgeDisque(badge: badge)
                             Text(badge.name)
                                 .hzParagraphe(.c12, .semi, interligne: HZProfil.interligneDeBadge)
                                 .foregroundStyle(badge.earned ? HZCouleur.encre : HZCouleur.secondaireSurClair)
