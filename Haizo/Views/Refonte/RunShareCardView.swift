@@ -6,14 +6,21 @@ import SwiftUI
 /// et « Haizo » quand elle veut une carte qui se suffit — un fond noir franc, sans photo dessous.
 enum ShareCardTextColor: String, CaseIterable, Identifiable {
     case blanc, noir, haizo
+    /// La story avec le plan du parcours (`StoryDeSortieView`), le jour et la nuit.
+    case plan, planDeNuit
     var id: String { rawValue }
     var label: String {
         switch self {
         case .blanc: return String(localized: "Blanc")
         case .noir: return String(localized: "Noir")
         case .haizo: return "Haizo" // nom de marque
+        case .plan: return String(localized: "Plan")
+        case .planDeNuit: return String(localized: "Plan de nuit")
         }
     }
+
+    /// Une story avec le plan, plutôt qu'un autocollant sur fond transparent.
+    var estUnPlan: Bool { self == .plan || self == .planDeNuit }
 
     /// Ce qu'on met derrière l'aperçu, à l'écran. La carte blanche et la carte Haizo (texte blanc)
     /// se lisent sur le noir ; la carte noire disparaîtrait dessus, elle se pose sur le gris clair.

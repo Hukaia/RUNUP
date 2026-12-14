@@ -37,7 +37,9 @@ struct RecapView: View {
     /// Fait balayer les barres des splits l'une après l'autre : posé à l'apparition.
     @State private var splitsRevealed = false
     /// La couleur du texte de la carte de partage, rendue à nouveau sur-le-champ quand on en touche une.
-    @State private var shareTextColor: ShareCardTextColor = .blanc
+    /// La story avec le plan d'abord (chantier « plus stylée ») ; l'autocollant transparent quand le
+    /// parcours est trop court pour un plan (voir `StoryDeSortie.traceAPartager`).
+    @State private var shareTextColor: ShareCardTextColor = .plan
     @State private var showPublishRoute = false
     /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
     @State private var coursesDeLaSuite: [RaceEvent] = []
@@ -599,7 +601,7 @@ struct RecapView: View {
             .padding(.top, HZEspace.sousUnTitre)
 
             HStack(spacing: HZEspace.entrePilules) {
-                ForEach(ShareCardTextColor.allCases) { style in
+                ForEach(ShareCardTextColor.allCases.filter { !$0.estUnPlan || StoryDeSortie.traceAPartager(run.route) != nil }) { style in
                     HZFiltre(libelle: style.label, actif: shareTextColor == style, fond: .clair) {
                         shareTextColor = style
                         renderShareCard(for: run)
@@ -727,6 +729,36 @@ struct RecapView: View {
     // MARK: - Le rendu de la carte
 
     private func renderShareCard(for run: RunRecord) {
+        // LA STORY AVEC LE PLAN se rend en deux temps : le plan (asynchrone, sur le téléphone), puis
+        // la story par-dessus. Sans tracé partageable, l'autocollant transparent prend sa place.
+        if shareTextColor.estUnPlan {
+            guard let trace = StoryDeSortie.traceAPartager(run.route) else {
+                shareTextColor = .blanc
+                renderShareCard(for: run)
+                return
+            }
+            let sombre = shareTextColor == .planDeNuit
+            let titre = palier(de: run)?.titreCourt
+                ?? (recordKind(for: run) == .overall ? String(localized: "Record") : run.titreAffiche)
+            shareImage = nil
+            shareRenderFailed = false
+            Task { @MainActor in
+                guard let plan = await StoryDeSortie.plan(de: trace, taille: HZStory.tailleDuPlan, sombre: sombre) else {
+                    shareRenderFailed = true
+                    return
+                }
+                // Le style a pu changer pendant le rendu du plan : on ne pose pas une story périmée.
+                guard shareTextColor.estUnPlan, (shareTextColor == .planDeNuit) == sombre else { return }
+                let renderer = ImageRenderer(content: StoryDeSortieView(run: run, plan: plan, sombre: sombre, titre: titre))
+                renderer.scale = HZResume.echelleDeRendu
+                guard let uiImage = renderer.uiImage else {
+                    shareRenderFailed = true
+                    return
+                }
+                shareImage = Image(uiImage: uiImage)
+            }
+            return
+        }
         let renderer = ImageRenderer(content: RunShareCardView(
             run: run,
             textColor: shareTextColor,

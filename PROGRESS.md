@@ -9792,6 +9792,14 @@ Maquettes validées par Charlotte (page « Haizo plus stylée »), dessinées su
 - **Pas fait** : le tracé qui se dessine sur la carte (la carte Apple Plans ne se prête pas à un tracé progressif sans réécrire sa vue).
 - **Preuves** : `PalierDeDistanceTests` +2 (fête une fois, titres). `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), l'animation sur un téléphone.
 
+### Plus stylée, chantier 3 : la story avec le plan (14 décembre)
+
+- **`StoryDeSortie`** : une story 9:16 (1080 × 1920) avec le vrai plan Apple Plans en haut (discret : sans lieux ni relief), le tracé à l'accent sur un liseré, et la feuille en bas, blanche (« Plan ») ou noire (« Plan de nuit »), avec le titre (« Premier 10 km », « Record » ou le titre de la sortie), la distance en rose géant et trois mesures (allure, temps, dénivelé). La marque Haizo en pastille en haut à gauche.
+- **Le domicile ne se voit pas** : le tracé est rogné de 300 m au départ et à l'arrivée (`RouteGeometry.shareablePayload`, la règle de la publication), et le plan se cadre sur le tracé rogné. Un parcours trop court pour le rognage n'a pas de story avec plan : l'autocollant transparent reste.
+- **Dans l'app** : à la fin d'une sortie, « Partage ta course » s'ouvre sur « Plan » ; « Plan de nuit », « Blanc », « Noir » et « Haizo » restent au choix.
+- **À savoir** : les tuiles du plan viennent d'Apple (la zone du plan, pas le tracé), comme pour la carte de la page d'une sortie. La politique de confidentialité dit que le tracé quitte l'appareil « dans deux cas » ; elle ne parle ni de l'export GPX, ni de la vidéo, ni de ces images que la personne partage elle-même. À préciser lors de la prochaine publication de la politique.
+- **Preuves** : `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), le rendu du plan sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
