@@ -61,6 +61,8 @@ enum HZHub {
 /// figeait le défilement (voir son commentaire).
 struct HZPage<Haut: View, Contenu: View>: View {
     var basDePage: CGFloat = HZHub.basDePage
+    /// Le haut d'une page de course prend le motif de sa discipline (voir `HZDiscipline`) ; `nil`, le noir.
+    var discipline: HZDiscipline? = nil
     @ViewBuilder var haut: () -> Haut
     @ViewBuilder var contenu: () -> Contenu
 
@@ -71,7 +73,7 @@ struct HZPage<Haut: View, Contenu: View>: View {
                     .padding(.top, HZEspace.haut)
                     .padding(.bottom, HZHub.sousLeHaut + HZRayon.feuille)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(HZCouleur.noir)
+                    .background { fondDuHaut }
                     .foregroundStyle(HZCouleur.blanc)
                 HZFeuille {
                     contenu()
@@ -83,13 +85,21 @@ struct HZPage<Haut: View, Contenu: View>: View {
         .scrollIndicators(.hidden)
         .background {
             VStack(spacing: 0) {
-                HZCouleur.noir
+                discipline?.fond ?? HZCouleur.noir
                 HZCouleur.blanc
             }
             .ignoresSafeArea()
         }
         .ignoresSafeArea(edges: .top)
         .statusBarHidden()
+    }
+
+    @ViewBuilder private var fondDuHaut: some View {
+        if let discipline {
+            HZMotifDeDiscipline(discipline: discipline)
+        } else {
+            HZCouleur.noir
+        }
     }
 }
 

@@ -9772,6 +9772,18 @@ Charlotte, après l'avoir testé : « ce n'est pas un entraînement HYROX comme 
 - **Preuves** : `ProgrammeHyroxTests` (composition, circuit, force), `AdaptivePlanEngineSafetyTests` (une séance de stations et un fractionné jamais dos à dos, les huit stations dans le circuit, la force sans faire sauter le plafond, une séance retirée devient un footing). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), la fiche sur un téléphone.
 - **Première exécution TestFlight (763)** : le Swift compile, un seul test rouge, et pas un test HYROX : `testUltraTaperIsLighterThanEverythingThatPrecedesIt` échouait **les lundis seulement**. Le test pose la course N semaines après aujourd'hui, donc un lundi ce jour-là ; la veille (le dimanche de la semaine d'avant) devient un repos (`avecLeJourDeCourse`, voulu), et c'est le jour de la sortie longue du profil de test. Le test saute désormais cette semaine-là comme il sautait déjà la semaine de la course. Le moteur n'a pas changé.
 
+### Plus stylée, chantier 1 : les courses en images (14 décembre)
+
+Maquettes validées par Charlotte (page « Haizo plus stylée »), dessinées sur ses captures du build 1764. Constat sur ces captures : les tuiles de course prenaient une couleur selon leur RANG dans la rangée (`HZIntensite`, vert, bleu, violet en boucle), deux HYROX côte à côte n'avaient pas la même couleur, et un HYROX affichait « Hyrox » en très grand faute de distance.
+
+- **`HZDiscipline`** (nouveau, `DesignSystem/Refonte/HZDiscipline.swift`) : route (noir, marquage à l'accent), trail (vert forêt, courbes de niveau), triathlon (trois bandes de bleu et des vagues), HYROX (orange brûlé, grille des huit stations). Motifs dessinés au `Canvas`, en parts de la tuile, cachés à VoiceOver.
+- **Les tuiles de course** (`HZTuileDeCourse.discipline`) prennent le motif de leur discipline partout : Courses (rangée et grille), Communauté (« Tes groupes », courses à venir), accueil (« Une course pour toi »), fin de sortie (palier), découverte. Les tuiles de club gardent leur couleur.
+- **Les catégories de l'accueil** (Route, Trail, Triathlon, HYROX) : le disque prend la couleur de la discipline, l'icône passe en blanc.
+- **La page d'une course** (`HZPage.discipline`) : le haut prend le motif de la discipline pour le trail, le triathlon et HYROX (la route garde le noir, son marquage passerait sous le nom). Sur la couleur, les textes secondaires passent en blanc et la pastille « Dans N jours » en blanc.
+- **Un HYROX sans distance** affiche « 8+8 » (huit kilomètres, huit stations).
+- **Contraste** : `check_contraste.py` vérifie maintenant le blanc sur chaque fond de discipline (de 4,85:1 sur le bleu clair à 18:1 sur le noir).
+- **Preuves** : `HZDisciplineTests` (3 cas), `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), les tuiles sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

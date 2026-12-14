@@ -257,15 +257,18 @@ struct HZAmorceDeRecherche: View {
 struct HZCategorie: View {
     let dessin: HZDessin
     let libelle: String
+    /// La discipline qu'elle ouvre : le disque prend sa couleur, l'icône passe en blanc, comme les
+    /// tuiles des courses de cette discipline (voir `HZDiscipline`). `nil` : le disque gris.
+    var discipline: HZDiscipline? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: HZAction.ecart) {
                 HZIcone(dessin: dessin, cote: HZCategorie.icone, trait: HZCategorie.trait,
-                        couleur: HZCouleur.encre)
+                        couleur: discipline == nil ? HZCouleur.encre : HZCouleur.blanc)
                     .frame(width: HZDiametre.categorie.rawValue, height: HZDiametre.categorie.rawValue)
-                    .background(HZCouleur.surfaceClaire, in: Circle())
+                    .background(discipline?.fond ?? HZCouleur.surfaceClaire, in: Circle())
                 Text(libelle)
                     .hzTexte(.c12, .semi)
                     .foregroundStyle(HZCouleur.encre)

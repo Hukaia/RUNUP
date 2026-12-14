@@ -409,7 +409,8 @@ struct RecapView: View {
                                             note: UneCoursePourToi.semainesAvant(course).map {
                                                 String(localized: "Dans \($0) semaines")
                                             },
-                                            couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                            couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
+                                            discipline: HZDiscipline(discipline: course.discipline)) {
                                 Analytics.shared.track(.courseProposeeOuverte, ["from": .string("milestone")])
                                 appState.ouvrirLaCourse(course)
                             }

@@ -96,7 +96,7 @@ struct RacePageView: View {
     private var jeLaPrepare: Bool { page?.me != nil }
 
     var body: some View {
-        HZPage(basDePage: HZResume.basDePage) {
+        HZPage(basDePage: HZResume.basDePage, discipline: hautEnCouleur ? identite : nil) {
             hautDePage
         } contenu: {
             feuille
@@ -113,6 +113,15 @@ struct RacePageView: View {
 
     // MARK: - Le haut, sur le noir : la course
 
+    /// La discipline de la course : le haut de la page prend sa couleur et son motif, comme sa tuile
+    /// (chantier « plus stylée », 14 décembre). La route garde le noir : son marquage passerait sous
+    /// le nom de la course.
+    private var identite: HZDiscipline { HZDiscipline(discipline: courante.discipline) }
+    private var hautEnCouleur: Bool { identite != .route }
+    /// Le gris secondaire ne tient pas sur l'orange, le vert ou le bleu : en couleur, tout est blanc,
+    /// la hiérarchie passe par la taille et la graisse.
+    private var secondaireDuHaut: Color { hautEnCouleur ? HZCouleur.blanc : HZCouleur.secondaireSurSombre }
+
     /// Le retour — un écran plein n'a rien d'une feuille qu'on referme d'un glissement, et sans ce
     /// bouton on serait enfermé dedans — puis la date, le nom et ce qu'on en sait, comme l'affiche
     /// d'une course dans Explorer.
@@ -121,7 +130,7 @@ struct RacePageView: View {
             HZCommandesDuHaut(retour: { dismiss() }) { EmptyView() }
             Text(courante.dateLisible)
                 .hzTexte(.c15, .semi)
-                .foregroundStyle(HZCouleur.secondaireSurSombre)
+                .foregroundStyle(secondaireDuHaut)
                 .minimumScaleFactor(HZCourse.reductionDeLaDate)
                 .padding(.horizontal, HZEspace.margeDeTitre)
                 .padding(.top, HZHub.sousLesCommandes)
@@ -133,7 +142,7 @@ struct RacePageView: View {
             if !courante.sousTitre.isEmpty {
                 Text(courante.sousTitre)
                     .hzParagraphe(.c15, .medium, interligne: HZBandeauDuCoach.interligne)
-                    .foregroundStyle(HZCouleur.secondaireSurSombre)
+                    .foregroundStyle(secondaireDuHaut)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, HZEspace.margeDeTitre)
                     .padding(.top, HZPlan.sousLeTitre)
@@ -150,7 +159,7 @@ struct RacePageView: View {
         if courante.dateEstAnnoncee {
             Text("Date annoncée par l'organisateur")
                 .hzTexte(.c13, .medium)
-                .foregroundStyle(HZCouleur.secondaireSurSombre)
+                .foregroundStyle(secondaireDuHaut)
                 .padding(.horizontal, HZEspace.margeDeTitre)
                 .padding(.top, HZPlan.sousLeTitre)
         }
@@ -169,7 +178,10 @@ struct RacePageView: View {
                                  : Pluriel.choisir(jours,
                                                    String(localized: "Dans \(jours) jour"),
                                                    String(localized: "Dans \(jours) jours")),
-                             style: .etiquetteGrasse, fond: HZCouleur.accent, couleur: HZCouleur.encreSurAccent)
+                             style: .etiquetteGrasse,
+                             // L'accent sur l'orange ou le vert jure : la pastille passe en blanc.
+                             fond: hautEnCouleur ? HZCouleur.blanc : HZCouleur.accent,
+                             couleur: hautEnCouleur ? HZCouleur.encre : HZCouleur.encreSurAccent)
                 }
                 if coureurs > 0 {
                     HZPilule(texte: Pluriel.choisir(coureurs,

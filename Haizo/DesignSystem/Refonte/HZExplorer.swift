@@ -109,6 +109,9 @@ struct HZTuileDeCourse: View {
     let couleur: Color
     /// La largeur de l'affiche dans un défilement horizontal ; `nil` dans une grille, qui la décide.
     var largeur: CGFloat? = HZExplorer.largeurDeLaTuile
+    /// La discipline de la course : sa couleur et son motif remplacent `couleur` (voir `HZDiscipline`).
+    /// `nil` pour une tuile qui n'est pas une course (un club, « Rejoindre un club »).
+    var discipline: HZDiscipline? = nil
     let action: () -> Void
 
     var body: some View {
@@ -116,7 +119,7 @@ struct HZTuileDeCourse: View {
             VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
                 Color.clear
                     .frame(height: HZExplorer.hauteurDeLaTuile)
-                    .background(couleur, in: RoundedRectangle(cornerRadius: HZRayon.tuile, style: .circular))
+                    .background { fondDeLAffiche }
                     // En pile et non en superposition alignée : la boîte de ligne de `hzTexte` déplace
                     // son repère haut, et superposée au coin elle remontait à 1,5 point du bord au
                     // lieu des 14 du canvas. Dans une pile, la place vient des tailles, pas du repère.
@@ -152,5 +155,15 @@ struct HZTuileDeCourse: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Le fond de l'affiche : le motif de la discipline quand c'est une course, la couleur sinon.
+    @ViewBuilder private var fondDeLAffiche: some View {
+        let forme = RoundedRectangle(cornerRadius: HZRayon.tuile, style: .circular)
+        if let discipline {
+            HZMotifDeDiscipline(discipline: discipline).clipShape(forme)
+        } else {
+            forme.fill(couleur)
+        }
     }
 }

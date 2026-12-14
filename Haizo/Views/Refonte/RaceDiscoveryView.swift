@@ -301,7 +301,8 @@ struct RaceDiscoveryView: View {
                                 nom: course.name,
                                 note: course.noteDAffiche,
                                 couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
-                                largeur: nil) { ouverte = course }
+                                largeur: nil,
+                                discipline: HZDiscipline(discipline: course.discipline)) { ouverte = course }
             }
         }
     }

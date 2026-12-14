@@ -477,12 +477,12 @@ struct AccueilView: View {
             // Route, Trail, HYROX et Clubs ouvrent Explorer sur leur filtre ; Courses ouvre la liste des
             // courses, celle que « Tout voir » ouvre déjà depuis Explorer.
             HStack(spacing: 0) {
-                HZCategorie(dessin: .route, libelle: String(localized: "Route")) { appState.ouvrirExplorer(.route) }
-                HZCategorie(dessin: .relief, libelle: String(localized: "Trail")) { appState.ouvrirExplorer(.trail) }
+                HZCategorie(dessin: .route, libelle: String(localized: "Route"), discipline: .route) { appState.ouvrirExplorer(.route) }
+                HZCategorie(dessin: .relief, libelle: String(localized: "Trail"), discipline: .trail) { appState.ouvrirExplorer(.trail) }
                 // LE TRIATHLON À LA PLACE DES CLUBS (chantier A du plan pratique) : les quatre
                 // disciplines, puis le calendrier. Les clubs se rejoignent depuis la Communauté.
-                HZCategorie(dessin: .vagues, libelle: String(localized: "Triathlon")) { appState.ouvrirExplorer(.triathlon) }
-                HZCategorie(dessin: .haltere, libelle: String(localized: "HYROX")) { appState.ouvrirExplorer(.hyrox) }
+                HZCategorie(dessin: .vagues, libelle: String(localized: "Triathlon"), discipline: .triathlon) { appState.ouvrirExplorer(.triathlon) }
+                HZCategorie(dessin: .haltere, libelle: String(localized: "HYROX"), discipline: .hyrox) { appState.ouvrirExplorer(.hyrox) }
                 HZCategorie(dessin: .drapeau, libelle: String(localized: "Courses")) {
                     appState.openRacesTabOnNextVisit = true
                     appState.go(.club)
@@ -540,7 +540,8 @@ struct AccueilView: View {
                                         note: UneCoursePourToi.semainesAvant(course).map {
                                             String(localized: "Dans \($0) semaines")
                                         },
-                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
+                                        discipline: HZDiscipline(discipline: course.discipline)) {
                             Analytics.shared.track(.courseProposeeOuverte, ["from": .string("home")])
                             appState.ouvrirLaCourse(course)
                         }

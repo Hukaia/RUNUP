@@ -283,7 +283,8 @@ struct WallView: View {
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
                                         note: String(localized: "Tu la prépares"),
-                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                        couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
+                                        discipline: HZDiscipline(discipline: course.discipline)) {
                             appState.ouvrirLaCourse(course)
                         }
                     }
@@ -601,7 +602,8 @@ struct WallView: View {
                                                 distance: course.grandeEtiquette,
                                                 nom: course.name,
                                                 note: nil,
-                                                couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur) {
+                                                couleur: HZIntensite.allCases[index % HZIntensite.allCases.count].couleur,
+                                        discipline: HZDiscipline(discipline: course.discipline)) {
                                     appState.ouvrirLaCourse(course)
                                 }
                             }

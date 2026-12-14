@@ -326,7 +326,8 @@ struct ExplorerView: View {
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
                                         note: noteDeCourse(course),
-                                        couleur: couleur(index)) { courseOuverte = course }
+                                        couleur: couleur(index),
+                                        discipline: HZDiscipline(discipline: course.discipline)) { courseOuverte = course }
                     }
                 }
             }
@@ -378,7 +379,8 @@ struct ExplorerView: View {
                                     nom: course.name,
                                     note: course.noteDAffiche,
                                     couleur: couleur(index),
-                                    largeur: nil) { courseOuverte = course }
+                                    largeur: nil,
+                                    discipline: HZDiscipline(discipline: course.discipline)) { courseOuverte = course }
                 }
             }
         }

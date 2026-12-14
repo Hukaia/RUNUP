@@ -300,6 +300,10 @@ struct RaceEvent: Decodable, Identifiable, Hashable {
     /// moins ce que c'est.
     var grandeEtiquette: String {
         if let plusLongue = formats.last { return Distances.valeur(plusLongue) }
+        // UN HYROX N'A PAS DE DISTANCE À PUBLIER, mais il a un format, le même partout : huit fois un
+        // kilomètre et une station. « 8+8 » le dit en chiffres, comme les autres tuiles, là où le mot
+        // « Hyrox » en très grand répétait le nom écrit dessous (capture du 14 décembre).
+        if discipline == "hyrox" { return "\(ChargesHyrox.Format.segmentsDeCourse)+\(ProgrammeHyrox.Station.allCases.count)" }
         return libelleDeDiscipline
     }
 

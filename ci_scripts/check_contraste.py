@@ -90,6 +90,18 @@ def main() -> int:
         if rapport < SEUIL:
             erreurs.append(f"{nom} : l'encre #{encre:06X} ne tient que {rapport:.3f}:1 sur #{accent:06X} (il faut {SEUIL}:1).")
 
+    # 4. Le blanc des tuiles de course (le mois, la distance) tient 4,5:1 sur chaque fond de
+    #    discipline, et sur chaque bande du triathlon (chantier « plus stylée », 14 décembre).
+    disciplines = (RACINE / "Haizo/DesignSystem/Refonte/HZDiscipline.swift").read_text(encoding="utf-8")
+    fonds = [int(h, 16) for h in re.findall(r"0x([0-9A-Fa-f]{6})", disciplines[disciplines.index("var fond"):disciplines.index("static let bordDeRoute")])]
+    if len(fonds) < 7:
+        erreurs.append(f"fonds de discipline lus : {len(fonds)} — le contrôle ne reconnaît plus HZDiscipline.swift.")
+    for fond in fonds:
+        rapport = contraste(BLANC, fond)
+        print(f"  discipline #{fond:06X}  blanc : {rapport:.2f}:1  {'ok' if rapport >= SEUIL else 'TROP FAIBLE'}")
+        if rapport < SEUIL:
+            erreurs.append(f"le blanc ne tient que {rapport:.3f}:1 sur le fond de discipline #{fond:06X}.")
+
     widget = WIDGET.read_text(encoding="utf-8")
     for nom in ("violet", "bleu", "vert"):
         m = re.search(r'"%s"[^\n]*Color\(hex: 0x([0-9A-Fa-f]{6})\)' % nom, widget)
