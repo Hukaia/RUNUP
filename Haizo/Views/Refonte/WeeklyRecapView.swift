@@ -181,7 +181,7 @@ struct WeeklyRecapView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: HZHauteurDeBouton.grande.rawValue)
-                .background(HZCouleur.encre, in: Capsule())
+                .background(HZCouleur.aplat, in: Capsule())
                 .contentShape(Capsule())
             }
         }
@@ -237,7 +237,7 @@ struct WeeklyRecapView: View {
             HStack(spacing: HZEspace.entreTuiles) {
                 HZIcone(dessin: .trophee, cote: HZResume.coteDuTrophee, couleur: HZCouleur.blanc)
                     .frame(width: HZResume.disqueDuTrophee, height: HZResume.disqueDuTrophee)
-                    .background(HZCouleur.encre, in: Circle())
+                    .background(HZCouleur.aplat, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text(record.label).hzTexte(.c15, .gras).foregroundStyle(HZCouleur.encre)
                     Text(record.value).hzTexte(.c13, .medium).foregroundStyle(HZCouleur.secondaireSurClair)

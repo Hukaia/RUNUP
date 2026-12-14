@@ -119,7 +119,7 @@ struct ClubSetupCard: View {
                 HZPilule(texte: trouve.requestPending == true ? String(localized: "Demande envoyée")
                                                               : trouve.mode.libelle,
                          style: .etiquetteGrasse,
-                         fond: trouve.requestPending == true ? HZCouleur.surfaceClaire : HZCouleur.encre,
+                         fond: trouve.requestPending == true ? HZCouleur.surfaceClaire : HZCouleur.aplat,
                          couleur: trouve.requestPending == true ? HZCouleur.encre : HZCouleur.blanc)
             }
             .contentShape(Rectangle())

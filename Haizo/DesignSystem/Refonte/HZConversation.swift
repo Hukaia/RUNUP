@@ -126,7 +126,7 @@ struct HZSaisie: View {
                 HZIcone(dessin: .envoyer, cote: HZCoach.coteDeLEnvoi, trait: HZCoach.traitDeLEnvoi,
                         couleur: HZCouleur.blanc)
                     .frame(width: HZDiametre.outil.rawValue, height: HZDiametre.outil.rawValue)
-                    .background(HZCouleur.encre, in: Circle())
+                    .background(HZCouleur.aplat, in: Circle())
                     .opacity(peutEnvoyer ? HZPlan.pleine : HZCoach.envoiEteint)
             }
             .buttonStyle(.plain)

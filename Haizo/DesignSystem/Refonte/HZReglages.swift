@@ -71,7 +71,7 @@ struct HZStyleDInterrupteur: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: {
             Capsule()
-                .fill(configuration.isOn ? HZCouleur.encre : HZCouleur.contour)
+                .fill(configuration.isOn ? HZCouleur.aplat : HZCouleur.contour)
                 .frame(width: HZReglages.largeurDInterrupteur, height: HZReglages.hauteurDInterrupteur)
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                     Circle()
@@ -112,7 +112,7 @@ struct HZCompteur: View {
                 .hzTexte(.c20, .semi)
                 .foregroundStyle(HZCouleur.encre)
                 .frame(width: HZDiametre.pas.rawValue, height: HZDiametre.pas.rawValue)
-                .background(HZCouleur.blanc, in: Circle())
+                .background(HZCouleur.feuille, in: Circle())
                 .frame(minWidth: HZBoutonRond.zoneTactile, minHeight: HZBoutonRond.zoneTactile)
                 .contentShape(Rectangle())
         }

@@ -14,7 +14,40 @@ import SwiftUI
 /// écran. Les jetons ci-dessous sont donc ceux de ce rendu-là. Ils sont nommés par RÔLE et non
 /// par teinte, pour que la seconde ambiance se pose ici le jour où elle sera dessinée, sans
 /// toucher une vue.
+///
+/// # LA NUIT (chantier « plus stylée », 14 décembre 2026)
+///
+/// Elle est dessinée maintenant (maquette validée par Charlotte) : les hauts noirs restent noirs,
+/// la feuille blanche devient presque noire, les tuiles grises passent en gris foncé, l'accent ne
+/// change pas. En mode clair, CHAQUE jeton garde exactement sa valeur d'avant : seules les valeurs
+/// de nuit s'ajoutent.
+///
+/// Trois rôles se séparaient mal et ont reçu leur jeton :
+/// - `feuille` : le FOND de la feuille et des pages, là où `blanc` servait de fond ;
+/// - `aplat` : un aplat plein posé sur la feuille (bouton, pilule « Record », barre flottante),
+///   là où `encre` servait de remplissage : gris foncé la nuit, le texte blanc reste lisible ;
+/// - `encreFixe` : le texte d'une pilule BLANCHE, qui reste blanche la nuit.
+/// `encre` ne désigne plus que le texte posé sur la feuille.
 enum HZCouleur {
+
+    /// Une couleur à deux valeurs, le jour et la nuit, résolue par l'apparence de l'écran.
+    static func jourEtNuit(_ jour: UInt32, _ nuit: UInt32) -> Color {
+        Color(UIColor { trait in
+            let hex = trait.userInterfaceStyle == .dark ? nuit : jour
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                           green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
+
+    // MARK: - La feuille, le jour et la nuit
+
+    /// Le fond de la feuille et des pages.
+    static let feuille = jourEtNuit(0xFFFFFF, 0x161618)
+    /// Un aplat plein sur la feuille : bouton, pilule, barre flottante. Son texte est `blanc`.
+    static let aplat = jourEtNuit(0x111111, 0x48484A)
+    /// Le texte d'une pilule blanche, qui reste blanche la nuit.
+    static let encreFixe = Color(hex: 0x111111)
 
     // MARK: - L'accent, et son encre
 
@@ -28,8 +61,8 @@ enum HZCouleur {
 
     /// Le fond des écrans sombres : plan, stats, coach, club, profil.
     static let noir = Color(hex: 0x0B0B0C)
-    /// La barre flottante, les boutons pleins, et le texte sur une feuille blanche.
-    static let encre = Color(hex: 0x111111)
+    /// Le texte sur la feuille. Les aplats pleins sont `aplat`, le texte d'une pilule blanche `encreFixe`.
+    static let encre = jourEtNuit(0x111111, 0xF2F2F4)
     /// Une surface posée sur le noir : bouton rond, pilule, tuile, carte de repos.
     static let surfaceSombre = Color(hex: 0x1C1C1E)
     /// Un filet ou un segment éteint sur le noir.
@@ -44,18 +77,18 @@ enum HZCouleur {
 
     static let blanc = Color(hex: 0xFFFFFF)
     /// Une surface posée sur la feuille blanche : tuile, groupe, bandeau, champ.
-    static let surfaceClaire = Color(hex: 0xF4F4F6)
+    static let surfaceClaire = jourEtNuit(0xF4F4F6, 0x232326)
     /// Le filet entre deux lignes, directement sur la feuille.
-    static let filetFeuille = Color(hex: 0xF0F0F2)
+    static let filetFeuille = jourEtNuit(0xF0F0F2, 0x2C2C2E)
     /// Le filet entre deux lignes, à l'intérieur d'un groupe gris — et la gorge d'un sélecteur.
-    static let filetGroupe = Color(hex: 0xE4E4E8)
+    static let filetGroupe = jourEtNuit(0xE4E4E8, 0x2C2C2E)
     /// Le contour d'une pilule vide, et la gorge d'une barre de progression.
-    static let contour = Color(hex: 0xDCDCE0)
+    static let contour = jourEtNuit(0xDCDCE0, 0x2C2C2E)
 
     // MARK: - Les textes secondaires
 
     /// Sur clair.
-    static let secondaireSurClair = Color(hex: 0x6E6E73)
+    static let secondaireSurClair = jourEtNuit(0x6E6E73, 0xA1A1A6)
     /// Sur sombre.
     static let secondaireSurSombre = Color(hex: 0xA1A1A6)
     /// Le chevron au bout d'une ligne de liste.

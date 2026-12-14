@@ -136,7 +136,7 @@ struct OnboardingContainerView: View {
             // Le compte a ses propres boutons (Apple, e-mail, « Plus tard ») : pas de « Continuer » dessous.
             if question != .compte {
                 HZBoutonPilule(libelle: String(localized: "Continuer"),
-                               fond: peutContinuer ? HZCouleur.encre : HZCouleur.filetGroupe,
+                               fond: peutContinuer ? HZCouleur.aplat : HZCouleur.filetGroupe,
                                couleur: peutContinuer ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                                etendu: true) { avancer() }
                     .disabled(!peutContinuer)
@@ -146,7 +146,7 @@ struct OnboardingContainerView: View {
         }
         .padding(.horizontal, HZEspace.marge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .ignoresSafeArea(edges: .top)
         .statusBarHidden()
         .animation(.easeInOut(duration: HZEntree.dureeDeLaTransition), value: etape)

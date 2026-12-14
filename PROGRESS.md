@@ -9800,6 +9800,15 @@ Maquettes validées par Charlotte (page « Haizo plus stylée »), dessinées su
 - **À savoir** : les tuiles du plan viennent d'Apple (la zone du plan, pas le tracé), comme pour la carte de la page d'une sortie. La politique de confidentialité dit que le tracé quitte l'appareil « dans deux cas » ; elle ne parle ni de l'export GPX, ni de la vidéo, ni de ces images que la personne partage elle-même. À préciser lors de la prochaine publication de la politique.
 - **Preuves** : `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), le rendu du plan sur un téléphone.
 
+### Plus stylée, chantier 4 : le mode sombre (14 décembre)
+
+- **Le réglage « Mode » change enfin les couleurs de la feuille.** Il réglait l'apparence du système, mais les jetons n'avaient qu'une valeur : en Sombre, les écrans restaient blancs. Les jetons de la feuille ont maintenant deux valeurs, le jour et la nuit (`HZCouleur.jourEtNuit`), résolues par l'apparence de l'écran ; aucune vue ne teste le mode.
+- **Trois rôles qui se mélangeaient ont reçu leur jeton.** `blanc` servait à la fois de fond de page et de pilule blanche ; `encre` servait à la fois de texte et de remplissage. Séparés : `feuille` (le fond, gris très sombre la nuit), `aplat` (bouton plein, barre flottante, pilule « Record » : gris foncé la nuit, son texte blanc reste lisible), `encreFixe` (le texte d'une pilule qui reste blanche). Chaque usage a été repris dans les vues et les composants.
+- **Ce qui ne change pas la nuit** : les écrans déjà sombres, l'accent, les teintes d'intensité, les couleurs des disciplines. Et **les images à partager** (story, carte, vidéo, badge) se dessinent toujours de jour, quel que soit le mode.
+- **Les gardes** : `check_design.py` lit les deux valeurs et refuse un jeton à deux valeurs dont `DESIGN.md` tait la nuit (le tableau du § 2.3 a une colonne « La nuit ») ; `check_contraste.py` calcule le contraste du texte sur la feuille, sur une tuile grise et du blanc sur un aplat, de jour ET de nuit (le plus juste : 4,62:1, le secondaire sur une tuile, de jour, inchangé). Cassé exprès (aplat de nuit à `#B0B0B0`) : le contraste rougit à 2,17:1.
+- **Pas fait** : une position « Auto » qui suivrait le téléphone (le réglage garde Clair et Sombre, Clair par défaut).
+- **Preuves** : `tout.sh` (les six échecs d'environnement habituels), les 106 étapes du workflow, `npm test` (280) verts ici. **Non vu** : compilation Swift (CI), et le rendu de nuit écran par écran sur un téléphone : des combinaisons que je n'ai pas vues peuvent rester (un texte `encre` sur une surface restée blanche, par exemple). Les captures de Charlotte en Sombre diront lesquelles.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

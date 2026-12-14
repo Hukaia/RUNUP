@@ -66,7 +66,7 @@ struct RouteDiscoveryView: View {
                 feuille
             }
         }
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .sheet(item: $selected) { route in
             RouteDetailSheet(route: route) { updated in
                 if let index = routes.firstIndex(where: { $0.id == updated.id }) { routes[index] = updated }
@@ -101,7 +101,7 @@ struct RouteDiscoveryView: View {
                             .hzTexte(.c13, .gras, tabulaire: true)
                             .foregroundStyle(HZCouleur.blanc)
                             .frame(width: HZHub.cotePuce, height: HZHub.cotePuce)
-                            .background(Circle().fill(HZCouleur.encre))
+                            .background(Circle().fill(HZCouleur.aplat))
                             .overlay(Circle().strokeBorder(HZCouleur.blanc, lineWidth: HZHub.liseDesAvatars))
                             .frame(width: HZBoutonRond.zoneTactile, height: HZBoutonRond.zoneTactile)
                             .contentShape(Rectangle())
@@ -127,7 +127,7 @@ struct RouteDiscoveryView: View {
         VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
             HStack(spacing: HZEspace.entreCommandes) {
                 HZBoutonRond(dessin: .retour, nom: String(localized: "Retour"), diametre: .filtre,
-                             fond: HZCouleur.blanc, couleur: HZCouleur.encre,
+                             fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe,
                              trait: HZBoutonRond.traitDuRetour) { appState.retour(parDefaut: .profile) }
                     .shadow(color: HZCouleur.encre.opacity(HZHub.opaciteDeLOmbre), radius: HZHub.flouDeLOmbre,
                             y: HZHub.decalageDeLOmbre)
@@ -142,7 +142,7 @@ struct RouteDiscoveryView: View {
                         .foregroundStyle(HZCouleur.encre)
                         .padding(.horizontal, HZEspace.groupe)
                         .frame(height: HZDiametre.filtre.rawValue)
-                        .background(HZCouleur.blanc, in: Capsule())
+                        .background(HZCouleur.feuille, in: Capsule())
                         .shadow(color: HZCouleur.encre.opacity(HZHub.opaciteDeLOmbre), radius: HZHub.flouDeLOmbre,
                                 y: HZHub.decalageDeLOmbre)
                         .contentShape(Capsule())
@@ -172,7 +172,7 @@ struct RouteDiscoveryView: View {
             }
             .padding(.horizontal, HZAmorceDeRecherche.marge)
             .frame(height: HZDiametre.filtre.rawValue)
-            .background(HZCouleur.blanc, in: Capsule())
+            .background(HZCouleur.feuille, in: Capsule())
             .shadow(color: HZCouleur.encre.opacity(HZHub.opaciteDeLOmbre), radius: HZHub.flouDeLOmbre,
                     y: HZHub.decalageDeLOmbre)
             .contentShape(Capsule())
@@ -201,7 +201,7 @@ struct RouteDiscoveryView: View {
         .padding(.top, HZEspace.marge)
         .padding(.bottom, HZHub.basDePage)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HZCouleur.blanc, in: UnevenRoundedRectangle(topLeadingRadius: HZRayon.feuille,
+        .background(HZCouleur.feuille, in: UnevenRoundedRectangle(topLeadingRadius: HZRayon.feuille,
                                                                 topTrailingRadius: HZRayon.feuille,
                                                                 style: .circular))
     }

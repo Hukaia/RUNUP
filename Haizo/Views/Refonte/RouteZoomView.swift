@@ -45,7 +45,7 @@ struct RouteZoomView: View {
         .padding(.vertical, HZTraceEnGrand.margeVerticaleDeLaPlaque)
         // Posée sur une carte, donc sur un contenu imprévisible : une surface opaque, et le contraste des
         // chiffres ne dépend plus de ce qui défile dessous.
-        .background(HZCouleur.blanc, in: RoundedRectangle(cornerRadius: HZRayon.vignette, style: .continuous))
+        .background(HZCouleur.feuille, in: RoundedRectangle(cornerRadius: HZRayon.vignette, style: .continuous))
     }
 
     private func valeur(_ texte: String, unite: String) -> some View {
@@ -63,7 +63,7 @@ struct RouteZoomView: View {
 
     private var fermer: some View {
         HZBoutonRond(dessin: .fermer, nom: String(localized: "Fermer le tracé"), diametre: .outil,
-                     fond: HZCouleur.blanc, couleur: HZCouleur.encre,
+                     fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe,
                      cote: HZHub.coteDeLaCroix, trait: HZHub.traitDeLaCroix) {
             dismiss()
         }

@@ -66,7 +66,7 @@ struct StatsView: View {
         .background {
             VStack(spacing: 0) {
                 HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }

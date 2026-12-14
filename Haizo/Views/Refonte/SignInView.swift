@@ -149,7 +149,7 @@ struct SignInView: View {
             }
             let valide = isValidUsernameFormat(usernameField) && !isSavingUsername
             HZBoutonPilule(libelle: isSavingUsername ? "…" : String(localized: "Continuer"),
-                           fond: valide ? HZCouleur.encre : HZCouleur.filetGroupe,
+                           fond: valide ? HZCouleur.aplat : HZCouleur.filetGroupe,
                            couleur: valide ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                            etendu: true) { Task { await saveUsername() } }
                 .disabled(!valide)
@@ -192,7 +192,7 @@ struct SignInView: View {
 
             HZBoutonPilule(libelle: mode == .signIn ? String(localized: "Me connecter")
                                                     : String(localized: "Créer mon compte"),
-                           fond: isEmailFormSubmittable ? HZCouleur.encre : HZCouleur.filetGroupe,
+                           fond: isEmailFormSubmittable ? HZCouleur.aplat : HZCouleur.filetGroupe,
                            couleur: isEmailFormSubmittable ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                            etendu: true) { submitEmailForm() }
                 .disabled(!isEmailFormSubmittable)

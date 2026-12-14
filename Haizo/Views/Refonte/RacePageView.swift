@@ -979,7 +979,7 @@ struct RacePageView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if message.closed {
-                HZPilule(texte: String(localized: "réglé"), style: .etiquetteGrasse, fond: HZCouleur.encre)
+                HZPilule(texte: String(localized: "réglé"), style: .etiquetteGrasse, fond: HZCouleur.aplat)
             }
         }
     }

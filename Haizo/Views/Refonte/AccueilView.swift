@@ -83,7 +83,7 @@ struct AccueilView: View {
         .background {
             VStack(spacing: 0) {
                 HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }

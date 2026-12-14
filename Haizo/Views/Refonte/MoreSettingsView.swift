@@ -689,7 +689,7 @@ struct MoreSettingsView: View {
                         .padding(.horizontal, HZHauteurDeBouton.moyenne.marge)
                         .frame(maxWidth: .infinity)
                         .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                        .background(HZCouleur.encre, in: Capsule())
+                        .background(HZCouleur.aplat, in: Capsule())
                         .contentShape(Capsule())
                 }
             }
@@ -990,7 +990,7 @@ private struct MoreSettingsPastille: View {
                 .lineLimit(1)
                 .padding(.horizontal, HZFiltre.margeHorizontale)
                 .padding(.vertical, HZFiltre.margeCourante)
-                .background(choisie ? HZCouleur.encre : HZCouleur.blanc, in: Capsule())
+                .background(choisie ? HZCouleur.aplat : HZCouleur.feuille, in: Capsule())
                 .frame(minHeight: HZBoutonRond.zoneTactile)
                 .contentShape(Capsule())
         }

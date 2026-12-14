@@ -22,7 +22,7 @@ enum HZRetraitDeFeuille: CGFloat {
 /// canvas est écrit en CSS, et `border-radius` trace un cercle.
 struct HZFeuille<Contenu: View>: View {
     var retrait: HZRetraitDeFeuille = .courant
-    var fond: Color = HZCouleur.blanc
+    var fond: Color = HZCouleur.feuille
     @ViewBuilder var contenu: () -> Contenu
 
     var body: some View {
@@ -73,7 +73,7 @@ struct HZBandeauDuCoach: View {
         HStack(spacing: HZBandeauDuCoach.ecart) {
             HZIcone(dessin: .marque, cote: HZBandeauDuCoach.marque, couleur: HZCouleur.blanc)
                 .frame(width: HZDiametre.pas.rawValue, height: HZDiametre.pas.rawValue)
-                .background(HZCouleur.encre, in: Circle())
+                .background(HZCouleur.aplat, in: Circle())
             Text(texte)
                 .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)
                 .foregroundStyle(HZCouleur.encre)

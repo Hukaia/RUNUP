@@ -126,7 +126,7 @@ struct ClubEventsSection: View {
                             HZBoutonPilule(libelle: event.goingByMe ? String(localized: "Tu y vas")
                                                                     : String(localized: "J'y vais"),
                                            hauteur: .petite,
-                                           fond: event.goingByMe ? HZCouleur.accent : HZCouleur.encre,
+                                           fond: event.goingByMe ? HZCouleur.accent : HZCouleur.aplat,
                                            couleur: event.goingByMe ? HZCouleur.encreSurAccent : HZCouleur.blanc) {
                                 magasin.toggleRsvp(event)
                             }

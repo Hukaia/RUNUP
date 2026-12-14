@@ -25,7 +25,7 @@ struct ClubAloneCard: View {
                     }
                     .frame(maxWidth: .infinity)
                     .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                    .background(HZCouleur.encre, in: Capsule())
+                    .background(HZCouleur.aplat, in: Capsule())
                     .contentShape(Capsule())
                 }
             }

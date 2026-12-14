@@ -142,6 +142,6 @@ struct HZBasDeFeuille<Contenu: View>: View {
         .padding(.top, HZEspace.entreCommandes)
         .padding(.bottom, HZEspace.entreCommandes)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
     }
 }

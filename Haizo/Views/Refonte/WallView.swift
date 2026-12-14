@@ -121,7 +121,7 @@ struct WallView: View {
         .background {
             VStack(spacing: 0) {
                 HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }
@@ -453,7 +453,7 @@ struct WallView: View {
                     HStack(spacing: HZEspace.entreCommandes) {
                         HZIcone(dessin: .drapeau, cote: HZFil.coteDuDrapeau, couleur: HZCouleur.encre)
                             .frame(width: HZFil.disqueDuDrapeau, height: HZFil.disqueDuDrapeau)
-                            .background(HZCouleur.blanc, in: Circle())
+                            .background(HZCouleur.feuille, in: Circle())
                         VStack(alignment: .leading, spacing: 0) {
                             Text(post.author.nomComplet)
                                 .hzTexte(.c16, .gras)
@@ -465,7 +465,7 @@ struct WallView: View {
                         .lineLimit(1)
                         Spacer(minLength: 0)
                         HZPilule(texte: genreLisible(post.kind), style: .etiquetteGrasse,
-                                 fond: HZCouleur.encre)
+                                 fond: HZCouleur.aplat)
                     }
                     .contentShape(Rectangle())
                 }
@@ -492,7 +492,7 @@ struct WallView: View {
                     }
                     .padding(.horizontal, HZHauteurDeBouton.moyenne.marge)
                     .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                    .background(HZCouleur.blanc, in: Capsule())
+                    .background(HZCouleur.feuille, in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -613,7 +613,7 @@ struct WallView: View {
                 }
             }
             HZBoutonPilule(libelle: String(localized: "Retrouver mes amis"), hauteur: .moyenne,
-                           fond: HZCouleur.encre, couleur: HZCouleur.blanc, etendu: true) {
+                           fond: HZCouleur.aplat, couleur: HZCouleur.blanc, etendu: true) {
                 appState.openFriendsTabOnNextVisit = true
                 appState.go(.club)
             }

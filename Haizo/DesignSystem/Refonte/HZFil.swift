@@ -126,7 +126,7 @@ struct HZSortieDuFil<Avatar: View, Options: View>: View {
                 }
                 .buttonStyle(.plain)
                 if record {
-                    HZPilule(texte: recordLibelle, style: .etiquetteGrasse, fond: HZCouleur.encre)
+                    HZPilule(texte: recordLibelle, style: .etiquetteGrasse, fond: HZCouleur.aplat)
                 }
                 menu()
             }
@@ -364,7 +364,7 @@ struct HZNoteDuFil: View {
             HZIcone(dessin: .coche, cote: HZFil.coteDeLaCocheDeNote, trait: HZFil.traitDeLaCocheDeNote,
                     couleur: HZCouleur.encre)
                 .frame(width: HZFil.disqueDeLaNote, height: HZFil.disqueDeLaNote)
-                .background(HZCouleur.blanc, in: Circle())
+                .background(HZCouleur.feuille, in: Circle())
             Text(texte)
                 .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)
                 .foregroundStyle(HZCouleur.encre)

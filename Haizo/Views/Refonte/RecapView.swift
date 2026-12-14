@@ -137,7 +137,7 @@ struct RecapView: View {
                 }
             }
             .scrollIndicators(.hidden)
-            .background(HZCouleur.blanc)
+            .background(HZCouleur.feuille)
             .ignoresSafeArea(edges: .top)
             .statusBarHidden()
             .sheet(isPresented: $showPublishRoute) {
@@ -369,7 +369,7 @@ struct RecapView: View {
         HStack(spacing: HZEspace.entreTuiles) {
             HZIcone(dessin: .trophee, cote: HZResume.coteDuTrophee, couleur: HZCouleur.blanc)
                 .frame(width: HZResume.disqueDuTrophee, height: HZResume.disqueDuTrophee)
-                .background(HZCouleur.encre, in: Circle())
+                .background(HZCouleur.aplat, in: Circle())
             Text(kind == .overall ? String(localized: "Nouveau record personnel !")
                                   : String(localized: "Meilleur temps sur ce parcours !"))
                 .hzParagraphe(.c14, .medium, interligne: HZLive.interligne)
@@ -393,7 +393,7 @@ struct RecapView: View {
             HStack(spacing: HZEspace.entreTuiles) {
                 HZIcone(dessin: .trophee, cote: HZResume.coteDuTrophee, couleur: HZCouleur.blanc)
                     .frame(width: HZResume.disqueDuTrophee, height: HZResume.disqueDuTrophee)
-                    .background(HZCouleur.encre, in: Circle())
+                    .background(HZCouleur.aplat, in: Circle())
                 VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
                     Text(palier.felicitation)
                         .hzTexte(.c15, .gras)
@@ -533,7 +533,7 @@ struct RecapView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: HZHauteurDeBouton.grande.rawValue)
-        .background(HZCouleur.encre, in: Capsule())
+        .background(HZCouleur.aplat, in: Capsule())
         .contentShape(Capsule())
     }
 
@@ -749,7 +749,9 @@ struct RecapView: View {
                 }
                 // Le style a pu changer pendant le rendu du plan : on ne pose pas une story périmée.
                 guard shareTextColor.estUnPlan, (shareTextColor == .planDeNuit) == sombre else { return }
-                let renderer = ImageRenderer(content: StoryDeSortieView(run: run, plan: plan, sombre: sombre, titre: titre))
+                // Une image partagée garde ses couleurs, quel que soit le mode de l'écran.
+                let renderer = ImageRenderer(content: StoryDeSortieView(run: run, plan: plan, sombre: sombre, titre: titre)
+                    .environment(\.colorScheme, .light))
                 renderer.scale = HZResume.echelleDeRendu
                 guard let uiImage = renderer.uiImage else {
                     shareRenderFailed = true
@@ -763,7 +765,7 @@ struct RecapView: View {
             run: run,
             textColor: shareTextColor,
             isPersonalRecord: recordKind(for: run) != nil
-        ))
+        ).environment(\.colorScheme, .light))
         renderer.scale = HZResume.echelleDeRendu // retina-quality output at the card's 360×640pt logical size
         // `isOpaque` defaults to false, which is exactly what the card needs — anything left
         // unpainted in the view keeps its alpha in the rendered UIImage, so the PNG layers

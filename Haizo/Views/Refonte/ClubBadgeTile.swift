@@ -88,7 +88,7 @@ struct ClubBadgeGrille: View {
 /// « Partager ce badge », en pilule : le même libellé sous la feuille de détail (pilule noire sur
 /// blanc) et sous la célébration (pilule blanche sur noir).
 struct ClubBadgeLibelleDePartage: View {
-    var fond: Color = HZCouleur.encre
+    var fond: Color = HZCouleur.aplat
     var couleur: Color = HZCouleur.blanc
 
     var body: some View {
@@ -194,7 +194,7 @@ struct BadgeDetailView: View {
 
     @MainActor private func renderShareCard() {
         shareRenderFailed = false
-        let renderer = ImageRenderer(content: BadgeShareCardView(badge: badge))
+        let renderer = ImageRenderer(content: BadgeShareCardView(badge: badge).environment(\.colorScheme, .light))
         renderer.scale = HZResume.echelleDeRendu
         guard let uiImage = renderer.uiImage else {
             shareRenderFailed = true

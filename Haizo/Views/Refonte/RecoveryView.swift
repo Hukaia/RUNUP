@@ -79,7 +79,7 @@ struct RecoveryView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: HZDiametre.pas.rawValue)
-        .background(i < done ? HZCouleur.encre : HZCouleur.surfaceClaire,
+        .background(i < done ? HZCouleur.aplat : HZCouleur.surfaceClaire,
                     in: RoundedRectangle(cornerRadius: HZRayon.vignette, style: .circular))
     }
 

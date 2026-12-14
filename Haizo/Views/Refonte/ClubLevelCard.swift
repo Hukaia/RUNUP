@@ -13,7 +13,7 @@ struct ClubLevelCard: View {
                     .foregroundStyle(HZCouleur.blanc)
                     .contentTransition(.numericText())
                     .frame(width: HZHub.tailleDuNiveau, height: HZHub.tailleDuNiveau)
-                    .background(HZCouleur.encre, in: Circle())
+                    .background(HZCouleur.aplat, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Ton niveau dans le club")
                         .hzTexte(.c13, .semi)

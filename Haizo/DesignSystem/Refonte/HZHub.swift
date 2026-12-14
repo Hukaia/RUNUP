@@ -86,7 +86,7 @@ struct HZPage<Haut: View, Contenu: View>: View {
         .background {
             VStack(spacing: 0) {
                 discipline?.fond ?? HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }
@@ -155,7 +155,7 @@ struct HZPhotoDePersonne: View {
             .foregroundStyle(HZCouleur.blanc)
             .lineLimit(1)
             .frame(width: cote, height: cote)
-            .background(HZCouleur.encre, in: Circle())
+            .background(HZCouleur.aplat, in: Circle())
     }
 
     private static func decoder(_ octets: Data?, _ dataURI: String?) -> UIImage? {
@@ -384,7 +384,7 @@ struct HZFeuilleModale<Contenu: View>: View {
             contenu()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
     }
 }
 
@@ -406,7 +406,7 @@ struct HZReglageDeFeuille: ViewModifier {
         .toastDeModale()
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
-        .presentationBackground(HZCouleur.blanc)
+        .presentationBackground(HZCouleur.feuille)
         .presentationCornerRadius(HZRayon.feuille)
     }
 }
@@ -474,7 +474,7 @@ struct HZBoutonSuivre: View {
 
     var body: some View {
         HZBoutonPilule(libelle: libelle, hauteur: .petite,
-                       fond: suivi ? HZCouleur.surfaceClaire : HZCouleur.encre,
+                       fond: suivi ? HZCouleur.surfaceClaire : HZCouleur.aplat,
                        couleur: suivi ? HZCouleur.encre : HZCouleur.blanc, action: action)
     }
 }
@@ -651,7 +651,7 @@ struct HZReponse: View {
             .padding(.vertical, HZEspace.tuile)
             .frame(maxWidth: .infinity)
             .frame(minHeight: HZEntree.hauteurDUneReponse)
-            .background(choisie ? HZCouleur.encre : HZCouleur.surfaceClaire,
+            .background(choisie ? HZCouleur.aplat : HZCouleur.surfaceClaire,
                         in: RoundedRectangle(cornerRadius: HZRayon.tuile, style: .circular))
             .contentShape(RoundedRectangle(cornerRadius: HZRayon.tuile, style: .circular))
             .opacity(disponible ? HZHub.opaciteNormale : HZHub.opaciteEteinte)
@@ -671,7 +671,7 @@ struct HZSegments: View {
         HStack(spacing: HZEntree.ecartDesSegments) {
             ForEach(0..<total, id: \.self) { rang in
                 Capsule()
-                    .fill(rang <= courant ? HZCouleur.encre : HZCouleur.filetGroupe)
+                    .fill(rang <= courant ? HZCouleur.aplat : HZCouleur.filetGroupe)
                     .frame(height: HZEntree.hauteurDUnSegment)
             }
         }

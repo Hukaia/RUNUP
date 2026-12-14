@@ -68,7 +68,7 @@ struct HZBarreFlottante: View {
                 } label: {
                     HZIcone(dessin: onglet.dessin, cote: onglet.cote,
                             trait: onglet.trait(active: active),
-                            couleur: active ? HZCouleur.encre : HZCouleur.ongletEteint)
+                            couleur: active ? HZCouleur.encreFixe : HZCouleur.ongletEteint)
                         .frame(width: HZBarreFlottante.largeurDEntree,
                                height: HZBarreFlottante.hauteurDEntree)
                         .background(active ? HZCouleur.blanc : HZCouleur.blanc.opacity(0),
@@ -82,7 +82,7 @@ struct HZBarreFlottante: View {
         }
         .padding(.horizontal, HZBarreFlottante.marge)
         .frame(height: HZBarreFlottante.hauteur)
-        .background(HZCouleur.encre, in: Capsule())
+        .background(HZCouleur.aplat, in: Capsule())
     }
 
     static let hauteur: CGFloat = 60

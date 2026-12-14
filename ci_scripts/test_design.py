@@ -92,6 +92,25 @@ def _():
     assert j.get("noir") == 0x0B0B0C and len(j) >= 12, j
 
 
+@cas_test("un jeton à deux valeurs se lit jour et nuit")
+def _():
+    j, n = ck.jetons(), ck.nuits()
+    assert j.get("feuille") == 0xFFFFFF and n.get("feuille") == 0x161618, (j, n)
+    assert j.get("encre") == 0x111111 and n.get("encre") == 0xF2F2F4, (j, n)
+    assert "noir" not in n, n
+
+
+@cas_test("une valeur de nuit qui a dérivé est refusée")
+def _():
+    assert any("encre" in quoi for _, quoi, _ in _sur(_fausse("`#F2F2F4`", "`#F2F2F5`")))
+
+
+@cas_test("un jeton à deux valeurs sans sa nuit est refusé")
+def _():
+    assert any("feuille" in quoi
+               for _, quoi, _ in _sur(_fausse("| `#161618` |", "| la même |")))
+
+
 @cas_test("les durées du mouvement se lisent")
 def _():
     d = ck.durees()

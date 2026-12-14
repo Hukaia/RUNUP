@@ -131,7 +131,7 @@ enum RunVideoRenderer {
 
     private static func rasterise(run: RunRecord, route: [RunRecord.RoutePoint],
                                   instant: RunVideoTimeline.Instant) -> CGImage? {
-        let rendeur = ImageRenderer(content: RunVideoFrameView(run: run, route: route, instant: instant))
+        let rendeur = ImageRenderer(content: RunVideoFrameView(run: run, route: route, instant: instant).environment(\.colorScheme, .light))
         rendeur.scale = RunVideoFrameView.echelle
         // Opaque : une vidéo n'a pas de couche alpha utilisable, et un fond transparent sort noir.
         rendeur.isOpaque = true

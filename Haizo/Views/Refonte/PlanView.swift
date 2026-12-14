@@ -244,7 +244,7 @@ struct PlanView: View {
                 // Le repère de la semaine en cours. Il ne dépend pas de la sélection : on doit
                 // pouvoir regarder la semaine 12 sans perdre de vue où l'on en est.
                 Circle()
-                    .fill(week.isCurrent ? HZCouleur.encre : Color.clear)
+                    .fill(week.isCurrent ? HZCouleur.aplat : Color.clear)
                     .frame(width: HZPlanComplet.repereDeLaSemaine, height: HZPlanComplet.repereDeLaSemaine)
             }
             .frame(maxWidth: .infinity)

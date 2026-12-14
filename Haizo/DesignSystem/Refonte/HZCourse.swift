@@ -210,6 +210,6 @@ struct HZActionEpinglee: View {
             .disabled(eteinte)
             .padding(.horizontal, HZEspace.marge)
             .padding(.vertical, HZEspace.entreCommandes)
-            .background(HZCouleur.blanc)
+            .background(HZCouleur.feuille)
     }
 }

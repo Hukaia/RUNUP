@@ -123,7 +123,7 @@ struct PlancheView: View {
         .padding(.top, HZEspace.haut)
         .padding(.horizontal, HZEspace.marge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
     }
 
     @ViewBuilder
@@ -210,7 +210,7 @@ struct PlancheView: View {
         .padding(.top, HZEspace.haut)
         .padding(.horizontal, HZEspace.marge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
     }
 
     // MARK: - 3. Sur l'accent : le haut de l'accueil du canvas

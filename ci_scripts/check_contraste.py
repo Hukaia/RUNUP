@@ -102,6 +102,26 @@ def main() -> int:
         if rapport < SEUIL:
             erreurs.append(f"le blanc ne tient que {rapport:.3f}:1 sur le fond de discipline #{fond:06X}.")
 
+    # 5. Le jour ET la nuit (chantier « plus stylée », mode sombre, 14 décembre) : chaque texte de la
+    #    feuille tient 4,5:1 sur la feuille et sur une tuile grise, dans les deux modes, et le blanc
+    #    tient sur un aplat. Les valeurs sont lues dans `jourEtNuit(0xJOUR, 0xNUIT)`.
+    doubles = {nom: (int(j, 16), int(n, 16)) for nom, j, n in re.findall(
+        r"static let ([a-zA-Z]+) = jourEtNuit\(0x([0-9A-Fa-f]{6}), 0x([0-9A-Fa-f]{6})\)", texte)}
+    paires = [("encre", "feuille"), ("encre", "surfaceClaire"),
+              ("secondaireSurClair", "feuille"), ("secondaireSurClair", "surfaceClaire"),
+              ("blanc", "aplat")]
+    for texte_, fond_ in paires:
+        for moment, rang in (("jour", 0), ("nuit", 1)):
+            t = BLANC if texte_ == "blanc" else doubles.get(texte_, (None, None))[rang]
+            f = doubles.get(fond_, (None, None))[rang]
+            if t is None or f is None:
+                erreurs.append(f"{texte_} sur {fond_} : jeton à deux valeurs introuvable — contrôle à revoir.")
+                continue
+            rapport = contraste(t, f)
+            print(f"  {moment:4} {texte_} sur {fond_} : {rapport:.2f}:1  {'ok' if rapport >= SEUIL else 'TROP FAIBLE'}")
+            if rapport < SEUIL:
+                erreurs.append(f"{moment} : {texte_} #{t:06X} ne tient que {rapport:.3f}:1 sur {fond_} #{f:06X}.")
+
     widget = WIDGET.read_text(encoding="utf-8")
     for nom in ("violet", "bleu", "vert"):
         m = re.search(r'"%s"[^\n]*Color\(hex: 0x([0-9A-Fa-f]{6})\)' % nom, widget)

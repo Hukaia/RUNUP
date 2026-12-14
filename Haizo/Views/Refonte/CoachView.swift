@@ -91,7 +91,7 @@ struct CoachView: View {
         .background {
             VStack(spacing: 0) {
                 HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }
@@ -262,7 +262,7 @@ struct CoachView: View {
                 .foregroundStyle(HZCouleur.secondaireSurClair)
                 .fixedSize(horizontal: false, vertical: true)
             HZBoutonPilule(libelle: AccordDuCoach.oui, hauteur: .moyenne,
-                           fond: HZCouleur.encre, couleur: HZCouleur.blanc, etendu: true) {
+                           fond: HZCouleur.aplat, couleur: HZCouleur.blanc, etendu: true) {
                 AccordDuCoach.donner()
                 withAnimation { accordDonne = true }
             }

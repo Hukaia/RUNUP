@@ -153,7 +153,7 @@ struct NewGoalWizardView: View {
         contenu()
             .padding(.horizontal, HZEspace.marge)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(HZCouleur.blanc.ignoresSafeArea())
+            .background(HZCouleur.feuille.ignoresSafeArea())
             .ignoresSafeArea(edges: .top)
             .statusBarHidden()
     }
@@ -239,7 +239,7 @@ struct NewGoalWizardView: View {
 
     private func boutonDuPied(_ libelle: String, actif: Bool, action: @escaping () -> Void) -> some View {
         HZBoutonPilule(libelle: libelle,
-                       fond: actif ? HZCouleur.encre : HZCouleur.filetGroupe,
+                       fond: actif ? HZCouleur.aplat : HZCouleur.filetGroupe,
                        couleur: actif ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                        etendu: true, action: action)
             .disabled(!actif)
@@ -508,7 +508,7 @@ struct NewGoalWizardView: View {
                 .foregroundStyle(on ? HZCouleur.blanc : HZCouleur.encre)
                 .frame(maxWidth: .infinity)
                 .frame(height: HZDiametre.outil.rawValue)
-                .background(on ? HZCouleur.encre : HZCouleur.surfaceClaire,
+                .background(on ? HZCouleur.aplat : HZCouleur.surfaceClaire,
                             in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
                 .contentShape(RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
         }
@@ -528,7 +528,7 @@ struct NewGoalWizardView: View {
             HZIcone(dessin: buildFinished ? .coche : .marque, cote: HZObjectif.coteDuSigne,
                     couleur: HZCouleur.blanc)
                 .frame(width: HZDiametre.principal.rawValue, height: HZDiametre.principal.rawValue)
-                .background(HZCouleur.encre, in: Circle())
+                .background(HZCouleur.aplat, in: Circle())
             Text("Ton nouveau\nprogramme arrive")
                 .hzAffichage(.titreDeReglages)
                 .foregroundStyle(HZCouleur.encre)

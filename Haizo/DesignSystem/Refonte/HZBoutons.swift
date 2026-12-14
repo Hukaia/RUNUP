@@ -137,7 +137,7 @@ struct HZBoutonPilule: View {
     var suite: HZDessin? = nil
     var hauteur: HZHauteurDeBouton = .grande
     var graisse: HZGraisse = .gras
-    var fond: Color = HZCouleur.encre
+    var fond: Color = HZCouleur.aplat
     var couleur: Color = HZCouleur.blanc
     /// Prend toute la largeur offerte. Sinon, celle de son contenu.
     var etendu: Bool = false
@@ -293,7 +293,7 @@ struct HZVignette<Contenu: View>: View {
     var body: some View {
         contenu()
             .frame(width: HZMesuresDeLigne.vignette, height: HZMesuresDeLigne.vignette)
-            .background(HZCouleur.encre,
+            .background(HZCouleur.aplat,
                         in: RoundedRectangle(cornerRadius: HZRayon.vignette, style: .circular))
     }
 }

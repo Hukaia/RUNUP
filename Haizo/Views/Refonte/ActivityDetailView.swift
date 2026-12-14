@@ -44,7 +44,7 @@ struct ActivityDetailView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .ignoresSafeArea(edges: .top)
         .statusBarHidden()
         .task { await charger() }
@@ -195,7 +195,7 @@ struct ActivityDetailView: View {
             .accessibilityLabel(s.isMine ? Text(s.nomComplet)
                                          : Text(String(localized: "Voir le profil de \(s.nomComplet)")))
             if s.isPersonalRecord {
-                HZPilule(texte: String(localized: "Record"), style: .etiquetteGrasse, fond: HZCouleur.encre)
+                HZPilule(texte: String(localized: "Record"), style: .etiquetteGrasse, fond: HZCouleur.aplat)
             }
         }
     }

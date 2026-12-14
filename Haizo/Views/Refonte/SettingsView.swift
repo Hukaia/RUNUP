@@ -38,7 +38,7 @@ struct SettingsView: View {
             .padding(.bottom, HZReglages.basDePage)
         }
         .scrollIndicators(.hidden)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .sheet(isPresented: $showMoreSettings) {
             MoreSettingsView()
                 .hzFeuille(detents: [.large])

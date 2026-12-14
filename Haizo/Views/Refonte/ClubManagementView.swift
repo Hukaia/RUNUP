@@ -652,7 +652,7 @@ struct ClubActionEpinglee: View {
             .disabled(!disponible)
             .padding(.horizontal, HZEspace.marge)
             .padding(.vertical, HZEspace.entreCommandes)
-            .background(HZCouleur.blanc)
+            .background(HZCouleur.feuille)
     }
 }
 

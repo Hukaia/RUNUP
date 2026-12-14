@@ -70,11 +70,29 @@ def _jeton(cellule: str):
     return m.group(1) if m else None
 
 
-def jetons() -> dict:
-    """`HZCouleur.<jeton>` → valeur hexadécimale, pour les jetons opaques."""
+def _jetons_et_nuits() -> tuple:
+    """`HZCouleur.<jeton>` → (valeur du jour, valeur de la nuit), pour les jetons opaques.
+
+    Un jeton fixe (`Color(hex: 0x…)`) a la même valeur jour et nuit ; un jeton à deux valeurs
+    (`jourEtNuit(0xJOUR, 0xNUIT)`) en a deux, et `DESIGN.md` doit dire les deux."""
     src = _sans_commentaires(COULEUR.read_text(encoding="utf-8"))
-    return {nom: int(h, 16) for nom, h in
-            re.findall(r"static let ([a-zA-Z]+) = Color\(hex: 0x([0-9A-Fa-f]{6})\)", src)}
+    fixes = {nom: int(h, 16) for nom, h in
+             re.findall(r"static let ([a-zA-Z]+) = Color\(hex: 0x([0-9A-Fa-f]{6})\)", src)}
+    doubles = {nom: (int(j, 16), int(n, 16)) for nom, j, n in
+               re.findall(r"static let ([a-zA-Z]+) = jourEtNuit\(0x([0-9A-Fa-f]{6}), "
+                          r"0x([0-9A-Fa-f]{6})\)", src)}
+    return fixes, doubles
+
+
+def jetons() -> dict:
+    """`HZCouleur.<jeton>` → valeur hexadécimale du JOUR, pour les jetons opaques."""
+    fixes, doubles = _jetons_et_nuits()
+    return {**fixes, **{nom: j for nom, (j, _) in doubles.items()}}
+
+
+def nuits() -> dict:
+    """`HZCouleur.<jeton>` → valeur de la NUIT, pour les seuls jetons à deux valeurs."""
+    return {nom: n for nom, (_, n) in _jetons_et_nuits()[1].items()}
 
 
 def _cas(src: str, enum: str, propriete: str) -> dict:
@@ -108,6 +126,7 @@ def ecarts() -> list:
     src = COULEUR.read_text(encoding="utf-8")
     src_sans = _sans_commentaires(src)
     valeurs = jetons()
+    de_nuit = nuits()
     accents = _cas(src_sans, "HZAccent", "couleur")
     cartes = _cas(src_sans, "HZIntensite", "couleur")
     points = _cas(src_sans, "HZIntensite", "point")
@@ -125,6 +144,18 @@ def ecarts() -> list:
             if _hex(cs[1]) != valeurs[nom]:
                 problemes.append((f"DESIGN.md:{numero}", f"HZCouleur.{nom}",
                                   f"Le document dit #{_hex(cs[1]):06X}, le code dit #{valeurs[nom]:06X}."))
+            # La nuit : la colonne suivante. Un jeton fixe garde sa valeur ; un jeton à deux
+            # valeurs doit écrire la seconde, sinon le document décrit un mode qui n'existe pas.
+            nuit_attendue = de_nuit.get(nom, valeurs[nom])
+            nuit_ecrite = _hex(cs[2]) if len(cs) >= 3 else None
+            if nuit_ecrite is None and nom in de_nuit:
+                problemes.append((f"DESIGN.md:{numero}", f"HZCouleur.{nom}",
+                                  f"Jeton à deux valeurs : le document ne dit pas sa nuit "
+                                  f"(#{nuit_attendue:06X})."))
+            elif nuit_ecrite is not None and nuit_ecrite != nuit_attendue:
+                problemes.append((f"DESIGN.md:{numero}", f"HZCouleur.{nom}",
+                                  f"La nuit : le document dit #{nuit_ecrite:06X}, le code dit "
+                                  f"#{nuit_attendue:06X}."))
         # 2 — un accent : sa couleur, puis l'encre d'un petit texte posé dessus.
         if cs[0] in NOMS_ACCENTS and len(cs) >= 3 and _hex(cs[1]) is not None:
             vus["accents"] += 1

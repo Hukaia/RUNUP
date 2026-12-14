@@ -113,7 +113,7 @@ struct ExplorerView: View {
             .padding(.bottom, HZExplorer.basDePage)
         }
         .scrollIndicators(.hidden)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .ignoresSafeArea(edges: .top)
         .statusBarHidden()
         // LE FILTRE DEMANDÉ PAR L'ACCUEIL, lu une fois à l'arrivée puis effacé : une intention de

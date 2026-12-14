@@ -80,7 +80,7 @@ struct NotificationsSheet: View {
             }
         }
         .frame(width: HZDiametre.pas.rawValue, height: HZDiametre.pas.rawValue)
-        .background(HZCouleur.encre, in: Circle())
+        .background(HZCouleur.aplat, in: Circle())
         .accessibilityHidden(true)
     }
 }

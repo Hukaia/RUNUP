@@ -17,7 +17,7 @@ struct ClubWakeCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: HZEspace.entreCommandes) {
                 HZBoutonPilule(libelle: String(localized: "Créer un défi"), hauteur: .moyenne,
-                               fond: HZCouleur.blanc, couleur: HZCouleur.encre, etendu: true) {
+                               fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe, etendu: true) {
                     showManagement = true
                 }
                 HZBoutonPilule(libelle: String(localized: "Proposer une sortie"), hauteur: .moyenne,

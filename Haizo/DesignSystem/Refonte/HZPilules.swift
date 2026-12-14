@@ -93,7 +93,7 @@ struct HZFiltre: View {
     private var remplissage: Color {
         switch fond {
         case .sombre: return actif ? HZCouleur.blanc : HZCouleur.surfaceSombre
-        case .clair: return actif ? HZCouleur.encre : HZCouleur.surfaceClaire
+        case .clair: return actif ? HZCouleur.aplat : HZCouleur.surfaceClaire
         case .contour: return HZCouleur.blanc
         }
     }

@@ -51,7 +51,7 @@ struct HZSplits: View {
                     RoundedRectangle(cornerRadius: HZSplits.rayonDeLaBarre, style: .circular)
                         .fill(HZCouleur.surfaceClaire)
                     RoundedRectangle(cornerRadius: HZSplits.rayonDeLaBarre, style: .circular)
-                        .fill(derniere ? HZCouleur.accent : HZCouleur.encre)
+                        .fill(derniere ? HZCouleur.accent : HZCouleur.aplat)
                         .frame(width: geo.size.width * fraction * (revealed ? HZSplits.pleine : 0))
                         .animation(reduceMotion ? nil
                                    : .easeOut(duration: HZSplits.dureeDuBalayage)

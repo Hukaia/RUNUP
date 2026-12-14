@@ -126,26 +126,29 @@ l'équipe, à confirmer (§ 11).
 
 ### 2.3 Les surfaces et les textes
 
-| Jeton | Valeur | Rôle |
-| --- | --- | --- |
-| `noir` | `#0B0B0C` | le fond des écrans sombres : plan, stats, coach, club, profil |
-| `encre` | `#111111` | la barre flottante, les boutons pleins, le texte sur une feuille blanche |
-| `surfaceSombre` | `#1C1C1E` | une surface posée sur le noir : bouton rond, pilule, tuile, carte de repos |
-| `filetSombre` | `#2C2C2E` | un filet ou un segment éteint sur le noir |
-| `pointEteint` | `#3A3A3C` | le point d'un jour de repos, dans la rangée de la semaine |
-| `noirFranc` | `#000000` | le panneau de la séance en direct : plus profond, parce qu'il se lit au soleil et en courant |
-| `blanc` | `#FFFFFF` | la feuille, et le texte sur sombre |
-| `surfaceClaire` | `#F4F4F6` | une surface posée sur la feuille : tuile, groupe, bandeau, champ |
-| `filetFeuille` | `#F0F0F2` | le filet entre deux lignes, directement sur la feuille |
-| `filetGroupe` | `#E4E4E8` | le filet à l'intérieur d'un groupe gris, et la gorge d'un sélecteur |
-| `contour` | `#DCDCE0` | le contour d'une pilule vide, et la gorge d'une barre de progression |
-| `secondaireSurClair` | `#6E6E73` | légende, précision, sous-titre sur la feuille |
-| `secondaireSurSombre` | `#A1A1A6` | la même chose sur le noir |
-| `chevron` | `#8E8E93` | le chevron au bout d'une ligne de liste |
-| `ongletEteint` | `#C7C7CC` | l'icône d'une entrée éteinte de la barre flottante |
-| `voile` | noir à 26 % | porte les petits textes blancs sur l'accent ou une teinte |
-| `pointSurCouleur` | noir à 28 % | le point d'un jour sans séance, sur l'accent |
-| `filetSurCouleur` | blanc à 40 % | le filet d'une carte-affiche, au-dessus de sa rangée de chiffres |
+| Jeton | Le jour | La nuit | Rôle |
+| --- | --- | --- | --- |
+| `noir` | `#0B0B0C` | `#0B0B0C` | le fond des écrans sombres : plan, stats, coach, club, profil |
+| `feuille` | `#FFFFFF` | `#161618` | le fond de la feuille et des pages |
+| `aplat` | `#111111` | `#48484A` | un aplat plein sur la feuille : barre flottante, bouton plein, pilule « Record » ; son texte est `blanc` |
+| `encre` | `#111111` | `#F2F2F4` | le texte posé sur la feuille |
+| `encreFixe` | `#111111` | `#111111` | le texte d'une pilule blanche, qui reste blanche la nuit |
+| `surfaceSombre` | `#1C1C1E` | `#1C1C1E` | une surface posée sur le noir : bouton rond, pilule, tuile, carte de repos |
+| `filetSombre` | `#2C2C2E` | `#2C2C2E` | un filet ou un segment éteint sur le noir |
+| `pointEteint` | `#3A3A3C` | `#3A3A3C` | le point d'un jour de repos, dans la rangée de la semaine |
+| `noirFranc` | `#000000` | `#000000` | le panneau de la séance en direct : plus profond, parce qu'il se lit au soleil et en courant |
+| `blanc` | `#FFFFFF` | `#FFFFFF` | le texte sur sombre ou sur un aplat, et la pilule qui reste blanche |
+| `surfaceClaire` | `#F4F4F6` | `#232326` | une surface posée sur la feuille : tuile, groupe, bandeau, champ |
+| `filetFeuille` | `#F0F0F2` | `#2C2C2E` | le filet entre deux lignes, directement sur la feuille |
+| `filetGroupe` | `#E4E4E8` | `#2C2C2E` | le filet à l'intérieur d'un groupe gris, et la gorge d'un sélecteur |
+| `contour` | `#DCDCE0` | `#2C2C2E` | le contour d'une pilule vide, et la gorge d'une barre de progression |
+| `secondaireSurClair` | `#6E6E73` | `#A1A1A6` | légende, précision, sous-titre sur la feuille |
+| `secondaireSurSombre` | `#A1A1A6` | `#A1A1A6` | la même chose sur le noir |
+| `chevron` | `#8E8E93` | `#8E8E93` | le chevron au bout d'une ligne de liste |
+| `ongletEteint` | `#C7C7CC` | `#C7C7CC` | l'icône d'une entrée éteinte de la barre flottante |
+| `voile` | noir à 26 % | la même | porte les petits textes blancs sur l'accent ou une teinte |
+| `pointSurCouleur` | noir à 28 % | la même | le point d'un jour sans séance, sur l'accent |
+| `filetSurCouleur` | blanc à 40 % | la même | le filet d'une carte-affiche, au-dessus de sa rangée de chiffres |
 
 Le texte principal est `encre` sur clair et `blanc` sur sombre. Un texte secondaire est un jeton opaque, jamais une opacité.
 
@@ -159,10 +162,21 @@ Le texte principal est `encre` sur clair et `blanc` sur sombre. Un texte seconda
 
 ### 2.5 Le mode clair et sombre
 
-Le canvas montre un interrupteur Clair / Sombre dans les réglages et ne dessine qu'un seul rendu : les jetons ci-dessus n'ont donc
-qu'une valeur. Le réglage « Mode » reste dans l'app et règle l'apparence du système ; la seconde ambiance des jetons n'est pas
-dessinée. Elle se posera dans `HZCouleur` le jour où elle le sera, sans toucher une vue : c'est pourquoi les jetons sont nommés par
-rôle. Question ouverte, § 11.
+Le réglage « Mode » (Clair par défaut, ou Sombre) règle l'apparence de l'app. Les jetons de la feuille ont deux valeurs, le jour et
+la nuit (`HZCouleur.jourEtNuit`), résolues par l'apparence de l'écran : aucune vue ne teste le mode. La colonne « La nuit » du
+§ 2.3 les donne ; `check_design.py` refuse un jeton à deux valeurs dont le document tait la nuit.
+
+Les règles de la nuit :
+
+- **La feuille devient un gris très sombre** (`#161618`), pas le noir des écrans sombres : on distingue encore une feuille posée.
+- **Un aplat plein s'éclaircit** (`aplat`, `#48484A`) au lieu de s'inverser : son texte reste blanc, lisible, et le bouton reste un
+  bouton. `encre` n'est plus qu'un texte.
+- **Une pilule blanche reste blanche**, et son texte passe par `encreFixe`, qui ne change pas.
+- **Les écrans déjà sombres, l'accent, les teintes d'intensité et les couleurs des disciplines ne changent pas.**
+- **Une image à partager se dessine toujours de jour** : la carte, la story, la vidéo et le badge sortent pareil quel que soit le
+  mode de celui qui partage (`.colorScheme(.light)` sur chaque `ImageRenderer`).
+
+Il n'y a pas de mode « Auto » qui suivrait le téléphone : le réglage garde deux positions. À ajouter si Charlotte le veut (§ 11).
 
 ---
 
@@ -620,7 +634,7 @@ Ces décisions portaient sur l'ancien système et ne sont plus en vigueur. La li
 | La signature de la carte de nuit (13 et 16 novembre) | la signature est l'aplat d'accent ou noir et le très grand chiffre |
 | L'en-tête d'accueil porte le tracé GPS, pas une photo (15 novembre) | le haut de l'accueil est la carte-affiche de la séance du jour |
 | L'avatar et le récap gardent leur dégradé, comme le logo (15 novembre) | l'avatar est un disque uni portant deux initiales ; aucun dégradé dans l'interface |
-| Le thème sombre sera redessiné après le clair (15 novembre) | le canvas ne dessine qu'un rendu ; voir § 2.5 et § 11 |
+| Le thème sombre sera redessiné après le clair (15 novembre) | le canvas ne dessinait qu'un rendu ; la nuit est posée le 14 décembre, voir § 2.5 |
 
 ---
 
@@ -631,7 +645,7 @@ qu'on la retrouve, à revoir sur la maquette.
 
 | Question | L'état |
 | --- | --- |
-| **Le mode clair et sombre** | Le canvas montre un interrupteur Clair / Sombre et ne dessine qu'un mode. Les jetons n'ont qu'une valeur ; le réglage « Mode » règle l'apparence du système. Dessiner la seconde ambiance, ou retirer l'interrupteur ? |
+| **Le mode clair et sombre** | La nuit est posée (14 décembre, § 2.5) : chaque jeton de la feuille a sa valeur sombre. À valider sur l'iPhone, écran par écran. Ajouter une position « Auto », qui suit le téléphone ? |
 | **La couleur d'une séance de qualité** | Le canvas n'a que trois intensités. Le seuil, le fractionné et le renforcement prennent l'accent, avec son encre (accueil, plan). Un repos prend le noir doux. |
 | **Le texte agrandi** | L'interface suit le réglage jusqu'à 1,3 fois, l'affichage ne bouge pas. Faire le travail écran par écran pour aller plus haut, ou garder 1,3 ? |
 | **La course libre d'une autre discipline** | La barre du canvas n'a pas de bouton de course : sur l'accueil on démarre la séance du jour. Où va, dans le design, une sortie libre à vélo, en trail ou en natation ? Posée le 17 novembre, non tranchée dans `PROGRESS.md`. |

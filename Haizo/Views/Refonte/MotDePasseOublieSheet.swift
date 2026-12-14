@@ -63,7 +63,7 @@ struct MotDePasseOublieSheet: View {
         HZChampDeTexte(titre: String(localized: "Email"), invite: String(localized: "prenom@exemple.com"),
                        texte: $adresse, clavier: .emailAddress, majuscules: .never, contenu: .emailAddress)
         HZBoutonPilule(libelle: enCours ? "…" : String(localized: "Recevoir un code"),
-                       fond: adresseValide ? HZCouleur.encre : HZCouleur.filetGroupe,
+                       fond: adresseValide ? HZCouleur.aplat : HZCouleur.filetGroupe,
                        couleur: adresseValide ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                        etendu: true) { Task { await demander() } }
             .disabled(!adresseValide || enCours)
@@ -78,7 +78,7 @@ struct MotDePasseOublieSheet: View {
         HZChampDeTexte(titre: String(localized: "Nouveau mot de passe"), invite: String(localized: "8 caractères minimum"),
                        texte: $motDePasse, securise: true, contenu: .newPassword)
         HZBoutonPilule(libelle: enCours ? "…" : String(localized: "Changer mon mot de passe"),
-                       fond: peutChanger ? HZCouleur.encre : HZCouleur.filetGroupe,
+                       fond: peutChanger ? HZCouleur.aplat : HZCouleur.filetGroupe,
                        couleur: peutChanger ? HZCouleur.blanc : HZCouleur.secondaireSurClair,
                        etendu: true) { Task { await changer() } }
             .disabled(!peutChanger)

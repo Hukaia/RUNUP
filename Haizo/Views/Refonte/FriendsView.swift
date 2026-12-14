@@ -240,7 +240,7 @@ struct FriendsView: View {
                             .padding(.horizontal, HZHauteurDeBouton.moyenne.marge)
                             .frame(maxWidth: .infinity)
                             .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                            .background(HZCouleur.encre, in: Capsule())
+                            .background(HZCouleur.aplat, in: Capsule())
                             .contentShape(Capsule())
                     }
                 }

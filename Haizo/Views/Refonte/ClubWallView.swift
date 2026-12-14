@@ -152,7 +152,7 @@ struct ClubWallView: View {
                     }
                     .padding(.horizontal, HZHauteurDeBouton.moyenne.marge)
                     .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                    .background(HZCouleur.blanc, in: Capsule())
+                    .background(HZCouleur.feuille, in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -171,7 +171,7 @@ struct ClubWallView: View {
                     }
                     .padding(.horizontal, HZHauteurDeBouton.moyenne.marge)
                     .frame(height: HZHauteurDeBouton.moyenne.rawValue)
-                    .background(HZCouleur.blanc, in: Capsule())
+                    .background(HZCouleur.feuille, in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)

@@ -24,7 +24,7 @@ struct HZChampDExploration: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 HZIcone(dessin: .curseurs, cote: HZExplorer.coteDesReglages, couleur: HZCouleur.blanc)
                     .frame(width: HZDiametre.filtre.rawValue, height: HZDiametre.filtre.rawValue)
-                    .background(HZCouleur.encre, in: Circle())
+                    .background(HZCouleur.aplat, in: Circle())
             }
             .padding(.leading, HZEspace.groupe)
             .padding(.trailing, HZExplorer.margeDuDisque)

@@ -197,10 +197,10 @@ struct PaywallView: View {
                                  style: .etiquetteGrasse, fond: HZCouleur.accent, couleur: HZCouleur.encreSurAccent)
                     }
                 }
-                .foregroundStyle(choisie ? HZCouleur.encre : HZCouleur.blanc)
+                .foregroundStyle(choisie ? HZCouleur.encreFixe : HZCouleur.blanc)
                 Text(product.displayPrice)
                     .hzAffichage(.chiffreDeTuile)
-                    .foregroundStyle(choisie ? HZCouleur.encre : HZCouleur.blanc)
+                    .foregroundStyle(choisie ? HZCouleur.encreFixe : HZCouleur.blanc)
                     .lineLimit(1)
                     .minimumScaleFactor(HZPaywall.reductionDuPrix)
                     .padding(.top, HZEspace.entrePilules)

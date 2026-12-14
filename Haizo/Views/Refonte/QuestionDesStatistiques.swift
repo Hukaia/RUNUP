@@ -58,7 +58,7 @@ struct CarteDesStatistiques: View {
             // moitié d'un iPhone étroit seulement en rétrécissant, et se coupe en grand texte.
             VStack(spacing: HZEspace.entreTuiles) {
                 HZBoutonPilule(libelle: QuestionDesStatistiques.oui, hauteur: .moyenne,
-                               fond: HZCouleur.encre, couleur: HZCouleur.blanc, etendu: true) {
+                               fond: HZCouleur.aplat, couleur: HZCouleur.blanc, etendu: true) {
                     repondre(.accepte)
                 }
                 HZBoutonPilule(libelle: QuestionDesStatistiques.non, hauteur: .moyenne,

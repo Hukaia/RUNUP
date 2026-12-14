@@ -308,7 +308,7 @@ struct RaceGoalView: View {
             HStack(spacing: HZEspace.entreTuiles) {
                 HZIcone(dessin: dessin, cote: HZProfil.coteDeLIconeDeDestination, couleur: HZCouleur.encre)
                     .frame(width: HZProfil.disqueDeDestination, height: HZProfil.disqueDeDestination)
-                    .background(HZCouleur.blanc, in: Circle())
+                    .background(HZCouleur.feuille, in: Circle())
                 VStack(alignment: .leading, spacing: HZReglages.entreTitreEtPrecision) {
                     Text(titre)
                         .hzParagraphe(.c16, .gras, interligne: HZBandeauDuCoach.interligne)

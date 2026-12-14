@@ -108,7 +108,7 @@ struct BadgeUnlockedView: View {
                     message: Text(verbatim: Liens.appStore(campagne: "badge").absoluteString),
                     preview: SharePreview(badge.name, image: shareImage)
                 ) {
-                    ClubBadgeLibelleDePartage(fond: HZCouleur.blanc, couleur: HZCouleur.encre)
+                    ClubBadgeLibelleDePartage(fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe)
                 }
                 .buttonStyle(.plain)
             } else if shareRenderFailed {
@@ -116,7 +116,7 @@ struct BadgeUnlockedView: View {
                 // recovery as `RecapView`'s share card: a manual retry, "Continuer" below
                 // still works either way if she doesn't bother.
                 HZBoutonPilule(libelle: String(localized: "Réessayer"), hauteur: .petite,
-                               fond: HZCouleur.blanc, couleur: HZCouleur.encre) { renderShareCard() }
+                               fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe) { renderShareCard() }
             } else {
                 ProgressView()
                     .tint(HZCouleur.blanc)
@@ -129,7 +129,7 @@ struct BadgeUnlockedView: View {
     }
 
     private func renderShareCard() {
-        let renderer = ImageRenderer(content: BadgeShareCardView(badge: badge))
+        let renderer = ImageRenderer(content: BadgeShareCardView(badge: badge).environment(\.colorScheme, .light))
         renderer.scale = HZResume.echelleDeRendu
         guard let uiImage = renderer.uiImage else {
             shareRenderFailed = true

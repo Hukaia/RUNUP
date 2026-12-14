@@ -66,7 +66,7 @@ struct ProgramSettingsSheet: View {
                 .foregroundStyle(on ? HZCouleur.blanc : HZCouleur.encre)
                 .frame(maxWidth: .infinity)
                 .frame(height: HZBoutonRond.zoneTactile)
-                .background(on ? HZCouleur.encre : HZCouleur.surfaceClaire,
+                .background(on ? HZCouleur.aplat : HZCouleur.surfaceClaire,
                             in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
                 .contentShape(Rectangle())
         }
@@ -116,6 +116,6 @@ struct ProgramSettingsSheet: View {
         .padding(.horizontal, HZEspace.marge)
         .padding(.top, HZEspace.entreCommandes)
         .padding(.bottom, HZHub.basDeFeuille)
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
     }
 }

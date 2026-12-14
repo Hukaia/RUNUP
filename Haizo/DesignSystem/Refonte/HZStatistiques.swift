@@ -70,7 +70,7 @@ struct HZCarteDAllure: View {
                         .foregroundStyle(HZCouleur.encre)
                         .padding(.horizontal, HZStats.margeDuChip)
                         .padding(.vertical, HZStats.margeVerticaleDuChip)
-                        .background(HZCouleur.blanc,
+                        .background(HZCouleur.feuille,
                                     in: RoundedRectangle(cornerRadius: HZRayon.vignette, style: .circular))
                 }
             }
@@ -130,7 +130,7 @@ struct HZCarteDeLien: View {
             HStack(spacing: HZMesuresDeLigne.ecart) {
                 HZIcone(dessin: dessin, cote: HZStats.coteDeLIconeDeLien, couleur: HZCouleur.encre)
                     .frame(width: HZStats.tailleDuCercleDeLien, height: HZStats.tailleDuCercleDeLien)
-                    .background(HZCouleur.blanc, in: Circle())
+                    .background(HZCouleur.feuille, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
                     Text(titre)
                         .hzTexte(.c16, .gras)

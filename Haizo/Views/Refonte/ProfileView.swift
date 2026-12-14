@@ -50,7 +50,7 @@ struct ProfileView: View {
         .background {
             VStack(spacing: 0) {
                 HZCouleur.noir
-                HZCouleur.blanc
+                HZCouleur.feuille
             }
             .ignoresSafeArea()
         }
@@ -175,7 +175,7 @@ struct ProfileView: View {
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: isSavingAvatar ? "arrow.triangle.2.circlepath" : "pencil")
                     .font(HZPolice.texte(.c13, .gras))
-                    .foregroundStyle(HZCouleur.encre)
+                    .foregroundStyle(HZCouleur.encreFixe)
                     .frame(width: HZProfil.pastilleDeModification, height: HZProfil.pastilleDeModification)
                     .background(HZCouleur.blanc, in: Circle())
                     .overlay(Circle().strokeBorder(HZCouleur.noir, lineWidth: HZProfil.liseDeModification))

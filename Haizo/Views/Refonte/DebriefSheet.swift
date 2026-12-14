@@ -160,7 +160,7 @@ struct DebriefSheet: View {
             .padding(.top, HZEspace.entreCommandes)
             .padding(.bottom, HZHub.basDeFeuille)
             .frame(maxWidth: .infinity)
-            .background(HZCouleur.blanc)
+            .background(HZCouleur.feuille)
     }
 
     private func valider() {

@@ -35,7 +35,7 @@ struct HeatmapView: View {
                 feuille
             }
         }
-        .background(HZCouleur.blanc)
+        .background(HZCouleur.feuille)
         .task(id: "\(runs.count)-\(periode.days)") {
             preparer()
             prepare = true
@@ -63,7 +63,7 @@ struct HeatmapView: View {
     private var commandes: some View {
         VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
             HZBoutonRond(dessin: .retour, nom: String(localized: "Retour"), diametre: .filtre,
-                         fond: HZCouleur.blanc, couleur: HZCouleur.encre,
+                         fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe,
                          trait: HZBoutonRond.traitDuRetour) { appState.retour(parDefaut: .stats) }
                 .shadow(color: HZCouleur.encre.opacity(HZHub.opaciteDeLOmbre), radius: HZHub.flouDeLOmbre,
                         y: HZHub.decalageDeLOmbre)
@@ -115,7 +115,7 @@ struct HeatmapView: View {
             UnevenRoundedRectangle(topLeadingRadius: HZRayon.feuille,
                                    topTrailingRadius: HZRayon.feuille,
                                    style: .circular)
-                .fill(HZCouleur.blanc)
+                .fill(HZCouleur.feuille)
                 .ignoresSafeArea(edges: .bottom)
         }
     }
