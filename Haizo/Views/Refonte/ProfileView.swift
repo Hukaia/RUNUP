@@ -293,6 +293,7 @@ struct ProfileView: View {
 
     private var feuille: some View {
         HZFeuille {
+            if !runs.isEmpty { collection }
             communaute
             badgesDuProfil
             if let prochain = leProchain, let avancee = prochain.progressText {
@@ -300,6 +301,35 @@ struct ProfileView: View {
             }
         }
         .padding(.bottom, HZProfil.basDePage)
+    }
+
+    // MARK: Ma collection
+
+    /// Les trois dernières affiches, et le lien vers toutes. Voir `CollectionView`. `runs` est
+    /// trié de la plus récente à la plus ancienne : la plus récente porte le plus grand numéro.
+    private var collection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HZTitreDeSection(titre: String(localized: "Ma collection"), lien: String(localized: "Tout voir")) {
+                appState.go(.collection)
+            }
+            HStack(spacing: HZAffiche.entreLesAffiches) {
+                ForEach(Array(runs.prefix(HZAffiche.affichesSurLeProfil).enumerated()), id: \.element.persistentModelID) { rang, course in
+                    Button {
+                        appState.go(.collection)
+                    } label: {
+                        AfficheReduite(affiche: .de(course, numero: runs.count - rang),
+                                       rayon: HZAffiche.rayonDansLaCollection)
+                    }
+                    .buttonStyle(HZStyleDAppui())
+                }
+                // Moins de trois sorties : la place reste, pour que les affiches gardent leur taille.
+                ForEach(0..<max(0, HZAffiche.affichesSurLeProfil - runs.count), id: \.self) { _ in
+                    Color.clear.aspectRatio(HZAffiche.taille, contentMode: .fit)
+                }
+            }
+            .padding(.top, HZAffiche.sousLeTitreDuProfil)
+        }
+        .padding(.bottom, HZEspace.entreSections)
     }
 
     // MARK: Communauté

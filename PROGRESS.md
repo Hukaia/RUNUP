@@ -9825,6 +9825,15 @@ Décidé avec Charlotte sur la page « La signature Haizo » : trois idées pour
 - **Tests ajoutés** : le relais (une fois, le jour même), les actions ; `DixMinutesDuReposTests` (4 cas).
 - **Pas fait** : la série « plan suivi » qui compterait le repos. La série actuelle tolère déjà trois jours d'écart (`Streak.toleratedGapDays`), donc un repos prévu ne la casse pas ; la changer touche l'accueil, le profil et le débriefing, à faire avec l'affiche de la course.
 
+### La signature, chantier 2 : une affiche par sortie, et la collection (14 décembre)
+
+- **`AfficheDeSortie`** (le modèle, sans écran) compose l'affiche d'une sortie : la teinte (la discipline, sinon le moment du départ : aube 5 h à 9 h, jour, soir 17 h à 21 h, nuit), une composition parmi trois tirée de la minute du départ (stable d'un lancement à l'autre), le grand chiffre (« 12,4 », « 10 » sans « ,0 », la durée quand il n'y a pas de distance), la date et l'heure (dans le fuseau qui a choisi la teinte), le dénivelé au-delà de 50 m, les kilomètres en barres (regroupées au-delà de trente), le tracé rogné de 300 m à chaque bout puis projeté dans un carré unité, et le numéro.
+- **`AfficheDeSortieVue`** la dessine à 360 × 640 avec les jetons de `HZAffiche`, qui ne reprennent que des couleurs déjà dans l'app. HYROX sans tracé porte huit bandes, une par station.
+- **Dans l'app** : « Affiche » est le premier style de « Partage ta course » (avant « Plan », qui reste à un toucher) ; « Voir ma collection » s'ajoute aux actions de la sortie (pas avant le ressenti d'une sortie qui vient de finir) ; le profil montre les trois dernières affiches ; la page « Ma collection » (`CollectionView`, écran `.collection`) les range toutes, trois par rangée, avec « N affiches · X km courus depuis <mois> » (à pied seulement, comme les totaux du profil). Toucher une affiche ouvre sa sortie.
+- **Rien n'est stocké** : les affiches se composent à l'affichage, donc une sortie corrigée a aussitôt la bonne affiche.
+- **Tests** : `AfficheDeSortieTests` (13 cas : les heures de la teinte, la discipline devant le moment, la composition stable et variée, le grand chiffre en français et en anglais, la durée sans distance, la ligne, les barres et leur plafond, le tracé dans le carré, proportions et nord en haut, les bandes HYROX, le numéro).
+- **Preuves** : `tout.sh` (les six échecs habituels), 106 étapes verts ici. **Non vu** : compilation Swift (CI), le rendu sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

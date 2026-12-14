@@ -37,9 +37,9 @@ struct RecapView: View {
     /// Fait balayer les barres des splits l'une après l'autre : posé à l'apparition.
     @State private var splitsRevealed = false
     /// La couleur du texte de la carte de partage, rendue à nouveau sur-le-champ quand on en touche une.
-    /// La story avec le plan d'abord (chantier « plus stylée ») ; l'autocollant transparent quand le
-    /// parcours est trop court pour un plan (voir `StoryDeSortie.traceAPartager`).
-    @State private var shareTextColor: ShareCardTextColor = .plan
+    /// L'affiche numérotée d'abord (chantier « la signature ») ; la story avec le plan juste après
+    /// (chantier « plus stylée »), et l'autocollant transparent.
+    @State private var shareTextColor: ShareCardTextColor = .affiche
     @State private var showPublishRoute = false
     /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
     @State private var coursesDeLaSuite: [RaceEvent] = []
@@ -628,7 +628,21 @@ struct RecapView: View {
         let video = peutFaireUneVideo(run)
         let gpx = GPXExporter.fileURL(for: run)
         let itineraire = appState.auth.isSignedIn && RouteGeometry.shareablePayload(run.route) != nil
+        // La collection. Pas avant le ressenti d'une sortie qui vient de finir : quitter d'ici
+        // sauterait l'avertissement de `closeRecap`, et la série et les XP attendent ce ressenti.
+        let collection = isHistorical || run.debriefedAt != nil
         VStack(spacing: 0) {
+            if collection {
+                Button {
+                    Haptics.selection()
+                    if isHistorical { dismiss() }
+                    appState.go(.collection)
+                } label: {
+                    ligneDAction(dessin: .trophee, titre: String(localized: "Voir ma collection"))
+                }
+                .buttonStyle(.plain)
+                filetHorizontal
+            }
             if video {
                 ligneVideo(for: run)
             }
@@ -729,6 +743,20 @@ struct RecapView: View {
     // MARK: - Le rendu de la carte
 
     private func renderShareCard(for run: RunRecord) {
+        // L'AFFICHE se compose et se rend tout de suite : elle n'attend rien du réseau.
+        if shareTextColor == .affiche {
+            let numero = (allRuns.firstIndex { $0.persistentModelID == run.persistentModelID } ?? allRuns.count) + 1
+            let renderer = ImageRenderer(content: AfficheDeSortieVue(affiche: .de(run, numero: numero))
+                .environment(\.colorScheme, .light))
+            renderer.scale = HZResume.echelleDeRendu
+            guard let uiImage = renderer.uiImage else {
+                shareRenderFailed = true
+                return
+            }
+            shareRenderFailed = false
+            shareImage = Image(uiImage: uiImage)
+            return
+        }
         // LA STORY AVEC LE PLAN se rend en deux temps : le plan (asynchrone, sur le téléphone), puis
         // la story par-dessus. Sans tracé partageable, l'autocollant transparent prend sa place.
         if shareTextColor.estUnPlan {

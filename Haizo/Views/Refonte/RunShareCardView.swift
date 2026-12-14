@@ -5,12 +5,15 @@ import SwiftUI
 /// photo dessous décide lequel marche : blanc sur une soirée sombre, noir sur la neige ou le ciel,
 /// et « Haizo » quand elle veut une carte qui se suffit — un fond noir franc, sans photo dessous.
 enum ShareCardTextColor: String, CaseIterable, Identifiable {
+    /// L'affiche de la sortie (`AfficheDeSortieVue`), numérotée : la signature de Haizo. En tête.
+    case affiche
     case blanc, noir, haizo
     /// La story avec le plan du parcours (`StoryDeSortieView`), le jour et la nuit.
     case plan, planDeNuit
     var id: String { rawValue }
     var label: String {
         switch self {
+        case .affiche: return String(localized: "Affiche")
         case .blanc: return String(localized: "Blanc")
         case .noir: return String(localized: "Noir")
         case .haizo: return "Haizo" // nom de marque

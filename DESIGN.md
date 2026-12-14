@@ -474,6 +474,13 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   son choix, et du blanc sans ombre ne se lit pas sur une photo claire (`HZJournee.ombreDuTexte`, noir à 35 %, flou 3, sur le bloc
   entier). Les styles « Noir » et « Haizo » n'en ont pas.
 - `HZLancement` : la tuile de la marque (72, rayon égal à 0,26 de son côté), son tracé, puis le mot qui se dévoile (§ 7).
+- **L'affiche d'une sortie** (`AfficheDeSortieVue`, mesures et couleurs dans `HZAffiche`) : la signature de l'app (décidée
+  le 14 décembre). 360 × 640, dessinée à taille fixe et réduite pour la collection. Elle n'invente aucune couleur : l'accent à
+  l'aube, la feuille blanche le jour, le violet de la sortie longue le soir, le noir la nuit, les fonds des disciplines pour le
+  trail, le vélo et la nage, HYROX. Le tracé rogné comme pour toute publication, le très grand chiffre en `resume`, le titre, la
+  date et l'heure, les kilomètres en barres (plus haute, plus rapide), « Haizo » et le numéro en `badge`. Trois compositions,
+  tirées de la minute du départ. Elle est le premier style de « Partage ta course », et la page « Ma collection » les range
+  toutes, trois par rangée, la plus récente d'abord.
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

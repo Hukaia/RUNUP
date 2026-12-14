@@ -28,6 +28,8 @@ enum AppScreen: String, Hashable {
     case weeklyRecap
     case shoes
     case heatmap
+    /// Ma collection : les affiches de toutes les sorties (chantier « la signature »).
+    case collection
 
     /// Cet écran est-il une DESTINATION D'ONGLET, ou une page ouverte depuis une autre ?
     ///
@@ -43,7 +45,7 @@ enum AppScreen: String, Hashable {
     var estRacineDOnglet: Bool {
         switch self {
         case .home, .coach, .stats, .fil, .profile, .club, .explorer: return true
-        case .plan, .rings, .live, .recap, .race, .history, .weeklyRecap, .shoes, .heatmap:
+        case .plan, .rings, .live, .recap, .race, .history, .weeklyRecap, .shoes, .heatmap, .collection:
             return false
         }
     }

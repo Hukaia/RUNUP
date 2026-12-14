@@ -192,6 +192,7 @@ struct RootTabView: View {
         case .weeklyRecap: WeeklyRecapView()
         case .shoes: ShoesView()
         case .heatmap: HeatmapView()
+        case .collection: CollectionView()
         }
     }
 }
