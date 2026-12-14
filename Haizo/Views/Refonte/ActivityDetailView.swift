@@ -132,7 +132,7 @@ struct ActivityDetailView: View {
         auteur(s)
         if let km = s.distanceKm, km > 0 {
             HStack(alignment: .firstTextBaseline, spacing: HZEspace.entreCommandes) {
-                Text(verbatim: String(format: "%.2f", locale: Locale.current, km))
+                HZNombreQuiDefile(cible: km) { String(format: "%.2f", locale: Locale.current, $0) }
                     .hzAffichage(.resume)
                     .hzVedette()
                     .lineLimit(1)

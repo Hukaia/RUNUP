@@ -108,4 +108,23 @@ final class PalierDeDistanceTests: XCTestCase {
         XCTAssertFalse(PalierDeDistance.doitMesurer(sortie, defaults))
         XCTAssertTrue(PalierDeDistance.doitMesurer(sortie.addingTimeInterval(3_600), defaults))
     }
+
+    // MARK: La fête, une fois par sortie
+
+    func testLaFetePartUneFoisParSortie() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PalierDeDistanceTests.fete"))
+        defaults.removePersistentDomain(forName: "PalierDeDistanceTests.fete")
+        XCTAssertTrue(PalierDeDistance.doitFeter(maintenant, defaults))
+        PalierDeDistance.noterLaFete(maintenant, defaults)
+        XCTAssertFalse(PalierDeDistance.doitFeter(maintenant, defaults))
+        XCTAssertTrue(PalierDeDistance.doitFeter(maintenant.addingTimeInterval(60), defaults))
+    }
+
+    /// Chaque palier a son titre court, tous différents ; seul le marathon n'annonce pas de suite.
+    func testChaquePalierASonTitreEtSaSuite() {
+        XCTAssertEqual(Set(PalierDeDistance.allCases.map(\.titreCourt)).count, 4)
+        XCTAssertNotNil(PalierDeDistance.cinq.marcheSuivante)
+        XCTAssertNotNil(PalierDeDistance.semi.marcheSuivante)
+        XCTAssertNil(PalierDeDistance.marathon.marcheSuivante)
+    }
 }

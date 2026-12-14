@@ -9784,6 +9784,14 @@ Maquettes validées par Charlotte (page « Haizo plus stylée »), dessinées su
 - **Contraste** : `check_contraste.py` vérifie maintenant le blanc sur chaque fond de discipline (de 4,85:1 sur le bleu clair à 18:1 sur le noir).
 - **Preuves** : `HZDisciplineTests` (3 cas), `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), les tuiles sur un téléphone.
 
+### Plus stylée, chantier 2 : le mouvement (14 décembre)
+
+- **Les très grands chiffres défilent** jusqu'à leur valeur (`HZNombreQuiDefile`, 0,85 s) : la distance de la fin de sortie et de la page d'une sortie, le total de Stats (qui défile aussi d'une période à l'autre). VoiceOver lit la valeur finale ; moins de mouvement demandé, la valeur s'affiche d'un coup.
+- **La fête** (`HZFete`) : à la fin d'une sortie qui franchit un palier (« Premier 10 km », avec « La marche suivante : un semi-marathon. ») ou bat un record personnel, un aplat noir balaie l'écran avec le titre en rose géant, tient une seconde et repart. Une fois par sortie (`PalierDeDistance.doitFeter`), jamais en relisant une ancienne sortie, jamais si le téléphone demande moins de mouvement (la vibration reste). Le toucher passe au travers.
+- **Le défi de la semaine** : ses segments se remplissent l'un après l'autre à l'ouverture de l'accueil.
+- **Pas fait** : le tracé qui se dessine sur la carte (la carte Apple Plans ne se prête pas à un tracé progressif sans réécrire sa vue).
+- **Preuves** : `PalierDeDistanceTests` +2 (fête une fois, titres). `tout.sh` et les 106 étapes du workflow verts ici. **Non vu** : compilation Swift (CI), l'animation sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

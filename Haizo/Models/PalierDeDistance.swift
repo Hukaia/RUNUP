@@ -57,6 +57,38 @@ enum PalierDeDistance: Int, CaseIterable, Comparable {
         }
     }
 
+    /// Le titre de la fête, en très grand (voir `HZFete`) : court, il tient sur deux lignes.
+    var titreCourt: String {
+        switch self {
+        case .cinq: return String(localized: "Premier 5 km")
+        case .dix: return String(localized: "Premier 10 km")
+        case .semi: return String(localized: "Premier semi")
+        case .marathon: return String(localized: "Premier marathon")
+        }
+    }
+
+    /// La ligne sous le titre de la fête : la marche d'après, ou rien après le marathon.
+    var marcheSuivante: String? {
+        switch suivant {
+        case .dix?: return String(localized: "La marche suivante : un 10 km.")
+        case .semi?: return String(localized: "La marche suivante : un semi-marathon.")
+        case .marathon?: return String(localized: "La marche suivante : un marathon.")
+        case .cinq?, nil: return nil
+        }
+    }
+
+    // MARK: Fêté une fois par sortie
+
+    static let cleDeLaFete = "haizo.fete.derniereSortie"
+
+    static func doitFeter(_ sortie: Date, _ defaults: UserDefaults = .standard) -> Bool {
+        defaults.double(forKey: cleDeLaFete) != sortie.timeIntervalSince1970
+    }
+
+    static func noterLaFete(_ sortie: Date, _ defaults: UserDefaults = .standard) {
+        defaults.set(sortie.timeIntervalSince1970, forKey: cleDeLaFete)
+    }
+
     /// Ce qui suit la félicitation : la marche d'après, ou, après le marathon, rien à gravir.
     var phraseDeLaSuite: String {
         switch suivant {

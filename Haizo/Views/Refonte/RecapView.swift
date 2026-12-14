@@ -41,6 +41,8 @@ struct RecapView: View {
     @State private var showPublishRoute = false
     /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
     @State private var coursesDeLaSuite: [RaceEvent] = []
+    /// Le moment fêté à l'arrivée sur l'écran (un palier, un record), le temps de la fête.
+    @State private var fete: (titre: String, sousTitre: String?)?
 
     // MARK: La vidéo de la course
     //
@@ -161,6 +163,7 @@ struct RecapView: View {
             .onAppear {
                 splitsRevealed = true
                 if palier(de: run) != nil || recordKind(for: run) != nil { Haptics.success() }
+                feterSiBesoin(run)
                 guard shareImage == nil else { return }
                 // `ImageRenderer` vit sur l'acteur principal : le rendu ne peut pas en sortir, mais il
                 // n'a pas à tourner pendant la transition d'entrée, quand il faisait saccader l'écran à
@@ -175,6 +178,11 @@ struct RecapView: View {
             // s'annuler (voir `RunVideoRenderer`), il suffisait de le lui demander.
             .onDisappear { videoEnCours?.cancel() }
             .task(id: run.date) { await chargerLaSuite(apres: run) }
+            .overlay {
+                if let fete {
+                    HZFete(titre: fete.titre, sousTitre: fete.sousTitre) { self.fete = nil }
+                }
+            }
         } else {
             Color.clear.onAppear { closeRecap() }
         }
@@ -245,7 +253,7 @@ struct RecapView: View {
                 .hzTexte(.c15, .semi)
                 .foregroundStyle(HZCouleur.secondaireSurClair)
             HStack(alignment: .firstTextBaseline, spacing: HZEspace.entreCommandes) {
-                Text(verbatim: String(format: "%.2f", locale: Locale.current, run.distanceKm))
+                HZNombreQuiDefile(cible: run.distanceKm) { String(format: "%.2f", locale: Locale.current, $0) }
                     .hzAffichage(.resume)
                     .hzVedette()
                     .lineLimit(1)
@@ -424,6 +432,21 @@ struct RecapView: View {
         .padding(.vertical, HZEspace.tuile)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
+    }
+
+    /// LA FÊTE, UNE FOIS PAR SORTIE, à la fin d'une sortie et pas en relisant une ancienne : un
+    /// palier d'abord (« Premier 10 km »), sinon un record personnel. Pas de fête si le téléphone
+    /// demande moins de mouvement : la vibration la remplace.
+    private func feterSiBesoin(_ run: RunRecord) {
+        guard !isHistorical, !reduceMotion, PalierDeDistance.doitFeter(run.date) else { return }
+        if let palier = palier(de: run) {
+            fete = (palier.titreCourt, palier.marcheSuivante)
+        } else if recordKind(for: run) == .overall {
+            fete = (String(localized: "Record"), String(localized: "Nouveau record personnel !"))
+        } else {
+            return
+        }
+        PalierDeDistance.noterLaFete(run.date)
     }
 
     /// Les courses de la marche suivante : seulement à la fin d'une sortie (pas en relisant une

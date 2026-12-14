@@ -29,6 +29,10 @@ import SwiftUI
 struct AccueilView: View {
     @Environment(AppState.self) private var appState
     @Environment(SubscriptionService.self) private var subscriptions
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
+    /// Les segments du défi pleins À L'ÉCRAN : ils se remplissent l'un après l'autre à l'ouverture
+    /// (chantier « plus stylée »), jusqu'au nombre de séances faites.
+    @State private var segmentsRemplis = 0
     @Query(filter: #Predicate<AppNotification> { !$0.read }) private var nonLues: [AppNotification]
     @Query private var courses: [RunRecord]
     @State private var sortieOuverte: RunRecord?
@@ -105,6 +109,23 @@ struct AccueilView: View {
             DefiDeLaSemaine.noterFete(semaine: semaine)
             Haptics.success()
             appState.toast(String(localized: "Défi de la semaine relevé. Bravo !"))
+        }
+        .task(id: etatDuDefi?.faites) { await remplirLesSegments() }
+    }
+
+    /// Les segments du défi se remplissent un par un, ou d'un coup si le téléphone demande moins de
+    /// mouvement (ou sur une capture, qui doit montrer l'état final).
+    private func remplirLesSegments() async {
+        let faites = etatDuDefi?.faites ?? 0
+        guard faites > 0, !reduireLeMouvement, !Demonstration.enCours else {
+            segmentsRemplis = faites
+            return
+        }
+        segmentsRemplis = 0
+        for rang in 1...faites {
+            try? await Task.sleep(for: HZMouvement.ecartDesSegments)
+            guard !Task.isCancelled else { return }
+            segmentsRemplis = rang
         }
     }
 
@@ -507,7 +528,8 @@ struct AccueilView: View {
             HZTitreDeSection(titre: etat.releve ? String(localized: "Défi relevé")
                                                 : String(localized: "Défi de la semaine"))
             // Un segment par séance, plein quand elle est faite.
-            HZSegments(total: etat.prevues, courant: etat.faites - 1)
+            HZSegments(total: etat.prevues, courant: min(segmentsRemplis, etat.faites) - 1)
+                .animation(HZMouvement.respecter(reduireLeMouvement, HZMouvement.ressort), value: segmentsRemplis)
                 .accessibilityHidden(true)
             Text(DefiDeLaSemaine.phrase(etat))
                 .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)

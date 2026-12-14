@@ -100,7 +100,7 @@ struct StatsView: View {
                 Text(depuisLe)
                     .hzTexte(.c15, .semi)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
-                Text(verbatim: kilometresDeLaPeriode)
+                HZNombreQuiDefile(cible: totalDeLaPeriodeKm) { String(format: "%.0f", locale: Locale.current, $0) }
                     .hzAffichage(.total)
                     .hzVedette()
                     .padding(.leading, -HZStats.debordDuTotal)
@@ -154,10 +154,6 @@ struct StatsView: View {
 
     private var tempsDeLaPeriodeSecondes: Int {
         sortiesDeLaPeriode.reduce(0) { $0 + $1.durationSeconds }
-    }
-
-    private var kilometresDeLaPeriode: String {
-        String(format: "%.0f", locale: Locale.current, totalDeLaPeriodeKm)
     }
 
     /// « Depuis le 11 octobre » : la date suit la langue de l'appareil.
