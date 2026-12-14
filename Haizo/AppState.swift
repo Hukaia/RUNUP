@@ -1457,6 +1457,13 @@ final class AppState {
         return effet
     }
 
+    /// La réponse donnée depuis le rappel de séance, si elle attend. Appelée quand l'app arrive au
+    /// premier plan et quand la notification de relais tombe : la première des deux la prend.
+    func lireLaFormeEnAttente() {
+        guard let forme = RituelDuMatin.prendreEnAttente() else { return }
+        repondreAuMatin(forme)
+    }
+
     func openMoveSession() { moveSessionPresented = true }
     func openProgramSettings() { programSettingsPresented = true }
     func openNotifications() { notificationsPresented = true }

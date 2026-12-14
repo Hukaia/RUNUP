@@ -200,3 +200,40 @@ extension AdaptivePlanEngine {
         }
     }
 }
+
+// MARK: - Répondre depuis la notification
+
+/// Le rappel de séance porte les trois réponses : un appui long sur la notification, et l'on
+/// répond sans chercher l'app. La réponse ouvre l'app (`.foreground`) : c'est là que la séance
+/// change sous les yeux, et c'est là seulement que l'état du programme est chargé.
+///
+/// La réponse traverse un petit relais sur l'appareil plutôt qu'un appel direct : l'action peut
+/// LANCER l'app, et elle arrive alors avant que l'accueil ne soit là pour l'écouter. Le relais la
+/// garde jusqu'à ce que l'app la lise, et ne la rend qu'une fois, le jour même.
+extension RituelDuMatin {
+    static let categorieDeNotification = "haizo.forme-du-matin"
+    static let cleEnAttente = "haizo.formeDuMatin.enAttente"
+
+    static func identifiantDAction(_ forme: FormeDuMatin) -> String { "haizo.forme.\(forme.rawValue)" }
+
+    static func forme(dAction identifiant: String) -> FormeDuMatin? {
+        FormeDuMatin.allCases.first { identifiantDAction($0) == identifiant }
+    }
+
+    static func mettreEnAttente(_ forme: FormeDuMatin, maintenant: Date = .now,
+                                defaults: UserDefaults = .standard) {
+        defaults.set(["forme": forme.rawValue, "le": maintenant] as [String: Any], forKey: cleEnAttente)
+    }
+
+    /// La réponse en attente, retirée du relais. Rien si elle date d'un autre jour : la réponse
+    /// d'hier ne dit rien de la forme d'aujourd'hui.
+    static func prendreEnAttente(maintenant: Date = .now, defaults: UserDefaults = .standard,
+                                 calendrier: Calendar = .current) -> FormeDuMatin? {
+        guard let relais = defaults.dictionary(forKey: cleEnAttente) else { return nil }
+        defaults.removeObject(forKey: cleEnAttente)
+        guard let brut = relais["forme"] as? String, let forme = FormeDuMatin(rawValue: brut),
+              let le = relais["le"] as? Date, calendrier.isDate(le, inSameDayAs: maintenant)
+        else { return nil }
+        return forme
+    }
+}

@@ -172,6 +172,34 @@ final class RituelDuMatinTests: XCTestCase {
         XCTAssertEqual(inconnue.effet, .inchangee)
     }
 
+    // MARK: - La réponse donnée depuis la notification
+
+    func testChaqueActionRendSaForme() {
+        for forme in FormeDuMatin.allCases {
+            XCTAssertEqual(RituelDuMatin.forme(dAction: RituelDuMatin.identifiantDAction(forme)), forme)
+        }
+        XCTAssertNil(RituelDuMatin.forme(dAction: "com.apple.UNNotificationDefaultActionIdentifier"),
+                     "toucher la notification n'est pas répondre")
+    }
+
+    /// Le relais rend la réponse une fois, le jour même ; celle d'hier ne vaut rien.
+    func testLeRelaisRendLaReponseUneFoisLeJourMeme() throws {
+        let suite = "RituelDuMatinTests.relais"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let maintenant = Date()
+
+        RituelDuMatin.mettreEnAttente(.coupDeMou, maintenant: maintenant, defaults: defaults)
+        XCTAssertEqual(RituelDuMatin.prendreEnAttente(maintenant: maintenant, defaults: defaults), .coupDeMou)
+        XCTAssertNil(RituelDuMatin.prendreEnAttente(maintenant: maintenant, defaults: defaults),
+                     "lue une fois, pas deux")
+
+        let hier = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: maintenant))
+        RituelDuMatin.mettreEnAttente(.coupDeMou, maintenant: hier, defaults: defaults)
+        XCTAssertNil(RituelDuMatin.prendreEnAttente(maintenant: maintenant, defaults: defaults))
+        XCTAssertNil(defaults.dictionary(forKey: RituelDuMatin.cleEnAttente), "et elle est retirée")
+    }
+
     func testLesValeursDeLaMesureSontFermees() {
         XCTAssertEqual(FormeDuMatin.allCases.map(\.mesure), ["pleine_forme", "ca_va", "coup_de_mou"])
     }

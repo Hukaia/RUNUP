@@ -228,6 +228,8 @@ private struct RootView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 appState?.refreshProgramForCurrentDate()
+                // Après le rafraîchissement du programme : la réponse s'applique à la séance du jour.
+                appState?.lireLaFormeEnAttente()
                 appState?.retryPendingClubActivities()
                 // Qui est connectée, et avec quels droits. Voir `AppState.rafraichirLeCompte`.
                 appState?.rafraichirLeCompte()

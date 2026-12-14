@@ -163,6 +163,12 @@ struct RootTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .haizoOpenWeeklyRecap)) { _ in
             appState.go(.weeklyRecap)
         }
+        // La réponse du rituel du matin donnée depuis le rappel. `onAppear` couvre l'app lancée
+        // par la réponse elle-même : la notification de relais est alors partie avant cette vue.
+        .onReceive(NotificationCenter.default.publisher(for: .haizoFormeDuMatin)) { _ in
+            appState.lireLaFormeEnAttente()
+        }
+        .onAppear { appState.lireLaFormeEnAttente() }
     }
 
     @ViewBuilder

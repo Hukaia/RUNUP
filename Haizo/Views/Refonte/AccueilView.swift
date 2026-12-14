@@ -47,6 +47,8 @@ struct AccueilView: View {
     @State private var uneCourseMasquee = UneCoursePourToi.estMasquee()
     /// « Changer » sous le mot du coach : la question se repose, le temps d'une réponse.
     @State private var redemanderLaForme = false
+    /// Les dix minutes d'un jour de repos, cochées aujourd'hui. Voir `DixMinutesDuRepos`.
+    @State private var dixMinutesFaites = DixMinutesDuRepos.faitesAujourdhui()
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -265,6 +267,56 @@ struct AccueilView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    // MARK: - Les dix minutes d'un jour de repos
+
+    private var dixMinutesProposees: Bool {
+        let demain = profile.raceDate.map { Calendar.current.isDate($0, inSameDayAs:
+            Calendar.current.date(byAdding: .day, value: 1, to: Demonstration.maintenant) ?? .distantPast) } ?? false
+        return planDebloque && DixMinutesDuRepos.seProposent(phase: profile.programPhase,
+                                                             jourDeRepos: profile.isRestDayToday,
+                                                             demainEstLaCourse: demain)
+    }
+
+    private var dixMinutes: some View {
+        let programme = DixMinutesDuRepos.programme(pour: profile.goalId)
+        let mouvements = DixMinutesDuRepos.mouvements(programme)
+        return VStack(alignment: .leading, spacing: 0) {
+            HZTitreDeSection(titre: String(localized: "Tes dix minutes du jour"))
+            Text(DixMinutesDuRepos.sujet(programme))
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HZEspace.sousUnTitre)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(mouvements.enumerated()), id: \.offset) { rang, mouvement in
+                    HZLigneDeListe(titre: mouvement.nom, filet: rang < mouvements.count - 1) {
+                        HZVignette {
+                            Text(verbatim: String(rang + 1))
+                                .hzTexte(.c15, .gras)
+                                .foregroundStyle(HZCouleur.blanc)
+                        }
+                    } queue: {
+                        Text(mouvement.dose)
+                            .hzTexte(.c14, .medium)
+                            .foregroundStyle(HZCouleur.secondaireSurClair)
+                    }
+                }
+            }
+            HZBoutonPilule(libelle: dixMinutesFaites ? String(localized: "Fait. Bon repos.") : String(localized: "C'est fait"),
+                           hauteur: .petite,
+                           fond: dixMinutesFaites ? HZCouleur.surfaceClaire : HZCouleur.aplat,
+                           couleur: dixMinutesFaites ? HZCouleur.encre : HZCouleur.blanc,
+                           etendu: true) {
+                guard !dixMinutesFaites else { return }
+                DixMinutesDuRepos.noterFaites()
+                Haptics.success()
+                withAnimation(reduireLeMouvement ? nil : HZMouvement.ressort) { dixMinutesFaites = true }
+            }
+            .padding(.top, HZEspace.sousUnTitre)
+        }
+        .padding(.top, HZEspace.entreSections)
+    }
+
     // MARK: - Le rituel du matin
 
     private var questionDuMatinPosee: Bool {
@@ -392,6 +444,7 @@ struct AccueilView: View {
             if let texte = texteDuCoach {
                 HZBandeauDuCoach(texte: texte)
             }
+            if dixMinutesProposees { dixMinutes }
             if let apercuDuRessenti { ressenti(apercuDuRessenti) }
             if let etatDuDefi { defi(etatDuDefi) }
             if !prochaines.isEmpty { laSuite }

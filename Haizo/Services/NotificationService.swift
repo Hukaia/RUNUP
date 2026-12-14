@@ -27,6 +27,23 @@ final class NotificationService: NSObject {
         deviceTokenHex = UserDefaults.standard.string(forKey: Self.deviceTokenDefaultsKey)
         super.init()
         center.delegate = self
+        // LES TROIS RÉPONSES DU RITUEL DU MATIN, sur le rappel de séance. Voir `RituelDuMatin`.
+        let reponses: [(FormeDuMatin, String)] = [
+            (.pleineForme, String(localized: "Pleine forme")),
+            (.caVa, String(localized: "Ça va")),
+            (.coupDeMou, String(localized: "Coup de mou")),
+        ]
+        center.setNotificationCategories([
+            UNNotificationCategory(
+                identifier: RituelDuMatin.categorieDeNotification,
+                actions: reponses.map { forme, libelle in
+                    UNNotificationAction(identifier: RituelDuMatin.identifiantDAction(forme),
+                                         title: libelle, options: [.foreground])
+                },
+                intentIdentifiers: [],
+                options: []
+            )
+        ])
     }
 
     /// Call when the user turns "Notifications du coach" on in Profil (or once at the end of
@@ -119,6 +136,9 @@ final class NotificationService: NSObject {
                         // d'une séance (voir `WorkoutSession`).
                         let sessionName = rappel.seance.displayTitle
                         content.body = String(localized: "\(sessionName) t'attend : \(rappel.seance.durationMinutes)′ à \(rappel.seance.pace)/km.")
+                        // Un appui long donne les trois réponses du rituel du matin. Seulement avec
+                        // le programme : c'est lui que la réponse adapte.
+                        content.categoryIdentifier = RituelDuMatin.categorieDeNotification
                     } else {
                         content.title = String(localized: "Et si tu allais courir ?")
                         content.body = String(localized: "Une sortie aujourd'hui, même courte, et ta série tient.")
@@ -319,6 +339,8 @@ extension Notification.Name {
     /// Posted when she taps the weekly-recap notification — `RootTabView` listens and navigates,
     /// since this singleton has no reference to `AppState` to call `.go(.weeklyRecap)` directly.
     static let haizoOpenWeeklyRecap = Notification.Name("haizo.open-weekly-recap")
+    /// Une réponse du rituel du matin attend dans le relais. Voir `RituelDuMatin`.
+    static let haizoFormeDuMatin = Notification.Name("haizo.forme-du-matin")
 }
 
 extension NotificationService: UNUserNotificationCenterDelegate {
@@ -344,6 +366,12 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         let identifiant = response.notification.request.identifier
         if identifiant == Self.weeklyRecapReminderID {
             NotificationCenter.default.post(name: .haizoOpenWeeklyRecap, object: nil)
+        }
+        // Une réponse du rituel du matin, donnée depuis le rappel : mise en attente, puis lue par
+        // l'app dès qu'elle est là (voir `RituelDuMatin.prendreEnAttente`).
+        if let forme = RituelDuMatin.forme(dAction: response.actionIdentifier) {
+            RituelDuMatin.mettreEnAttente(forme)
+            NotificationCenter.default.post(name: .haizoFormeDuMatin, object: nil)
         }
         // LA MESURE DU CHANTIER 7 : quelles notifications sont touchées. Le genre seulement, jamais
         // le texte ni la séance. Sans consentement, `Analytics` ne garde rien.
