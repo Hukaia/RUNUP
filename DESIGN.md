@@ -481,6 +481,10 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   date et l'heure, les kilomètres en barres (plus haute, plus rapide), « Haizo » et le numéro en `badge`. Trois compositions,
   tirées de la minute du départ. Elle est le premier style de « Partage ta course », et la page « Ma collection » les range
   toutes, trois par rangée, la plus récente d'abord.
+- **L'affiche de la course** (`AfficheDeLaCourseVue`, la mosaïque dans `HZMosaique`) : le grand chiffre de la course
+  (« 42 », « 8+8 », « M ») découpé en cases dans la police d'affichage, une case par jour du plan, remplies de bas en haut.
+  Sur le noir : les jours suivis à l'accent, aujourd'hui en blanc, un jour manqué cerclé de `pointEteint`, les jours à venir
+  en `surfaceSombre`. Finisher : sur l'accent, la mosaïque à l'encre de l'accent, le temps en `resume`.
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

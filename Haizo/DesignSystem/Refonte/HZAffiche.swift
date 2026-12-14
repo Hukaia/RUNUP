@@ -36,12 +36,15 @@ enum HZAffiche {
     static let barresAuPlus = 30
     static let reductionDuNombre: CGFloat = 0.4
     static let lignesDuTitre = 2
+    /// Pour centrer : la moitié de l'écart.
+    static let moitie: CGFloat = 2
+    /// Le contour d'un jour manqué, dans la mosaïque de la course.
+    static let traitDUnJourManque: CGFloat = 1.5
 
     /// Le carré où se dessine le tracé : le plus grand qui tient dans la zone, centré, moins
     /// l'épaisseur du liseré pour qu'il ne soit pas coupé au bord.
     static func carreDuTrace(dans taille: CGSize) -> (origine: CGPoint, cote: CGFloat) {
         let cote = max(0, min(taille.width, taille.height) - traitDuLisere)
-        let moitie: CGFloat = 2
         return (CGPoint(x: (taille.width - cote) / moitie, y: (taille.height - cote) / moitie), cote)
     }
 
@@ -59,6 +62,9 @@ enum HZAffiche {
     static let rayonDansLaCollection: CGFloat = 8
     static let colonnesDeLaCollection = 3
     static let entreLesAffiches: CGFloat = 8
+    /// L'affiche de la course, en petit sur l'accueil, et en grand dans sa feuille.
+    static let largeurSurLAccueil: CGFloat = 88
+    static let largeurDansLaFeuille: CGFloat = 300
     /// Sur le profil : les trois dernières affiches, et ce qu'elles mesurent.
     static let affichesSurLeProfil = 3
     static let sousLeTitreDuProfil: CGFloat = 12

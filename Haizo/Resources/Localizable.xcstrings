@@ -46868,6 +46868,244 @@
           }
         }
       }
+    },
+    "Triathlon %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triathlon %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triatlón %@"
+          }
+        }
+      }
+    },
+    "Finisher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finisher"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finisher"
+          }
+        }
+      }
+    },
+    "%lld jours suivis sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld days followed out of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld días cumplidos de %2$lld"
+          }
+        }
+      }
+    },
+    "jours sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days out of %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "días de %lld"
+          }
+        }
+      }
+    },
+    "%lld jours sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld days out of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld días de %2$lld"
+          }
+        }
+      }
+    },
+    "Chaque jour de plan suivi pose une case, repos compris.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day you follow the plan adds a square, rest days included."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada día de plan cumplido añade una casilla, descanso incluido."
+          }
+        }
+      }
+    },
+    "Ton affiche": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your poster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu póster"
+          }
+        }
+      }
+    },
+    "Chaque jour de plan suivi pose une case. Le jour J, ton affiche est complète.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day you follow the plan adds a square. On race day, your poster is complete."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada día de plan cumplido añade una casilla. El día de la carrera, tu póster está completo."
+          }
+        }
+      }
+    },
+    "Ouvre ton affiche en grand, pour la partager.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens your poster full size, to share it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre tu póster en grande, para compartirlo."
+          }
+        }
+      }
+    },
+    "Partager mon affiche": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share my poster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir mi póster"
+          }
+        }
+      }
+    },
+    "L'image n'a pas pu être préparée. Ferme et rouvre l'affiche pour réessayer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image couldn't be prepared. Close and reopen the poster to try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo preparar la imagen. Cierra y vuelve a abrir el póster para intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "Affiche de finisher : %@, %@, %lld jours suivis sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finisher poster: %1$@, %2$@, %3$lld days followed out of %4$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Póster de finisher: %1$@, %2$@, %3$lld días cumplidos de %4$lld"
+          }
+        }
+      }
+    },
+    "Affiche de ta course : %@, %lld jours suivis sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your race poster: %1$@, %2$lld days followed out of %3$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Póster de tu carrera: %1$@, %2$lld días cumplidos de %3$lld"
+          }
+        }
+      }
+    },
+    "Ton affiche de finisher t'attend.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your finisher poster is waiting for you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu póster de finisher te espera."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

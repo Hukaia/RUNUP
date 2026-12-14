@@ -447,6 +447,9 @@ struct AccueilView: View {
             if dixMinutesProposees { dixMinutes }
             if let apercuDuRessenti { ressenti(apercuDuRessenti) }
             if let etatDuDefi { defi(etatDuDefi) }
+            if planDebloque, profile.programPhase == .active, let debut = profile.programStartDate {
+                CarteDeLAfficheDeLaCourse(debut: debut)
+            }
             if !prochaines.isEmpty { laSuite }
             if !coursesPourToi.isEmpty && !uneCourseMasquee { uneCoursePourToi }
             // Jamais sur une capture : une image de l'App Store montre le produit, pas une question.

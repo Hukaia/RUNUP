@@ -49,6 +49,11 @@ struct RecoveryView: View {
         VStack(alignment: .leading, spacing: HZEspace.entreSections) {
             HZPhrase(texte: String(localized: "Ton corps a fait le plus dur. On souffle \(total) jours avant de repartir : c'est ce qui fait tenir les progrès dans la durée."),
                      titre: String(localized: "Place à la récupération"))
+            // L'affiche de la course, complète : finisher, avec le temps, si la course a été
+            // enregistrée le jour J. Voir `AfficheDeLaCourse`.
+            if let debut = profile.programStartDate {
+                CarteDeLAfficheDeLaCourse(debut: debut)
+            }
             jours
             aujourdhui
             suite

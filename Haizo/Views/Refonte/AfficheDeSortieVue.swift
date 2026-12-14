@@ -135,20 +135,31 @@ struct AfficheDeSortieVue: View {
     }
 }
 
-/// L'affiche réduite à la largeur qu'on lui donne, proportions gardées. Le dessin reste celui de
-/// 360 × 640 : seule l'échelle change.
-struct AfficheReduite: View {
-    let affiche: AfficheDeSortie
+/// Une affiche de 360 × 640 réduite à la largeur qu'on lui donne, proportions gardées. Le dessin
+/// reste celui de la taille d'origine : seule l'échelle change. Sert à l'affiche d'une sortie
+/// comme à celle de la course.
+struct AfficheAReduire<Contenu: View>: View {
     var rayon: CGFloat = HZAffiche.rayonDansLApp
+    @ViewBuilder let contenu: () -> Contenu
 
     var body: some View {
         GeometryReader { geo in
-            AfficheDeSortieVue(affiche: affiche)
+            contenu()
                 .scaleEffect(geo.size.width / HZAffiche.largeur, anchor: .topLeading)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .aspectRatio(HZAffiche.taille, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: rayon, style: .continuous))
+    }
+}
+
+/// L'affiche d'une sortie, réduite.
+struct AfficheReduite: View {
+    let affiche: AfficheDeSortie
+    var rayon: CGFloat = HZAffiche.rayonDansLApp
+
+    var body: some View {
+        AfficheAReduire(rayon: rayon) { AfficheDeSortieVue(affiche: affiche) }
     }
 }
 

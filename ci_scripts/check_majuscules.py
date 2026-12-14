@@ -92,8 +92,11 @@ TECHNIQUES = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS",
 #: d'usage. Un libellé n'est refusé que si, UNE FOIS CES MOTS RETIRÉS, il reste des capitales.
 #:
 #: C'est la différence entre « HYROX · Semaine 3 », qui est juste, et « SEMAINE 3 », qui crie.
+#:
+#: « XL » est la catégorie de triathlon longue distance de la fédération (S, M, L, XL) : c'est le
+#: grand chiffre de l'affiche d'une course (`AfficheDeLaCourse.etiquette`), pas un cri.
 MOTS_EN_CAPITALES = {"HYROX", "XP", "GPS", "HR", "FC", "PR", "KM", "D+", "VO2", "Z1", "Z2",
-                     "Z3", "Z4", "Z5", "TV", "ID", "URL", "API", "OK"}
+                     "Z3", "Z4", "Z5", "TV", "ID", "URL", "API", "OK", "XL"}
 
 BOUTON = ("le libellé d'un bouton — les capitales d'un bouton sont une convention assumée, et le "
           "brief du 15 novembre ne nomme que des LABELS. Le jour où elle tranche l'inverse, "

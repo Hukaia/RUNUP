@@ -9834,6 +9834,18 @@ Décidé avec Charlotte sur la page « La signature Haizo » : trois idées pour
 - **Tests** : `AfficheDeSortieTests` (13 cas : les heures de la teinte, la discipline devant le moment, la composition stable et variée, le grand chiffre en français et en anglais, la durée sans distance, la ligne, les barres et leur plafond, le tracé dans le carré, proportions et nord en haut, les bandes HYROX, le numéro).
 - **Preuves** : `tout.sh` (les six échecs habituels), 106 étapes verts ici. **Non vu** : compilation Swift (CI), le rendu sur un téléphone.
 
+### La signature, chantier 3 : l'affiche de la course, qui se construit (14 décembre)
+
+- **`AfficheDeLaCourse`** : un jour par case, du premier jour du programme au jour de la course inclus. Une case par séance donnait trop peu de cases pour lire « 42 » ; et compter les jours applique la règle de la série (un repos tenu est un jour du plan tenu).
+- **La règle compte par semaine**, parce que les semaines passées ne sont pas gardées séance par séance : autant de séances prévues que de jours de course, autant de faites que de jours avec une activité (au plus autant que de prévues). Les manquantes font des trous, sur les derniers jours de course sans activité de la semaine ; tout le reste est rempli. Une séance déplacée (jeudi vide, vendredi couru) ne fait donc pas de faux trou. Aujourd'hui attend tant qu'il n'y a pas d'activité.
+- **Le grand chiffre** : la distance arrondie vers le bas (« 42 », « 21 », « 100 »), « 8+8 » pour HYROX, la catégorie S, M, L ou XL pour le triathlon. Sans distance connue, pas d'affiche (plutôt qu'une affiche fausse).
+- **La mosaïque** (`HZMosaique`) rend le chiffre dans la police de l'app et l'échantillonne en cases ; le pas est cherché pour approcher le nombre de jours, et chaque case montre le jour qui tombe en son milieu (le compte exact est écrit dessous).
+- **Finisher** : le jour J couru, la plus longue activité du jour donne le temps, et l'affiche passe sur l'accent.
+- **Dans l'app** : « Ton affiche » sur l'accueil d'un programme vers une course (l'affiche en petit, « 52 jours sur 112 »), et sur l'écran de récupération après la course ; un toucher l'ouvre en grand avec « Partager mon affiche ».
+- **Tests** : `AfficheDeLaCourseTests` (14 cas : la semaine tenue, la séance déplacée sans faux trou, la séance manquée et son trou, courir plus, aujourd'hui et la suite, la semaine en cours, le grand chiffre, le chrono, le finisher, la mosaïque proche du nombre de jours et remplie de bas en haut).
+- **Garde** : « XL » ajouté aux sigles de `check_majuscules.py`, avec sa raison.
+- **Preuves** : `tout.sh` (les six échecs habituels), 106 étapes, `npm test` (280) verts ici. **Non vu** : compilation Swift (CI), le rendu de la mosaïque sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
