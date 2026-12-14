@@ -129,5 +129,14 @@ SELECT * FROM (
   UNION ALL SELECT 125 + o, 'Paliers et courses proposées (30 j)', 'courses proposées ouvertes depuis ' || f,
     (SELECT count(*) FROM ent WHERE name = 'suggested_race_opened' AND props->>'from' = f)::text
     FROM (VALUES (0, 'home'), (1, 'milestone')) AS s(o, f)
+  -- LE RITUEL DU MATIN (30 j), la mesure du chantier « la signature » : combien de réponses, et
+  -- combien de personnes différentes y répondent ; puis, par forme, combien ont allégé la séance.
+  UNION ALL SELECT 130, 'Rituel du matin (30 j)', 'réponses',
+    (SELECT count(*) FROM ent WHERE name = 'morning_checkin')::text
+    || ' (personnes : ' || (SELECT count(DISTINCT anonymous_id) FROM ent WHERE name = 'morning_checkin') || ')'
+  UNION ALL SELECT 131 + o, 'Rituel du matin (30 j)', f,
+    (SELECT count(*) FROM ent WHERE name = 'morning_checkin' AND props->>'forme' = f)::text
+    || ' (séance allégée : ' || (SELECT count(*) FROM ent WHERE name = 'morning_checkin' AND props->>'forme' = f AND props->>'effet' LIKE 'allegee%') || ')'
+    FROM (VALUES (0, 'pleine_forme'), (1, 'ca_va'), (2, 'coup_de_mou')) AS m(o, f)
 ) t
 ORDER BY ordre;

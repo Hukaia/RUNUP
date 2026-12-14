@@ -246,6 +246,10 @@ final class UserProfile {
     /// L'allègement réactif décidé pour aujourd'hui — nuit courte, ou séance jugée trop dure
     /// hier. Une entrée du générateur pour la même raison. Voir `AllegementDuJour`.
     var allegementDuJour: AllegementDuJour? = nil
+    /// La réponse au rituel du matin (« Pleine forme », « Ça va », « Coup de mou ») et son jour.
+    /// Elle dit si la question se pose encore aujourd'hui, et ce que le coach a répondu. Voir
+    /// `RituelDuMatin`.
+    var reponseDuMatin: ReponseDuMatin? = nil
     /// Les jours de course d'AVANT l'allègement, pour savoir quoi rendre.
     ///
     /// `set_running_days` écrase `runningDays` sans rien garder. Quand le coach réduit la semaine

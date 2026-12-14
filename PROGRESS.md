@@ -9809,6 +9809,19 @@ Maquettes validées par Charlotte (page « Haizo plus stylée »), dessinées su
 - **Pas fait** : une position « Auto » qui suivrait le téléphone (le réglage garde Clair et Sombre, Clair par défaut).
 - **Preuves** : `tout.sh` (les six échecs d'environnement habituels), les 106 étapes du workflow, `npm test` (280) verts ici. **Non vu** : compilation Swift (CI), et le rendu de nuit écran par écran sur un téléphone : des combinaisons que je n'ai pas vues peuvent rester (un texte `encre` sur une surface restée blanche, par exemple). Les captures de Charlotte en Sombre diront lesquelles.
 
+### La signature, chantier 1 : le rituel du matin (14 décembre)
+
+Décidé avec Charlotte sur la page « La signature Haizo » : trois idées pour se démarquer et donner une raison d'ouvrir l'app chaque jour (le rituel du matin, une affiche unique par sortie, l'affiche de sa course qui se construit). Ordre retenu : le rituel d'abord.
+
+- **La question** : sur l'accueil, au-dessus de la séance du jour, « Comment tu te sens aujourd'hui ? » et trois réponses, « Pleine forme », « Ça va », « Coup de mou ». Une fois par jour, seulement un jour qui porte une séance pas encore faite, jamais le jour de la course, sur un plan en cours ou en course libre.
+- **Coup de mou** pose l'allègement du jour (`AllegementDuJour`), le même mécanisme que la nuit courte : une séance de qualité perd son fractionné, une séance souple raccourcit. Le grand nombre défile vers sa nouvelle valeur. Le reste de la semaine ne bouge pas, et l'allègement survit à une régénération (c'est une entrée du générateur). Déjà allégée par une nuit courte : rien de plus.
+- **Pleine forme et Ça va ne changent rien.** « Pleine forme » ne rallonge jamais la séance : le plan est fait pour progresser sans blesser. Changer d'avis (« Changer ma réponse ») rend la séance prévue, et ne retire que l'allègement venu de la réponse.
+- **Le mot du coach** dit ce qui a changé, sous la séance, toute la journée.
+- **Rien n'est demandé à Santé** ; la réponse n'est pas sauvegardée (une donnée de forme, valable un jour). Mesure : `morning_checkin` (`forme`, `effet`, listes fermées), lue dans `db/LIRE_les_chiffres.sql` (lignes 130 à 133). L'événement est ignoré par le serveur tant que `api/events.js` n'est pas déployé, sans perdre les autres.
+- **Tests** : `RituelDuMatinTests` (12 cas : l'allègement, sa survie à une régénération, le reste de la semaine intact, pas de double allègement, changer d'avis, Pleine forme qui ne rallonge pas, quand la question se pose, le décodage d'une réponse illisible).
+- **Preuves** : `tout.sh` (six échecs d'environnement habituels), 106 étapes, `npm test` (280) verts ici. **Non vu** : compilation Swift (CI), l'écran sur un téléphone.
+- **Pas encore fait** : la notification du matin, et les dix minutes des jours de repos (chantiers suivants).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

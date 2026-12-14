@@ -72,6 +72,21 @@ enum HZAccueil {
     static let joursParSemaine = 7
     /// `Calendar.weekday` compte de 1 (dimanche) à 7 (samedi) ; avec ce décalage, lundi vaut 0.
     static let decalageDuLundi = 5
+
+    // MARK: Le rituel du matin (chantier « la signature »)
+
+    /// Sous les points de la semaine : la question du matin.
+    static let sousLaSemaineLaQuestion: CGFloat = blanc(22, court: 16)
+    /// Entre la question et la rangée des trois réponses.
+    static let sousLaQuestion: CGFloat = 12
+    /// Entre deux réponses.
+    static let entreLesReponses: CGFloat = 8
+    /// Sous la pilule de la séance : le mot du coach.
+    static let sousLaPilule: CGFloat = 14
+    /// Entre la bulle du coach et sa phrase.
+    static let apresLaBulle: CGFloat = 8
+    /// La bulle du coach, devant sa phrase.
+    static let coteDeLaBulle: CGFloat = 16
 }
 
 enum HZPlan {

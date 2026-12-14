@@ -1441,6 +1441,22 @@ final class AppState {
         go(.explorer)
     }
     func openLogSession() { logSessionPresented = true }
+    /// La réponse au rituel du matin. La décision est dans `AdaptivePlanEngine.repondreAuMatin` ;
+    /// ici, ce qui l'entoure : la course libre rafraîchie (sa séance se recalcule, elle n'a pas de
+    /// semaine régénérée), la vibration, la mesure, le widget.
+    @discardableResult
+    func repondreAuMatin(_ forme: FormeDuMatin) -> RituelDuMatin.Effet {
+        let effet = AdaptivePlanEngine.repondreAuMatin(forme, profile: profile)
+        if profile.programPhase == .freerun { rafraichirLaCourseLibre() }
+        switch effet {
+        case .allegeeQualite, .allegeeSouple, .retablie: Haptics.success()
+        case .dejaAllegee, .inchangee, .rienAAdapter: Haptics.selection()
+        }
+        Analytics.shared.track(.formeDuMatin, ["forme": .string(forme.mesure), "effet": .string(effet.mesure)])
+        publishWidgetSnapshot()
+        return effet
+    }
+
     func openMoveSession() { moveSessionPresented = true }
     func openProgramSettings() { programSettingsPresented = true }
     func openNotifications() { notificationsPresented = true }

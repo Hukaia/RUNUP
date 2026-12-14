@@ -45848,6 +45848,227 @@
           }
         }
       }
+    },
+    "Comment tu te sens aujourd'hui ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How are you feeling today?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo te sientes hoy?"
+          }
+        }
+      }
+    },
+    "Pleine forme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full of energy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En plena forma"
+          }
+        }
+      }
+    },
+    "Ça va": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bien"
+          }
+        }
+      }
+    },
+    "Coup de mou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeling flat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin fuerzas"
+          }
+        }
+      }
+    },
+    "Changer ma réponse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change my answer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar mi respuesta"
+          }
+        }
+      }
+    },
+    "Allégée · coup de mou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lightened · feeling flat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aligerada · sin fuerzas"
+          }
+        }
+      }
+    },
+    "Coup de mou noté. Ta séance passe en allure confort, sans fractionné. Le reste de ta semaine ne bouge pas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted, you're feeling flat. Your session switches to an easy pace, with no intervals. The rest of your week stays as it is."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado, hoy sin fuerzas. Tu sesión pasa a ritmo cómodo, sin series. El resto de tu semana no cambia."
+          }
+        }
+      }
+    },
+    "Coup de mou noté. J'ai raccourci ta séance : garde une allure confort.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted, you're feeling flat. I've shortened your session: keep an easy pace."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado, hoy sin fuerzas. He acortado tu sesión: mantén un ritmo cómodo."
+          }
+        }
+      }
+    },
+    "C'est noté. Ta séance était déjà allégée ce matin, on n'en retire pas plus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted. Your session was already lightened this morning, so we won't take off any more."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado. Tu sesión ya estaba aligerada esta mañana, no quitamos más."
+          }
+        }
+      }
+    },
+    "C'est noté. Ta séance prévue est revenue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted. Your planned session is back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado. Tu sesión prevista ha vuelto."
+          }
+        }
+      }
+    },
+    "Belle énergie. Mets-la dans la séance prévue, sans en rajouter : c'est elle qui te fait progresser.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great energy. Put it into the planned session without adding more: that's what makes you progress."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué buena energía. Ponla en la sesión prevista, sin añadir más: es la que te hace progresar."
+          }
+        }
+      }
+    },
+    "Coup de mou noté. Écoute-toi aujourd'hui.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted, you're feeling flat. Listen to your body today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado, hoy sin fuerzas. Escucha a tu cuerpo hoy."
+          }
+        }
+      }
+    },
+    "Noté. Ta séance reste celle prévue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noted. Your session stays as planned."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotado. Tu sesión sigue siendo la prevista."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

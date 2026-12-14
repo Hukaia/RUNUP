@@ -134,6 +134,10 @@ const KNOWN_EVENTS = new Set([
   // proposée touchée (`from` : « home » ou « milestone »). Jamais la course ni la sortie.
   'milestone_reached',
   'suggested_race_opened',
+  // Le rituel du matin (chantier « la signature »). Deux props dans des listes fermées : `forme`
+  // (« pleine_forme », « ca_va », « coup_de_mou ») et `effet` (« allegee_qualite »,
+  // « allegee_souple », « deja_allegee », « retablie », « inchangee », « rien »). Rien d'autre.
+  'morning_checkin',
 ]);
 
 // A real day of heavy use is a few dozen events across a handful of flushes; the client also caps

@@ -125,6 +125,11 @@ struct Sauvegarde: Codable, Equatable {
         "UserProfile.allegementDuJour": """
         L'allègement réactif d'UN jour civil — nuit courte, ou séance jugée trop dure la veille.         Son propre repère (`lastSameDayAdjustmentCheckDay`) n'est pas restauré non plus, donc le         contrôle se rejoue après une restauration et relit le vrai sommeil de la vraie nuit. Le         restaurer, c'est raccourcir la séance du jour au nom d'une nuit qui n'est pas celle-là.
         """,
+        "UserProfile.reponseDuMatin": """
+        La forme dite ce matin, pour CE jour civil. Restaurée un autre jour, elle ne vaudrait rien \
+        (la question se repose chaque jour) ; et c'est une donnée de forme, qui n'a pas à voyager \
+        dans un fichier.
+        """,
         "UserProfile.lastHealthRunImport": """
         Jusqu'où l'import Santé est allé. À nil, il repasse sur sa fenêtre et ne crée aucun \
         doublon (`healthWorkoutID` le garantit) — c'est même ce qu'on veut après une restauration.

@@ -239,6 +239,12 @@ final class Analytics: @unchecked Sendable {
         /// l'accueil) ou « milestone » (après un palier). Ni la course, ni son lieu : la mesure est
         /// de savoir si ces propositions donnent envie d'aller voir.
         case courseProposeeOuverte = "suggested_race_opened"
+        /// La réponse au rituel du matin (chantier « la signature »), avec `forme` = « pleine_forme »,
+        /// « ca_va » ou « coup_de_mou », et `effet` = ce qu'elle a fait à la séance du jour
+        /// (« allegee_qualite », « allegee_souple », « deja_allegee », « retablie », « inchangee »,
+        /// « rien »). Ni la séance, ni l'heure : la mesure est de savoir si le rituel est pris, et
+        /// combien de fois il allège.
+        case formeDuMatin = "morning_checkin"
     }
 
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!
