@@ -59,6 +59,7 @@ final class SessionFamilyTests: XCTestCase {
             .hyroxStationRameur, .hyroxStationFarmers, .hyroxStationFentes, .hyroxStationWallBalls,
             .hyroxForceJambes, .hyroxGripDosGainage, .hyroxPliometrie, .hyroxMobilite,
             .hyroxCourseCompromise, .hyroxSimulation,
+            .hyroxCircuitStations, .hyroxForceEtStations,
         ]
         for kind in expected {
             XCTAssertEqual(kind.family, .functional, "\(kind.rawValue)")

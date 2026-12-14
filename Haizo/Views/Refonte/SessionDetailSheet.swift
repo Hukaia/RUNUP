@@ -244,7 +244,58 @@ struct SessionDetailSheet: View {
                 + stations(famille.rangs)
         }
 
+        /// Les lignes d'un circuit de stations : le format du tour, puis chaque station avec ce qu'un tour
+        /// en demande (et ses kilos quand ce sont ceux de l'épreuve).
+        func lignesDuCircuit(_ c: ProgrammeHyrox.CircuitDeStations) -> [(String, String, Color)] {
+            let course = c.allure == .facile
+                ? String(localized: "\(c.courseM) m à allure facile, puis les stations à la suite, sans pause")
+                : String(localized: "\(c.courseM) m à allure d'épreuve, puis les stations à la suite, sans pause")
+            let tete = (String(localized: "\(c.tours) tours"),
+                        course + " · " + String(localized: "\(c.reposSecondes) s de repos à la fin du tour"),
+                        HZCouleur.accent)
+            let postes: [(String, String, Color)] = c.stations.map { station in
+                var detail = String(localized: "\(station.texte(quantite: station.quantiteDansUnCircuit(c.part))) par tour")
+                if c.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
+                    detail += " · \(kilos)"
+                }
+                return (station.nom, detail, HZCouleur.accent)
+            }
+            var fin: [(String, String, Color)] = []
+            if c.intensite == .deuxTiers {
+                fin.append((String(localized: "Les charges"),
+                            String(localized: "sleds, kettlebells et sac aux deux tiers de ta charge de course : ici, c'est enchaîner les stations qui se travaille"),
+                            HZCouleur.secondaireSurClair))
+            }
+            return [tete] + postes + fin
+        }
+
         switch kind {
+        case .hyroxCircuitStations:
+            // PLUSIEURS STATIONS À LA SUITE, EN TOURS (refonte du 14 décembre) : les stations et le
+            // volume viennent de la phase et du palier, comme la course compromise.
+            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
+            return [warmup] + lignesDuCircuit(c) + [
+                (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
+                cooldown
+            ]
+
+        case .hyroxForceEtStations:
+            // LES SEMAINES À TROIS JOURS : deux gestes de force, puis le circuit de la semaine.
+            let gestes = ProgrammeHyrox.gestesDeForceEtStations(phase: phase)
+            let minutes = ProgrammeHyrox.minutesDeForceAvantLeCircuit
+            var force: [(String, String, Color)] = [(
+                String(localized: "D'abord la force"),
+                String(localized: "\(minutes) minutes, la technique avant la charge"),
+                HZCouleur.accent)]
+            for geste in gestes {
+                force.append((geste.nom, "\(geste.intention) · \(geste.prescription.texte)", HZCouleur.secondaireSurClair))
+            }
+            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
+            return [warmup] + force + lignesDuCircuit(c) + [
+                (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
+                cooldown
+            ]
+
         case .hyroxIntervalles:
             // DES KILOMÈTRES AU SEUIL. La récupération est celle que porte la séance, en mètres : c'est
             // elle que l'écran de course guide.

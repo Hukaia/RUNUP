@@ -39869,22 +39869,22 @@
     "session.hyrox_force_jambes.title": {
       "extractionState": "manual",
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Force des jambes"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leg strength"
+            "value": "Strength"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fuerza de piernas"
+            "value": "Fuerza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force"
           }
         }
       }
@@ -39892,22 +39892,22 @@
     "session.hyrox_force_jambes.subtitle": {
       "extractionState": "manual",
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "squats et fentes chargées : les deux gestes que l'épreuve te fait répéter"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "squats and loaded lunges: the two movements the race makes you repeat"
+            "value": "squat, deadlift, lunges, push and pull: what the sled and the wall balls ask for"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "sentadillas y zancadas con carga: los dos gestos que la prueba te hace repetir"
+            "value": "sentadilla, peso muerto, zancadas, empuje y tirón: lo que piden el trineo y los wall balls"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "squat, soulevé de terre, fentes, poussée et tirage : ce que le sled et les wall balls demandent"
           }
         }
       }
@@ -44852,6 +44852,353 @@
           "stringUnit": {
             "state": "translated",
             "value": "42,195 km. Esa no se olvida."
+          }
+        }
+      }
+    },
+    "session.hyrox_circuit_stations.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station circuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuito de estaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circuit de stations"
+          }
+        }
+      }
+    },
+    "session.hyrox_circuit_stations.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "short run then several stations back to back, in rounds: linking them, like on race day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "carrera corta y luego varias estaciones seguidas, por rondas: encadenar, como en la prueba"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "course courte puis plusieurs stations à la suite, en tours : enchaîner, comme à l'épreuve"
+          }
+        }
+      }
+    },
+    "session.hyrox_force_et_stations.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength and stations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuerza y estaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force et stations"
+          }
+        }
+      }
+    },
+    "session.hyrox_force_et_stations.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "two strength lifts, then the week's circuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dos ejercicios de fuerza y luego el circuito de la semana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deux gestes de force, puis le circuit de la semaine"
+          }
+        }
+      }
+    },
+    "à la barre ou avec un haltère contre la poitrine : descends jusqu'à passer les hanches sous les genoux, comme à chaque wall ball": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with a barbell or a dumbbell held at your chest: go down until your hips pass below your knees, like on every wall ball"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "con barra o con una mancuerna contra el pecho: baja hasta que la cadera pase por debajo de las rodillas, como en cada wall ball"
+          }
+        }
+      }
+    },
+    "Soulevé de terre roumain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romanian deadlift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peso muerto rumano"
+          }
+        }
+      }
+    },
+    "dos plat, les hanches reculent, la charge glisse le long des cuisses : la chaîne arrière du sled pull et du rameur": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flat back, hips travel back, the weight slides along your thighs: the posterior chain of the sled pull and the rower"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espalda recta, la cadera va hacia atrás, la carga se desliza por los muslos: la cadena posterior del sled pull y del remo"
+          }
+        }
+      }
+    },
+    "Poussée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empuje"
+          }
+        }
+      }
+    },
+    "développé couché, développé aux haltères ou pompes : les bras et la poitrine du sled push et des wall balls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bench press, dumbbell press or push-ups: the arms and chest of the sled push and the wall balls"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "press de banca, press con mancuernas o flexiones: los brazos y el pecho del sled push y los wall balls"
+          }
+        }
+      }
+    },
+    "Tirage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirón"
+          }
+        }
+      }
+    },
+    "rowing à la barre ou à un bras avec un haltère : le dos du sled pull et du SkiErg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barbell row or one-arm dumbbell row: the back of the sled pull and the SkiErg"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "remo con barra o a una mano con mancuerna: la espalda del sled pull y del SkiErg"
+          }
+        }
+      }
+    },
+    "%lld m à allure facile, puis les stations à la suite, sans pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m at an easy pace, then the stations back to back, without a break"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m a ritmo suave, luego las estaciones seguidas, sin pausa"
+          }
+        }
+      }
+    },
+    "%lld m à allure d'épreuve, puis les stations à la suite, sans pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m at race pace, then the stations back to back, without a break"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m a ritmo de carrera, luego las estaciones seguidas, sin pausa"
+          }
+        }
+      }
+    },
+    "%lld tours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld rounds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld rondas"
+          }
+        }
+      }
+    },
+    "%lld s de repos à la fin du tour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s rest at the end of the round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s de descanso al final de la ronda"
+          }
+        }
+      }
+    },
+    "%@ par tour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per round"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por ronda"
+          }
+        }
+      }
+    },
+    "sleds, kettlebells et sac aux deux tiers de ta charge de course : ici, c'est enchaîner les stations qui se travaille": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sleds, kettlebells and sandbag at two thirds of your race load: here, what you train is linking the stations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trineos, kettlebells y saco a dos tercios de tu carga de carrera: aquí lo que se trabaja es encadenar las estaciones"
+          }
+        }
+      }
+    },
+    "D'abord la force": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength first"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero la fuerza"
+          }
+        }
+      }
+    },
+    "%lld minutes, la technique avant la charge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes, technique before load"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutos, la técnica antes que la carga"
           }
         }
       }

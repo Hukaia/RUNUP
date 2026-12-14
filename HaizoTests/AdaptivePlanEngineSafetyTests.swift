@@ -263,13 +263,13 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
         }
     }
 
-    /// UN FRACTIONNÉ ET UNE STATION PAR SEMAINE DE TRAVAIL, JAMAIS SUR DEUX JOURS DE SUITE.
+    /// UN FRACTIONNÉ ET UNE SÉANCE DE STATIONS PAR SEMAINE DE TRAVAIL, JAMAIS SUR DEUX JOURS DE SUITE.
     ///
-    /// Ce sont les deux séances de qualité que le plafond autorise. Dès quatre jours de course un
-    /// footing les sépare ; à trois jours elles tombent sur deux jours de course différents. Éprouvé
-    /// pour trois à six jours de course, sur toutes les semaines de travail du bloc de build.
+    /// La refonte du 14 décembre : les stations se travaillent en circuit dès quatre jours, avec la
+    /// force à trois jours, et une séance de force sépare les deux séances dures. Éprouvé pour trois à
+    /// six jours de course, sur toutes les semaines de travail du bloc de build.
     @MainActor
-    func testUnFractionneEtUneStationParSemaineJamaisDosADos() {
+    func testUnFractionneEtUneSeanceDeStationsParSemaineJamaisDosADos() {
         for jours in [[0, 2, 6], [0, 2, 4, 6], [0, 1, 3, 4, 6], [0, 1, 2, 4, 5, 6]] {
             let profile = makeProfile(goal: .hyrox, distance: nil, weeksUntilRace: 15, runningDays: jours)
             let s = shape(for: profile)
@@ -280,10 +280,17 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
             for week in semainesDeTravail(s) {
                 let semaine = AdaptivePlanEngine
                     .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
-                let stations = semaine.filter { $0.session?.kind.flatMap(ProgrammeHyrox.Station.pour) != nil }
+                let attendue: SessionKind = jours.count <= 3 ? .hyroxForceEtStations : .hyroxCircuitStations
+                let stations = semaine.filter { $0.session?.kind == attendue }
                 let fractionnes = semaine.filter { $0.session?.kind == .hyroxIntervalles }
-                XCTAssertEqual(stations.count, 1, "\(jours.count) jours, S\(week) : une séance de station")
+                XCTAssertEqual(stations.count, 1, "\(jours.count) jours, S\(week) : une séance de stations")
                 XCTAssertEqual(fractionnes.count, 1, "\(jours.count) jours, S\(week) : un fractionné")
+                XCTAssertTrue(semaine.allSatisfy { $0.session?.kind.flatMap(ProgrammeHyrox.Station.pour) == nil },
+                              "\(jours.count) jours, S\(week) : plus de station seule")
+                if jours.count >= 4 {
+                    XCTAssertEqual(semaine.filter { $0.session?.kind == .hyroxForceJambes }.count, 1,
+                                   "\(jours.count) jours, S\(week) : une séance de force")
+                }
                 if let station = stations.first, let fractionne = fractionnes.first {
                     XCTAssertGreaterThan(abs(station.weekday - fractionne.weekday), 1,
                                          "\(jours.count) jours, S\(week) : deux séances dures sur deux jours de suite")
@@ -295,24 +302,24 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
         }
     }
 
-    /// CHAQUE STATION A SA SÉANCE : les huit passent en huit semaines de travail, une par semaine.
-    ///
-    /// Le cas échouait quand la rotation comptait les décharges : une station tombait toujours dessus.
+    /// LES HUIT STATIONS PASSENT DANS LE CIRCUIT au fil des semaines de travail.
     @MainActor
-    func testLesHuitStationsOntLeurSeanceEnHuitSemainesDeTravail() {
+    func testLesHuitStationsPassentDansLeCircuitDuPlan() {
         let profile = makeProfile(goal: .hyrox, distance: nil, weeksUntilRace: 15, runningDays: [0, 2, 4, 6])
         let travail = semainesDeTravail(shape(for: profile))
-        guard travail.count >= 8 else { return XCTFail("huit semaines de travail au moins") }
+        guard travail.count >= 4 else { return XCTFail("quatre semaines de travail au moins") }
 
-        var vues: [ProgrammeHyrox.Station] = []
-        for week in travail.prefix(8) {
-            let kinds = AdaptivePlanEngine
+        var vues = Set<ProgrammeHyrox.Station>()
+        for week in travail {
+            let circuits = AdaptivePlanEngine
                 .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
-                .compactMap { $0.session?.kind }
-            vues += kinds.compactMap(ProgrammeHyrox.Station.pour)
+                .compactMap { $0.session }
+                .filter { $0.kind == .hyroxCircuitStations }
+            for c in circuits {
+                vues.formUnion(ProgrammeHyrox.circuit(phase: c.phaseHyrox ?? .base, palier: c.palierHyrox ?? 0).stations)
+            }
         }
-        XCTAssertEqual(vues.count, 8)
-        XCTAssertEqual(Set(vues).count, 8, "les huit stations sur huit semaines de travail")
+        XCTAssertEqual(vues, Set(ProgrammeHyrox.Station.allCases), "les huit stations passent dans le circuit")
     }
 
     /// LA COURSE COMPROMISE GRANDIT, LA SIMULATION N'ARRIVE QU'UNE FOIS, ET L'AFFÛTAGE N'EN PORTE PAS.
@@ -387,6 +394,7 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
                 .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
                 .compactMap { $0.session?.kind }
             XCTAssertTrue(kinds.compactMap(ProgrammeHyrox.Station.pour).isEmpty, "S\(week) est une décharge")
+            XCTAssertFalse(kinds.contains(.hyroxCircuitStations), "S\(week) : pas de circuit en décharge")
         }
     }
 
@@ -400,10 +408,10 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
             Set(AdaptivePlanEngine
                 .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
                 .compactMap { $0.session }
-                .filter { $0.kind.flatMap(ProgrammeHyrox.Station.pour) != nil }
+                .filter { $0.kind == .hyroxCircuitStations }
                 .compactMap(\.phaseHyrox))
         }
-        // Les semaines de travail seulement : une décharge ne porte pas de station.
+        // Les semaines de travail seulement : une décharge ne porte pas de circuit.
         let travail = semainesDeTravail(s)
         guard let premiereDeBase = travail.first(where: { $0 <= s.baseWeeks }),
               let premiereDeSpecifique = travail.first(where: { $0 > s.baseWeeks }) else {
@@ -413,29 +421,41 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
         XCTAssertEqual(phases(premiereDeSpecifique), [.specifique])
     }
 
-    /// LE TRAVAIL COMPLÉMENTAIRE ENTRE DANS LE PLAN, ET LE PLAFOND DE QUALITÉ TIENT TOUJOURS.
+    /// LA FORCE ET LE HAUT DU CORPS ENTRENT DANS LE PLAN, ET LE PLAFOND DE QUALITÉ TIENT TOUJOURS.
     ///
-    /// À cinq jours, un travail complémentaire chaque semaine. Il est de rôle facile : ajouté au
-    /// fractionné et à la station, il ne doit pas faire sauter le plafond de deux séances dures.
+    /// À cinq jours, la force et le haut du corps chaque semaine. Ils sont de rôle facile : ajoutés au
+    /// fractionné et au circuit, ils ne doivent pas faire sauter le plafond de deux séances dures.
     @MainActor
-    func testLeTravailComplementaireEntreSansFaireSauterLePlafond() {
+    func testLaForceEntreSansFaireSauterLePlafond() {
         let profile = makeProfile(goal: .hyrox, distance: nil, weeksUntilRace: 15,
                                   runningDays: [0, 1, 3, 4, 6])
         let s = shape(for: profile)
-        var vus = Set<ProgrammeHyrox.TravailComplementaire>()
         for week in semainesDeTravail(s) {
             let seances = AdaptivePlanEngine
                 .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
                 .compactMap { $0.session }
             let complements = seances.compactMap { $0.kind.flatMap(ProgrammeHyrox.TravailComplementaire.pour) }
-            XCTAssertEqual(complements.count, 1, "S\(week) : un travail complémentaire à cinq jours")
-            vus.formUnion(complements)
+            XCTAssertEqual(Set(complements), [.forceDesJambes, .gripDosGainage], "S\(week) : force et haut du corps à cinq jours")
             let dures = seances.filter { seance in
                 seance.role == .speed && (seance.kind?.disciplines.contains(where: \.wearsShoes) ?? false)
             }
             XCTAssertLessThanOrEqual(dures.count, 2, "S\(week) : \(dures.count) séances dures")
         }
-        XCTAssertEqual(vus.count, 4, "les quatre travaux passent sur le bloc")
+    }
+
+    /// QUAND LE PLAFOND TOMBE À UNE SÉANCE DURE (deux autres sports qui pèsent sur les jambes), la séance
+    /// retirée est remplacée par un footing, jamais par une seconde séance de force.
+    @MainActor
+    func testUneSeanceDureRetireeDevientUnFootingPasUneSeanceDeForce() {
+        let profile = makeProfile(goal: .hyrox, distance: nil, weeksUntilRace: 15, runningDays: [0, 2, 4, 6])
+        profile.autresSports = AutreSport.allCases.filter(\.peseSurLesJambes).prefix(2).map(\.rawValue)
+        guard profile.autresSports.count == 2 else { return XCTFail("deux sports porteurs") }
+        for week in semainesDeTravail(shape(for: profile)) {
+            let kinds = AdaptivePlanEngine
+                .generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
+                .compactMap { $0.session?.kind }
+            XCTAssertLessThanOrEqual(kinds.filter { $0 == .hyroxForceJambes }.count, 1, "S\(week)")
+        }
     }
 
     /// CHAQUE BLOC DE BUILD GARDE UNE SÉANCE FACILE, DANS LES CINQ FAMILLES.

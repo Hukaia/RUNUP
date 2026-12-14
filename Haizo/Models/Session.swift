@@ -193,6 +193,10 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
     case hyroxIntervalles = "hyrox_intervalles"
     case hyroxCourseCompromise = "hyrox_course_compromise"
     case hyroxSimulation = "hyrox_simulation"
+    /// La refonte du 14 décembre 2026 (voir `ProgrammeHyrox`) : le circuit de plusieurs stations,
+    /// et la séance qui réunit force et circuit les semaines à trois jours.
+    case hyroxCircuitStations = "hyrox_circuit_stations"
+    case hyroxForceEtStations = "hyrox_force_et_stations"
     /// Les deux séances fonctionnelles existent en version standard et « charge renforcée »
     /// (division pro). C'était une interpolation dans le sous-titre — deux cas distincts plutôt
     /// qu'une phrase à trous, parce qu'une phrase à trous se traduit mal : l'espagnol et l'anglais
@@ -413,6 +417,7 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
              .hyroxStationRameur, .hyroxStationFarmers, .hyroxStationFentes, .hyroxStationWallBalls,
              .hyroxForceJambes, .hyroxGripDosGainage, .hyroxPliometrie, .hyroxMobilite,
              .hyroxCourseCompromise, .hyroxSimulation,
+             .hyroxCircuitStations, .hyroxForceEtStations,
              // La technique de nage et les transitions : hors de l'axe d'effort, comme le
              // renforcement HYROX. Ce qu'on y travaille n'est pas une filière énergétique, c'est
              // un geste — et dans les deux cas, c'est là que se trouvent les minutes les moins
@@ -474,7 +479,8 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
              .hyroxStationSkiErg, .hyroxStationSledPush, .hyroxStationSledPull, .hyroxStationBurpee,
              .hyroxStationRameur, .hyroxStationFarmers, .hyroxStationFentes, .hyroxStationWallBalls,
              .hyroxForceJambes, .hyroxGripDosGainage, .hyroxPliometrie, .hyroxMobilite,
-             .hyroxIntervalles, .hyroxCourseCompromise, .hyroxSimulation:
+             .hyroxIntervalles, .hyroxCourseCompromise, .hyroxSimulation,
+             .hyroxCircuitStations, .hyroxForceEtStations:
             return [.run]
 
         case .ultraEnduranceFooting, .ultraHillRepeats, .ultraPowerHike, .ultraLongRun,

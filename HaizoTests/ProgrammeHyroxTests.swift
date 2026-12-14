@@ -69,35 +69,41 @@ final class ProgrammeHyroxTests: XCTestCase {
     private func rangsDeQualite(_ places: [ProgrammeHyrox.Place]) -> [Int] {
         places.indices.filter {
             switch places[$0] {
-            case .station, .intervalles: return true
+            case .station, .intervalles, .circuit, .forceEtStations: return true
             case .footing, .complement: return false
             }
         }
     }
 
-    /// DEUX SÉANCES DE QUALITÉ, NI PLUS NI MOINS : un fractionné et une station. La liste fait toujours
-    /// six éléments : le moteur boucle dessus, et une liste trop courte répéterait une séance dure.
-    func testUnFractionneEtUneStationChaqueSemaine() {
+    /// DEUX SÉANCES DURES, NI PLUS NI MOINS : le fractionné et les stations, jamais une station seule.
+    ///
+    /// La refonte du 14 décembre : les stations se travaillent en circuit (dès quatre jours) ou avec la
+    /// force (à trois jours). La liste fait toujours six éléments : le moteur boucle dessus.
+    func testUnFractionneEtDesStationsEnCircuitChaqueSemaine() {
         for jours in 1...7 {
             for semaine in 1...12 {
                 let places = ProgrammeHyrox.lesAutresSeances(semaine: semaine, joursDeCourse: jours)
                 XCTAssertGreaterThanOrEqual(places.count, 6)
-                XCTAssertEqual(stations(places).count, 1, "\(jours) jours, S\(semaine)")
+                XCTAssertTrue(stations(places).isEmpty, "\(jours) jours, S\(semaine) : plus de station seule")
                 XCTAssertEqual(places.filter { $0 == .intervalles }.count, 1, "\(jours) jours, S\(semaine)")
-                XCTAssertEqual(stations(places), [ProgrammeHyrox.stationDeLaSemaine(semaine)])
+                let circuits = places.filter { $0 == .circuit }.count
+                let forceEtStations = places.filter { $0 == .forceEtStations }.count
+                XCTAssertEqual(circuits, jours <= 3 ? 0 : 1, "\(jours) jours, S\(semaine)")
+                XCTAssertEqual(forceEtStations, jours <= 3 ? 1 : 0, "\(jours) jours, S\(semaine)")
+                XCTAssertEqual(places.last, .footing, "la séance facile de remplacement est un footing")
             }
         }
     }
 
-    /// DÈS QUATRE JOURS, UN FOOTING SÉPARE LES DEUX SÉANCES DE QUALITÉ : jamais deux jours durs de suite.
-    func testLesDeuxSeancesDeQualiteNeSontJamaisAdjacentesDesQuatreJours() {
+    /// DÈS QUATRE JOURS, LA FORCE SÉPARE LES DEUX SÉANCES DURES : jamais deux jours durs de suite.
+    func testLaForceSepareLesDeuxSeancesDuresDesQuatreJours() {
         for jours in 4...7 {
             for semaine in Self.travail.prefix(8) {
                 let places = ProgrammeHyrox.lesAutresSeances(semaine: semaine, joursDeCourse: jours)
                 let rangs = rangsDeQualite(places)
                 XCTAssertEqual(rangs.count, 2)
                 XCTAssertGreaterThan(rangs[1] - rangs[0], 1, "\(jours) jours, S\(semaine)")
-                XCTAssertEqual(places[1], .footing, "le volume d'endurance d'abord")
+                XCTAssertEqual(places[1], .complement(.forceDesJambes), "la force entre les deux")
             }
         }
     }
@@ -115,27 +121,112 @@ final class ProgrammeHyroxTests: XCTestCase {
         }
     }
 
-    /// À CINQ JOURS ET PLUS, UN TRAVAIL COMPLÉMENTAIRE CHAQUE SEMAINE, les quatre en quatre semaines.
-    func testLeTravailComplementaireTourneChaqueSemaineAuDessusDeQuatreJours() {
-        for jours in 5...7 {
-            var vus = Set<ProgrammeHyrox.TravailComplementaire>()
-            for semaine in Self.travail.prefix(4) {
+    /// UNE SÉANCE DE FORCE CHAQUE SEMAINE DÈS QUATRE JOURS, et le haut du corps en plus à cinq jours.
+    func testLaForceChaqueSemaineEtLeHautDuCorpsACinqJours() {
+        for jours in 4...7 {
+            for semaine in Self.travail.prefix(8) {
                 let c = complements(ProgrammeHyrox.lesAutresSeances(semaine: semaine, joursDeCourse: jours))
-                XCTAssertEqual(c.count, 1, "\(jours) jours, S\(semaine)")
-                vus.formUnion(c)
+                XCTAssertEqual(c, jours == 4 ? [.forceDesJambes] : [.forceDesJambes, .gripDosGainage],
+                               "\(jours) jours, S\(semaine)")
             }
-            XCTAssertEqual(vus.count, 4, "les quatre travaux en quatre semaines")
         }
     }
 
-    /// Quatre jours ou moins : aucun travail complémentaire. La place va à la course, parce que c'est
-    /// le volume d'endurance qui prédit le temps final, et c'est dit ici plutôt que découvert.
-    func testJusquAQuatreJoursIlNYAPasDeTravailComplementaire() {
-        for jours in 1...4 {
+    /// À TROIS JOURS ET MOINS, PAS DE SÉANCE DE FORCE À PART : elle est dans « force et stations ».
+    func testATroisJoursLaForceEstDansLaSeanceDeStations() {
+        for jours in 1...3 {
             for semaine in 1...8 {
-                XCTAssertTrue(complements(ProgrammeHyrox.lesAutresSeances(semaine: semaine, joursDeCourse: jours)).isEmpty)
+                let places = ProgrammeHyrox.lesAutresSeances(semaine: semaine, joursDeCourse: jours)
+                XCTAssertTrue(complements(places).isEmpty)
+                XCTAssertTrue(places.contains(.forceEtStations))
             }
         }
+        XCTAssertEqual(ProgrammeHyrox.gestesDeForceEtStations(phase: .base).count, 2)
+        XCTAssertEqual(ProgrammeHyrox.gestesDeForceEtStations(phase: .specifique).count, 2)
+    }
+
+    // MARK: Le circuit de stations
+
+    /// UN CIRCUIT, C'EST PLUSIEURS STATIONS : trois au bloc de base, quatre au spécifique, toutes
+    /// différentes et dans l'ordre de l'épreuve.
+    func testUnCircuitEnchainePlusieursStationsDansLOrdre() {
+        let cas: [(PhaseHyrox, Int)] = [(.base, 3), (.specifique, 4)]
+        for (phase, nombre) in cas {
+            for palier in 0...8 {
+                let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
+                XCTAssertEqual(c.stations.count, nombre, "\(phase) P\(palier)")
+                XCTAssertEqual(Set(c.stations).count, nombre, "\(phase) P\(palier) : une station deux fois")
+                XCTAssertEqual(c.stations, c.stations.sorted { $0.rang < $1.rang })
+                XCTAssertGreaterThanOrEqual(c.tours, 3)
+                XCTAssertGreaterThan(c.courseM, 0, "un circuit HYROX court entre les tours")
+            }
+        }
+    }
+
+    /// LES HUIT STATIONS PASSENT DANS LE CIRCUIT : en trois semaines au bloc de base, en deux au
+    /// spécifique.
+    func testLesHuitStationsPassentDansLeCircuit() {
+        let base = (0...2).flatMap { ProgrammeHyrox.circuit(phase: .base, palier: $0).stations }
+        XCTAssertEqual(Set(base), Set(ProgrammeHyrox.Station.allCases))
+        let specifique = (0...1).flatMap { ProgrammeHyrox.circuit(phase: .specifique, palier: $0).stations }
+        XCTAssertEqual(Set(specifique), Set(ProgrammeHyrox.Station.allCases))
+    }
+
+    /// LE CIRCUIT ET LA COURSE COMPROMISE D'UNE MÊME SEMAINE NE TRAVAILLENT PAS LES MÊMES STATIONS
+    /// (au bloc de base, aux deux premiers paliers).
+    func testLeCircuitNeRepetePasLaCourseCompromise() {
+        for palier in 0...1 {
+            let circuit = Set(ProgrammeHyrox.circuit(phase: .base, palier: palier).stations)
+            let compromise = Set(ProgrammeHyrox.courseCompromise(phase: .base, palier: palier).stations)
+            XCTAssertTrue(circuit.isDisjoint(with: compromise), "P\(palier)")
+        }
+    }
+
+    /// JAMAIS PLUS QUE LA STATION DE L'ÉPREUVE dans un circuit (les sleds, dont la station est courte,
+    /// en font deux allers par tour au moins), et une durée écrite d'après le contenu.
+    func testUnCircuitResteDansLeVolumeDeLEpreuveEtDureCeQuIlContient() {
+        for phase in [PhaseHyrox.base, .specifique, .affutage, .decharge] {
+            for palier in 0...6 {
+                let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
+                for station in c.stations {
+                    let total = c.tours * station.quantiteDansUnCircuit(c.part)
+                    let plafond = station == .sledPush || station == .sledPull
+                        ? 2 * station.deLEpreuve.quantite : station.deLEpreuve.quantite
+                    XCTAssertLessThanOrEqual(total, plafond, "\(phase) P\(palier) \(station)")
+                }
+                XCTAssertEqual(c.dureeMinutes % 5, 0)
+                XCTAssertTrue((20...80).contains(c.dureeMinutes), "\(phase) P\(palier) : \(c.dureeMinutes) min")
+            }
+        }
+    }
+
+    /// LE BLOC SPÉCIFIQUE EST À LA CHARGE ET À L'ALLURE DE L'ÉPREUVE, le bloc de base plus léger.
+    func testLeCircuitSAlourditAuBlocSpecifique() {
+        let base = ProgrammeHyrox.circuit(phase: .base, palier: 0)
+        let specifique = ProgrammeHyrox.circuit(phase: .specifique, palier: 0)
+        XCTAssertEqual(base.intensite, .deuxTiers)
+        XCTAssertEqual(base.allure, .facile)
+        XCTAssertEqual(specifique.intensite, .chargeDeCourse)
+        XCTAssertEqual(specifique.allure, .epreuve)
+        XCTAssertLessThan(specifique.reposSecondes, base.reposSecondes)
+    }
+
+    /// UNE VRAIE SÉANCE DE FORCE : six gestes, les jambes, la chaîne arrière, la poussée, le tirage et
+    /// le gainage. Et elle n'est jamais prise pour une séance facile de remplacement.
+    func testLaForceEstUneVraieSeanceDeForce() {
+        for phase in [PhaseHyrox.base, .specifique] {
+            XCTAssertEqual(ProgrammeHyrox.TravailComplementaire.forceDesJambes.gestes(phase: phase).count, 6)
+        }
+        XCTAssertGreaterThan(ProgrammeHyrox.TravailComplementaire.forceDesJambes.dureeMinutes,
+                             ProgrammeHyrox.TravailComplementaire.mobilite.dureeMinutes)
+        XCTAssertTrue(SessionKind.hyroxForceJambes.estUnRenforcement)
+        XCTAssertTrue(SessionKind.hyroxGripDosGainage.estUnRenforcement)
+        XCTAssertFalse(SessionKind.hyroxBaseFooting.estUnRenforcement)
+        XCTAssertFalse(SessionKind.hyroxCircuitStations.estUnRenforcement)
+        XCTAssertFalse(SessionKind.hyroxForceEtStations.estUnRenforcement)
+        XCTAssertEqual(ProgrammeHyrox.dureeDeForceEtStations(phase: .base, palier: 0),
+                       ProgrammeHyrox.circuit(phase: .base, palier: 0).dureeMinutes
+                       + ProgrammeHyrox.minutesDeForceAvantLeCircuit)
     }
 
     // MARK: Le contenu

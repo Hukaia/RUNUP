@@ -1246,6 +1246,18 @@ enum AdaptivePlanEngine {
         return base
     }
 
+    /// LA SÉANCE FACILE QUI REMPLACE UNE SÉANCE DURE (plafond atteint, blessure, allègement demandé).
+    ///
+    /// La première séance de rôle facile du bloc, SAUF une séance de renforcement : depuis la refonte
+    /// HYROX du 14 décembre, la force est de rôle facile (elle ne martèle pas les jambes) et passe en
+    /// tête de liste les semaines où elle existe. Prise comme remplaçante, elle aurait mis une heure de
+    /// squats à la place d'un fractionné retiré par prudence. Un bloc qui n'a QUE du renforcement en
+    /// séance facile le garde, faute de mieux.
+    private static func seanceFacileDeRemplacement(_ liste: [SessionArchetype]) -> SessionArchetype? {
+        liste.first { $0.role == .easy && !$0.kind.estUnRenforcement }
+            ?? liste.first { $0.role == .easy }
+    }
+
     private static func hyroxArchetypes(for block: TrainingBlock, profile: UserProfile,
                                         weekNumber: Int, shape: ProgramShape) -> [SessionArchetype] {
         let zones = PaceModel.zones(for: profile)
@@ -1351,12 +1363,32 @@ enum AdaptivePlanEngine {
                         baseDuration: station.format(phase: phase, palier: palier).dureeMinutes,
                         kind: station.kind
                     )
+                case .circuit:
+                    // PLUSIEURS STATIONS À LA SUITE, en tours, avec une course courte : le format des
+                    // séances en salle. Voir `ProgrammeHyrox.circuit`.
+                    a = SessionArchetype(
+                        role: .speed, title: "Circuit de stations",
+                        subtitle: "course courte puis plusieurs stations, en tours",
+                        pace: phase.estFacile ? zones.easy : zones.marathon,
+                        zone: phase.estFacile ? "Z2-3" : "Z3-4",
+                        baseDuration: ProgrammeHyrox.circuit(phase: phase, palier: palier).dureeMinutes,
+                        kind: .hyroxCircuitStations
+                    )
+                case .forceEtStations:
+                    a = SessionArchetype(
+                        role: .speed, title: "Force et stations",
+                        subtitle: "deux gestes de force, puis le circuit de la semaine",
+                        pace: phase.estFacile ? zones.easy : zones.marathon,
+                        zone: phase.estFacile ? "Z2-3" : "Z3-4",
+                        baseDuration: ProgrammeHyrox.dureeDeForceEtStations(phase: phase, palier: palier),
+                        kind: .hyroxForceEtStations
+                    )
                 case .complement(let travail):
                     a = SessionArchetype(
                         role: .easy, title: travail.titreEnregistre,
                         subtitle: "travail complémentaire",
                         pace: "—", zone: travail == .mobilite ? "Récup" : "Technique",
-                        baseDuration: travail == .mobilite ? 25 : 35, kind: travail.kind
+                        baseDuration: travail.dureeMinutes, kind: travail.kind
                     )
                 }
                 a.phaseHyrox = phase
@@ -1592,7 +1624,7 @@ enum AdaptivePlanEngine {
         // n'en a pas), on retombe sur l'allègement sur place : c'est moins bien, et c'est plus
         // honnête que d'inventer une séance qui n'appartient pas au bloc.
         if let ease = profile.trainingEase, ease.isActive(), ease.noSpeedWork {
-            let easyTemplate = result.first { $0.role == .easy }
+            let easyTemplate = seanceFacileDeRemplacement(result)
             result = result.map { a in
                 guard a.role == .speed else { return a }
                 if var replacement = easyTemplate {
@@ -1629,7 +1661,7 @@ enum AdaptivePlanEngine {
             let note = douleurActuelle
                 ? String(localized: "\(zone) : séance allégée, sans fractionné")
                 : String(localized: "\(zone) : fractionné remplacé, par prudence")
-            let remplacante = result.first { $0.role == .easy }
+            let remplacante = seanceFacileDeRemplacement(result)
             result = result.map { a in
                 var b = a
                 if a.role == .speed, a.kind.disciplines.contains(where: { $0.wearsShoes }) {
@@ -1866,7 +1898,7 @@ enum AdaptivePlanEngine {
         // The fallback when the weekly quality budget is spent. Prefers a real `.easy` archetype
         // from the block; blocks that genuinely have none (HYROX technique work) fall back to
         // whatever is available rather than inventing a session that doesn't belong to the block.
-        let easyTemplate = otherTemplates.first { $0.role == .easy }
+        let easyTemplate = seanceFacileDeRemplacement(otherTemplates)
 
         // Hard ceiling of 2 quality sessions per week, long run excluded. The old positional
         // cycling produced one hard session per available day — 3-4 a week for someone running

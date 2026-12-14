@@ -2,6 +2,26 @@ import Foundation
 
 /// LE PROGRAMME HYROX : ce qu'on fait chaque semaine, et pourquoi.
 ///
+/// # LA REFONTE DU 14 DÉCEMBRE 2026 : UN ENTRAÎNEMENT HYBRIDE, PAS UN PLAN DE COURSE
+///
+/// Charlotte a testé le programme : « ce n'est pas un entraînement HYROX comme je l'entends ». Trop
+/// de course, une seule station par semaine, aucune vraie séance de force, aucun des formats qu'on
+/// fait en salle. Elle avait raison, et les plans publiés par les salles « HYROX Training Club » et
+/// les coachs (STRIDE, RoxFit, Gridrox, HyroxFitness) disent la même chose : trois à cinq séances,
+/// dont la MOITIÉ hors course, une séance de force à part entière (squat, soulevé de terre, fentes,
+/// poussée, tirage), les stations travaillées À PLUSIEURS en circuit, et la course compromise une
+/// fois par semaine, qui grandit jusqu'à la simulation.
+///
+/// La semaine est donc désormais (voir `lesAutresSeances`) :
+/// - trois jours : fractionné, « force et stations », course compromise ;
+/// - quatre jours : fractionné, force, circuit de stations, course compromise ;
+/// - cinq jours : la même chose, plus le haut du corps (prise, dos, gainage) ;
+/// - six jours et plus : un footing en plus.
+///
+/// Ce qui suit reste vrai : la course est la plus grande part du temps de l'épreuve, et le
+/// fractionné d'un kilomètre et la course compromise la travaillent chaque semaine. Ce qui a changé,
+/// c'est qu'elle n'est plus presque tout.
+///
 /// # SUR QUOI IL EST CONSTRUIT
 ///
 /// HYROX ne publie aucun plan pour adultes : il n'existe pas de « protocole officiel » à recopier. Le
@@ -223,6 +243,26 @@ enum ProgrammeHyrox {
         /// « 500 m », « 2 allers », « 50 répétitions » : ce qu'une part de la station demande, en clair.
         func texte(_ part: PartDeStation) -> String {
             let q = quantite(part)
+            switch deLEpreuve.unite {
+            case .metres: return String(localized: "\(q) m")
+            case .allers: return Pluriel.choisir(q, String(localized: "1 aller"), String(localized: "\(q) allers"))
+            case .repetitions: return String(localized: "\(q) répétitions")
+            }
+        }
+
+        /// Ce qu'une part de la station demande DANS UN CIRCUIT. Le quart d'un sled n'est qu'un aller
+        /// de 12,5 m : trop peu pour apprendre quoi que ce soit (voir `palierDeSled`). Dans un
+        /// circuit, un sled fait donc deux allers au moins par tour.
+        func quantiteDansUnCircuit(_ part: PartDeStation) -> Int {
+            let q = quantite(part)
+            switch self {
+            case .sledPush, .sledPull: return max(2, q)
+            default: return q
+            }
+        }
+
+        /// « 250 m », « 2 allers », « 25 répétitions » : une quantité de cette station, en clair.
+        func texte(quantite q: Int) -> String {
             switch deLEpreuve.unite {
             case .metres: return String(localized: "\(q) m")
             case .allers: return Pluriel.choisir(q, String(localized: "1 aller"), String(localized: "\(q) allers"))
@@ -503,6 +543,96 @@ enum ProgrammeHyrox {
                                 allure: phase.estFacile ? .facile : .epreuve, estLaSimulation: false)
     }
 
+    // MARK: Le circuit de stations
+
+    /// UN CIRCUIT : des tours de « course courte, puis plusieurs stations à la suite », le format des
+    /// séances HYROX en salle. C'est la séance qui manquait : les stations travaillées une par une
+    /// n'apprennent pas à enchaîner, et l'épreuve n'est faite que d'enchaînements.
+    struct CircuitDeStations: Equatable, Sendable {
+        /// Les stations du circuit, DANS L'ORDRE DE L'ÉPREUVE.
+        let stations: [Station]
+        let tours: Int
+        /// La course avant les stations, à chaque tour.
+        let courseM: Int
+        /// La part de chaque station par tour.
+        let part: PartDeStation
+        /// Le repos à la fin de chaque tour.
+        let reposSecondes: Int
+        /// La charge des stations lestées.
+        let intensite: PrescriptionHyrox.Intensite
+        let allure: FormatDeStation.AllureDeCourse
+
+        /// La durée, d'après le contenu : dix minutes d'échauffement, les tours (la course à 6 min le
+        /// kilomètre en allure facile, 5 min 30 à allure d'épreuve, chaque station, trente secondes de
+        /// passage entre deux stations, le repos), cinq minutes de retour au calme. Au multiple de
+        /// cinq le plus proche.
+        var dureeMinutes: Int {
+            let minutesParKm = allure == .facile ? 6.0 : 5.5
+            let course = Double(courseM) / 1000 * minutesParKm
+            let postes = stations.reduce(0.0) {
+                $0 + Double($1.quantiteDansUnCircuit(part)) * $1.secondesParUnite / 60
+            }
+            let passages = Double(max(0, stations.count - 1)) * 0.5
+            let tour = course + postes + passages + Double(reposSecondes) / 60
+            let total = 10 + Double(tours) * tour + 5
+            return Int((total / 5).rounded()) * 5
+        }
+    }
+
+    /// Le nombre de stations d'un circuit : trois au bloc de base, quatre au bloc spécifique.
+    static func stationsParCircuit(phase: PhaseHyrox) -> Int {
+        phase == .specifique ? 4 : 3
+    }
+
+    /// LE CIRCUIT D'UNE SEMAINE, d'après sa phase et son palier (comme la course compromise : la fiche
+    /// le recalcule sans connaître le numéro de la semaine).
+    ///
+    /// LES STATIONS TOURNENT, à l'opposé de la course compromise : celle-ci commence au SkiErg, le
+    /// circuit commence à la cinquième station, et chacun avance d'un palier à l'autre. Les deux
+    /// séances d'une même semaine ne travaillent donc presque jamais les mêmes stations, et les huit
+    /// passent dans le circuit en trois semaines.
+    ///
+    /// Bloc de base : trois tours (quatre à partir du troisième palier) de 400 m faciles et d'un quart
+    /// de chaque station, aux deux tiers de la charge. Bloc spécifique : trois puis quatre tours de
+    /// 600 m à allure d'épreuve et d'un quart de chaque station, à la charge de course, repos plus
+    /// court. Quatre tours d'un quart, c'est la station entière de l'épreuve, jamais plus.
+    static func circuit(phase: PhaseHyrox, palier: Int) -> CircuitDeStations {
+        let p = max(0, palier)
+        let nombre = stationsParCircuit(phase: phase)
+        let toutes = Station.allCases.count
+        let debut = (p * nombre + toutes / 2) % toutes
+        let stations = (0..<nombre)
+            .compactMap { Station(rawValue: (debut + $0) % toutes) }
+            .sorted { $0.rang < $1.rang }
+        switch phase {
+        case .base:
+            return CircuitDeStations(stations: stations, tours: p < 2 ? 3 : 4, courseM: 400, part: .quart,
+                                     reposSecondes: 90, intensite: .deuxTiers, allure: .facile)
+        case .specifique:
+            return CircuitDeStations(stations: stations, tours: p == 0 ? 3 : 4, courseM: 600, part: .quart,
+                                     reposSecondes: 60, intensite: .chargeDeCourse, allure: .epreuve)
+        case .affutage, .decharge:
+            return CircuitDeStations(stations: Array(stations.prefix(2)), tours: 2, courseM: 400, part: .quart,
+                                     reposSecondes: 90, intensite: .deuxTiers, allure: .facile)
+        }
+    }
+
+    // MARK: Force et stations (les semaines à trois jours)
+
+    /// À TROIS JOURS, LA FORCE ET LES STATIONS PARTAGENT UNE SÉANCE : les deux premiers gestes de la
+    /// séance de force (squat, soulevé de terre), puis le circuit de la semaine. Sans elle, une semaine
+    /// à trois jours n'aurait aucune force, ce que tous les plans publiés refusent.
+    static func gestesDeForceEtStations(phase: PhaseHyrox) -> [(nom: String, intention: String, prescription: PrescriptionHyrox)] {
+        Array(TravailComplementaire.forceDesJambes.gestes(phase: phase.estFacile ? .base : .specifique).prefix(2))
+    }
+
+    /// Vingt minutes de force avant le circuit.
+    static let minutesDeForceAvantLeCircuit = 20
+
+    static func dureeDeForceEtStations(phase: PhaseHyrox, palier: Int) -> Int {
+        circuit(phase: phase, palier: palier).dureeMinutes + minutesDeForceAvantLeCircuit
+    }
+
     // MARK: Le travail complémentaire
 
     /// Ce que le programme ajoute aux stations de l'épreuve.
@@ -533,6 +663,15 @@ enum ProgrammeHyrox {
             }
         }
 
+        /// La durée de la séance : la force a six gestes, la mobilité deux.
+        var dureeMinutes: Int {
+            switch self {
+            case .forceDesJambes: return 50
+            case .gripDosGainage, .pliometrie: return 35
+            case .mobilite: return 25
+            }
+        }
+
         /// Le travail de la semaine DE TRAVAIL `semaine` (voir `semaineDeTravail`), en rotation sur quatre.
         static func pourLaSemaine(_ semaine: Int) -> TravailComplementaire {
             allCases[(max(1, semaine) - 1) % allCases.count]
@@ -545,15 +684,32 @@ enum ProgrammeHyrox {
             let base = phase == .base
             switch self {
             case .forceDesJambes:
+                // UNE VRAIE SÉANCE DE FORCE (refonte du 14 décembre) : les jambes, la chaîne arrière, la
+                // poussée et le tirage, comme dans tous les plans publiés. Elle n'avait que deux gestes.
                 return [
                     (String(localized: "Squats"),
-                     String(localized: "descends jusqu'à passer les hanches sous les genoux, comme à chaque wall ball"),
+                     String(localized: "à la barre ou avec un haltère contre la poitrine : descends jusqu'à passer les hanches sous les genoux, comme à chaque wall ball"),
                      base ? PrescriptionHyrox(series: 4, quantite: 8, unite: .repetitions, reposSecondes: 120, intensite: .effort(7))
                           : PrescriptionHyrox(series: 4, quantite: 5, unite: .repetitions, reposSecondes: 150, intensite: .effort(8))),
+                    (String(localized: "Soulevé de terre roumain"),
+                     String(localized: "dos plat, les hanches reculent, la charge glisse le long des cuisses : la chaîne arrière du sled pull et du rameur"),
+                     base ? PrescriptionHyrox(series: 3, quantite: 8, unite: .repetitions, reposSecondes: 120, intensite: .effort(7))
+                          : PrescriptionHyrox(series: 4, quantite: 6, unite: .repetitions, reposSecondes: 150, intensite: .effort(8))),
                     (String(localized: "Fentes chargées"),
                      String(localized: "alterne les jambes, le genou arrière touche le sol, remonte debout : le geste des fentes sandbag"),
                      base ? PrescriptionHyrox(series: 3, quantite: 8, unite: .repetitionsParCote, reposSecondes: 90, intensite: .effort(7))
                           : PrescriptionHyrox(series: 3, quantite: 6, unite: .repetitionsParCote, reposSecondes: 120, intensite: .effort(8))),
+                    (String(localized: "Poussée"),
+                     String(localized: "développé couché, développé aux haltères ou pompes : les bras et la poitrine du sled push et des wall balls"),
+                     base ? PrescriptionHyrox(series: 3, quantite: 10, unite: .repetitions, reposSecondes: 90, intensite: .effort(7))
+                          : PrescriptionHyrox(series: 4, quantite: 6, unite: .repetitions, reposSecondes: 120, intensite: .effort(8))),
+                    (String(localized: "Tirage"),
+                     String(localized: "rowing à la barre ou à un bras avec un haltère : le dos du sled pull et du SkiErg"),
+                     base ? PrescriptionHyrox(series: 3, quantite: 10, unite: .repetitionsParCote, reposSecondes: 90, intensite: .effort(7))
+                          : PrescriptionHyrox(series: 4, quantite: 8, unite: .repetitionsParCote, reposSecondes: 90, intensite: .effort(8))),
+                    (String(localized: "Gainage"),
+                     String(localized: "planche et variantes, le dos droit"),
+                     PrescriptionHyrox(series: 3, quantite: 45, unite: .secondes, reposSecondes: 45, intensite: .aucune)),
                 ]
             case .gripDosGainage:
                 return [
@@ -599,48 +755,68 @@ enum ProgrammeHyrox {
 
     /// Ce qui occupe un jour de course d'une semaine HYROX, hors course compromise.
     enum Place: Equatable, Sendable {
+        /// Une station seule : l'ancienne séance par station. La semaine n'en pose plus depuis la
+        /// refonte du 14 décembre (le circuit la remplace) ; le cas reste pour la fiche des plans
+        /// enregistrés, qui en portent encore.
         case station(Station)
         case intervalles
         case footing
         case complement(TravailComplementaire)
+        /// Le circuit de plusieurs stations (`circuit(phase:palier:)`).
+        case circuit
+        /// La force puis le circuit, en une séance : les semaines à trois jours.
+        case forceEtStations
     }
 
     /// Les séances d'une semaine HYROX hors course compromise (qui prend le jour de la sortie longue),
     /// DANS L'ORDRE où les distribue le moteur : le premier jour de course reçoit le premier élément.
     ///
-    /// DEUX SÉANCES DE QUALITÉ, PAS PLUS : le fractionné et la séance de station. C'est le plafond du
-    /// moteur (deux séances dures par semaine, la course compromise à part), et c'est ce que l'épreuve
-    /// demande : de la course rapide, et une station apprise sous fatigue. Dès que la semaine compte
-    /// quatre jours, un footing les sépare, pour qu'elles ne tombent jamais sur deux jours de course
-    /// consécutifs.
+    /// DEUX SÉANCES DURES, PAS PLUS : le fractionné et le circuit (ou « force et stations » à trois
+    /// jours). C'est le plafond du moteur (deux séances dures par semaine, la course compromise à
+    /// part). La force et le haut du corps sont de rôle facile : ils ne martèlent pas les jambes comme
+    /// une course, et le plafond existe contre ce martèlement.
+    ///
+    /// LA FORCE SE PLACE ENTRE LES DEUX SÉANCES DURES, pour qu'elles ne tombent pas sur deux jours de
+    /// course consécutifs.
     ///
     /// LEUR ORDRE S'INVERSE UNE SEMAINE SUR DEUX. Quand quelqu'un pratique deux autres sports qui
-    /// pèsent sur les jambes, le moteur ne garde qu'UNE séance de qualité, la première de la liste :
-    /// sans cette alternance, ce serait toujours le fractionné, et jamais une station.
+    /// pèsent sur les jambes, le moteur ne garde qu'UNE séance dure, la première de la liste : sans
+    /// cette alternance, ce serait toujours le fractionné, et jamais les stations.
     ///
-    /// LE NOMBRE DE JOURS DE COURSE DÉCIDE DU RESTE :
-    /// - trois jours : fractionné, station, course compromise ;
-    /// - quatre jours : un footing en plus, parce que le volume d'endurance est ce qui prédit le
-    ///   mieux le temps final (voir l'en-tête) ;
-    /// - cinq jours : un travail complémentaire en plus (force, prise, pliométrie, mobilité, à tour
-    ///   de rôle) ;
-    /// - six jours et plus : un second footing.
+    /// LE NOMBRE DE JOURS DE COURSE DÉCIDE DU RESTE (voir l'en-tête) :
+    /// - trois jours : fractionné, force et stations ;
+    /// - quatre jours : fractionné, force, circuit ;
+    /// - cinq jours : plus le haut du corps (prise, dos, gainage) ;
+    /// - six jours et plus : un footing.
     ///
-    /// La liste fait toujours six éléments : le moteur boucle dessus, et une liste trop courte
-    /// répéterait une séance de qualité.
+    /// La liste fait toujours six éléments et finit par des footings : le moteur boucle dessus, et il
+    /// y prend la séance facile qui remplace une séance dure quand le plafond est atteint (jamais une
+    /// séance de force, voir `SessionKind.estUnRenforcement`).
     static func lesAutresSeances(semaine: Int, joursDeCourse: Int) -> [Place] {
         let travail = semaineDeTravail(semaine)
-        let station = Place.station(stationDeLaSemaine(semaine))
-        let (premiere, seconde): (Place, Place) = travail % 2 == 1
-            ? (.intervalles, station) : (station, .intervalles)
+        let impaire = travail % 2 == 1
 
         if joursDeCourse <= 3 {
+            let (premiere, seconde): (Place, Place) = impaire
+                ? (.intervalles, .forceEtStations) : (.forceEtStations, .intervalles)
             return [premiere, seconde, .footing, .footing, .footing, .footing]
         }
+        let (premiere, seconde): (Place, Place) = impaire ? (.intervalles, .circuit) : (.circuit, .intervalles)
+        let force = Place.complement(.forceDesJambes)
         if joursDeCourse == 4 {
-            return [premiere, .footing, seconde, .footing, .footing, .footing]
+            return [premiere, force, seconde, .footing, .footing, .footing]
         }
-        let complement = Place.complement(TravailComplementaire.pourLaSemaine(travail))
-        return [premiere, .footing, seconde, complement, .footing, .footing]
+        return [premiere, force, seconde, .complement(.gripDosGainage), .footing, .footing]
+    }
+}
+
+extension SessionKind {
+    /// Une séance de renforcement HYROX (force, haut du corps, pliométrie, mobilité) : facile au sens
+    /// du plafond de séances dures, mais pas une séance de remplacement. Quand le moteur doit
+    /// remplacer un fractionné (plafond atteint, blessure, allègement demandé au coach), il prend un
+    /// footing : mettre une heure de squats à la place d'un fractionné qu'on retire par prudence
+    /// serait le contraire de l'intention.
+    var estUnRenforcement: Bool {
+        ProgrammeHyrox.TravailComplementaire.pour(self) != nil
     }
 }

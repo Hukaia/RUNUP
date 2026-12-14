@@ -339,9 +339,20 @@ enum CaptureSeed {
                 intervals: IntervalStructure(reps: c.tours, repMeters: 1000, recoveryMeters: nil),
                 role: .longRun, phaseHyrox: phase, palierHyrox: palier
             )
+        case .hyroxCircuitStations, .hyroxForceEtStations:
+            let duree = kind == .hyroxCircuitStations
+                ? ProgrammeHyrox.circuit(phase: phase, palier: palier).dureeMinutes
+                : ProgrammeHyrox.dureeDeForceEtStations(phase: phase, palier: palier)
+            return WorkoutSession(
+                title: brut, subtitle: "", durationMinutes: duree,
+                pace: phase.estFacile ? "6:20" : "5:45", zone: phase.estFacile ? "Z2-3" : "Z3-4",
+                adjustment: nil, kind: kind, role: .speed, phaseHyrox: phase, palierHyrox: palier
+            )
         default:
             return WorkoutSession(
-                title: brut, subtitle: "", durationMinutes: 35, pace: "—", zone: "Technique",
+                title: brut, subtitle: "",
+                durationMinutes: ProgrammeHyrox.TravailComplementaire.pour(kind)?.dureeMinutes ?? 35,
+                pace: "—", zone: "Technique",
                 adjustment: nil, kind: kind, role: .easy, phaseHyrox: phase, palierHyrox: palier
             )
         }

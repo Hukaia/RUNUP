@@ -9759,6 +9759,18 @@ Voir `PLAN_PRATIQUE.md`. Décision de Charlotte : « le réseau social prime sur
 - **Cinquième, et ce n'était plus le code (exécution 761)** : construction et tests verts, puis Apple refuse l'envoi : « The train version '3.4' is closed for new build submissions » (90186) et « CFBundleShortVersionString [3.4] … must contain a higher version than that of the previously approved version [3.4] » (90062). La 3.4 a été publiée ; comme pour la 3.3 (voir « Au passage »), `project.yml` passe en 3.5 aux trois cibles.
 - **Preuves** : 280 tests serveur, `tout.sh` vert. La compilation Swift ne se voit qu'en CI : voir l'exécution suivante.
 
+### Le programme HYROX refait : un entraînement hybride, pas un plan de course (14 décembre)
+
+Charlotte, après l'avoir testé : « ce n'est pas un entraînement HYROX comme je l'entends ». Trop de course, une seule station par semaine, aucune vraie musculation, aucun format de salle. HYROX ne publie pas de plan adulte ; les plans des salles « HYROX Training Club » et des coachs (STRIDE, RoxFit, Gridrox, HyroxFitness) disent tous : la moitié des séances hors course, une séance de force à part entière, les stations en circuit, la course compromise qui grandit jusqu'à la simulation.
+
+- **La semaine** (`ProgrammeHyrox.lesAutresSeances`) : 3 jours, fractionné + « force et stations » + course compromise ; 4 jours, fractionné + **force** + **circuit de stations** + course compromise ; 5 jours, plus le haut du corps (prise, dos, gainage) ; 6 jours et plus, un footing. Plus de séance « course + une station ».
+- **Le circuit** (`ProgrammeHyrox.circuit`, type `hyrox_circuit_stations`) : 3 stations au bloc de base, 4 au spécifique, en tours (course courte, puis les stations à la suite) ; un quart de chaque station par tour, donc jamais plus que la station de l'épreuve ; sleds à deux allers par tour au moins. Les stations tournent à l'opposé de la course compromise : les huit passent en trois semaines (base) ou deux (spécifique).
+- **La force** (`hyrox_force_jambes`, titre « Force ») : six gestes au lieu de deux (squat, soulevé de terre roumain, fentes chargées, poussée, tirage, gainage), 50 minutes. À trois jours, « Force et stations » (`hyrox_force_et_stations`) : squat et soulevé de terre, puis le circuit.
+- **Le plafond de deux séances dures tient** : le fractionné et le circuit sont durs, la force est de rôle facile (elle ne martèle pas les jambes). Quand le moteur doit remplacer une séance dure (plafond, blessure, allègement), il prend un footing, jamais la force (`AdaptivePlanEngine.seanceFacileDeRemplacement`).
+- **Les plans en cours** changent à la génération de la semaine suivante ; les anciennes séances « course + station » déjà enregistrées gardent leur fiche.
+- **Pas encore fait (lot 2)** : la question du matériel (salle HYROX, salle classique, maison) et les remplacements de stations.
+- **Preuves** : `ProgrammeHyroxTests` (composition, circuit, force), `AdaptivePlanEngineSafetyTests` (une séance de stations et un fractionné jamais dos à dos, les huit stations dans le circuit, la force sans faire sauter le plafond, une séance retirée devient un footing). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), la fiche sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
