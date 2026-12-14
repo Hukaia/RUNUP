@@ -802,7 +802,23 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
             }
             // Sans la semaine de la course : la course y remplace la sortie longue (voir
             // `AdaptivePlanEngine.avecLeJourDeCourse`), et `SecuriteDuPlanTests` la vérifie.
-            for semaine in (buildWeeks + 1)...total where semaine < total {
+            //
+            // Ni la semaine d'avant QUAND LA COURSE TOMBE UN LUNDI : son dimanche est la veille, un
+            // repos voulu, et c'est le jour de la sortie longue de ce profil. `makeProfile` part
+            // d'aujourd'hui et pose la course N semaines plus tard, donc le même jour de la semaine :
+            // le test échouait les lundis seulement (exécution TestFlight 763, le 14 décembre 2026).
+            var calendrier = Calendar.current
+            calendrier.firstWeekday = 2
+            let premierLundi = calendrier
+                .dateInterval(of: .weekOfYear, for: profile.programStartDate ?? .now)?.start
+            func dimancheVeilleDeCourse(_ semaine: Int) -> Bool {
+                guard let premierLundi, let course = profile.raceDate,
+                      let lundi = calendrier.date(byAdding: .weekOfYear, value: semaine - 1, to: premierLundi)
+                else { return false }
+                return calendrier.dateComponents([.day], from: calendrier.startOfDay(for: lundi),
+                                                 to: calendrier.startOfDay(for: course)).day == 7
+            }
+            for semaine in (buildWeeks + 1)...total where semaine < total && !dimancheVeilleDeCourse(semaine) {
                 guard let affutage = ultraLongRunMinutes(week: semaine, profile: profile) else {
                     return XCTFail("\(course.nom) : S\(semaine) est en affûtage et n'a pas de sortie longue")
                 }

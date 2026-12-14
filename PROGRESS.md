@@ -9770,6 +9770,7 @@ Charlotte, après l'avoir testé : « ce n'est pas un entraînement HYROX comme 
 - **Les plans en cours** changent à la génération de la semaine suivante ; les anciennes séances « course + station » déjà enregistrées gardent leur fiche.
 - **Pas encore fait (lot 2)** : la question du matériel (salle HYROX, salle classique, maison) et les remplacements de stations.
 - **Preuves** : `ProgrammeHyroxTests` (composition, circuit, force), `AdaptivePlanEngineSafetyTests` (une séance de stations et un fractionné jamais dos à dos, les huit stations dans le circuit, la force sans faire sauter le plafond, une séance retirée devient un footing). `tout.sh` vert hors les six contrôles d'images. **Non vu** : compilation Swift (CI), la fiche sur un téléphone.
+- **Première exécution TestFlight (763)** : le Swift compile, un seul test rouge, et pas un test HYROX : `testUltraTaperIsLighterThanEverythingThatPrecedesIt` échouait **les lundis seulement**. Le test pose la course N semaines après aujourd'hui, donc un lundi ce jour-là ; la veille (le dimanche de la semaine d'avant) devient un repos (`avecLeJourDeCourse`, voulu), et c'est le jour de la sortie longue du profil de test. Le test saute désormais cette semaine-là comme il sautait déjà la semaine de la course. Le moteur n'a pas changé.
 
 ### Constaté, pas encore corrigé
 
