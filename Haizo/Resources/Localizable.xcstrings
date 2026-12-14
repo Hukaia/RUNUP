@@ -47174,6 +47174,74 @@
           }
         }
       }
+    },
+    "La séance, d'un coup d'œil": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session at a glance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión, de un vistazo"
+          }
+        }
+      }
+    },
+    "La séance en blocs : %lld efforts, entre un échauffement et un retour au calme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session in blocks: %lld efforts, between a warm-up and a cool-down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión en bloques: %lld esfuerzos, entre un calentamiento y una vuelta a la calma"
+          }
+        }
+      }
+    },
+    "La séance en blocs : un effort soutenu, entre un échauffement et un retour au calme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session in blocks: one sustained effort, between a warm-up and a cool-down"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión en bloques: un esfuerzo sostenido, entre un calentamiento y una vuelta a la calma"
+          }
+        }
+      }
+    },
+    "La séance en blocs : un effort continu, à allure facile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session in blocks: one continuous effort, at an easy pace"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión en bloques: un esfuerzo continuo, a ritmo suave"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

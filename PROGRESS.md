@@ -9873,6 +9873,13 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 - **Le décompte prend l'accent plein écran**, le chiffre en `total` (156) à l'encre de l'accent ; « Appuie pour partir tout de suite » reste.
 - **Non vu** : compilation, et le geste lui-même sur un téléphone (le partage entre toucher bref et appui long).
 
+### Deuxième passe, 4 : la fiche d'une séance (14 décembre)
+
+- **La fiche s'ouvre sur son affiche** : la couleur de son intensité (vert facile, bleu récupération, violet sortie longue, le noir doux et le nombre à l'accent pour une séance de qualité), le préfixe (« 6 × »), le très grand nombre au même corps que sa carte dans la semaine (`HZCarteAffiche.style(pour:)`, partagé), le titre, et la mention d'ajustement en pilule blanche.
+- **La séance en blocs** (`SeanceEnBlocs`, `HZBlocsDeSeance`) : largeur = durée, hauteur = intensité. Un fractionné alterne efforts (accent) et récupérations (bleu) entre un échauffement de 10 minutes et un retour au calme d'au moins 5 ; un tempo garde ses bords faciles ; un footing est un seul bloc vert. Les durées se déduisent de l'allure cible (5:00 sans allure) : un dessin, pas un chronométrage, et l'écran n'en affiche pas les chiffres. Rien pour un renforcement. Les blocs poussent depuis le bas à l'ouverture.
+- **Pas fait dans cette passe** : la frise des phases et le compte à rebours sur le plan complet (le plan a déjà ses phases en jauge), et le tampon « Fait » animé.
+- **Tests** : `SeanceEnBlocsTests` (6 cas). **Non vu** : compilation, rendu.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

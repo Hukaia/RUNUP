@@ -500,12 +500,14 @@ struct SessionDetailSheet: View {
         HZFeuilleModale(titre: session.displayTitle) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    entete
                     if isRestDay {
+                        entete
                         HZPhrase(texte: session.displaySubtitle)
                             .padding(.top, HZEspace.sousUnTitre)
                     } else {
+                        affiche
                         mesures
+                        enBlocs
                         structure
                         explicationDeLAjustement
                     }
@@ -548,6 +550,75 @@ struct SessionDetailSheet: View {
         switch session.role {
         case .speed, .longRun: return String(localized: "Séance clé")
         case .easy, .none: return String(localized: "Séance du jour")
+        }
+    }
+
+    /// LA FICHE S'OUVRE SUR SON AFFICHE (deuxième passe) : la couleur de son intensité, son très
+    /// grand nombre, comme sa carte dans la semaine et le haut de l'accueil. La même séance s'écrit
+    /// pareil aux trois endroits.
+    private var affiche: some View {
+        let hero = AccueilModele.hero(session: session, estUnJourDeRepos: false, faiteAujourdhui: false,
+                                      titreDeLaCourseLibre: String(localized: "Course libre"))
+        let nombre: String
+        switch hero.nombre {
+        case .valeur(let valeur): nombre = valeur
+        case .repos: nombre = String(localized: "Off")
+        case .libre: nombre = String(localized: "Libre")
+        }
+        let intensite = AccueilModele.intensite(de: session.family)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: HZEspace.entreCommandes) {
+                Text(legende)
+                    .hzTexte(.c15, .gras)
+                Spacer(minLength: 0)
+                if let adj = session.adjustment {
+                    HZPilule(texte: adj, fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe)
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: HZEspace.entrePilules) {
+                if let prefixe = hero.prefixe {
+                    Text(prefixe).hzAffichage(.prefixeDeCarte)
+                }
+                Text(nombre)
+                    .hzAffichage(HZCarteAffiche.style(pour: nombre))
+                    .foregroundStyle(intensite == nil ? HZCouleur.accent : HZCouleur.blanc)
+                    .lineLimit(1)
+                    .minimumScaleFactor(HZAccueil.reductionDuNombre)
+            }
+            .padding(.top, HZEspace.entreCommandes)
+            Text(hero.titre)
+                .hzTexte(.c17, .gras)
+                .padding(.top, HZAccueil.sousLeNombre)
+        }
+        .foregroundStyle(HZCouleur.blanc)
+        .padding(HZEspace.groupe)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(intensite?.couleur ?? HZCouleur.surfaceSombre,
+                    in: RoundedRectangle(cornerRadius: HZRayon.groupe, style: .circular))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// La séance en blocs, quand elle se dessine (pas un renforcement). Voir `SeanceEnBlocs`.
+    @ViewBuilder private var enBlocs: some View {
+        let blocs = SeanceEnBlocs.blocs(dureeMinutes: session.durationMinutes, intervalles: session.intervals,
+                                        allure: session.pace, zone: session.zone,
+                                        estUnRenforcement: session.kind?.estUnRenforcement ?? false)
+        if !blocs.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                HZTitreDeSection(titre: String(localized: "La séance, d'un coup d'œil"))
+                    .padding(.top, HZEspace.entreSections)
+                HZBlocsDeSeance(blocs: blocs)
+                    .padding(.top, HZEspace.sousUnTitre)
+                HStack {
+                    Text(verbatim: "0")
+                    Spacer(minLength: 0)
+                    Text(String(localized: "\(session.durationMinutes) min"))
+                }
+                .hzTexte(.c12, .medium, tabulaire: true)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .padding(.top, HZEspace.entrePilules)
+                .accessibilityHidden(true)
+            }
         }
     }
 

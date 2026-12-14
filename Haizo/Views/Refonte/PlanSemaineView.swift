@@ -383,10 +383,7 @@ struct PlanSemaineView: View {
     /// Le canvas règle le corps et le serrage du grand nombre carte par carte : 112 pour « 500 » et
     /// « 40' », 84 pour « 1h20 ». La règle qu'on en tire — quatre signes ou plus passent au corps
     /// réduit, des chiffres seuls se serrent un peu plus que du texte.
-    private func style(de nombre: String) -> HZAffichage {
-        if nombre.count >= HZPlan.signesDuGrandNombre { return .carteLongue }
-        return nombre.allSatisfy(\.isNumber) ? .carteDuJour : .carte
-    }
+    private func style(de nombre: String) -> HZAffichage { HZCarteAffiche.style(pour: nombre) }
 
     private func colonne(de mesure: AccueilModele.Mesure) -> HZMesure {
         switch mesure {

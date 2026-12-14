@@ -16,6 +16,14 @@ struct HZMesure: Identifiable {
 /// `encreSecondaire` est la couleur des petits libellés posés à même le fond : l'encre de
 /// l'accent sur la carte du jour, le blanc sur les teintes d'intensité et sur le noir.
 struct HZCarteAffiche: View {
+    /// Le corps du grand nombre, choisi sur le nombre lui-même : un long (« 1 h 30 ») rétrécit, un
+    /// nombre tout en chiffres prend le corps de la carte du jour. Partagé par la semaine et la
+    /// fiche d'une séance, pour que la même séance s'écrive pareil aux deux endroits.
+    static func style(pour nombre: String) -> HZAffichage {
+        if nombre.count >= HZPlan.signesDuGrandNombre { return .carteLongue }
+        return nombre.allSatisfy(\.isNumber) ? .carteDuJour : .carte
+    }
+
     let jour: String
     let etiquette: String
     var prefixe: String = ""
