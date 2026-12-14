@@ -63,6 +63,9 @@ struct HZPage<Haut: View, Contenu: View>: View {
     var basDePage: CGFloat = HZHub.basDePage
     /// Le haut d'une page de course prend le motif de sa discipline (voir `HZDiscipline`) ; `nil`, le noir.
     var discipline: HZDiscipline? = nil
+    /// Une image vue du ciel derrière le haut (`VuesDuCiel`), teintée par la discipline. Sans
+    /// image, le motif de la discipline, ou le noir.
+    var ciel: UIImage? = nil
     @ViewBuilder var haut: () -> Haut
     @ViewBuilder var contenu: () -> Contenu
 
@@ -95,7 +98,19 @@ struct HZPage<Haut: View, Contenu: View>: View {
     }
 
     @ViewBuilder private var fondDuHaut: some View {
-        if let discipline {
+        if let ciel {
+            // La photo en niveaux de gris, multipliée par la teinte : ses blancs deviennent la
+            // teinte, ses noirs restent noirs. Aucun dégradé, et le blanc s'y lit comme sur la
+            // teinte pleine. Voir `HZCiel.teinte`.
+            ZStack {
+                Image(uiImage: ciel)
+                    .resizable()
+                    .scaledToFill()
+                    .grayscale(HZCiel.niveauxDeGris)
+                HZCiel.teinte(discipline ?? .route).blendMode(.multiply)
+            }
+            .clipped()
+        } else if let discipline {
             HZMotifDeDiscipline(discipline: discipline)
         } else {
             HZCouleur.noir

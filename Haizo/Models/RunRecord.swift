@@ -66,6 +66,12 @@ final class RunRecord {
     /// leur titre, lui, est resté français.
     var sessionKind: SessionKind? = nil
 
+    /// La photo que la personne a choisie pour cette sortie (deuxième passe, 14 décembre 2026).
+    /// Elle remplace la carte en haut de la sortie, le tracé dessiné dessus. Gardée hors de la base
+    /// (`externalStorage`) : quelques centaines de kilo-octets par sortie n'ont rien à faire dans
+    /// les lignes qu'on parcourt pour l'historique. Elle ne quitte pas le téléphone.
+    @Attribute(.externalStorage) var photo: Data? = nil
+
     /// Courir ou rouler, STOCKÉ EN TEXTE ET OPTIONNEL. Lire `discipline` juste en dessous.
     ///
     /// # CE QUI A PLANTÉ, ET POURQUOI C'ÉTAIT INÉVITABLE

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 import SwiftData
 import CoreLocation
 
@@ -41,6 +42,8 @@ struct RecapView: View {
     /// (chantier « plus stylée »), et l'autocollant transparent.
     @State private var shareTextColor: ShareCardTextColor = .affiche
     @State private var showPublishRoute = false
+    /// La photo choisie dans la photothèque, le temps de la charger. Voir `RunRecord.photo`.
+    @State private var photoChoisie: PhotosPickerItem?
     /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
     @State private var coursesDeLaSuite: [RaceEvent] = []
     /// Le moment fêté à l'arrivée sur l'écran (un palier, un record), le temps de la fête.
@@ -195,7 +198,19 @@ struct RecapView: View {
     private func carte(_ run: RunRecord) -> some View {
         ZStack(alignment: .top) {
             HZCouleur.surfaceClaire
-            if !run.route.isEmpty {
+            if let donnees = run.photo, let image = UIImage(data: donnees) {
+                // LA PHOTO DE LA SORTIE remplace la carte, et le tracé se dessine dessus.
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .accessibilityLabel(String(localized: "Photo de la sortie"))
+                if !run.route.isEmpty {
+                    TraceQuiSeDessine(points: AfficheDeSortie.traceNormalisee(run.route.map { (lat: $0.lat, lng: $0.lng) }))
+                        .padding(.top, HZEspace.haut)
+                }
+            } else if !run.route.isEmpty {
                 RunRouteMapView(route: run.route)
             } else {
                 // Pas de GPS derrière cette sortie (saisie à la main, « marquer comme faite ») : une forme
@@ -632,6 +647,25 @@ struct RecapView: View {
         // sauterait l'avertissement de `closeRecap`, et la série et les XP attendent ce ressenti.
         let collection = isHistorical || run.debriefedAt != nil
         VStack(spacing: 0) {
+            PhotosPicker(selection: $photoChoisie, matching: .images) {
+                ligneDePhoto(run.photo == nil ? String(localized: "Ajouter une photo") : String(localized: "Changer la photo"))
+            }
+            .buttonStyle(.plain)
+            .onChange(of: photoChoisie) { _, item in
+                Task { await garderLaPhoto(item, pour: run) }
+            }
+            filetHorizontal
+            if run.photo != nil {
+                Button {
+                    Haptics.selection()
+                    run.photo = nil
+                    photoChoisie = nil
+                } label: {
+                    ligneDePhoto(String(localized: "Retirer la photo"))
+                }
+                .buttonStyle(.plain)
+                filetHorizontal
+            }
             if collection {
                 Button {
                     Haptics.selection()
@@ -682,6 +716,39 @@ struct RecapView: View {
         let corps = Signalement.corps(ecran: ecran,
                                       contexte: Signalement.contexte(de: run, incident: appState.incident(de: run)))
         Signalement.envoyer(ecran: ecran, corps: corps, avec: openURL, appState: appState)
+    }
+
+    private func ligneDePhoto(_ titre: String) -> some View {
+        HStack(spacing: HZEspace.entreCommandes) {
+            Image(systemName: "photo")
+                .font(HZPolice.texte(.c17, .semi))
+                .frame(width: HZResume.cotePartage, height: HZResume.cotePartage)
+                .accessibilityHidden(true)
+            Text(titre)
+                .hzTexte(.c16, .semi)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HZChevron()
+        }
+        .foregroundStyle(HZCouleur.encre)
+        .padding(.horizontal, HZEspace.groupe)
+        .frame(minHeight: HZResume.hauteurDeLaLigne)
+        .contentShape(Rectangle())
+    }
+
+    /// La photo choisie, réduite et compressée, gardée sur la sortie. Elle reste sur le téléphone.
+    private func garderLaPhoto(_ item: PhotosPickerItem?, pour run: RunRecord) async {
+        guard let item, let donnees = try? await item.loadTransferable(type: Data.self),
+              let image = UIImage(data: donnees),
+              let jpeg = image.resized(maxDimension: HZCiel.coteMaxDeLaPhoto)
+                .jpegData(compressionQuality: HZCiel.qualiteDeLaPhoto)
+        else {
+            if item != nil { appState.toast(String(localized: "Cette photo n'a pas pu être ouverte. Essaies-en une autre.")) }
+            return
+        }
+        await MainActor.run {
+            run.photo = jpeg
+            Haptics.success()
+        }
     }
 
     private func ligneDAction(dessin: HZDessin, titre: String) -> some View {

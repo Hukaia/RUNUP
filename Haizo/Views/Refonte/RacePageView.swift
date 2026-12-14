@@ -40,6 +40,8 @@ struct RacePageView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var page: RacePage?
+    /// La ville de la course vue du ciel, derrière le haut. Voir `VuesDuCiel`.
+    @State private var ciel: UIImage?
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var enCours = false
@@ -96,12 +98,18 @@ struct RacePageView: View {
     private var jeLaPrepare: Bool { page?.me != nil }
 
     var body: some View {
-        HZPage(basDePage: HZResume.basDePage, discipline: hautEnCouleur ? identite : nil) {
+        HZPage(basDePage: HZResume.basDePage, discipline: hautEnCouleur || ciel != nil ? identite : nil, ciel: ciel) {
             hautDePage
         } contenu: {
             feuille
         }
         .task { if page == nil { await charger() } }
+        // La ville vue du ciel, une fois : le cache la garde pour les ouvertures suivantes.
+        .task(id: courante.id) {
+            guard let ville = courante.city, !ville.isEmpty else { return }
+            let image = await VuesDuCiel.ville(ville, pays: courante.paysLisible, taille: HZCiel.tailleDuHautDeCourse)
+            withAnimation(HZMouvement.ecran) { ciel = image }
+        }
         .alert("Signaler", isPresented: $signalementPresente) {
             TextField("Pourquoi ?", text: $motifDuSignalement)
             Button("Envoyer") { envoyerLeSignalement() }
@@ -120,7 +128,8 @@ struct RacePageView: View {
     private var hautEnCouleur: Bool { identite != .route }
     /// Le gris secondaire ne tient pas sur l'orange, le vert ou le bleu : en couleur, tout est blanc,
     /// la hiérarchie passe par la taille et la graisse.
-    private var secondaireDuHaut: Color { hautEnCouleur ? HZCouleur.blanc : HZCouleur.secondaireSurSombre }
+    /// Sur la ville vue du ciel aussi : ses toits clairs y montent jusqu'à la teinte.
+    private var secondaireDuHaut: Color { hautEnCouleur || ciel != nil ? HZCouleur.blanc : HZCouleur.secondaireSurSombre }
 
     /// Le retour — un écran plein n'a rien d'une feuille qu'on referme d'un glissement, et sans ce
     /// bouton on serait enfermé dedans — puis la date, le nom et ce qu'on en sait, comme l'affiche
@@ -181,7 +190,7 @@ struct RacePageView: View {
                              style: .etiquetteGrasse,
                              // L'accent sur l'orange ou le vert jure : la pastille passe en blanc.
                              fond: hautEnCouleur ? HZCouleur.blanc : HZCouleur.accent,
-                             couleur: hautEnCouleur ? HZCouleur.encre : HZCouleur.encreSurAccent)
+                             couleur: hautEnCouleur ? HZCouleur.encreFixe : HZCouleur.encreSurAccent)
                 }
                 if coureurs > 0 {
                     HZPilule(texte: Pluriel.choisir(coureurs,

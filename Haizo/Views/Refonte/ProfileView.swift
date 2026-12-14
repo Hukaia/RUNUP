@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 import SwiftData
 import PhotosUI
 import UIKit
@@ -21,6 +22,8 @@ struct ProfileView: View {
     @State private var selectedBadge: ClubBadge?
     @State private var showSignIn = false
     @State private var avatarPickerItem: PhotosPickerItem?
+    /// Tes rues : le plan sombre de là où tu cours, tes dernières sorties dessus. Voir `VuesDuCiel`.
+    @State private var rues: UIImage?
     @State private var isSavingAvatar = false
 
     @State private var isLoadingSocial = true
@@ -113,8 +116,48 @@ struct ProfileView: View {
         // feuille, qui remonte d'un rayon.
         .padding(.bottom, HZProfil.sousLesTotaux + HZRayon.feuille)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HZCouleur.noir)
+        .background {
+            ZStack {
+                HZCouleur.noir
+                if let rues {
+                    Image(uiImage: rues)
+                        .resizable()
+                        .scaledToFill()
+                        .accessibilityHidden(true)
+                }
+            }
+            .clipped()
+        }
         .foregroundStyle(HZCouleur.blanc)
+        .task(id: cleDesRues) { await dessinerLesRues() }
+    }
+
+    // MARK: - Tes rues
+
+    private var sortiesDesRues: [RunRecord] {
+        Array(runs.filter { $0.route.count > 1 }.prefix(HZCiel.sortiesDesRues))
+    }
+
+    /// Change quand une sortie s'ajoute : l'image se refait, sinon elle vient du cache.
+    private var cleDesRues: String {
+        let sorties = sortiesDesRues
+        return "rues|\(sorties.count)|\(Int(sorties.first?.date.timeIntervalSince1970 ?? 0))"
+    }
+
+    /// Le plan, ses rues éteintes sous un voile, et les tracés à l'accent par-dessus. Il ne montre
+    /// que ce qui est déjà sur ce téléphone, et seulement ici : rien n'est partagé.
+    private func dessinerLesRues() async {
+        let traces = sortiesDesRues.map { course in
+            VuesDuCiel.Trace(points: course.route.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) },
+                             couleur: UIColor(HZCouleur.accent), lisere: nil, epaisseur: HZCiel.traitDesRues)
+        }
+        guard !traces.isEmpty else {
+            rues = nil
+            return
+        }
+        let image = await VuesDuCiel.traces(traces, taille: HZCiel.tailleDesRues, cle: cleDesRues,
+                                            voile: HZCiel.voileDesRues)
+        withAnimation(HZMouvement.ecran) { rues = image }
     }
 
     /// Mon statut, quand le club me l'a rendu. Sans club, pas de bio : la ligne disparaît.

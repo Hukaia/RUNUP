@@ -47123,6 +47123,40 @@
           }
         }
       }
+    },
+    "Changer la photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar la foto"
+          }
+        }
+      }
+    },
+    "Cette photo n'a pas pu être ouverte. Essaies-en une autre.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This photo couldn't be opened. Try another one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir esta foto. Prueba con otra."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -9856,6 +9856,17 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 - **Tests** : `CourseEnDirectTests` (la phase et sa couleur, le kilomètre bouclé et le plus rapide).
 - **Preuves** : `tout.sh` (six échecs habituels), 106 étapes verts ici. **Non vu** : compilation Swift (CI), et surtout la lisibilité en courant, au soleil : c'est à essayer dehors.
 
+### Deuxième passe, 2 : les images (14 décembre)
+
+- **`VuesDuCiel`** rend les images sur le téléphone (`MKMapSnapshotter`) et les garde dans le dossier des caches (nom de fichier par FNV-1a, stable d'un lancement à l'autre). Une ville se situe une fois par `CLGeocoder` et ses coordonnées restent sur l'appareil.
+- **La page d'une course** : sa ville vue du ciel derrière le haut, en niveaux de gris multipliés par la teinte de la discipline (la route prend `pointEteint`). Le point le plus clair de l'image est la teinte : le blanc tient comme sur la teinte pleine. Le secondaire passe en blanc sur l'image. Sans ville, ou sans réseau, le motif reste.
+- **La photo d'une sortie** (`RunRecord.photo`, hors base, ni sauvegardée ni envoyée) : « Ajouter une photo », « Changer la photo », « Retirer la photo » dans les actions de la sortie ; elle remplace la carte en haut, et le tracé s'y dessine en 1,1 s (`TraceQuiSeDessine`, immédiat avec « Réduire les animations »).
+- **Ton quartier** sur l'accueil : le plan sombre de la dernière sortie tracée, voilé à 50 % dans l'image, le tracé à l'accent, derrière la séance du jour.
+- **Tes rues** sur le profil : les quarante dernières sorties tracées sur le plan sombre, voilé à 45 %.
+- **Au passage** : la pilule « Dans N jours » d'une page de course écrivait en `encre` sur du blanc, illisible en mode sombre ; elle écrit en `encreFixe`.
+- **À savoir** : Apple reçoit le nom d'une ville et la zone de chaque image (comme pour la carte d'une sortie), jamais un tracé. Le quartier et les rues ne sont que sur l'écran de la personne. À ajouter à la politique de confidentialité avec le reste (images, vidéo, GPX).
+- **Tests** : `VuesDuCielTests` (le nom du cache stable). **Non vu** : tout le rendu, qui dépend des tuiles Apple sur un téléphone.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
