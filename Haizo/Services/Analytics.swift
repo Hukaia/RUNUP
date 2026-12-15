@@ -245,6 +245,10 @@ final class Analytics: @unchecked Sendable {
         /// « rien »). Ni la séance, ni l'heure : la mesure est de savoir si le rituel est pris, et
         /// combien de fois il allège.
         case formeDuMatin = "morning_checkin"
+        /// La montre déclarée dans les réglages (plan des montres, étape 1), avec `brand` dans une
+        /// liste fermée (« appleWatch », « garmin », « coros », « suunto », « polar », « autre »,
+        /// « aucune »). Elle dit quelle intégration construire d'abord.
+        case montreDeclaree = "watch_declared"
     }
 
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!

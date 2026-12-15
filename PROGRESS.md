@@ -9924,6 +9924,14 @@ Une relecture serrée de tout le code écrit depuis le 14 décembre (sans compil
 - **L'écran verrouillé** : deux nouvelles tailles du widget « Aujourd'hui ». Sous l'heure, « 4 × 1000 » en grand et le titre ; au-dessus de l'heure, une ligne « 4 × 1000 · Fractionné 1 km ».
 - **Tests** : la question le lendemain (`FiabiliteTests`). **Non vu** : compilation, les boutons du widget sur un téléphone (iOS 17 et plus), et le rendu sur l'écran verrouillé.
 
+### Les montres, étapes 1 et 2, et la politique de confidentialité (15 décembre)
+
+- **`DEMANDES_MONTRES.md`** : les demandes d'accès Garmin (palier Starter, champ par champ, textes en anglais) et COROS (courriel à api@coros.com), prêtes à copier-coller. Ce qui ne peut venir que de Charlotte est entre crochets. Deux réserves écrites : COROS demande une plateforme déjà établie (déposer après la sortie sur l'App Store ?), et ses plans ne couvriraient que la course, le trail et le vélo. Garmin demande de déclarer les sous-traitants, IA comprise : le coach (Anthropic) y est déclaré.
+- **Étape 1, « Ta montre »** dans Réglages › Sources de données (`MarqueDeMontre`, `UserProfile.montre`, sauvegardée) : Apple Watch, Garmin, COROS, Suunto, Polar, une autre, pas de montre. Pour chacune, ce qu'il faut activer pour que ses sorties arrivent par Apple Santé ; « active d'abord Apple Santé » quand elle ne l'est pas. Rien n'annonce l'envoi des séances. Mesure `watch_declared` (`brand`), lue dans `db/LIRE_les_chiffres.sql` (lignes 140 à 146). La question à l'inscription n'est pas faite.
+- **Étape 2, préparée** : `SeanceStructuree` traduit une séance de course en liste de pas pour une montre (échauffement sans cible, (effort, récupération) × (n − 1) puis un dernier effort, retour au calme ; fourchette d'allure ±5 s/km à l'effort, ±15 s/km en continu ; rien pour le vélo, la natation, l'enchaînement, HYROX, le renforcement). Reste à l'encoder au format de chaque API le jour où un accès est accordé. Tests : `SeanceStructureeTests` (6 cas, dont la durée retombant juste sur celle du plan).
+- **La politique de confidentialité** (`privacy.html`, `PRIVACY_POLICY.md`, datée du 15 décembre) dit maintenant ce que reçoit Apple Plans (la zone, le nom d'une ville, jamais le tracé), ce qu'on partage soi-même (affiche, story et vidéo rognées ; le GPX complet), la photo d'une sortie et la forme du jour, et liste les nouveaux événements d'usage. **À publier sur `main`** (la page servie à Apple) : `check_politique --exiger` rougira dans `server.yml` jusque-là.
+- **Garde** : « COROS » ajouté aux mots en capitales de `check_majuscules.py`.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

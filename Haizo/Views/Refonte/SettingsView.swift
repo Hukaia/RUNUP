@@ -121,6 +121,35 @@ struct SettingsView: View {
                     .toggleStyle(HZStyleDInterrupteur())
                     .accessibilityLabel("Synchroniser avec Apple Santé")
             }
+            taMontre
+        }
+    }
+
+    /// TA MONTRE (plan des montres, étape 1) : laquelle, et ce qu'il faut activer pour que ses
+    /// sorties arrivent ici. Voir `MarqueDeMontre`.
+    private var taMontre: some View {
+        let marque = MarqueDeMontre.depuis(profile.montre)
+        return HZLigneDeReglage(titre: String(localized: "Ta montre"),
+                                precision: marque?.consigne(santeConnectee: santeConnectee.wrappedValue)
+                                    ?? String(localized: "Dis-nous laquelle : on te dit comment ses sorties arrivent ici."),
+                                filet: false) {
+            Menu {
+                ForEach(MarqueDeMontre.allCases) { choix in
+                    Button(choix.nom) {
+                        profile.montre = choix.rawValue
+                        Haptics.selection()
+                        Analytics.shared.track(.montreDeclaree, ["brand": .string(choix.mesure)])
+                    }
+                }
+            } label: {
+                HStack(spacing: HZEspace.entrePilules) {
+                    Text(marque?.nom ?? String(localized: "À choisir"))
+                        .hzTexte(.c16, .semi)
+                        .foregroundStyle(HZCouleur.encre)
+                    HZChevron()
+                }
+            }
+            .accessibilityLabel(String(localized: "Ta montre"))
         }
     }
 

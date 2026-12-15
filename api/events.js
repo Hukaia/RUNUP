@@ -138,6 +138,9 @@ const KNOWN_EVENTS = new Set([
   // (« pleine_forme », « ca_va », « coup_de_mou ») et `effet` (« allegee_qualite »,
   // « allegee_souple », « deja_allegee », « retablie », « inchangee », « rien »). Rien d'autre.
   'morning_checkin',
+  // La montre déclarée dans les réglages (plan des montres). Sa prop unique, `brand`, vaut
+  // « appleWatch », « garmin », « coros », « suunto », « polar », « autre » ou « aucune ».
+  'watch_declared',
 ]);
 
 // A real day of heavy use is a few dozen events across a handful of flushes; the client also caps

@@ -149,6 +149,9 @@ final class UserProfile {
     /// Le matériel qu'on a pour s'entraîner au HYROX (`MaterielHyrox.rawValue`). Nil tant qu'on n'a
     /// pas répondu : le programme reste alors celui d'une salle équipée.
     var hyroxMateriel: String? = nil
+    /// La montre avec laquelle elle court, déclarée dans les réglages (`MarqueDeMontre`). Elle dit
+    /// quoi activer pour que ses sorties arrivent, et laquelle des intégrations construire d'abord.
+    var montre: String? = nil
     /// « sprint » | « olympique » | « half » | « longueDistance » — peuplé seulement quand
     /// `goalId == .triathlon`. Comme HYROX, il réutilise `raceDate` (la date de l'épreuve) et
     /// `raceChrono` (le temps visé) plutôt que d'ouvrir des champs parallèles qui voudraient dire

@@ -138,5 +138,12 @@ SELECT * FROM (
     (SELECT count(*) FROM ent WHERE name = 'morning_checkin' AND props->>'forme' = f)::text
     || ' (séance allégée : ' || (SELECT count(*) FROM ent WHERE name = 'morning_checkin' AND props->>'forme' = f AND props->>'effet' LIKE 'allegee%') || ')'
     FROM (VALUES (0, 'pleine_forme'), (1, 'ca_va'), (2, 'coup_de_mou')) AS m(o, f)
+  -- LES MONTRES DÉCLARÉES (30 j), la mesure du plan des montres : combien d'appareils ont déclaré
+  -- chaque marque (un appareil qui a changé d'avis compte pour les deux). Elle dit quelle
+  -- intégration construire d'abord.
+  UNION ALL SELECT 140 + o, 'Montres déclarées (30 j)', b,
+    (SELECT count(DISTINCT anonymous_id) FROM ent WHERE name = 'watch_declared' AND props->>'brand' = b)::text
+    FROM (VALUES (0, 'appleWatch'), (1, 'garmin'), (2, 'coros'), (3, 'suunto'), (4, 'polar'),
+                 (5, 'autre'), (6, 'aucune')) AS w(o, b)
 ) t
 ORDER BY ordre;

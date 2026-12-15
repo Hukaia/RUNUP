@@ -47412,6 +47412,210 @@
           }
         }
       }
+    },
+    "Ta montre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu reloj"
+          }
+        }
+      }
+    },
+    "Une autre montre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro reloj"
+          }
+        }
+      }
+    },
+    "Pas de montre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin reloj"
+          }
+        }
+      }
+    },
+    "Dis-nous laquelle : on te dit comment ses sorties arrivent ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell us which one: we'll tell you how its runs get here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinos cuál: te decimos cómo llegan aquí sus salidas."
+          }
+        }
+      }
+    },
+    "D'abord, active Apple Santé juste au-dessus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First, turn on Apple Health just above."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero, activa Apple Salud justo arriba."
+          }
+        }
+      }
+    },
+    "L'app Haizo de ta montre lance tes séances, et tes sorties arrivent ici d'elles-mêmes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Haizo app on your watch starts your sessions, and your runs arrive here on their own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app Haizo de tu reloj inicia tus sesiones, y tus salidas llegan aquí solas."
+          }
+        }
+      }
+    },
+    "Dans l'app Garmin Connect, ouvre les applications connectées et autorise Apple Santé à recevoir tes activités : tes sorties Garmin arriveront ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Garmin Connect app, open connected apps and allow Apple Health to receive your activities: your Garmin runs will arrive here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Garmin Connect, abre las aplicaciones conectadas y permite que Apple Salud reciba tus actividades: tus salidas de Garmin llegarán aquí."
+          }
+        }
+      }
+    },
+    "Dans l'app COROS, ouvre les applications tierces et active Apple Santé : tes sorties COROS arriveront ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the COROS app, open third-party apps and turn on Apple Health: your COROS runs will arrive here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app COROS, abre las aplicaciones de terceros y activa Apple Salud: tus salidas de COROS llegarán aquí."
+          }
+        }
+      }
+    },
+    "Dans l'app Suunto, ouvre les partenaires et connecte Apple Santé : tes sorties Suunto arriveront ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Suunto app, open partners and connect Apple Health: your Suunto runs will arrive here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Suunto, abre los socios y conecta Apple Salud: tus salidas de Suunto llegarán aquí."
+          }
+        }
+      }
+    },
+    "Dans l'app Polar Flow, active le partage avec Apple Santé : tes sorties Polar arriveront ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the Polar Flow app, turn on sharing with Apple Health: your Polar runs will arrive here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Polar Flow, activa el uso compartido con Apple Salud: tus salidas de Polar llegarán aquí."
+          }
+        }
+      }
+    },
+    "Si l'app de ta montre sait écrire dans Apple Santé, active-le : tes sorties arriveront ici.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your watch's app can write to Apple Health, turn it on: your runs will arrive here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si la app de tu reloj puede escribir en Apple Salud, actívalo: tus salidas llegarán aquí."
+          }
+        }
+      }
+    },
+    "Haizo enregistre tes sorties avec le GPS de ton iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haizo records your runs with your iPhone's GPS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haizo registra tus salidas con el GPS de tu iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
