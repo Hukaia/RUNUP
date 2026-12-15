@@ -1461,6 +1461,11 @@ final class AppState {
     /// premier plan et quand la notification de relais tombe : la première des deux la prend.
     func lireLaFormeEnAttente() {
         guard let forme = RituelDuMatin.prendreEnAttente() else { return }
+        // La notification de relais peut arriver AVANT le retour au premier plan (et son
+        // `refreshProgramForCurrentDate`) : la séance du jour lue serait encore celle d'hier, et la
+        // réponse s'enregistrerait « rien à adapter ». Les deux rafraîchissements sont idempotents.
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        rafraichirLaCourseLibre()
         repondreAuMatin(forme)
     }
 

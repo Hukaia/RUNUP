@@ -76,6 +76,12 @@ struct AfficheDeLaCourseFeuille: View {
     @State private var renduRate = false
 
     var body: some View {
+        HZFeuilleModale(titre: String(localized: "Ton affiche")) {
+            contenu
+        }
+    }
+
+    private var contenu: some View {
         VStack(spacing: HZEspace.groupe) {
             AfficheAReduire { AfficheDeLaCourseVue(etat) }
                 .frame(maxWidth: HZAffiche.largeurDansLaFeuille)

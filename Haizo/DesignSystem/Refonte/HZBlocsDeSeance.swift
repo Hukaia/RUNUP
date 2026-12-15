@@ -26,7 +26,7 @@ struct HZBlocsDeSeance: View {
             HStack(alignment: .bottom, spacing: Self.ecart) {
                 ForEach(Array(blocs.enumerated()), id: \.offset) { rang, bloc in
                     UnevenRoundedRectangle(topLeadingRadius: Self.rayon, topTrailingRadius: Self.rayon,
-                                           style: .continuous)
+                                           style: .circular)
                         .fill(Self.couleur(bloc.nature))
                         .frame(width: max(Self.largeurMinimale, utile * bloc.minutes / total),
                                height: geo.size.height * bloc.hauteur)

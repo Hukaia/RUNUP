@@ -69,6 +69,18 @@ final class AfficheDeLaCourseTests: XCTestCase {
         XCTAssertEqual(j[8], .aujourdhui)
     }
 
+    /// UNE SÉANCE DÉPLACÉE DANS LA SEMAINE EN COURS ne fait pas de trou tant qu'il reste un jour
+    /// sans séance pour la courir ; le trou se pose quand il n'en reste plus.
+    func testLaSemaineEnCoursAttendLaSeanceDeplacee() {
+        // Mercredi de la deuxième semaine : la séance de mardi a pu passer à aujourd'hui.
+        XCTAssertEqual(jours(activites: [], aujourdhui: 9)[8], .suivi)
+        XCTAssertEqual(jours(activites: [9], aujourdhui: 9)[8], .suivi, "rattrapée aujourd'hui")
+        // Le dimanche, rien de couru de la semaine : une seule place reste (dimanche), deux trous.
+        let dimanche = jours(activites: [], aujourdhui: 13)
+        XCTAssertEqual(dimanche[7..<13].filter { $0 == .manque }.count, 2, "\(dimanche)")
+        XCTAssertEqual(dimanche[12], .manque, "le samedi, dernier jour de course")
+    }
+
     func testUnDebutApresLaCourseNeDonneRien() {
         XCTAssertTrue(AfficheDeLaCourse.jours(debut: jour(5), course: jour(0), joursDeCourse: [1],
                                               activites: [], maintenant: jour(0), calendrier: calendrier).isEmpty)

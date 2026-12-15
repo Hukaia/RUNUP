@@ -9897,6 +9897,20 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 
 Vu sur le build 1779 par Charlotte. Le tracé rose de la dernière sortie traversait le « 1000 » rose de la séance, coupait les points de la semaine, la question du matin et les boutons, et le plan affichait des noms de rues derrière le texte. Il montrait aussi le quartier de la personne sur l'écran le plus capturé de l'app. Retiré, avec son accord : l'accueil reprend l'aplat noir. « Tes rues » reste sur le profil : vue sur le build 1780 et gardée par Charlotte.
 
+### Relecture de la signature et de la deuxième passe (15 décembre)
+
+Une relecture serrée de tout le code écrit depuis le 14 décembre (sans compilateur ici) a trouvé dix défauts, tous corrigés :
+- **La photo d'une sortie** était gardée à environ 5 400 pixels de côté au lieu de 1 800 (`resized` dessinait à l'échelle de l'écran, ×3) : plusieurs mégaoctets par sortie. Elle se réduit maintenant à l'échelle 1 (`HZCiel.echelleDeLaPhoto`). Elle était aussi redécodée à chaque rendu de l'écran de fin de sortie : décodée une fois.
+- **L'affiche de la course** faisait un faux trou dans la semaine EN COURS pour une séance déplacée : un trou n'y apparaît plus que s'il ne reste aucun jour sans séance pour la rattraper (test ajouté).
+- **La réponse donnée depuis la notification** pouvait s'appliquer à la séance d'hier : le programme se rafraîchit avant.
+- **« Tes rues »** gardaient l'ancien accent après un changement de couleur : l'accent entre dans la clé du cache.
+- **Les dix minutes d'un jour de repos** pouvaient paraître déjà faites le jour de repos suivant, l'app restée ouverte : la coche se compare au jour à chaque rendu.
+- **La ville vue du ciel et « Tes rues »** débordaient du haut de leur page : l'image se pose dans un `overlay`, coupée au cadre.
+- **Le zoom** d'une course ouverte depuis la bourse aux dossards partait de la mauvaise tuile.
+- **Réduire les animations** : les images vues du ciel passent par `respecter`.
+- **« Changer ma réponse »** avait une cible de 16 points : 44.
+- **Le système de design** : coins `.circular` (affiches, blocs, bandeau du kilomètre), et la feuille de l'affiche de la course dans `HZFeuilleModale`.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

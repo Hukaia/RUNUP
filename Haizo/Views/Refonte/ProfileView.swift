@@ -13,6 +13,7 @@ import UIKit
 /// n'y allume donc aucune entrée.
 struct ProfileView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
     @Query(sort: \RunRecord.date, order: .reverse) private var runs: [RunRecord]
     private var profile: UserProfile { appState.profile }
     private var auth: AuthService { appState.auth }
@@ -117,16 +118,19 @@ struct ProfileView: View {
         .padding(.bottom, HZProfil.sousLesTotaux + HZRayon.feuille)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack {
-                HZCouleur.noir
-                if let rues {
-                    Image(uiImage: rues)
-                        .resizable()
-                        .scaledToFill()
-                        .accessibilityHidden(true)
+            // Le noir prend la taille du haut, l'image se pose PAR-DESSUS lui : dans un `ZStack`,
+            // l'image `scaledToFill` agrandissait la pile, et `clipped()` coupait à cette taille
+            // agrandie — l'image débordait du haut.
+            HZCouleur.noir
+                .overlay {
+                    if let rues {
+                        Image(uiImage: rues)
+                            .resizable()
+                            .scaledToFill()
+                            .accessibilityHidden(true)
+                    }
                 }
-            }
-            .clipped()
+                .clipped()
         }
         .foregroundStyle(HZCouleur.blanc)
         .task(id: cleDesRues) { await dessinerLesRues() }
@@ -138,10 +142,11 @@ struct ProfileView: View {
         Array(runs.filter { $0.route.count > 1 }.prefix(HZCiel.sortiesDesRues))
     }
 
-    /// Change quand une sortie s'ajoute : l'image se refait, sinon elle vient du cache.
+    /// Change quand une sortie s'ajoute, ou quand l'accent change (les tracés sont peints dans
+    /// l'image, à l'accent) : l'image se refait, sinon elle vient du cache.
     private var cleDesRues: String {
         let sorties = sortiesDesRues
-        return "rues|\(sorties.count)|\(Int(sorties.first?.date.timeIntervalSince1970 ?? 0))"
+        return "rues|\(HZAccent.courant.rawValue)|\(sorties.count)|\(Int(sorties.first?.date.timeIntervalSince1970 ?? 0))"
     }
 
     /// Le plan, ses rues éteintes sous un voile, et les tracés à l'accent par-dessus. Il ne montre
@@ -157,7 +162,7 @@ struct ProfileView: View {
         }
         let image = await VuesDuCiel.traces(traces, taille: HZCiel.tailleDesRues, cle: cleDesRues,
                                             voile: HZCiel.voileDesRues)
-        withAnimation(HZMouvement.ecran) { rues = image }
+        withAnimation(HZMouvement.respecter(reduireLeMouvement, HZMouvement.ecran)) { rues = image }
     }
 
     /// Mon statut, quand le club me l'a rendu. Sans club, pas de bio : la ligne disparaît.

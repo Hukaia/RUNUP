@@ -412,7 +412,7 @@ struct LiveRunView: View {
             Spacer(minLength: 0)
         }
         .padding(HZBandeauDuKilometre.marge)
-        .background(HZCouleur.blanc, in: RoundedRectangle(cornerRadius: HZBandeauDuKilometre.rayon, style: .continuous))
+        .background(HZCouleur.blanc, in: RoundedRectangle(cornerRadius: HZBandeauDuKilometre.rayon, style: .circular))
         .accessibilityElement(children: .combine)
     }
 

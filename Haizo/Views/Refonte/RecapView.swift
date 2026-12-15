@@ -44,6 +44,8 @@ struct RecapView: View {
     @State private var showPublishRoute = false
     /// La photo choisie dans la photothèque, le temps de la charger. Voir `RunRecord.photo`.
     @State private var photoChoisie: PhotosPickerItem?
+    /// La photo de la sortie, décodée une fois. Voir `carte(_:)`.
+    @State private var photoDeLaSortie: UIImage?
     /// Les courses de la marche suivante, après un palier franchi. Voir `PalierDeDistance`.
     @State private var coursesDeLaSuite: [RaceEvent] = []
     /// Le moment fêté à l'arrivée sur l'écran (un palier, un record), le temps de la fête.
@@ -198,7 +200,7 @@ struct RecapView: View {
     private func carte(_ run: RunRecord) -> some View {
         ZStack(alignment: .top) {
             HZCouleur.surfaceClaire
-            if let donnees = run.photo, let image = UIImage(data: donnees) {
+            if run.photo != nil, let image = photoDeLaSortie {
                 // LA PHOTO DE LA SORTIE remplace la carte, et le tracé se dessine dessus.
                 Image(uiImage: image)
                     .resizable()
@@ -260,6 +262,11 @@ struct RecapView: View {
         .frame(maxWidth: .infinity)
         .frame(height: HZResume.carte)
         .clipped()
+        // Décodée une fois par photo, pas à chaque évaluation du corps (la vidéo en cours, les
+        // splits qui balaient le réévaluent sans cesse) : un JPEG de 1 800 pixels à redécoder.
+        .task(id: run.photo?.count) {
+            photoDeLaSortie = run.photo.flatMap { UIImage(data: $0) }
+        }
     }
 
     // MARK: - La feuille
@@ -739,7 +746,7 @@ struct RecapView: View {
     private func garderLaPhoto(_ item: PhotosPickerItem?, pour run: RunRecord) async {
         guard let item, let donnees = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: donnees),
-              let jpeg = image.resized(maxDimension: HZCiel.coteMaxDeLaPhoto)
+              let jpeg = image.resized(maxDimension: HZCiel.coteMaxDeLaPhoto, echelle: HZCiel.echelleDeLaPhoto)
                 .jpegData(compressionQuality: HZCiel.qualiteDeLaPhoto)
         else {
             if item != nil { appState.toast(String(localized: "Cette photo n'a pas pu être ouverte. Essaies-en une autre.")) }

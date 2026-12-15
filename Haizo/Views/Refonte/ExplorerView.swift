@@ -439,7 +439,12 @@ struct ExplorerView: View {
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(dossards.enumerated()), id: \.element.id) { index, annonce in
-                        Button { courseOuverte = annonce.race } label: {
+                        // Sa propre source de zoom : sans elle, la page se déployait depuis la
+                        // dernière tuile touchée (`sourceDuZoom` restait celui d'avant).
+                        Button {
+                            sourceDuZoom = "dossard|\(annonce.id)"
+                            courseOuverte = annonce.race
+                        } label: {
                             HZLigneDeListe(titre: annonce.race.name,
                                            sousTitre: String(localized: "\(annonce.genre) · \(annonce.author.name) : \(annonce.text)"),
                                            marge: HZMesuresDeLigne.margeDeSortie, filet: index < dossards.count - 1) {
@@ -454,6 +459,7 @@ struct ExplorerView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .hzSourceDeZoom("dossard|\(annonce.id)", dans: zoom)
                     }
                 }
             }

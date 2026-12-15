@@ -24,6 +24,9 @@ import Foundation
 /// des trous, posés sur les derniers jours de course sans activité de la semaine. Tout le reste
 /// de la semaine passée est rempli : les jours de repos, et les jours où l'on a bougé.
 ///
+/// La semaine en cours ne fait un trou que lorsqu'il ne reste plus de jour sans séance pour
+/// rattraper la séance manquée : elle a pu être déplacée, pas sautée.
+///
 /// Aujourd'hui reste en attente tant qu'il n'y a pas d'activité. Demain et la suite sont à venir.
 enum AfficheDeLaCourse {
 
@@ -61,15 +64,29 @@ enum AfficheDeLaCourse {
             return .suivi
         }
 
+        // LA SEMAINE EN COURS N'EST PAS FINIE : une séance déplacée (`SessionMove`, « à demain »)
+        // peut encore se courir sur un jour sans séance qui reste, aujourd'hui compris. Un tel jour
+        // couru aujourd'hui est une séance faite ; un tel jour encore devant est une place pour la
+        // rattraper. Sans cela, la séance de mardi déplacée à mercredi faisait un trou mardi.
+        let lundiCourant = lundi(de: aujourdhui, calendrier: calendrier)
+        let libresAVenir = dates.indices.filter {
+            dates[$0] >= aujourdhui && lundi(de: dates[$0], calendrier: calendrier) == lundiCourant
+                && !deCourse.contains(rangDansLaSemaine(dates[$0], calendrier: calendrier))
+        }
+        let rattrapeeAujourdhui = libresAVenir.contains { dates[$0] == aujourdhui && actifs.contains(dates[$0]) }
+        let rattrapables = libresAVenir.count - (rattrapeeAujourdhui ? 1 : 0)
+
         // Les semaines passées (jusqu'à hier), une par une.
         let passes = dates.indices.filter { dates[$0] < aujourdhui }
         let parSemaine = Dictionary(grouping: passes) { indice -> Date in
             lundi(de: dates[indice], calendrier: calendrier)
         }
-        for (_, indices) in parSemaine {
+        for (lundiDeLaSemaine, indices) in parSemaine {
+            let enCours = lundiDeLaSemaine == lundiCourant
             let courus = indices.filter { deCourse.contains(rangDansLaSemaine(dates[$0], calendrier: calendrier)) }
-            let faites = min(indices.filter { actifs.contains(dates[$0]) }.count, courus.count)
-            var trous = courus.count - faites
+            let actives = indices.filter { actifs.contains(dates[$0]) }.count + (enCours && rattrapeeAujourdhui ? 1 : 0)
+            let faites = min(actives, courus.count)
+            var trous = max(0, courus.count - faites - (enCours ? rattrapables : 0))
             for indice in courus.sorted(by: >) where trous > 0 && !actifs.contains(dates[indice]) {
                 etats[indice] = .manque
                 trous -= 1

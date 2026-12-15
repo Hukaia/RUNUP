@@ -149,7 +149,7 @@ struct AfficheAReduire<Contenu: View>: View {
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .aspectRatio(HZAffiche.taille, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: rayon, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: rayon, style: .circular))
     }
 }
 

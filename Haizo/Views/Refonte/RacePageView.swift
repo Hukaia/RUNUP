@@ -38,6 +38,7 @@ struct RacePageView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
 
     @State private var page: RacePage?
     /// La ville de la course vue du ciel, derrière le haut. Voir `VuesDuCiel`.
@@ -108,7 +109,7 @@ struct RacePageView: View {
         .task(id: courante.id) {
             guard let ville = courante.city, !ville.isEmpty else { return }
             let image = await VuesDuCiel.ville(ville, pays: courante.paysLisible, taille: HZCiel.tailleDuHautDeCourse)
-            withAnimation(HZMouvement.ecran) { ciel = image }
+            withAnimation(HZMouvement.respecter(reduireLeMouvement, HZMouvement.ecran)) { ciel = image }
         }
         .alert("Signaler", isPresented: $signalementPresente) {
             TextField("Pourquoi ?", text: $motifDuSignalement)

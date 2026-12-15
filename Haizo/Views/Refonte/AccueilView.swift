@@ -47,8 +47,14 @@ struct AccueilView: View {
     @State private var uneCourseMasquee = UneCoursePourToi.estMasquee()
     /// « Changer » sous le mot du coach : la question se repose, le temps d'une réponse.
     @State private var redemanderLaForme = false
-    /// Les dix minutes d'un jour de repos, cochées aujourd'hui. Voir `DixMinutesDuRepos`.
-    @State private var dixMinutesFaites = DixMinutesDuRepos.faitesAujourdhui()
+    /// Le jour où les dix minutes d'un jour de repos ont été cochées. Voir `DixMinutesDuRepos`.
+    ///
+    /// Le JOUR, et pas un booléen figé à la construction : l'accueil reste en mémoire d'un jour à
+    /// l'autre (l'app en arrière-plan la nuit), et un « fait » d'hier cochait le repos suivant.
+    @State private var dixMinutesFaitesLe = UserDefaults.standard.object(forKey: DixMinutesDuRepos.cleDuJourFait) as? Date
+    private var dixMinutesFaites: Bool {
+        dixMinutesFaitesLe.map { Calendar.current.isDate($0, inSameDayAs: Demonstration.maintenant) } ?? false
+    }
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -308,9 +314,10 @@ struct AccueilView: View {
                            couleur: dixMinutesFaites ? HZCouleur.encre : HZCouleur.blanc,
                            etendu: true) {
                 guard !dixMinutesFaites else { return }
-                DixMinutesDuRepos.noterFaites()
+                let maintenant = Demonstration.maintenant
+                DixMinutesDuRepos.noterFaites(maintenant: maintenant)
                 Haptics.success()
-                withAnimation(reduireLeMouvement ? nil : HZMouvement.ressort) { dixMinutesFaites = true }
+                withAnimation(reduireLeMouvement ? nil : HZMouvement.ressort) { dixMinutesFaitesLe = maintenant }
             }
             .padding(.top, HZEspace.sousUnTitre)
         }
@@ -382,6 +389,10 @@ struct AccueilView: View {
                     Text(String(localized: "Changer ma réponse"))
                         .hzTexte(.c13, .gras)
                         .foregroundStyle(HZCouleur.blanc)
+                        // Toute cible tactile fait au moins 44 points (DESIGN.md § 8) : une ligne de
+                        // 13 points n'en faisait que la moitié.
+                        .frame(minHeight: HZBoutonRond.zoneTactile, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

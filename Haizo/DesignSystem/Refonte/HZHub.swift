@@ -102,14 +102,18 @@ struct HZPage<Haut: View, Contenu: View>: View {
             // La photo en niveaux de gris, multipliée par la teinte : ses blancs deviennent la
             // teinte, ses noirs restent noirs. Aucun dégradé, et le blanc s'y lit comme sur la
             // teinte pleine. Voir `HZCiel.teinte`.
-            ZStack {
-                Image(uiImage: ciel)
-                    .resizable()
-                    .scaledToFill()
-                    .grayscale(HZCiel.niveauxDeGris)
-                HZCiel.teinte(discipline ?? .route).blendMode(.multiply)
-            }
-            .clipped()
+            // La teinte prend la taille du haut, l'image se pose dessous dans un `overlay` : dans un
+            // `ZStack`, l'image `scaledToFill` agrandissait la pile et `clipped()` coupait à cette
+            // taille agrandie, donc l'image débordait du haut.
+            Color.clear
+                .overlay {
+                    Image(uiImage: ciel)
+                        .resizable()
+                        .scaledToFill()
+                        .grayscale(HZCiel.niveauxDeGris)
+                }
+                .overlay { HZCiel.teinte(discipline ?? .route).blendMode(.multiply) }
+                .clipped()
         } else if let discipline {
             HZMotifDeDiscipline(discipline: discipline)
         } else {

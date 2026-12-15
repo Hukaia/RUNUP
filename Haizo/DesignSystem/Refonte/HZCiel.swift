@@ -34,7 +34,9 @@ enum HZCiel {
     static let lisereSurLaPhoto: CGFloat = 9
     /// Le temps que met le tracé à se dessiner, du départ à l'arrivée.
     static let dessinDuTrace = Animation.easeInOut(duration: 1.1)
-    /// La photo gardée : son plus grand côté, et sa compression.
+    /// La photo gardée : son plus grand côté EN PIXELS, et sa compression.
     static let coteMaxDeLaPhoto: CGFloat = 1800
     static let qualiteDeLaPhoto: CGFloat = 0.8
+    /// Un pixel par point : `coteMaxDeLaPhoto` compte des pixels, pas des points d'écran (×3).
+    static let echelleDeLaPhoto: CGFloat = 1
 }
