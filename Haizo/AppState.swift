@@ -1055,6 +1055,13 @@ final class AppState {
         // du lendemain au lieu de celle d'hier, sans attendre que l'app soit rouverte. Voir
         // `DailyGoalsSnapshot.pour(_:)`.
         snapshot.jour = Calendar.current.startOfDay(for: Demonstration.maintenant)
+        // La question du matin, comme l'accueil la pose : avec le programme, un jour qui porte une
+        // séance pas encore faite, sans réponse aujourd'hui, jamais le jour de la course.
+        snapshot.questionDuMatin = Entitlement.hasPlusCached && RituelDuMatin.doitDemander(
+            phase: profile.programPhase,
+            aUneSeance: !profile.isRestDayToday && profile.todaySession.durationMinutes > 0
+                && profile.todaySession.kind != .raceDay,
+            faite: profile.seanceDoneToday, reponse: profile.reponseDuMatin, maintenant: Demonstration.maintenant)
         if let demain = seanceDeDemain {
             let heroDeDemain = AccueilModele.hero(session: demain.seance ?? AdaptivePlanEngine.restSession,
                                                   estUnJourDeRepos: demain.repos, faiteAujourdhui: false,

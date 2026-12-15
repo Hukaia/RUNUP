@@ -47378,6 +47378,40 @@
           }
         }
       }
+    },
+    "Ta forme ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you feel?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo estás?"
+          }
+        }
+      }
+    },
+    "Dire ma forme du jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell how I feel today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decir cómo me siento hoy"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

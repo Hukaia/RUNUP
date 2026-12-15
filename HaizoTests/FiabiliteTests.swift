@@ -43,6 +43,18 @@ final class FiabiliteTests: XCTestCase {
         XCTAssertEqual(lendemain.stepsRemaining, 8_000)
     }
 
+    /// LA QUESTION DU MATIN SE POSE SUR LE WIDGET LE LENDEMAIN, avant que l'app ne republie :
+    /// personne n'a encore répondu pour ce jour. Pas un jour de repos, pas le jour même si l'app
+    /// a dit qu'on avait répondu.
+    func testLeLendemainLaQuestionDuMatinSePose() {
+        var publie = instantane(publieLe: date(5, 9))
+        publie.questionDuMatin = false
+        XCTAssertFalse(publie.pour(date(5, 23)).questionDuMatin, "le jour même : ce que l'app a publié")
+        XCTAssertTrue(publie.pour(date(6, 7)).questionDuMatin)
+        XCTAssertFalse(instantane(publieLe: date(5), demainRepos: true).pour(date(6, 7)).questionDuMatin)
+        XCTAssertFalse(instantane(publieLe: date(6), demainConnu: false).pour(date(7, 7)).questionDuMatin)
+    }
+
     func testUnLendemainDeReposSAfficheEnRepos() {
         let lendemain = instantane(publieLe: date(5), demainRepos: true).pour(date(6, 7))
         XCTAssertTrue(lendemain.isRestDay)

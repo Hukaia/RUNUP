@@ -128,6 +128,12 @@ enum WG {
     /// que le système accorde avant de couper.
     enum Forme {
         static let rayonDeTuile: CGFloat = 14
+        /// La question du matin, à la place de l'anneau sur le widget moyen : sa colonne, la
+        /// hauteur d'une réponse et l'écart entre deux.
+        static let largeurDeLaQuestion: CGFloat = 112
+        static let hauteurDUneReponse: CGFloat = 28
+        static let entreLesReponses: CGFloat = 5
+        static let reductionDUneReponse: CGFloat = 0.8
         static let ecart: CGFloat = 8
         static let ecartDeColonnes: CGFloat = 14
         static let margeHorizontale: CGFloat = 18

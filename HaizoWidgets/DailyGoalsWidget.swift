@@ -1,3 +1,4 @@
+import AppIntents
 import WidgetKit
 import SwiftUI
 
@@ -210,6 +211,8 @@ struct DailyGoalsWidgetView: View {
             } else {
                 switch family {
                 case .systemMedium: mediumBody
+                case .accessoryRectangular: rectangulaire
+                case .accessoryInline: enLigne
                 default: smallBody
                 }
             }
@@ -374,13 +377,17 @@ struct DailyGoalsWidgetView: View {
                     affiche(avecMesures: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                VStack(spacing: WG.Forme.ecart) {
-                    anneau(taille: WG.Forme.anneauDuMoyen)
-                    Text("bouclés")
-                        .font(WG.police(WG.Corps.legende, .semi))
-                        .foregroundColor(WG.secondaireSurSombre)
+                if questionVisible {
+                    questionDuMatin
+                } else {
+                    VStack(spacing: WG.Forme.ecart) {
+                        anneau(taille: WG.Forme.anneauDuMoyen)
+                        Text("bouclés")
+                            .font(WG.police(WG.Corps.legende, .semi))
+                            .foregroundColor(WG.secondaireSurSombre)
+                    }
+                    .frame(maxWidth: aUneSeance ? nil : .infinity)
                 }
-                .frame(maxWidth: aUneSeance ? nil : .infinity)
             }
             .frame(maxHeight: .infinity)
         }
@@ -389,6 +396,72 @@ struct DailyGoalsWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibiliteDeLaSeance)
+    }
+
+    // MARK: La question du matin
+
+    /// La question n'a de sens que devant une séance connue.
+    private var questionVisible: Bool { snapshot.questionDuMatin && aUneSeance && !snapshot.heroFaite }
+
+    /// TROIS RÉPONSES, À LA PLACE DE L'ANNEAU (chantier « la signature ») : un toucher ouvre l'app,
+    /// où la séance s'adapte sous les yeux. Voir `RepondreAuMatinIntent`.
+    private var questionDuMatin: some View {
+        VStack(alignment: .leading, spacing: WG.Forme.entreLesReponses) {
+            Text("Ta forme ?")
+                .font(WG.police(WG.Corps.texte, .semi))
+                .foregroundColor(WG.secondaireSurSombre)
+                .lineLimit(1)
+            reponse("pleineForme", "Pleine forme")
+            reponse("caVa", "Ça va")
+            reponse("coupDeMou", "Coup de mou")
+        }
+        .frame(width: WG.Forme.largeurDeLaQuestion)
+    }
+
+    private func reponse(_ forme: String, _ libelle: LocalizedStringKey) -> some View {
+        Button(intent: RepondreAuMatinIntent(forme: forme)) {
+            Text(libelle)
+                .font(WG.police(WG.Corps.valeur, .semi))
+                .foregroundColor(WG.blanc)
+                .lineLimit(1)
+                .minimumScaleFactor(WG.Forme.reductionDUneReponse)
+                .frame(maxWidth: .infinity)
+                .frame(height: WG.Forme.hauteurDUneReponse)
+                .background(WG.surfaceSombre, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: L'écran verrouillé
+
+    /// Sous l'heure : le préfixe et le grand nombre, le titre dessous. Le système teinte tout ; la
+    /// hiérarchie passe par la taille.
+    private var rectangulaire: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if aUneSeance {
+                Text([snapshot.heroPrefixe, snapshot.heroNombre].compactMap { $0 }.joined(separator: " "))
+                    .font(WG.affichage(WG.Corps.grandChiffre))
+                    .lineLimit(1)
+                    .minimumScaleFactor(WG.Forme.reductionDUneReponse)
+                Text(snapshot.heroFaite ? String(localized: "Fait") : (snapshot.heroTitre ?? ""))
+                    .font(WG.police(WG.Corps.texte, .semi))
+                    .lineLimit(1)
+            } else {
+                Text(verbatim: "Haizo")
+                    .font(WG.police(WG.Corps.titre, .semi))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Une ligne au-dessus de l'heure : « 4 × 1000 · Fractionné 1 km ».
+    private var enLigne: some View {
+        Text(aUneSeance
+             ? [[snapshot.heroPrefixe, snapshot.heroNombre].compactMap { $0 }.joined(separator: " "),
+                snapshot.heroFaite ? String(localized: "Fait") : (snapshot.heroTitre ?? "")]
+                .filter { !$0.isEmpty }.joined(separator: " · ")
+             : "Haizo")
     }
 
     /// Le grand nombre dans l'accent, son préfixe (« 5 × ») au-dessus, le titre dessous, puis les
@@ -506,7 +579,8 @@ struct DailyGoalsWidget: Widget {
         }
         .configurationDisplayName("Aujourd'hui")
         .description(Text("La séance du jour et tes objectifs, d'un coup d'œil."))
-        .supportedFamilies([.systemSmall, .systemMedium])
+        // L'écran verrouillé aussi (chantier « la signature ») : la séance du jour sous l'heure.
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
         // LES MARGES SONT LES NÔTRES. Depuis iOS 17 le système en pose déjà (16 points sur un petit
         // widget) autour du contenu, et la vue y ajoutait les siennes : le grand nombre ne disposait
         // que de ~98 points sur 158, et débordait. Désactivées, les marges de `Forme` sont les

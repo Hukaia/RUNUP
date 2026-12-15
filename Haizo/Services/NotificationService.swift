@@ -339,8 +339,6 @@ extension Notification.Name {
     /// Posted when she taps the weekly-recap notification — `RootTabView` listens and navigates,
     /// since this singleton has no reference to `AppState` to call `.go(.weeklyRecap)` directly.
     static let haizoOpenWeeklyRecap = Notification.Name("haizo.open-weekly-recap")
-    /// Une réponse du rituel du matin attend dans le relais. Voir `RituelDuMatin`.
-    static let haizoFormeDuMatin = Notification.Name("haizo.forme-du-matin")
 }
 
 extension NotificationService: UNUserNotificationCenterDelegate {

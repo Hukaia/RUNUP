@@ -9917,6 +9917,13 @@ Une relecture serrée de tout le code écrit depuis le 14 décembre (sans compil
 - **Le compte à rebours** en très grand dans le haut du plan complet (`carteLongue` à l'accent) : en semaines jusqu'à deux semaines du départ, en jours ensuite. La frise des phases existait déjà (les jauges proportionnelles sous le volume).
 - **Le tampon « Fait »** sur l'accueil : la séance faite, la pilule passe à l'accent et se pose comme un tampon (de 1,6 fois sa taille à la sienne).
 
+### Le widget pose la question du matin, et l'écran verrouillé montre la séance (15 décembre)
+
+- **Sur le widget moyen**, tant que la question du matin se pose, trois boutons « Pleine forme », « Ça va », « Coup de mou » prennent la place de l'anneau. Un toucher ouvre l'app (`RepondreAuMatinIntent`, `openAppWhenRun`), qui applique la réponse : la séance s'adapte sous les yeux. Le lendemain, avant même que l'app soit rouverte, le widget pose la question sur la séance du jour (`DailyGoalsSnapshot.pour`), sauf un jour de repos ou un jour inconnu.
+- **Le relais** de la réponse (`RelaisDuMatin`, dans `Haizo/Shared`) passe dans le conteneur partagé avec le widget ; la notification et le widget l'utilisent tous les deux, et l'app le lit au premier plan, à l'arrivée de l'accueil et à la réception.
+- **L'écran verrouillé** : deux nouvelles tailles du widget « Aujourd'hui ». Sous l'heure, « 4 × 1000 » en grand et le titre ; au-dessus de l'heure, une ligne « 4 × 1000 · Fractionné 1 km ».
+- **Tests** : la question le lendemain (`FiabiliteTests`). **Non vu** : compilation, les boutons du widget sur un téléphone (iOS 17 et plus), et le rendu sur l'écran verrouillé.
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
