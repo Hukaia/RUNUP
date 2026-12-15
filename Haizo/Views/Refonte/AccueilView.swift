@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import CoreLocation
 
 /// L'ACCUEIL, refait à partir des composants de la refonte.
 ///
@@ -50,8 +49,6 @@ struct AccueilView: View {
     @State private var redemanderLaForme = false
     /// Les dix minutes d'un jour de repos, cochées aujourd'hui. Voir `DixMinutesDuRepos`.
     @State private var dixMinutesFaites = DixMinutesDuRepos.faitesAujourdhui()
-    /// Ton quartier : le plan sombre de ta dernière sortie, son tracé dessus, derrière la séance.
-    @State private var quartier: UIImage?
 
     init() {
         let limite = Calendar.current.date(byAdding: .weekOfYear, value: -HZAccueil.semainesDHistorique,
@@ -156,43 +153,7 @@ struct AccueilView: View {
         .padding(.top, HZEspace.haut)
         .padding(.bottom, HZRayon.feuille)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                HZCouleur.noir
-                if let quartier {
-                    Image(uiImage: quartier)
-                        .resizable()
-                        .scaledToFill()
-                        .accessibilityHidden(true)
-                }
-            }
-            .clipped()
-        }
-        .task(id: derniereSortieTracee.map { Int($0.date.timeIntervalSince1970) }) { await dessinerLeQuartier() }
-    }
-
-    // MARK: - Ton quartier
-
-    /// La dernière sortie qui a un tracé, parmi celles que l'accueil lit déjà.
-    private var derniereSortieTracee: RunRecord? {
-        courses.first { $0.route.count > 1 }
-    }
-
-    /// Le plan éteint autour de la dernière sortie, voilé pour que le très grand chiffre s'y lise,
-    /// et son tracé à l'accent. Sur ce téléphone seulement : rien n'est partagé. Sans sortie
-    /// tracée, le noir.
-    private func dessinerLeQuartier() async {
-        guard let course = derniereSortieTracee else {
-            quartier = nil
-            return
-        }
-        let trace = VuesDuCiel.Trace(points: course.route.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) },
-                                     couleur: UIColor(HZCouleur.accent), lisere: UIColor(HZCouleur.noir),
-                                     epaisseur: HZCiel.traitDuQuartier)
-        let image = await VuesDuCiel.traces([trace], taille: HZCiel.tailleDuQuartier,
-                                            cle: "quartier|\(Int(course.date.timeIntervalSince1970))",
-                                            voile: HZCiel.voileDuQuartier)
-        withAnimation(HZMouvement.ecran) { quartier = image }
+        .background(HZCouleur.noir)
     }
 
     private var entete: some View {

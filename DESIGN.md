@@ -493,9 +493,10 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   en `surfaceSombre`. Finisher : sur l'accent, la mosaïque à l'encre de l'accent, le temps en `resume`.
 - **Les images vues du ciel** (`VuesDuCiel`, mesures dans `HZCiel`, 14 décembre) : la ville d'une course en imagerie
   satellite derrière le haut de sa page, en niveaux de gris multipliés par la teinte de la discipline (`pointEteint` pour la
-  route) : le point le plus clair de l'image est la teinte, donc le blanc s'y lit comme sur la teinte pleine. Le quartier de
-  la dernière sortie derrière la séance de l'accueil, et les rues des quarante dernières sorties derrière le profil : un plan
-  sombre éteint, voilé dans l'image sous les tracés à l'accent. La photo d'une sortie remplace sa carte, et le tracé se
+  route) : le point le plus clair de l'image est la teinte, donc le blanc s'y lit comme sur la teinte pleine. Les rues des
+  quarante dernières sorties derrière le profil : un plan sombre éteint, voilé dans l'image sous les tracés à l'accent.
+  **Pas sur l'accueil** (retiré le 15 décembre, décision de Charlotte) : le tracé rose traversait le très grand chiffre rose
+  de la séance et brouillait la question du matin ; l'accueil garde l'aplat noir, la signature de l'affiche. La photo d'une sortie remplace sa carte, et le tracé se
   dessine dessus (`TraceQuiSeDessine`, 1,1 s).
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan

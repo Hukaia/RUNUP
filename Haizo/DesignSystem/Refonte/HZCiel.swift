@@ -11,16 +11,12 @@ enum HZCiel {
     static let rapportDuLisere: CGFloat = 1.8
     /// La taille de l'image du haut d'une page de course, en points.
     static let tailleDuHautDeCourse = CGSize(width: 430, height: 380)
-    /// Le quartier de l'accueil, et les rues du profil.
-    static let tailleDuQuartier = CGSize(width: 430, height: 620)
+    /// Les rues du profil.
     static let tailleDesRues = CGSize(width: 430, height: 420)
-    static let traitDuQuartier: CGFloat = 4
     static let traitDesRues: CGFloat = 2.5
     /// Combien de sorties dessinent les rues du profil.
     static let sortiesDesRues = 40
-    /// Ce que le voile retire au plan sous un texte blanc : le quartier de l'accueil porte le très
-    /// grand chiffre de la séance, les rues du profil le nom.
-    static let voileDuQuartier: CGFloat = 0.5
+    /// Ce que le voile retire au plan sous le texte blanc du profil.
     static let voileDesRues: CGFloat = 0.45
 
     /// La couleur par laquelle l'image est multipliée : ses blancs deviennent cette couleur, ses
