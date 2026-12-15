@@ -9895,7 +9895,7 @@ Validée par Charlotte sur la page « Haizo, deuxième passe ». Ordre : la cour
 
 ### Le quartier retiré de l'accueil (15 décembre)
 
-Vu sur le build 1779 par Charlotte. Le tracé rose de la dernière sortie traversait le « 1000 » rose de la séance, coupait les points de la semaine, la question du matin et les boutons, et le plan affichait des noms de rues derrière le texte. Il montrait aussi le quartier de la personne sur l'écran le plus capturé de l'app. Retiré, avec son accord : l'accueil reprend l'aplat noir. « Tes rues » reste sur le profil, à revoir sur le téléphone.
+Vu sur le build 1779 par Charlotte. Le tracé rose de la dernière sortie traversait le « 1000 » rose de la séance, coupait les points de la semaine, la question du matin et les boutons, et le plan affichait des noms de rues derrière le texte. Il montrait aussi le quartier de la personne sur l'écran le plus capturé de l'app. Retiré, avec son accord : l'accueil reprend l'aplat noir. « Tes rues » reste sur le profil : vue sur le build 1780 et gardée par Charlotte.
 
 ### Constaté, pas encore corrigé
 
