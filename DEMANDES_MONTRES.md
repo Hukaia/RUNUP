@@ -58,9 +58,9 @@ l'IA : le coach de Haizo envoie à Anthropic un résumé des sorties des deux de
 Une sortie venue d'une Garmin y entrerait, donc il faut le dire, et dire aussi que rien ne sert à
 entraîner un modèle (Garmin l'interdit) :
 
-> - Vercel (United States / EU): hosting of our API server, which receives Garmin data and pushes
+> - Vercel (United States, Washington D.C. region): hosting of our API server, which receives Garmin data and pushes
 >   sessions.
-> - Neon (PostgreSQL, EU region): database storing the athlete's Garmin connection tokens
+> - Neon (PostgreSQL, [REGION]): database storing the athlete's Garmin connection tokens
 >   (encrypted) and the sessions sent.
 > - Anthropic (Claude API): when the athlete chats with the in-app coach, a short summary of their
 >   last two weeks of activities (date, sport, distance, duration, perceived effort; never GPS
@@ -72,8 +72,17 @@ entraîner un modèle (Garmin l'interdit) :
 > No analytics or advertising provider receives Garmin data. Our usage statistics are first-party
 > and contain no Garmin data.
 
-Avant d'envoyer, vérifie avec moi la région réelle de Vercel et de Neon : je l'ai écrite d'après
-le dépôt, pas lue dans tes comptes.
+**Vercel : vérifié le 15 décembre 2026.** Chaque réponse du serveur porte l'en-tête `x-vercel-id`,
+qui nomme la région où la fonction a tourné : `iad1`, c'est-à-dire Washington, aux États-Unis.
+`vercel.json` ne fixe aucune région, c'est donc celle par défaut.
+
+**Neon : pas encore vérifié, `[REGION]` reste à remplir.** La chaîne de connexion est un secret
+rangé chez Vercel ; elle ne passe ni par le dépôt ni par une conversation. Mesure faite depuis
+l'extérieur : une requête en base ajoute environ 100 ms à une réponse du serveur (12 essais,
+minimum 217 ms contre 118 ms sans base). C'est la distance de l'Atlantique, pas celle d'un même
+centre de données. La base n'est donc pas à côté du serveur, et l'Europe (Francfort) est le plus
+probable, mais une mesure n'est pas une preuve : la région se lit dans la console Neon, en haut
+de la page du projet. Écrire alors par exemple `EU, Frankfurt (AWS eu-central-1)`.
 
 ---
 
