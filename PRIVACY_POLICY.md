@@ -1,6 +1,6 @@
 # Politique de confidentialité — Haizo
 
-**Dernière mise à jour : 6 décembre 2026**
+**Dernière mise à jour : 15 décembre 2026**
 
 Cette politique explique quelles données l'application Haizo collecte, comment elles sont utilisées, et avec qui elles sont partagées.
 
@@ -20,7 +20,7 @@ Si tu actives la connexion Apple Santé, Haizo lit : fréquence cardiaque, nombr
 **Ces données de santé ne sont jamais transmises à un tiers, ni stockées sur un serveur distant.** Elles restent sur ton appareil et dans ta base Apple Santé, conformément aux règles d'Apple sur les données de santé.
 
 ### Localisation (GPS)
-Pendant une course, Haizo utilise ta position pour mesurer la distance parcourue, l'allure et tracer ton itinéraire sur la carte. Le tracé n'est jamais partagé avec des tiers. Il quitte ton appareil dans deux cas, et dans les deux il est d'abord rogné de 300 mètres à chaque extrémité, sur ton téléphone : quand ta sortie est publiée dans le fil de ton club, où les membres de ton club voient sa forme sur une petite carte ; et quand tu choisis toi-même de la publier comme itinéraire — voir « Itinéraires partagés » ci-dessous. Ni ton point de départ ni ton point d'arrivée réels ne quittent l'appareil dans un cas comme dans l'autre.
+Pendant une course, Haizo utilise ta position pour mesurer la distance parcourue, l'allure et tracer ton itinéraire sur la carte. Le tracé n'est jamais partagé avec des tiers. Notre serveur ne le reçoit que dans deux cas, et dans les deux il est d'abord rogné de 300 mètres à chaque extrémité, sur ton téléphone : quand ta sortie est publiée dans le fil de ton club, où les membres de ton club voient sa forme sur une petite carte ; et quand tu choisis toi-même de la publier comme itinéraire — voir « Itinéraires partagés » ci-dessous. Ni ton point de départ ni ton point d'arrivée réels ne quittent l'appareil dans un cas comme dans l'autre. Tu peux aussi l'emporter toi-même : voir « Ce que tu partages toi-même ».
 
 ### Itinéraires partagés (optionnel)
 Après une sortie, tu peux choisir de publier son tracé comme itinéraire, pour aider quelqu'un qui cherche où courir dans le coin. Ce n'est jamais automatique : rien n'est publié sans que tu l'aies demandé, sortie par sortie.
@@ -34,6 +34,18 @@ Tu peux signaler l'itinéraire de quelqu'un d'autre, et supprimer ton compte eff
 ### Historique de course et données de progression
 Distance, durée, allure, fréquence cardiaque moyenne et splits de chaque course sont enregistrés localement sur ton appareil pour alimenter tes statistiques, ton historique et l'adaptation de ton programme.
 Quand tu publies une sortie dans ton club ou ton fil (si tu es connectée au Club), ses chiffres partent sur notre serveur : distance, durée, allure, dénivelé, kilomètres un par un, profil du terrain et forme du tracé rogné. La fréquence cardiaque et les calories, elles, n'y sont jamais enregistrées.
+
+### Cartes et vues du ciel
+Pour dessiner la carte d'une sortie, le plan de sa story, la ville d'une course vue du ciel et « Tes rues » sur ton profil, Haizo utilise Apple Plans. Apple reçoit la zone de chaque carte et, pour situer la ville d'une course, son nom et son pays. Apple ne reçoit jamais ton tracé : il est dessiné ensuite, sur ton téléphone. Ces images sont gardées sur ton appareil pour ne pas être redemandées.
+
+### Ce que tu partages toi-même
+L'affiche d'une sortie, la story avec son plan, l'affiche de ta course, la vidéo d'une sortie et son fichier GPX sont fabriqués sur ton téléphone. Ils ne le quittent que si tu les partages, vers l'application que tu choisis, et notre serveur ne les reçoit pas. Le tracé de l'affiche, de la story et de la vidéo est rogné de 300 mètres à chaque extrémité. Le fichier GPX, lui, contient ton tracé complet, départ et arrivée compris : c'est un export pour ton propre usage, à partager en connaissance de cause.
+
+### Photo d'une sortie
+Si tu ajoutes une photo à une sortie, elle reste sur ton téléphone : elle n'est envoyée à personne et n'entre pas dans la sauvegarde de l'app (elle est déjà dans ta photothèque).
+
+### Forme du jour
+Ta réponse à « Comment tu te sens aujourd'hui ? » adapte la séance du jour et reste sur ton appareil ; elle n'entre pas dans la sauvegarde. Si tu as accepté les statistiques d'usage, notre serveur compte la réponse (« Pleine forme », « Ça va » ou « Coup de mou ») et ce qu'elle a fait à la séance, comme les autres événements ci-dessous.
 
 ### Messages envoyés au coach
 Les messages que tu écris au coach, ainsi qu'un résumé de ton profil, de ta forme du jour et de tes sorties des deux dernières semaines (jour, discipline, distance, durée, et tes derniers ressentis ; jamais le tracé, l'heure, la fréquence cardiaque ni les calories), nécessaires pour que le coach te réponde de façon pertinente, sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
@@ -80,7 +92,7 @@ Si ton compte utilise un email et un mot de passe et que tu demandes à le réin
 Le nom d'un club et ton prénom sont filtrés automatiquement pour bloquer les contenus manifestement injurieux. Depuis Le Club, tu peux à tout moment **signaler** un club, une personne ou une activité (Profil du club/classement/fil → appui long → "Signaler"), ou **bloquer** quelqu'un pour ne plus voir son score ni ses activités (sans avoir à quitter le club). Les signalements sont conservés (qui signale, quoi, pourquoi) le temps qu'on les traite. Un lien "Signaler un problème ou nous contacter" est aussi visible directement dans Le Club.
 
 ### Statistiques d'usage
-Pour savoir où l'application est confuse ou cassée (par exemple à quelle étape de l'inscription les gens abandonnent), Haizo enregistre une courte liste d'événements d'usage sur notre propre serveur : ouverture de l'app, étapes de l'inscription vues et validées, course démarrée et course terminée, message envoyé au coach, club créé ou rejoint, notification touchée (son genre seulement : bilan de la semaine, rappel de séance, relance ou message du Club, jamais son texte), « Signaler un problème » touché (l'écran d'où il part et si l'app de courriel s'est ouverte, jamais le message). Chaque événement est accompagné de quelques informations techniques sur l'action elle-même (numéro d'étape, distance et durée arrondies d'une course, ressenti indiqué) — **jamais le contenu de ce que tu écris**, en particulier jamais tes messages au coach.
+Pour savoir où l'application est confuse ou cassée (par exemple à quelle étape de l'inscription les gens abandonnent), Haizo enregistre une courte liste d'événements d'usage sur notre propre serveur : ouverture de l'app, étapes de l'inscription vues et validées, course démarrée et course terminée, message envoyé au coach, club créé ou rejoint, notification touchée (son genre seulement : bilan de la semaine, rappel de séance, relance ou message du Club, jamais son texte), « Signaler un problème » touché (l'écran d'où il part et si l'app de courriel s'est ouverte, jamais le message), premier 5 km, 10 km, semi ou marathon franchi, course proposée ouverte, réponse à la question du matin. Chaque événement est accompagné de quelques informations techniques sur l'action elle-même (numéro d'étape, distance et durée arrondies d'une course, ressenti indiqué) — **jamais le contenu de ce que tu écris**, en particulier jamais tes messages au coach.
 
 Ces événements sont rattachés à un identifiant aléatoire généré par l'application sur ton appareil, qui n'est lié à aucune donnée personnelle et change si tu réinstalles l'application. Si tu es connectée au Club, ils sont aussi rattachés à ton compte. Ils sont conservés au maximum 400 jours, puis supprimés automatiquement.
 
@@ -107,7 +119,7 @@ Ton profil, ton historique de courses et tes messages au coach restent **localem
 
 Si tu te connectes pour utiliser le Club, ton compte (identifiant de connexion, prénom, XP, appartenance à un club, activités postées, kudos — voir "Compte Le Club" ci-dessus) est stocké sur notre serveur (hébergé chez Vercel, base de données Neon), tant que tu ne le supprimes pas.
 
-Les seules autres données qui quittent ton appareil sont celles envoyées à notre serveur pour faire fonctionner le coach conversationnel (voir ci-dessus), les statistiques d'usage décrites ci-dessus, et les données Apple Santé que tu choisis explicitement de synchroniser.
+Les seules autres données qui quittent ton appareil sont celles envoyées à notre serveur pour faire fonctionner le coach conversationnel (voir ci-dessus), les statistiques d'usage décrites ci-dessus, la zone des cartes envoyée à Apple Plans, ce que tu partages toi-même, et les données Apple Santé que tu choisis explicitement de synchroniser.
 
 ## Tes droits
 
