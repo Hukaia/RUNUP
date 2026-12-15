@@ -169,7 +169,39 @@ struct PlanView: View {
                 .hzAffichage(.titreDEcran)
                 .foregroundStyle(HZCouleur.blanc)
                 .padding(.horizontal, HZEspace.margeDeTitre)
+            if let reste = compteARebours {
+                compte(reste)
+            }
         }
+    }
+
+    // MARK: Le compte à rebours
+
+    /// LE JOUR DE LA COURSE, EN TRÈS GRAND (deuxième passe) : en semaines tant qu'il en reste deux,
+    /// en jours ensuite. Rien sans course datée, ni une fois passée.
+    private var compteARebours: (nombre: Int, unite: String)? {
+        guard let jours = profile.daysUntilRace, jours > 0 else { return nil }
+        if jours >= HZPlanComplet.joursAvantDeCompterEnJours {
+            let semaines = jours / HZAccueil.joursParSemaine
+            return (semaines, Pluriel.choisir(semaines, String(localized: "semaine avant le départ"),
+                                              String(localized: "semaines avant le départ")))
+        }
+        return (jours, Pluriel.choisir(jours, String(localized: "jour avant le départ"),
+                                       String(localized: "jours avant le départ")))
+    }
+
+    private func compte(_ reste: (nombre: Int, unite: String)) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: String(reste.nombre))
+                .hzAffichage(.carteLongue)
+                .hzVedette()
+            Text(reste.unite)
+                .hzTexte(.c17, .gras)
+                .foregroundStyle(HZCouleur.blanc)
+        }
+        .padding(.horizontal, HZEspace.margeDeTitre)
+        .padding(.top, HZPlanComplet.sousLeTitreLeCompte)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: La feuille

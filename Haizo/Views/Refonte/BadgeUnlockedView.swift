@@ -69,11 +69,9 @@ struct BadgeUnlockedView: View {
                     .offset(x: decalage.x, y: decalage.y)
                     .opacity(isRevealed ? HZClubGestion.opaciteDesConfettis : 0)
             }
-            Image(systemName: badge.symbole)
-                .font(HZPolice.affichage(HZClubGestion.symboleDeLaCelebration))
-                .foregroundStyle(HZCouleur.encreSurAccent)
-                .frame(width: HZClubGestion.disqueDeLaCelebration, height: HZClubGestion.disqueDeLaCelebration)
-                .background(HZCouleur.accent, in: Circle())
+            // LA MÉDAILLE, la même que sur le profil (`ClubBadgeDisque`), et son reflet.
+            ClubBadgeDisque(badge: badge, cote: HZClubGestion.disqueDeLaCelebration,
+                            police: HZPolice.affichage(HZClubGestion.symboleDeLaCelebration), brille: true)
                 .scaleEffect(isRevealed ? HZClubGestion.echelleRevelee : HZClubGestion.echelleDeDepart)
                 .opacity(isRevealed ? HZHub.opaciteNormale : 0)
                 .accessibilityHidden(true)

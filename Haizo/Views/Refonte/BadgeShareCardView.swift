@@ -45,12 +45,10 @@ struct BadgeShareCardView: View {
         .background(HZCouleur.noir)
     }
 
+    /// La médaille, la même que sur le profil (`ClubBadgeDisque`).
     private var disque: some View {
-        Image(systemName: badge.symbole)
-            .font(HZPolice.affichage(HZClubGestion.symboleDeLaCarte))
-            .foregroundStyle(HZCouleur.encreSurAccent)
-            .frame(width: HZClubGestion.disqueDeLaCarte, height: HZClubGestion.disqueDeLaCarte)
-            .background(HZCouleur.accent, in: Circle())
+        ClubBadgeDisque(badge: badge, cote: HZClubGestion.disqueDeLaCarte,
+                        police: HZPolice.affichage(HZClubGestion.symboleDeLaCarte))
     }
 
     private var marque: some View {

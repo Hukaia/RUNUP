@@ -9911,6 +9911,12 @@ Une relecture serrée de tout le code écrit depuis le 14 décembre (sans compil
 - **« Changer ma réponse »** avait une cible de 16 points : 44.
 - **Le système de design** : coins `.circular` (affiches, blocs, bandeau du kilomètre), et la feuille de l'affiche de la course dans `HZFeuilleModale`.
 
+### Les finitions laissées de côté (15 décembre)
+
+- **Les médailles partout** : la célébration d'un badge et sa carte de partage prennent la médaille du profil (`ClubBadgeDisque`, couleur de famille, cercle intérieur) au lieu du disque rose ; à la célébration, un reflet la traverse une fois (pas avec « Réduire les animations »).
+- **Le compte à rebours** en très grand dans le haut du plan complet (`carteLongue` à l'accent) : en semaines jusqu'à deux semaines du départ, en jours ensuite. La frise des phases existait déjà (les jauges proportionnelles sous le volume).
+- **Le tampon « Fait »** sur l'accueil : la séance faite, la pilule passe à l'accent et se pose comme un tampon (de 1,6 fois sa taille à la sienne).
+
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).

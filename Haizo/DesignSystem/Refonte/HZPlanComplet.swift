@@ -7,6 +7,13 @@ import CoreGraphics
 /// n'est pas redéclaré.
 enum HZPlanComplet {
 
+    // MARK: - Le compte à rebours, dans le haut
+
+    /// En dessous de deux semaines, on compte en jours.
+    static let joursAvantDeCompterEnJours = 14
+    /// Sous le titre : le compte à rebours.
+    static let sousLeTitreLeCompte: CGFloat = 14
+
     // MARK: - La forme du plan : une barre par semaine
 
     /// La hauteur d'une colonne de barre, repère compris : c'est aussi sa zone tactile.

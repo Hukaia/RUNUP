@@ -87,6 +87,8 @@ enum HZAccueil {
     static let apresLaBulle: CGFloat = 8
     /// La bulle du coach, devant sa phrase.
     static let coteDeLaBulle: CGFloat = 16
+    /// Le tampon « Fait » arrive à cette taille, puis se pose à la sienne.
+    static let tailleDuTampon: CGFloat = 1.6
 }
 
 enum HZPlan {

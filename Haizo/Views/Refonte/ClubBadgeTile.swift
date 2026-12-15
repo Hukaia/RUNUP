@@ -39,6 +39,10 @@ struct ClubBadgeDisque: View {
     let badge: ClubBadge
     var cote: CGFloat = HZProfil.disqueDeBadge
     var police: Font = HZAffichage.badge.fonte
+    /// Un reflet passe une fois sur la médaille : à la célébration d'un badge tout juste gagné.
+    var brille: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
+    @State private var reflet = false
 
     private var famille: HZMedaille.Famille { HZMedaille.famille(cle: badge.key) }
 
@@ -54,6 +58,21 @@ struct ClubBadgeDisque: View {
                     Circle()
                         .strokeBorder(HZMedaille.encre(famille), lineWidth: HZMedaille.traitDuCercle)
                         .frame(width: cote * HZMedaille.cercleInterieur, height: cote * HZMedaille.cercleInterieur)
+                }
+            }
+            // LE REFLET : une bande claire traverse la médaille une fois, de gauche à droite.
+            .overlay {
+                if brille && badge.earned && !reduireLeMouvement {
+                    Rectangle()
+                        .fill(HZCouleur.filetSurCouleur)
+                        .frame(width: cote * HZMedaille.largeurDuReflet)
+                        .rotationEffect(HZMedaille.penteDuReflet)
+                        .offset(x: reflet ? cote : -cote)
+                        .mask(Circle().frame(width: cote, height: cote))
+                        .onAppear {
+                            withAnimation(HZMedaille.passageDuReflet) { reflet = true }
+                        }
+                        .allowsHitTesting(false)
                 }
             }
             .accessibilityHidden(true)

@@ -44,4 +44,9 @@ enum HZMedaille {
     /// Le cercle intérieur, en fraction du côté, et son trait.
     static let cercleInterieur: CGFloat = 0.8
     static let traitDuCercle: CGFloat = 1.5
+    /// Le reflet de la célébration : sa largeur en fraction du côté, sa pente, son passage (après
+    /// l'apparition de la médaille).
+    static let largeurDuReflet: CGFloat = 0.28
+    static let penteDuReflet = Angle.degrees(20)
+    static let passageDuReflet = Animation.easeInOut(duration: 0.9).delay(0.5)
 }

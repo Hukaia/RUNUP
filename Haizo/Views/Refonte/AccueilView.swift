@@ -240,8 +240,15 @@ struct AccueilView: View {
                     .hzTexte(.c15, .gras)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
                 Spacer(minLength: 0)
+                // LE TAMPON « FAIT » (deuxième passe) : la séance faite, la pilule passe à l'accent et
+                // se pose comme un tampon, plus grande puis à sa taille.
                 HZPilule(texte: hero.faite ? String(localized: "Fait") : String(localized: "Aujourd'hui"),
-                         fond: HZCouleur.surfaceSombre)
+                         fond: hero.faite ? HZCouleur.accent : HZCouleur.surfaceSombre,
+                         couleur: hero.faite ? HZCouleur.encreSurAccent : HZCouleur.blanc)
+                    .id(hero.faite)
+                    .transition(reduireLeMouvement ? .opacity
+                                : .scale(scale: HZAccueil.tailleDuTampon).combined(with: .opacity))
+                    .animation(HZMouvement.respecter(reduireLeMouvement, HZMouvement.choix), value: hero.faite)
             }
             if let prefixe = hero.prefixe {
                 Text(prefixe)
