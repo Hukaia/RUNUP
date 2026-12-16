@@ -32,6 +32,8 @@ n'apparaît, l'avant/après est écrit ici, et les trois langues ont été véri
 | **L'avatar et le récap de fin de course gardent leur dégradé**, comme le logo. Tous les autres dégradés d'interface partent. | Charlotte | 15 novembre 2026 |
 | **L'en-tête d'accueil ne porte pas de photo** : c'est le tracé GPS en grand. | Charlotte | 15 novembre 2026 |
 | **Pas d'image iPad sur la fiche App Store.** « L'app iPad doit être différente, on ne va pas courir avec son iPad. » Haizo est une app iPhone (`TARGETED_DEVICE_FAMILY` vaut 1) : Apple n'en demande aucune, et une mise en page iPhone étirée dans un cadre d'iPad n'est pas une app iPad. | Charlotte | 10 novembre 2026 |
+| Politique de confidentialité du 15 décembre 2026 (cartes, partages, photo d'une sortie, forme du jour) recopiée sur `main`, donc publiée. `check_politique --exiger` : « 26 sections, texte compris, les mêmes que dans le dépôt ». | Charlotte | 15 décembre 2026 |
+| **Le serveur tourne à Francfort** (`fra1` dans `vercel.json`), à côté de la base Neon (AWS eu-central-1, lue dans la console par Charlotte). Il tournait à Washington : chaque requête en base traversait l'Atlantique. Mesuré depuis l'extérieur, une requête en base coûtait environ 100 ms de plus ; elle en coûte 12 depuis. Mêmes réponses de l'API avant et après. | Charlotte | 16 décembre 2026 |
 
 ## Ce qui attend une décision
 

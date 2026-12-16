@@ -58,7 +58,7 @@ l'IA : le coach de Haizo envoie à Anthropic un résumé des sorties des deux de
 Une sortie venue d'une Garmin y entrerait, donc il faut le dire, et dire aussi que rien ne sert à
 entraîner un modèle (Garmin l'interdit) :
 
-> - Vercel (United States, Washington D.C. region): hosting of our API server, which receives Garmin data and pushes
+> - Vercel (EU, Frankfurt region): hosting of our API server, which receives Garmin data and pushes
 >   sessions.
 > - Neon (PostgreSQL, EU, Frankfurt, AWS eu-central-1): database storing the athlete's Garmin connection tokens
 >   (encrypted) and the sessions sent.
@@ -72,9 +72,10 @@ entraîner un modèle (Garmin l'interdit) :
 > No analytics or advertising provider receives Garmin data. Our usage statistics are first-party
 > and contain no Garmin data.
 
-**Vercel : vérifié le 15 décembre 2026.** Chaque réponse du serveur porte l'en-tête `x-vercel-id`,
-qui nomme la région où la fonction a tourné : `iad1`, c'est-à-dire Washington, aux États-Unis.
-`vercel.json` ne fixe aucune région, c'est donc celle par défaut.
+**Vercel : Francfort depuis le 16 décembre 2026.** Les fonctions tournaient à Washington (`iad1`,
+la région par défaut). `vercel.json` les fait tourner à Francfort (`fra1`), à côté de la base, avec
+l'accord de Charlotte. Vérifié le jour même : chaque réponse du serveur porte l'en-tête
+`x-vercel-id`, qui nomme la région où la fonction a tourné, et toutes disent `fra1`.
 
 **Neon : vérifié le 16 décembre 2026**, lu par Charlotte dans la console Neon : AWS Europe
 Central 1 (Frankfurt). La mesure faite la veille l'annonçait : une requête en base ajoutait
