@@ -60,7 +60,7 @@ entraîner un modèle (Garmin l'interdit) :
 
 > - Vercel (United States, Washington D.C. region): hosting of our API server, which receives Garmin data and pushes
 >   sessions.
-> - Neon (PostgreSQL, [REGION]): database storing the athlete's Garmin connection tokens
+> - Neon (PostgreSQL, EU, Frankfurt, AWS eu-central-1): database storing the athlete's Garmin connection tokens
 >   (encrypted) and the sessions sent.
 > - Anthropic (Claude API): when the athlete chats with the in-app coach, a short summary of their
 >   last two weeks of activities (date, sport, distance, duration, perceived effort; never GPS
@@ -76,13 +76,9 @@ entraîner un modèle (Garmin l'interdit) :
 qui nomme la région où la fonction a tourné : `iad1`, c'est-à-dire Washington, aux États-Unis.
 `vercel.json` ne fixe aucune région, c'est donc celle par défaut.
 
-**Neon : pas encore vérifié, `[REGION]` reste à remplir.** La chaîne de connexion est un secret
-rangé chez Vercel ; elle ne passe ni par le dépôt ni par une conversation. Mesure faite depuis
-l'extérieur : une requête en base ajoute environ 100 ms à une réponse du serveur (12 essais,
-minimum 217 ms contre 118 ms sans base). C'est la distance de l'Atlantique, pas celle d'un même
-centre de données. La base n'est donc pas à côté du serveur, et l'Europe (Francfort) est le plus
-probable, mais une mesure n'est pas une preuve : la région se lit dans la console Neon, en haut
-de la page du projet. Écrire alors par exemple `EU, Frankfurt (AWS eu-central-1)`.
+**Neon : vérifié le 16 décembre 2026**, lu par Charlotte dans la console Neon : AWS Europe
+Central 1 (Frankfurt). La mesure faite la veille l'annonçait : une requête en base ajoutait
+environ 100 ms à une réponse du serveur, la distance de l'Atlantique entre Washington et Francfort.
 
 ---
 
