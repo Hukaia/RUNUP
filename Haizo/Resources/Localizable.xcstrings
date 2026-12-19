@@ -47939,6 +47939,414 @@
           }
         }
       }
+    },
+    "Semaine %lld sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week %lld of %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana %lld de %lld"
+          }
+        }
+      }
+    },
+    "séances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sesiones"
+          }
+        }
+      }
+    },
+    "Clé": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave"
+          }
+        }
+      }
+    },
+    "La semaine qui vient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The week ahead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La semana que viene"
+          }
+        }
+      }
+    },
+    "Tes sept jours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your seven days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus siete días"
+          }
+        }
+      }
+    },
+    "La semaine qui se termine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The week that's ending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La semana que termina"
+          }
+        }
+      }
+    },
+    "%lld séances sur %lld · %@ km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld sessions · %@ km"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld sesiones · %@ km"
+          }
+        }
+      }
+    },
+    "Le bilan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El resumen"
+          }
+        }
+      }
+    },
+    "C'est parti": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos"
+          }
+        }
+      }
+    },
+    "Pas de programme en cours : ta semaine se construit dès que tu en choisis un.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plan in progress: your week takes shape as soon as you choose one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún plan en curso: tu semana se construye en cuanto eliges uno."
+          }
+        }
+      }
+    },
+    "Tu as tenu ta semaine, et tes ressentis étaient bons : je monte d'un cran.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stuck to your week and it felt good: I'm stepping it up a notch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpliste tu semana y te sentiste bien: subo un nivel."
+          }
+        }
+      }
+    },
+    "Ta semaine a été dure : je baisse d'un cran pour que tu récupères.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week was hard: I'm easing off a notch so you can recover."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu semana fue dura: bajo un nivel para que te recuperes."
+          }
+        }
+      }
+    },
+    "Ta semaine est faite. On garde le même niveau.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week is done. We keep the same level."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana hecha. Mantenemos el mismo nivel."
+          }
+        }
+      }
+    },
+    "Moins de la moitié des séances faites cette semaine : je garde le même niveau, sans monter.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fewer than half the sessions done this week: I'm keeping the same level, not stepping up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos de la mitad de las sesiones hechas esta semana: mantengo el nivel, sin subir."
+          }
+        }
+      }
+    },
+    "On repart en douceur : séances plus courtes, et pas de fractionné.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We're easing back in: shorter sessions, and no intervals."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volvemos con calma: sesiones más cortas y sin series."
+          }
+        }
+      }
+    },
+    "On entre dans le bloc spécifique : les séances se rapprochent de l'allure de ta course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into the specific block: sessions get closer to your race pace."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entramos en el bloque específico: las sesiones se acercan a tu ritmo de carrera."
+          }
+        }
+      }
+    },
+    "Début de l'affûtage : moins de volume, pour arriver frais le jour J.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The taper starts: less volume, so you arrive fresh on race day."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza la puesta a punto: menos volumen para llegar con frescura el día D."
+          }
+        }
+      }
+    },
+    "Semaine de récupération : moins de volume, pour mieux repartir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery week: less volume, to come back stronger."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana de recuperación: menos volumen para volver con más fuerza."
+          }
+        }
+      }
+    },
+    "La séance clé : %@, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The key session: %@, %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión clave: %@, %@."
+          }
+        }
+      }
+    },
+    "C'est la semaine de ta course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's race week."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es la semana de tu carrera."
+          }
+        }
+      }
+    },
+    "Plus qu'une semaine avant ta course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more week before your race."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo queda una semana para tu carrera."
+          }
+        }
+      }
+    },
+    "Plus que %lld semaines avant ta course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more weeks before your race."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %lld semanas para tu carrera."
+          }
+        }
+      }
+    },
+    "Ta semaine qui vient t'attend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week ahead is waiting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te espera tu semana"
+          }
+        }
+      }
+    },
+    "Le mot de ton coach, et tes séances de la semaine.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A word from your coach, and this week's sessions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unas palabras de tu coach y tus sesiones de la semana."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -200,6 +200,9 @@ private struct RootView: View {
                 if CaptureSeed.seanceDemandee {
                     appState?.openSessionDetail()
                 }
+                if CaptureSeed.rendezVousDemande {
+                    appState?.rendezVousOuvert = true
+                }
                 switch CaptureSeed.feuilleDemandee {
                 case "deplacer": appState?.moveSessionPresented = true
                 case "journal": appState?.logSessionPresented = true
@@ -322,6 +325,24 @@ private struct ContentRouterView: View {
         appState.offreEnAttente = "discovery_end"
     }
 
+    /// Le rendez-vous ne se pose que sur l'accueil, sans débrief ni offre en attente : une
+    /// présentation par-dessus une autre se perd sans bruit.
+    private var momentDuRendezVous: Bool {
+        appState.pendingDebriefs.isEmpty && appState.screen == .home
+            && appState.offreEnAttente == nil && !showIntro
+    }
+
+    /// Une fois par dimanche soir, avec un programme en cours et Haizo Plus. Jamais dans la
+    /// démonstration des captures, qui se joue justement un dimanche à 18 h : elle le demande
+    /// par son propre drapeau.
+    private func proposerLeRendezVous() {
+        guard momentDuRendezVous, !Demonstration.enCours,
+              subscriptions.unlocks(.adaptivePlan), appState.profile.programPhase == .active,
+              RendezVousDuDimanche.doitSOuvrirSeul(vuLe: RendezVousDuDimanche.vuLe(),
+                                                  maintenant: Demonstration.maintenant) else { return }
+        appState.rendezVousOuvert = true
+    }
+
     private func proposerLOffre() {
         guard let origine = appState.offreEnAttente else { return }
         appState.offreEnAttente = nil
@@ -428,6 +449,18 @@ private struct ContentRouterView: View {
             RacePageView(race: course)
                 .toastDeModale()
         }
+        // LE RENDEZ-VOUS DU DIMANCHE (chantiers Ladder) : plein écran, c'est un moment de la
+        // semaine. Il s'ouvre de lui-même une fois le dimanche soir, ou depuis sa notification.
+        .fullScreenCover(isPresented: Binding(
+            get: { appState.rendezVousOuvert },
+            set: { appState.rendezVousOuvert = $0 }
+        )) {
+            RendezVousView()
+                .toastDeModale()
+        }
+        .onChange(of: momentDuRendezVous) { _, pret in
+            if pret { proposerLeRendezVous() }
+        }
         // LE PLAN D'ABORD, L'OFFRE ENSUITE (chantier 3 du check-up). L'offre s'ouvrait au moment
         // exact où l'inscription se terminait, à la place du plan. Elle s'ouvre maintenant une fois,
         // au premier des deux moments où l'app a montré ce qu'elle fait : la première course
@@ -437,7 +470,7 @@ private struct ContentRouterView: View {
             if pret { proposerLOffre() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { verifierLaFinDeLaDecouverte() }
+            if phase == .active { verifierLaFinDeLaDecouverte(); proposerLeRendezVous() }
         }
         .onAppear { verifierLaFinDeLaDecouverte() }
         #if DEBUG

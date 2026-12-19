@@ -389,6 +389,8 @@ final class AppState {
     /// plus à l'écran de vente de parler de ce qu'elle voulait, et à l'analytique de dire quelle
     /// porte fait vraiment vendre.
     var plusPrompt: PlusFeature?
+    /// Le rendez-vous du dimanche, présenté en plein écran par la racine. Voir `RendezVousView`.
+    var rendezVousOuvert = false
 
     /// L'offre Haizo Plus à proposer dès que l'écran le permet, avec sa raison pour la mesure
     /// (« after_first_run », « discovery_end »). `nil` : rien à proposer. Voir `Decouverte`, et la
@@ -998,7 +1000,7 @@ final class AppState {
     }
 
     /// Une mesure de la pilule de l'accueil, en texte — les mêmes que `AccueilView.texte(de:)`.
-    private static func texteDeLaMesure(_ mesure: AccueilModele.Mesure) -> String {
+    static func texteDeLaMesure(_ mesure: AccueilModele.Mesure) -> String {
         switch mesure {
         case .minutes(let minutes): return String(localized: "\(minutes) min")
         case .allure(let allure): return allure + HZAccueil.uniteDAllure
@@ -1199,7 +1201,9 @@ final class AppState {
         let fin = semaine.upperBound
         let seances = (try? modelContext.fetchCount(FetchDescriptor<RunRecord>(
             predicate: #Predicate { $0.date >= debut && $0.date < fin }))) ?? 0
-        NotificationService.shared.scheduleWeeklyRecapReminder(for: profile, seancesDeLaSemaine: seances)
+        NotificationService.shared.scheduleWeeklyRecapReminder(
+            for: profile, seancesDeLaSemaine: seances,
+            rendezVous: Entitlement.hasPlusCached && profile.programPhase == .active)
         reprogrammerLaRelance()
     }
 

@@ -595,3 +595,17 @@ enum HZRangDansLaPile {
     static let ecran: Double = 1
     static let flottant: Double = 2
 }
+
+/// Le rendez-vous du dimanche (`RendezVousView`).
+enum HZRendezVous {
+    /// Sous le nombre de séances, avant la feuille.
+    static let sousLeHaut: CGFloat = 22
+    /// Une ligne de jour : marge haute et basse, filet entre deux.
+    static let margeDeLigne: CGFloat = 12
+    static let filet: CGFloat = 1
+    /// Le nom du jour et sa date, en colonne fixe pour que les séances s'alignent.
+    static let largeurDuJour: CGFloat = 76
+    static let sousLeJour: CGFloat = 2
+    /// Le point de couleur de la séance.
+    static let point: CGFloat = 10
+}

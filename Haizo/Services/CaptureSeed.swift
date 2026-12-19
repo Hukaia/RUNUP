@@ -111,6 +111,12 @@ enum CaptureSeed {
                                to: calendrier.startOfDay(for: maintenantDeLaDemonstration()))
     }
 
+    /// `--rendezvous` : ouvrir le rendez-vous du dimanche. La démonstration se joue un dimanche à
+    /// 18 h : c'est donc la semaine qui vient qui s'affiche. Voir `RendezVousView`.
+    static var rendezVousDemande: Bool {
+        ProcessInfo.processInfo.arguments.contains("--rendezvous")
+    }
+
     /// `--film` : on FILME, on ne photographie pas.
     ///
     /// Le drapeau est posé sur le film et non sur les photos, et le sens compte. Les deux tournent

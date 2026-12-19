@@ -12,6 +12,8 @@ final class NotificationService: NSObject {
     private let center = UNUserNotificationCenter.current()
     private static let inactivityReminderID = "haizo.inactivity-reminder"
     private static let weeklyRecapReminderID = "haizo.weekly-recap-reminder"
+    /// Dans `userInfo` : cette notification du dimanche est le rendez-vous, pas le bilan.
+    private static let cleDuRendezVous = "rendezVous"
     private static let deviceTokenDefaultsKey = "haizo.apns-device-token-hex"
     private static let baseURL = URL(string: "https://runup-nu.vercel.app")!
 
@@ -224,8 +226,29 @@ final class NotificationService: NSObject {
     /// reposée à chaque retour dans l'app et après chaque séance enregistrée
     /// (`AppState.reprogrammerLeBilanDuDimanche`). Le même identifiant remplace l'ancienne
     /// notification répétée chez qui l'avait déjà.
-    func scheduleWeeklyRecapReminder(for profile: UserProfile, seancesDeLaSemaine: Int, maintenant: Date = .now) {
+    ///
+    /// LE RENDEZ-VOUS DU DIMANCHE la remplace pour qui suit un programme avec Haizo Plus
+    /// (`rendezVous`, chantiers Ladder) : à 18 h, « Ta semaine qui vient est prête », même si la
+    /// semaine qui se termine n'a pas eu de séance, puisqu'elle parle de la suivante. Le même
+    /// identifiant, pour qu'une seule des deux soit jamais posée. Voir `RendezVousDuDimanche`.
+    func scheduleWeeklyRecapReminder(for profile: UserProfile, seancesDeLaSemaine: Int,
+                                     rendezVous: Bool = false, maintenant: Date = .now) {
         center.removePendingNotificationRequests(withIdentifiers: [Self.weeklyRecapReminderID])
+        if rendezVous {
+            guard profile.coachNotificationsEnabled,
+                  let quand = RendezVousDuDimanche.prochain(maintenant: maintenant) else { return }
+            center.getNotificationSettings { [center] settings in
+                guard settings.authorizationStatus == .authorized else { return }
+                let content = UNMutableNotificationContent()
+                content.title = String(localized: "Ta semaine qui vient t'attend")
+                content.body = String(localized: "Le mot de ton coach, et tes séances de la semaine.")
+                content.sound = .default
+                content.userInfo = [Self.cleDuRendezVous: true]
+                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, quand.timeIntervalSinceNow), repeats: false)
+                center.add(UNNotificationRequest(identifier: Self.weeklyRecapReminderID, content: content, trigger: trigger))
+            }
+            return
+        }
         guard profile.coachNotificationsEnabled,
               let quand = BilanDuDimanche.quand(seancesDeLaSemaine: seancesDeLaSemaine, maintenant: maintenant) else { return }
         center.getNotificationSettings { [center] settings in
@@ -376,6 +399,8 @@ extension Notification.Name {
     /// Posted when she taps the weekly-recap notification — `RootTabView` listens and navigates,
     /// since this singleton has no reference to `AppState` to call `.go(.weeklyRecap)` directly.
     static let haizoOpenWeeklyRecap = Notification.Name("haizo.open-weekly-recap")
+    /// Le rendez-vous du dimanche, touché depuis sa notification.
+    static let haizoOuvrirLeRendezVous = Notification.Name("haizo.ouvrir-le-rendez-vous")
 }
 
 extension NotificationService: UNUserNotificationCenterDelegate {
@@ -400,7 +425,9 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     ) {
         let identifiant = response.notification.request.identifier
         if identifiant == Self.weeklyRecapReminderID {
-            NotificationCenter.default.post(name: .haizoOpenWeeklyRecap, object: nil)
+            let rendezVous = response.notification.request.content.userInfo[Self.cleDuRendezVous] as? Bool == true
+            NotificationCenter.default.post(name: rendezVous ? .haizoOuvrirLeRendezVous : .haizoOpenWeeklyRecap,
+                                            object: nil)
         }
         // Une réponse du rituel du matin, donnée depuis le rappel : mise en attente, puis lue par
         // l'app dès qu'elle est là (voir `RituelDuMatin.prendreEnAttente`).

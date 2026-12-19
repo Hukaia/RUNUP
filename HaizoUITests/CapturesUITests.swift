@@ -314,6 +314,12 @@ final class CapturesUITests: XCTestCase {
                 attente: 3.0, arguments: ["--feuille=affiche"])
     }
 
+    /// Le rendez-vous du dimanche (chantiers Ladder) : la semaine qui vient, présentée par le coach.
+    func test43RendezVous() {
+        prendre(rang: 43, ecran: "prog", nom: "rendez-vous", diagnostic: true, attente: 3.0,
+                arguments: ["--rendezvous"])
+    }
+
     func test33Seance() {
         prendre(rang: 33, ecran: "prog", nom: "seance", diagnostic: true, seance: true)
     }
