@@ -222,13 +222,13 @@ struct SettingsView: View {
             }
             creneauHabituel
             HZLigneDeReglage(
-                titre: String(localized: "Prévenir s'il va pleuvoir"),
-                precision: String(localized: "Quand ton créneau habituel tombe sous l'averse et qu'un autre moment de la journée est au sec."),
+                titre: String(localized: "Alertes météo"),
+                precision: String(localized: "La veille au soir, quand il fera mauvais sur ta séance : pluie, orage, neige ou verglas, vent fort, chaleur ou grand froid."),
                 filet: false) {
                 Toggle("", isOn: alertesDePluie)
                     .labelsHidden()
                     .toggleStyle(HZStyleDInterrupteur())
-                    .accessibilityLabel("Prévenir s'il va pleuvoir")
+                    .accessibilityLabel(String(localized: "Alertes météo"))
             }
             // ATTRIBUTION EXIGÉE PAR APPLE, pas une politesse : les conditions de WeatherKit imposent
             // la marque « Apple Weather » et un lien vers la page des sources partout où la donnée
@@ -250,7 +250,11 @@ struct SettingsView: View {
             get: { profile.weatherAlertsEnabled },
             set: { on in
                 profile.weatherAlertsEnabled = on
-                guard on else { return }
+                guard on else {
+                    // Éteinte : ce qui était programmé ne part plus.
+                    NotificationService.shared.retirerLesAlertesMeteo()
+                    return
+                }
                 Task {
                     let accordees = await NotificationService.shared.requestAuthorization()
                     if !accordees {

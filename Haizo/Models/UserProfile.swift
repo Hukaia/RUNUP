@@ -55,6 +55,10 @@ final class UserProfile {
     /// Sert de délai de garde : deux messages à quelques minutes d'écart pour la même averse — un
     /// conseil puis sa rectification — se lisent comme une app qui s'affole. Le détail de QUOI a
     /// été dit, et sur quel jour, est dans les trois champs ci-dessous.
+    ///
+    /// PLUS LUS DEPUIS LE 19 DÉCEMBRE 2026, ni celui-ci ni les quatre suivants : l'alerte météo
+    /// (`AlerteMeteo`) garde sa mémoire dans les préférences de l'appareil (`MemoireDesAlertes`).
+    /// Ils restent dans le modèle pour ne pas imposer une migration SwiftData pour rien.
     var lastWeatherAdviceDate: Date? = nil
 
     /// # CE QUE LA DERNIÈRE ANNONCE MÉTÉO A DIT, ET SUR QUEL JOUR

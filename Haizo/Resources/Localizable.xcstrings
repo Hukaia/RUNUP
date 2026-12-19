@@ -47667,6 +47667,278 @@
           }
         }
       }
+    },
+    "Alertes météo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather alerts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas meteorológicas"
+          }
+        }
+      }
+    },
+    "La veille au soir, quand il fera mauvais sur ta séance : pluie, orage, neige ou verglas, vent fort, chaleur ou grand froid.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The evening before, when the weather will be bad for your session: rain, storms, snow or ice, strong wind, heat or severe cold."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La víspera por la tarde, cuando vaya a hacer mal tiempo en tu sesión: lluvia, tormenta, nieve o hielo, viento fuerte, calor o frío intenso."
+          }
+        }
+      }
+    },
+    "Finalement, le temps s'arrange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good news, the weather is clearing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al final, el tiempo mejora"
+          }
+        }
+      }
+    },
+    "Ton créneau %@ devrait être correct.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your slot %@ should be fine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu franja %@ debería estar bien."
+          }
+        }
+      }
+    },
+    "Orage prévu %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storm forecast %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tormenta prevista %@"
+          }
+        }
+      }
+    },
+    "Ta séance tombe sous l'orage. Décale-la, ou passe sur tapis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your session falls in the storm. Move it, or run on a treadmill."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión coincide con la tormenta. Muévela o hazla en cinta."
+          }
+        }
+      }
+    },
+    "Neige ou verglas %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow or ice %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieve o hielo %@"
+          }
+        }
+      }
+    },
+    "%lld °C prévus. Prudence sur les trottoirs, et échauffe-toi au chaud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C forecast. Careful on the pavements, and warm up indoors."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C previstos. Cuidado con las aceras, y calienta bajo techo."
+          }
+        }
+      }
+    },
+    "Pluie prévue %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain forecast %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lluvia prevista %@"
+          }
+        }
+      }
+    },
+    "Risque de pluie élevé sur ton créneau. Coupe-vent et casquette, ou tapis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High chance of rain in your slot. Windbreaker and cap, or a treadmill."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mucha probabilidad de lluvia en tu franja. Cortavientos y gorra, o cinta."
+          }
+        }
+      }
+    },
+    "Vent fort %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong wind %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viento fuerte %@"
+          }
+        }
+      }
+    },
+    "Jusqu'à %lld km/h. Pars face au vent, tu rentreras dos au vent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %lld km/h. Start into the wind, and you'll come home with it at your back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta %lld km/h. Sal con el viento de cara y volverás con él a favor."
+          }
+        }
+      }
+    },
+    "Chaleur %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heat %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calor %@"
+          }
+        }
+      }
+    },
+    "%lld °C prévus. Bois avant de partir, et lève le pied sur l'allure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C forecast. Drink before you go, and ease off the pace."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C previstos. Bebe antes de salir y baja el ritmo."
+          }
+        }
+      }
+    },
+    "Grand froid %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Severe cold %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frío intenso %@"
+          }
+        }
+      }
+    },
+    "%lld °C prévus. Couvre les mains et la tête, et échauffe-toi à l'intérieur.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C forecast. Cover your hands and head, and warm up indoors."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld °C previstos. Cúbrete manos y cabeza, y calienta bajo techo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

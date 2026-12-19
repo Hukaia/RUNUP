@@ -716,7 +716,7 @@ final class AppState {
     /// une même sortie peut être écrite dans Santé par deux sources différentes — la montre et
     /// l'application du fabricant — et aucune des deux n'est Haizo, donc le filtre par source du
     /// service ne les écarte pas.
-    /// « Il va pleuvoir demain soir, prévois ta séance demain midi. »
+    /// L'alerte météo de la séance, programmée la veille au soir : voir `AlerteMeteo`.
     ///
     /// Le corps est parti dans `WeatherAdviceService`, et pour une raison précise : il a
     /// maintenant DEUX appelants, et un seul des deux a un `AppState`. `WeatherBackgroundRefresh`
@@ -724,9 +724,9 @@ final class AppState {
     /// `RootView`, qui ne se produit pas dans ce cas-là. Une méthode privée d'ici aurait été
     /// inatteignable depuis le seul chemin qui fait arriver la notification sans qu'on ouvre
     /// l'app — c'est-à-dire depuis le chemin qui tient la promesse.
-    private func conseillerUnAutreCreneauSiPluie() async {
+    private func programmerLesAlertesMeteo() async {
         let service = WeatherAdviceService(modelContext: modelContext, weather: weather)
-        await service.conseiller(profile: profile, source: .app)
+        await service.alerter(profile: profile, source: .app)
     }
 
     /// Un seul import à la fois : l'ouverture de l'app et le réveil par Santé peuvent tomber
@@ -896,7 +896,7 @@ final class AppState {
         // Les courses faites ailleurs d'abord, le programme ensuite : une sortie importée doit
         // pouvoir compter dans la semaine que ce même appel s'apprête à évaluer.
         Task { await importRunsFromHealth() }
-        Task { await conseillerUnAutreCreneauSiPluie() }
+        Task { await programmerLesAlertesMeteo() }
         AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
         AdaptivePlanEngine.resetDailyGoalsIfNewDay(profile)
         rafraichirLaCourseLibre()

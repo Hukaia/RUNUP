@@ -177,36 +177,23 @@ final class WeatherBackgroundRefreshTests: XCTestCase {
         }
     }
 
-    // MARK: - La mémoire, relue depuis le profil
+    // MARK: - La mémoire des alertes
 
-    func testLeConseilSeRelitDepuisSesDeuxCreneaux() {
-        let qui = profil(joursDeCourse: [], dureeDuJour: 0)
-        XCTAssertNil(WeatherAdviceService.conseilEnMemoire(qui))
+    /// La clé d'un jour est aussi l'identifiant de sa notification, et l'ordre alphabétique des
+    /// clés est celui du temps : c'est ce qui permet d'oublier les jours passés par comparaison.
+    func testLaMemoireDesAlertesOublieLesJoursPasses() {
+        let preferences = UserDefaults(suiteName: "test.alertes.\(UUID().uuidString)")!
+        let hier = cal.date(byAdding: .day, value: -1, to: jour)!
+        let demain = cal.date(byAdding: .day, value: 1, to: jour)!
+        var memoire = MemoireDesAlertes.lire(preferences)
+        memoire[MemoireDesAlertes.cle(hier, calendrier: cal)] = AlerteMeteo.Entree(nature: .pluie, depart: hier)
+        memoire[MemoireDesAlertes.cle(demain, calendrier: cal)] = AlerteMeteo.Entree(nature: .vent, depart: jour)
+        memoire.oublierAvant(jour, calendrier: cal)
+        memoire.ecrire(preferences)
 
-        WeatherAdviceService.enregistrer(
-            WeatherAdvice.DejaDit(jour: jour,
-                                  conseil: WeatherAdvice.Advice(avoid: .evening, prefer: .noon),
-                                  rectifiee: true),
-            dans: qui)
-        XCTAssertEqual(qui.weatherAdviceAvoidRaw, "evening")
-        XCTAssertEqual(qui.weatherAdvicePreferRaw, "noon")
-        XCTAssertTrue(qui.weatherAdviceAmended)
-        XCTAssertEqual(WeatherAdviceService.conseilEnMemoire(qui),
-                       WeatherAdvice.Advice(avoid: .evening, prefer: .noon))
-    }
-
-    /// Un seul créneau ne décrit pas un conseil — un conseil est toujours un déplacement de l'un
-    /// vers l'autre. Une moitié de mémoire se lit comme une absence, pas comme un demi-conseil.
-    func testUneMoitieDeMemoireNeDecritAucunConseil() {
-        let qui = profil(joursDeCourse: [], dureeDuJour: 0)
-        qui.weatherAdviceAvoidRaw = "evening"
-        XCTAssertNil(WeatherAdviceService.conseilEnMemoire(qui))
-    }
-
-    func testUnCreneauInconnuNeSeRelitPas() {
-        let qui = profil(joursDeCourse: [], dureeDuJour: 0)
-        qui.weatherAdviceAvoidRaw = "nuit"
-        qui.weatherAdvicePreferRaw = "noon"
-        XCTAssertNil(WeatherAdviceService.conseilEnMemoire(qui))
+        let relue = MemoireDesAlertes.lire(preferences)
+        XCTAssertNil(relue[MemoireDesAlertes.cle(hier, calendrier: cal)])
+        XCTAssertEqual(relue[MemoireDesAlertes.cle(demain, calendrier: cal)]?.nature, .vent)
+        XCTAssertTrue(MemoireDesAlertes.cle(jour, calendrier: cal).hasPrefix("meteo-"))
     }
 }

@@ -64,7 +64,10 @@ final class RunWeatherService: NSObject {
     /// interface n'a aucune raison d'aboutir — l'app n'est pas « en cours d'utilisation » — et
     /// l'attendre consommerait le peu de temps accordé au réveil. Le repli suffit : on court
     /// presque toujours du même endroit.
-    func hours(pour jour: Date, fallback: CLLocationCoordinate2D?,
+    ///
+    /// `jours` : combien de jours civils à partir de `jour`. L'alerte météo en lit trois (aujourd'hui,
+    /// demain, après-demain) en UN appel à WeatherKit.
+    func hours(pour jour: Date, jours: Int = 1, fallback: CLLocationCoordinate2D?,
                demanderLaPosition: Bool = true) async -> [WeatherAdvice.Hour] {
         // Un `if` et non un ternaire : une branche contient un `await`, l'autre un `map`, et un
         // ternaire qui mêle les deux est le genre d'inférence qui ne se découvre qu'au bout d'un
@@ -80,7 +83,7 @@ final class RunWeatherService: NSObject {
             let previsions = try await WeatherKit.WeatherService.shared.weather(
                 for: point, including: .hourly)
             let debutDuJour = Calendar.current.startOfDay(for: jour)
-            let finDuJour = Calendar.current.date(byAdding: .day, value: 1, to: debutDuJour) ?? jour
+            let finDuJour = Calendar.current.date(byAdding: .day, value: max(1, jours), to: debutDuJour) ?? jour
             return previsions.forecast
                 .filter { $0.date >= debutDuJour && $0.date < finDuJour }
                 .map {
@@ -93,12 +96,37 @@ final class RunWeatherService: NSObject {
                         // heure sont le même nombre — c'est exactement ce que `WeatherAdvice`
                         // attend, et le seuil de bruine à 0,1 garde son sens.
                         precipitationIntensity: $0.precipitationAmount
-                            .converted(to: .millimeters).value)
+                            .converted(to: .millimeters).value,
+                        temperature: $0.temperature.converted(to: .celsius).value,
+                        ventKmh: $0.wind.speed.converted(to: .kilometersPerHour).value,
+                        rafalesKmh: $0.wind.gust?.converted(to: .kilometersPerHour).value,
+                        phenomene: Self.phenomene($0.condition, $0.precipitation))
                 }
         } catch {
             // Silencieux, et c'est le bon comportement : pas de prévision, pas de conseil. Une
             // erreur météo ne doit rien annoncer ni rien interrompre.
             return []
+        }
+    }
+
+    /// L'orage, la neige et le verglas, lus dans la condition et le type de précipitation de
+    /// WeatherKit. Un `default` et non une liste exhaustive : Apple ajoute des conditions, et une
+    /// condition inconnue ne doit rien déclencher.
+    nonisolated static func phenomene(_ condition: WeatherCondition,
+                                      _ precipitation: Precipitation) -> WeatherAdvice.Phenomene? {
+        switch condition {
+        case .thunderstorms, .isolatedThunderstorms, .scatteredThunderstorms, .strongStorms,
+             .tropicalStorm, .hurricane:
+            return .orage
+        case .snow, .heavySnow, .flurries, .sunFlurries, .blizzard, .blowingSnow, .sleet,
+             .freezingRain, .freezingDrizzle, .wintryMix, .hail:
+            return .neige
+        default:
+            break
+        }
+        switch precipitation {
+        case .snow, .sleet, .hail, .mixed: return .neige
+        default: return nil
         }
     }
 

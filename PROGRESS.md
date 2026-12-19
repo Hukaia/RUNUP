@@ -36,6 +36,7 @@ n'apparaît, l'avant/après est écrit ici, et les trois langues ont été véri
 | **Le serveur tourne à Francfort** (`fra1` dans `vercel.json`), à côté de la base Neon (AWS eu-central-1, lue dans la console par Charlotte). Il tournait à Washington : chaque requête en base traversait l'Atlantique. Mesuré depuis l'extérieur, une requête en base coûtait environ 100 ms de plus ; elle en coûte 12 depuis. Mêmes réponses de l'API avant et après. | Charlotte | 16 décembre 2026 |
 | **La question du matin est posée par le coach, dans sa conversation, et seulement les jours de séance clé** (fractionné, seuil ou plus vite, sortie longue, pas déjà allégée). L'accueil ne la pose plus : une pastille sur « Coach » le signale. Rappel de séance et widget suivent la même règle. « Seulement quand c'est utile, et c'est le coach qui le demande : refaire le programme du jour, c'est lui qui le fait. » | Charlotte | 19 décembre 2026 |
 | **La fiche App Store 3.5 attend** : on règle tout et on ajoute les fonctionnalités inspirées de Ladder avant de la refaire. Textes réécrits et composition des captures prêts (`appstore/composition/`). | Charlotte | 19 décembre 2026 |
+| **L'alerte météo remplace le conseil de pluie** : la veille à 19 h, programmée sur le téléphone, dès qu'il fera mauvais sur la séance (orage, neige ou verglas, pluie, vent fort, chaleur, grand froid), une seule par séance, corrigée ou levée si la prévision change. Le conseil ne parlait que s'il existait un créneau sec, donc presque jamais. | Charlotte | 19 décembre 2026 |
 
 ## Ce qui attend une décision
 

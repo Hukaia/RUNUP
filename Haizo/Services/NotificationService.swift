@@ -259,43 +259,77 @@ final class NotificationService: NSObject {
         await center.notificationSettings().authorizationStatus == .authorized
     }
 
-    /// « Il va pleuvoir demain soir. Prévois ta séance demain midi. »
-    ///
-    /// # POURQUOI C'EST IMMÉDIAT ALORS QUE ÇA PARLE DE DEMAIN
-    ///
-    /// Le texte d'une notification est figé au moment où on la PROGRAMME. Une notification posée
-    /// pour demain 8 h ne peut donc pas parler de la pluie de demain : il faudrait en écrire le
-    /// texte aujourd'hui, à partir d'une prévision qui n'existe pas encore.
-    ///
-    /// Le conseil de la veille ne s'obtient pas en programmant plus tôt, il s'obtient en REGARDANT
-    /// plus loin — la prévision de demain, lue aujourd'hui, annoncée tout de suite. C'est pour ça
-    /// que `WeatherAdvice.jourAConseiller` existe, et c'est pour ça que celle-ci reste immédiate.
-    ///
-    /// `pourDemain` ne change que les mots : « demain soir » au lieu de « ce soir ». Les deux
-    /// phrases sont des clés entières, jamais assemblées — l'ordre des mots ne survit pas au
-    /// passage en espagnol.
-    func postWeatherAnnonce(_ annonce: WeatherAdvice.Annonce, pourDemain: Bool) {
-        switch annonce {
-        case .conseil(let advice):
-            postImmediateNotification(
-                title: String(localized: "Il va pleuvoir \(Self.moment(advice.avoid, demain: pourDemain))"),
-                // « Prévois » pour demain, « passerait mieux » pour aujourd'hui : on ne demande pas
-                // la même chose. Aujourd'hui on propose de bouger une séance ; la veille, on
-                // propose de la poser au bon endroit, ce qui ne coûte rien.
-                body: pourDemain
-                    ? String(localized: "Prévois ta séance \(Self.moment(advice.prefer, demain: true)).")
-                    : String(localized: "Ta séance passerait mieux \(Self.moment(advice.prefer, demain: false)).")
-            )
-        case .rectification(let advice):
-            postImmediateNotification(
-                title: String(localized: "La météo a changé"),
-                body: String(localized: "Ta séance passerait mieux \(Self.moment(advice.prefer, demain: pourDemain)).")
-            )
-        case .annulation(let slot):
-            postImmediateNotification(
-                title: String(localized: "Finalement, pas de pluie"),
-                body: String(localized: "Ton créneau \(Self.moment(slot, demain: pourDemain)) devrait être sec.")
-            )
+    // MARK: - L'alerte météo de la séance (voir `AlerteMeteo`)
+
+    /// Programme l'alerte d'un jour à l'heure dite : la veille à 19 h en général, « maintenant »
+    /// pour un changement. L'identifiant est celui du jour (`MemoireDesAlertes.cle`) : une alerte
+    /// reprogrammée REMPLACE la précédente, elle ne s'empile pas.
+    func programmerLAlerteMeteo(_ alerte: AlerteMeteo.Alerte, le quand: Date, identifiant: String,
+                                changement: Bool = false, calendrier: Calendar = .current) {
+        let demain = !calendrier.isDate(quand, inSameDayAs: alerte.jour)
+        let (titre, corps) = Self.texte(alerte, demain: demain)
+        let content = UNMutableNotificationContent()
+        content.title = changement ? String(localized: "La météo a changé") : titre
+        content.body = changement ? titre + ". " + corps : corps
+        content.sound = .default
+        let delai = max(1, quand.timeIntervalSinceNow)
+        let declencheur = UNTimeIntervalNotificationTrigger(timeInterval: delai, repeats: false)
+        center.add(UNNotificationRequest(identifier: identifiant, content: content, trigger: declencheur))
+    }
+
+    /// « Finalement, le temps s'arrange » : l'alerte était partie, la prévision s'est remise au beau.
+    func leverLAlerteMeteo(jour: Date, creneau: WeatherAdvice.Slot, identifiant: String,
+                           calendrier: Calendar = .current) {
+        let demain = !calendrier.isDateInToday(jour)
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Finalement, le temps s'arrange")
+        content.body = String(localized: "Ton créneau \(Self.moment(creneau, demain: demain)) devrait être correct.")
+        content.sound = .default
+        center.add(UNNotificationRequest(identifier: identifiant, content: content,
+                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)))
+    }
+
+    func retirerLAlerteMeteo(identifiant: String) {
+        center.removePendingNotificationRequests(withIdentifiers: [identifiant])
+    }
+
+    /// Toutes les alertes en attente, quand l'interrupteur s'éteint.
+    func retirerLesAlertesMeteo() {
+        center.getPendingNotificationRequests { [center] enAttente in
+            center.removePendingNotificationRequests(
+                withIdentifiers: enAttente.map(\.identifier).filter { $0.hasPrefix("meteo-") })
+        }
+        UserDefaults.standard.removeObject(forKey: MemoireDesAlertes.cleDesPreferences)
+    }
+
+    /// Le titre et le corps d'une alerte. Des phrases entières du catalogue, jamais assemblées :
+    /// l'ordre des mots ne survit pas au passage en espagnol.
+    static func texte(_ alerte: AlerteMeteo.Alerte, demain: Bool) -> (String, String) {
+        let quand = moment(alerte.creneau, demain: demain)
+        let valeur = alerte.valeur ?? 0
+        switch alerte.nature {
+        case .orage:
+            return (String(localized: "Orage prévu \(quand)"),
+                    String(localized: "Ta séance tombe sous l'orage. Décale-la, ou passe sur tapis."))
+        case .neige:
+            return (String(localized: "Neige ou verglas \(quand)"),
+                    String(localized: "\(valeur) °C prévus. Prudence sur les trottoirs, et échauffe-toi au chaud."))
+        case .pluie:
+            if let plusSec = alerte.plusSec {
+                return (String(localized: "Pluie prévue \(quand)"),
+                        String(localized: "Ta séance passerait mieux \(moment(plusSec, demain: demain))."))
+            }
+            return (String(localized: "Pluie prévue \(quand)"),
+                    String(localized: "Risque de pluie élevé sur ton créneau. Coupe-vent et casquette, ou tapis."))
+        case .vent:
+            return (String(localized: "Vent fort \(quand)"),
+                    String(localized: "Jusqu'à \(valeur) km/h. Pars face au vent, tu rentreras dos au vent."))
+        case .chaleur:
+            return (String(localized: "Chaleur \(quand)"),
+                    String(localized: "\(valeur) °C prévus. Bois avant de partir, et lève le pied sur l'allure."))
+        case .froid:
+            return (String(localized: "Grand froid \(quand)"),
+                    String(localized: "\(valeur) °C prévus. Couvre les mains et la tête, et échauffe-toi à l'intérieur."))
         }
     }
 

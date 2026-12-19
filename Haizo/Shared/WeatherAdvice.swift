@@ -59,6 +59,11 @@ enum WeatherAdvice {
     // MARK: Les prévisions
 
     /// Une heure de prévision. Le strict minimum pour décider — tout le reste est du décor.
+    /// Ce que la pluie seule ne dit pas : un orage, de la neige ou du verglas.
+    enum Phenomene: Equatable {
+        case orage, neige
+    }
+
     struct Hour: Equatable {
         let date: Date
         /// Probabilité de précipitations, de 0 à 1.
@@ -68,6 +73,12 @@ enum WeatherAdvice {
         /// « il va pleuvoir », et la différence compte quand on demande à quelqu'un de décaler
         /// sa journée.
         let precipitationIntensity: Double
+        /// Ce que l'alerte météo lit en plus de la pluie (`AlerteMeteo`, 19 décembre 2026). `nil`
+        /// quand la prévision ne le donne pas : ni chaleur, ni froid, ni vent ne s'inventent alors.
+        var temperature: Double? = nil
+        var ventKmh: Double? = nil
+        var rafalesKmh: Double? = nil
+        var phenomene: Phenomene? = nil
     }
 
     struct Advice: Equatable {
@@ -183,94 +194,5 @@ enum WeatherAdvice {
             return calendrier.date(byAdding: .day, value: 1, to: now) ?? now
         }
         return now
-    }
-
-    // MARK: Ce qu'on a déjà dit
-
-    /// L'état de ce qui a été annoncé, pour ne pas le répéter et pour savoir quoi rectifier.
-    struct DejaDit: Equatable {
-        /// Le jour dont parlait la dernière annonce. `nil` : on n'a jamais rien dit.
-        ///
-        /// `= nil` écrit, et pas seulement déduit du point d'interrogation : c'est ce qui garantit
-        /// que l'initialiseur par membre offre un défaut pour ce champ, donc que `DejaDit()` sans
-        /// argument compile. Trois caractères contre un aller-retour de CI d'un quart d'heure.
-        var jour: Date? = nil
-        /// Le conseil annoncé ce jour-là. `nil` avec un `jour` non nil veut dire « on a regardé,
-        /// il n'y avait rien à dire » — et c'est une information, pas une absence : elle évite de
-        /// re-notifier le même conseil, et permet de reconnaître un changement.
-        var conseil: Advice? = nil
-        /// Une rectification a déjà été envoyée pour ce jour-là.
-        var rectifiee: Bool = false
-    }
-
-    /// Ce qu'il y a à annoncer.
-    enum Annonce: Equatable {
-        /// Première parole sur ce jour : « il va pleuvoir demain soir, cours plutôt demain midi ».
-        case conseil(Advice)
-        /// On avait conseillé un créneau, ce n'est plus le bon.
-        case rectification(Advice)
-        /// On avait annoncé de la pluie sur un créneau, il n'y en aura pas. Le créneau rendu est
-        /// celui qu'on avait dit d'éviter — c'est lui qu'elle peut reprendre.
-        case annulation(Slot)
-    }
-
-    /// Faut-il dire quelque chose, et quoi ?
-    ///
-    /// # POURQUOI LA RECTIFICATION EST LIMITÉE À UNE
-    ///
-    /// Une prévision à vingt heures d'échéance bouge. Sans limite, une journée hésitante
-    /// enverrait quatre messages contradictoires, et c'est la façon exacte dont on perd un
-    /// interrupteur pour toujours — le défaut contre lequel tout l'en-tête de ce fichier met en
-    /// garde. Une annonce, au plus une rectification, puis silence : la rectification est ce qui
-    /// rend le conseil de la veille fiable, pas un abonnement aux variations du ciel.
-    ///
-    /// Et il n'y a pas de rectification sans conseil préalable. Dire « finalement il ne pleut
-    /// plus » à quelqu'un à qui on n'a jamais annoncé de pluie serait absurde ; dire « ça a
-    /// changé » quand rien n'avait été dit, c'est juste un conseil, et c'est ce qui est rendu.
-    static func annonce(pour jour: Date, hours: [Hour], usual: Slot, dejaDit: DejaDit,
-                        now: Date = .now, calendrier: Calendar = .current) -> Annonce? {
-        let nouveau = advise(hours: hours, usual: usual, now: now, jour: jour,
-                             calendrier: calendrier)
-        let memeJour = dejaDit.jour.map { calendrier.isDate($0, inSameDayAs: jour) } ?? false
-
-        guard memeJour else {
-            // Un jour neuf : ce qu'on avait dit sur le précédent ne pèse plus rien.
-            return nouveau.map { Annonce.conseil($0) }
-        }
-        guard !dejaDit.rectifiee else { return nil }
-        guard let ancien = dejaDit.conseil else {
-            // On avait regardé sans rien trouver à dire. Si la pluie arrive maintenant, c'est une
-            // première annonce sur ce jour, pas une rectification.
-            return nouveau.map { Annonce.conseil($0) }
-        }
-        guard let nouveau else { return .annulation(ancien.avoid) }
-        return ancien == nouveau ? nil : .rectification(nouveau)
-    }
-
-    /// Ce qu'il faut retenir après une annonce — ou après avoir regardé sans rien dire.
-    ///
-    /// Pure, et séparée de l'envoi, parce que c'est la partie où l'on se trompe. Trois champs à
-    /// tenir d'accord, quatre issues possibles, et une erreur ne se verrait pas tout de suite :
-    /// elle se verrait une semaine plus tard, sous la forme d'une rectification qui n'arrive
-    /// jamais ou d'un conseil répété tous les matins. `AppState` ne fait plus que recopier ce
-    /// qu'elle rend.
-    static func memoire(apres annonce: Annonce?, pour jour: Date, dejaDit: DejaDit,
-                        calendrier: Calendar = .current) -> DejaDit {
-        guard let annonce else {
-            // Rien dit. On note tout de même qu'on a REGARDÉ ce jour-là : sans cette trace, un
-            // changement de prévision plus tard serait indistinguable d'un premier conseil, et la
-            // rectification n'existerait pas. Si le jour était déjà le bon, on ne touche à rien —
-            // écraser effacerait ce qu'on avait annoncé.
-            let memeJour = dejaDit.jour.map { calendrier.isDate($0, inSameDayAs: jour) } ?? false
-            return memeJour ? dejaDit : DejaDit(jour: jour, conseil: nil, rectifiee: false)
-        }
-        switch annonce {
-        case .conseil(let advice):
-            return DejaDit(jour: jour, conseil: advice, rectifiee: false)
-        case .rectification(let advice):
-            return DejaDit(jour: jour, conseil: advice, rectifiee: true)
-        case .annulation:
-            return DejaDit(jour: jour, conseil: nil, rectifiee: true)
-        }
     }
 }

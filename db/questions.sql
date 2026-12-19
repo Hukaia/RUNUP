@@ -249,19 +249,22 @@ WHERE name = 'weather_advice_sent'
 GROUP BY 1
 ORDER BY 1;
 
--- Et le détail de ce que les réveils ont envoyé, quand il y en a. `nature` dit si le conseil de
--- la veille a tenu : `advice` est un premier conseil, `amended` une rectification de dernière
--- minute, `cancelled` un démenti. Une majorité de `amended` et `cancelled` sur `background`
--- voudrait dire que la prévision de la veille au soir n'est pas assez fiable pour être annoncée
--- aussi tôt — un résultat qu'aucune relecture de code ne donnera.
+-- Et le détail. Depuis le 19 décembre 2026 (l'alerte météo, voir `AlerteMeteo`), `nature` est
+-- celle de l'alerte (`pluie`, `orage`, `neige`, `vent`, `chaleur`, `froid`, `none` pour une
+-- levée) et `geste` ce qui en a été fait : `scheduled` (programmée pour la veille au soir),
+-- `changed` (déjà partie, et la prévision a changé), `lifted` (« finalement, le temps
+-- s'arrange »). Avant cette date, `nature` valait `advice`, `amended` ou `cancelled`.
+-- Beaucoup de `changed` et de `lifted` voudraient dire que la prévision de la veille n'est pas
+-- assez fiable pour être annoncée aussi tôt.
 SELECT COALESCE(props->>'source', '(absente)') AS origine,
        COALESCE(props->>'nature', '(absente)') AS nature,
+       COALESCE(props->>'geste', '(avant)')    AS geste,
        COUNT(*)                                AS annonces
 FROM events
 WHERE name = 'weather_advice_sent'
   AND created_at > now() - interval '90 days'
-GROUP BY 1, 2
-ORDER BY 1, 2;
+GROUP BY 1, 2, 3
+ORDER BY 1, 2, 3;
 
 
 -- =====================================================================================

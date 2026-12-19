@@ -25,7 +25,7 @@ import SwiftData
 ///
 /// # POURQUOI RIEN N'EST FAIT SI L'APP N'A JAMAIS COURU
 ///
-/// La passe en arrière-plan ne demande pas la position (voir `WeatherAdviceService.conseiller`) :
+/// La passe en arrière-plan ne demande pas la position (voir `WeatherAdviceService.alerter`) :
 /// elle se repose sur le départ de la dernière course. Sans aucune course enregistrée, il n'y a
 /// pas de point, donc pas de prévision, donc rien à dire. Le réveil ne sert à rien ce jour-là, et
 /// c'est sans conséquence : il ne coûte que quelques millisecondes.
@@ -95,7 +95,7 @@ enum WeatherBackgroundRefresh {
         guard let profil = profilCourant() else { return }
         let service = WeatherAdviceService(modelContext: PersistenceController.partage.mainContext,
                                            weather: RunWeatherService())
-        await service.conseiller(profile: profil, source: .arrierePlan,
+        await service.alerter(profile: profil, source: .arrierePlan,
                                  demanderLaPosition: false)
         try? PersistenceController.partage.mainContext.save()
     }

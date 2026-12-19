@@ -28,70 +28,83 @@ struct WeatherAdviceService {
         case arrierePlan = "background"
     }
 
-    /// Deux heures entre deux messages météo, quel que soit leur contenu.
-    ///
-    /// Et non plus « un seul par jour », qui empêchait la rectification — c'est-à-dire tout
-    /// l'intérêt d'un conseil donné la veille. Deux heures écartent le seul cas vraiment fâcheux :
-    /// un conseil et son démenti à quelques minutes d'écart, qui se lisent comme une app qui
-    /// s'affole.
-    static let delaiEntreDeuxMessages: TimeInterval = 2 * 3600
-
     let modelContext: ModelContext
     let weather: RunWeatherService
 
-    /// Une passe complète. Ne rend rien : tout ce qu'elle fait est visible dans le profil et,
-    /// éventuellement, sur l'écran verrouillé.
+    /// Aujourd'hui, demain et après-demain : l'alerte part la veille, il faut donc voir au moins
+    /// le lendemain ; le surlendemain permet de la programmer dès aujourd'hui si l'app n'est pas
+    /// rouverte demain.
+    static let joursSurveilles = 3
+
+    /// Une passe complète : lire la prévision, décider l'alerte de chaque jour de séance, la
+    /// programmer, la changer ou la lever. Voir `AlerteMeteo`.
     ///
     /// `demanderLaPosition` est faux en arrière-plan, et ce n'est pas une optimisation. Avec une
     /// autorisation « pendant l'utilisation », une demande de position ponctuelle depuis un
     /// processus réveillé sans interface n'a aucune raison d'aboutir — l'app n'est pas « en cours
     /// d'utilisation ». Le repli, lui, est déjà sur le téléphone : le départ de la dernière
-    /// course. On court presque toujours du même endroit, et deux kilomètres ne changent pas la
-    /// réponse à « est-ce qu'il va pleuvoir demain à 18 h ».
-    func conseiller(profile: UserProfile, source: Source,
-                    demanderLaPosition: Bool = true) async {
-        guard profile.weatherAlertsEnabled else { return }
-
-        let creneauHabituel = WeatherAdvice.Slot.from(profile.preferredTimeOfDay)
-        let jourVise = WeatherAdvice.jourAConseiller(usual: creneauHabituel)
-        // Un jour sans séance n'a rien à déplacer.
-        guard Self.courtElle(le: jourVise, profile) else { return }
-        if let dernier = profile.lastWeatherAdviceDate,
-           Date.now.timeIntervalSince(dernier) < Self.delaiEntreDeuxMessages { return }
+    /// course. On court presque toujours du même endroit.
+    func alerter(profile: UserProfile, source: Source, demanderLaPosition: Bool = true) async {
+        guard profile.weatherAlertsEnabled else {
+            // Éteinte dans les réglages : ce qui était programmé ne part plus.
+            NotificationService.shared.retirerLesAlertesMeteo()
+            return
+        }
         guard await NotificationService.shared.isAuthorized() else { return }
 
-        let heures = await weather.hours(pour: jourVise, fallback: departDeLaDerniereCourse(),
+        let calendrier = Calendar.current
+        let maintenant = Date.now
+        let creneau = WeatherAdvice.Slot.from(profile.preferredTimeOfDay)
+        let aujourdhui = calendrier.startOfDay(for: maintenant)
+        let heures = await weather.hours(pour: aujourdhui, jours: Self.joursSurveilles,
+                                         fallback: departDeLaDerniereCourse(),
                                          demanderLaPosition: demanderLaPosition)
-        let dejaDit = WeatherAdvice.DejaDit(
-            jour: profile.weatherAdviceDay,
-            conseil: Self.conseilEnMemoire(profile),
-            rectifiee: profile.weatherAdviceAmended)
-        let annonce = WeatherAdvice.annonce(pour: jourVise, hours: heures,
-                                            usual: creneauHabituel, dejaDit: dejaDit)
+        // Pas de prévision n'est pas du beau temps : on ne touche à rien de ce qui est programmé.
+        guard !heures.isEmpty else { return }
 
-        // La mémoire se met à jour MÊME SANS ANNONCE : « on a regardé demain, il n'y avait rien à
-        // dire » est une information. Sans elle, une pluie qui apparaît ensuite serait annoncée
-        // comme un premier conseil, et surtout une pluie qui DISPARAÎT ne serait jamais démentie.
-        Self.enregistrer(WeatherAdvice.memoire(apres: annonce, pour: jourVise, dejaDit: dejaDit),
-                         dans: profile)
-        guard let annonce else { return }
-
-        profile.lastWeatherAdviceDate = .now
-        let pourDemain = !Calendar.current.isDateInToday(jourVise)
-        NotificationService.shared.postWeatherAnnonce(annonce, pourDemain: pourDemain)
-        Analytics.shared.track(.weatherAdviceSent, [
-            "source": .string(source.rawValue),
-            "nature": .string(Self.nature(annonce)),
-            "target": .string(pourDemain ? "tomorrow" : "today")
-        ])
+        var memoire = MemoireDesAlertes.lire()
+        for decalage in 0..<Self.joursSurveilles {
+            guard let jour = calendrier.date(byAdding: .day, value: decalage, to: aujourdhui) else { continue }
+            let cle = MemoireDesAlertes.cle(jour, calendrier: calendrier)
+            // Un jour sans séance n'a rien à craindre du temps.
+            let alerte = Self.courtElle(le: jour, profile, maintenant: maintenant, calendrier: calendrier)
+                ? AlerteMeteo.alerte(pour: jour, hours: heures, creneau: creneau, calendrier: calendrier)
+                : nil
+            switch AlerteMeteo.geste(alerte: alerte, jour: jour, creneau: creneau, entree: memoire[cle],
+                                     maintenant: maintenant, calendrier: calendrier) {
+            case .programmer(let alerte, let quand):
+                NotificationService.shared.programmerLAlerteMeteo(alerte, le: quand, identifiant: cle)
+                memoire[cle] = AlerteMeteo.Entree(nature: alerte.nature, depart: quand)
+                Self.mesurer(source, geste: "scheduled", nature: alerte.nature.rawValue)
+            case .changer(let alerte):
+                NotificationService.shared.programmerLAlerteMeteo(alerte, le: maintenant, identifiant: cle,
+                                                                 changement: true)
+                memoire[cle] = AlerteMeteo.Entree(nature: alerte.nature, depart: maintenant)
+                Self.mesurer(source, geste: "changed", nature: alerte.nature.rawValue)
+            case .lever:
+                NotificationService.shared.leverLAlerteMeteo(jour: jour, creneau: creneau, identifiant: cle)
+                memoire[cle] = AlerteMeteo.Entree(nature: nil, depart: maintenant)
+                Self.mesurer(source, geste: "lifted", nature: "none")
+            case .retirer:
+                NotificationService.shared.retirerLAlerteMeteo(identifiant: cle)
+                memoire[cle] = nil
+            case .rien:
+                break
+            }
+        }
+        memoire.oublierAvant(aujourdhui)
+        memoire.ecrire()
     }
 
-    private static func nature(_ annonce: WeatherAdvice.Annonce) -> String {
-        switch annonce {
-        case .conseil: return "advice"
-        case .rectification: return "amended"
-        case .annulation: return "cancelled"
-        }
+    /// `weather_advice_sent`, le même événement qu'avant : `source` dit toujours si le réveil en
+    /// arrière-plan fonctionne. `nature` porte maintenant la nature de l'alerte, `geste` ce qui en
+    /// a été fait.
+    private static func mesurer(_ source: Source, geste: String, nature: String) {
+        Analytics.shared.track(.weatherAdviceSent, [
+            "source": .string(source.rawValue),
+            "nature": .string(nature),
+            "geste": .string(geste)
+        ])
     }
 
     /// Le départ de la dernière course, qui sert de repli de position.
@@ -156,20 +169,43 @@ struct WeatherAdviceService {
         let index = AdaptivePlanEngine.weekdayIndex(for: jour, calendrier: calendrier)
         return calendrier.date(byAdding: .day, value: -index, to: calendrier.startOfDay(for: jour))
     }
+}
 
-    /// Le conseil en mémoire, relu depuis ses deux `rawValue`. Les deux doivent être là : un seul
-    /// créneau ne décrit pas un conseil, qui est toujours un déplacement de l'un vers l'autre.
-    static func conseilEnMemoire(_ profile: UserProfile) -> WeatherAdvice.Advice? {
-        guard let eviter = profile.weatherAdviceAvoidRaw.flatMap(WeatherAdvice.Slot.init(rawValue:)),
-              let preferer = profile.weatherAdvicePreferRaw.flatMap(WeatherAdvice.Slot.init(rawValue:))
-        else { return nil }
-        return WeatherAdvice.Advice(avoid: eviter, prefer: preferer)
+/// CE QUI A ÉTÉ PROGRAMMÉ OU ENVOYÉ, JOUR PAR JOUR, pour ne jamais répéter une alerte.
+///
+/// Dans les préférences de l'appareil et non dans `UserProfile` : c'est l'état des notifications
+/// de CE téléphone, qui ne se restaure pas sur un autre et n'a rien à faire dans la sauvegarde.
+/// Trois jours au plus, effacés au fil de l'eau.
+struct MemoireDesAlertes {
+    static let cleDesPreferences = "alertesMeteo.memoire"
+    private var parJour: [String: AlerteMeteo.Entree]
+
+    subscript(cle: String) -> AlerteMeteo.Entree? {
+        get { parJour[cle] }
+        set { parJour[cle] = newValue }
     }
 
-    static func enregistrer(_ memoire: WeatherAdvice.DejaDit, dans profile: UserProfile) {
-        profile.weatherAdviceDay = memoire.jour
-        profile.weatherAdviceAvoidRaw = memoire.conseil?.avoid.rawValue
-        profile.weatherAdvicePreferRaw = memoire.conseil?.prefer.rawValue
-        profile.weatherAdviceAmended = memoire.rectifiee
+    /// « meteo-2026-12-20 » : la clé de la mémoire ET l'identifiant de la notification.
+    static func cle(_ jour: Date, calendrier: Calendar = .current) -> String {
+        let c = calendrier.dateComponents([.year, .month, .day], from: jour)
+        return String(format: "meteo-%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    static func lire(_ preferences: UserDefaults = .standard) -> MemoireDesAlertes {
+        guard let donnees = preferences.data(forKey: cleDesPreferences),
+              let parJour = try? JSONDecoder().decode([String: AlerteMeteo.Entree].self, from: donnees)
+        else { return MemoireDesAlertes(parJour: [:]) }
+        return MemoireDesAlertes(parJour: parJour)
+    }
+
+    func ecrire(_ preferences: UserDefaults = .standard) {
+        guard let donnees = try? JSONEncoder().encode(parJour) else { return }
+        preferences.set(donnees, forKey: Self.cleDesPreferences)
+    }
+
+    mutating func oublierAvant(_ jour: Date, calendrier: Calendar = .current) {
+        let seuil = Self.cle(jour, calendrier: calendrier)
+        // Les clés sont des dates écrites année-mois-jour : l'ordre alphabétique est l'ordre du temps.
+        parJour = parJour.filter { $0.key >= seuil }
     }
 }
