@@ -303,6 +303,14 @@ struct RecapView: View {
                     .padding(.top, HZEspace.entreTuiles)
             }
 
+            // Qui a encouragé pendant la sortie (la course en direct). Vide sans « Montrer quand je
+            // cours », et la ligne n'existe alors pas. Elle peut apparaître une seconde après
+            // l'écran : la liste arrive du serveur à l'arrivée, et le relevé est observé.
+            if !run.encouragements.isEmpty {
+                encouragementsRecus(run.encouragements)
+                    .padding(.top, HZEspace.entreTuiles)
+            }
+
             actions(run)
                 .padding(.top, HZEspace.groupe)
 
@@ -385,6 +393,29 @@ struct RecapView: View {
         Rectangle().fill(HZCouleur.filetGroupe)
             .frame(width: HZMesuresDeLigne.filet)
             .padding(.vertical, HZEspace.tuile)
+    }
+
+    private func encouragementsRecus(_ noms: [String]) -> some View {
+        HStack(spacing: HZEspace.entreTuiles) {
+            HZIcone(dessin: .coeur, cote: HZResume.coteDuTrophee, couleur: HZCouleur.blanc)
+                .frame(width: HZResume.disqueDuTrophee, height: HZResume.disqueDuTrophee)
+                .background(HZCouleur.aplat, in: Circle())
+            VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                Text("Encouragements reçus en courant")
+                    .hzTexte(.c15, .gras)
+                    .foregroundStyle(HZCouleur.encre)
+                Text(verbatim: noms.formatted(.list(type: .and)))
+                    .hzParagraphe(.c14, .medium, interligne: HZLive.interligne)
+                    .foregroundStyle(HZCouleur.secondaireSurClair)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .padding(.horizontal, HZEspace.groupe)
+        .padding(.vertical, HZEspace.tuile)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
     }
 
     private func recordBanner(_ kind: RecordKind) -> some View {

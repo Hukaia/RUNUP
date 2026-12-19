@@ -498,6 +498,12 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   **Pas sur l'accueil** (retiré le 15 décembre, décision de Charlotte) : le tracé rose traversait le très grand chiffre rose
   de la séance et brouillait la question du matin ; l'accueil garde l'aplat noir, la signature de l'affiche. La photo d'une sortie remplace sa carte, et le tracé se
   dessine dessus (`TraceQuiSeDessine`, 1,1 s).
+- **« En ce moment »** (`EnCeMomentView`, mesures dans `HZEnDirect`, 19 décembre) : en tête de la feuille de la Communauté,
+  au-dessus de « Tes groupes ». Une ligne par personne qui court : ses initiales sur un disque noir, le point du direct à
+  l'accent posé dessus (12, contour couleur de feuille), le prénom, « Course · 6,2 km · depuis 34 min », et une pilule
+  `petite` « Encourager » à l'accent, qui devient « Encouragé » sur `surfaceClaire` une fois envoyé. **Aucune rangée** quand
+  personne ne court, ni quand le chargement échoue : c'est un bonus au-dessus du fil, pas une page. À l'arrivée, le résumé
+  porte le même bandeau que le record (disque à l'accent, cœur blanc), « Encouragements reçus en courant » et les prénoms.
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

@@ -123,6 +123,11 @@ final class LiveRunViewModel {
     /// safely provide yet.
     private(set) var voiceCoach: VoiceCoachController?
 
+    /// La course en direct : posée par `AppState` avant le départ, seulement quand « Montrer quand
+    /// je cours » est allumé (voir `CourseEnDirect.doitSAnnoncer`). Nil le reste du temps, et
+    /// tout ce qui suit n'y fait alors rien.
+    @ObservationIgnored var enDirect: CourseEnDirect?
+
     /// Nil whenever Live Activities are off system-wide (Settings toggle) or `request` throws —
     /// every call site below just no-ops on a live run tracked with no on-screen indicator at all,
     /// the same as before this existed.
@@ -479,6 +484,8 @@ final class LiveRunViewModel {
         }
         startLiveActivity()
         publishWidgetRun()
+        enDirect?.commencer(distance: { [weak self] in self?.distanceKm ?? 0 },
+                            quandOnEncourage: { [weak self] nom in self?.recevoirUnEncouragement(de: nom) })
         // Les deux tâches héritent de l'isolation `@MainActor` : leur corps s'exécute donc sur le
         // fil principal sans `MainActor.run` explicite. `weak self` est relu à chaque tour plutôt
         // que capturé fort pour la durée de l'attente, pour que le modèle puisse être libéré dès
@@ -797,6 +804,28 @@ final class LiveRunViewModel {
     private func liveVoiceContext() -> String {
         let target = session.pace
         return "Distance parcourue jusqu'ici : \(String(format: "%.2f", locale: Locale.current, distanceKm)) km. Allure actuelle : \(paceLabel) /km (allure cible du jour : \(target) /km). Temps écoulé : \(PaceModel.formatDuration(elapsedSeconds))."
+    }
+
+    /// Un encouragement reçu en courant : dit par la voix, affiché comme une consigne, et un petit
+    /// signal dans la poche. Pendant une pause, affiché seulement : on ne parle pas à quelqu'un
+    /// arrêté au feu.
+    private func recevoirUnEncouragement(de nom: String) {
+        let phrase = CourseEnDirect.phrase(pour: nom)
+        showCue(phrase)
+        guard !isPaused else { return }
+        // Un seul coup, et pas les deux du kilomètre : les deux ne doivent pas se confondre.
+        Haptics.success()
+        // La voix suit le réglage « Consignes vocales », comme tout ce que l'app dit en course :
+        // qui a choisi de courir en silence ne l'entend pas, il le voit et le sent.
+        if profile.paceAlertsEnabled { voiceCoach?.announce(traduit: phrase) }
+    }
+
+    /// L'arrivée côté direct : rend qui a encouragé (vide sans direct). À appeler une fois la
+    /// course arrêtée, qu'elle soit gardée ou non : c'est aussi ce qui efface la sortie du serveur.
+    func terminerLeDirect() async -> [String] {
+        guard let enDirect else { return [] }
+        self.enDirect = nil
+        return await enDirect.terminer()
     }
 
     private func showCue(_ message: String) {

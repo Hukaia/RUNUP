@@ -364,6 +364,11 @@ final class UserProfile {
     /// Strava/Garmin, but some runners find it fights real short walk breaks in an interval
     /// session, so it's a real opt-out, not just a hidden behavior.
     var autoPauseEnabled: Bool = true
+    /// « Montrer quand je cours » (la course en direct, 19 décembre 2026) : pendant une sortie,
+    /// mes clubs et ceux qui me suivent voient que je cours et ma distance, et peuvent
+    /// m'encourager ; la voix me le dit. ÉTEINT PAR DÉFAUT : annoncer à d'autres qu'on est dehors
+    /// en ce moment se choisit, ça ne s'impose pas. Ni position ni tracé ne partent, allumé ou non.
+    var montrerQuandJeCours: Bool = false
     /// Spoken pace-zone nudges during a live run ("accélère un peu" / "ralentis légèrement") when
     /// her real recent pace drifts off the session's target — on by default (this is the one
     /// place a competitor's "voice coaching" is usually just a scripted clip; Haizo's is a real

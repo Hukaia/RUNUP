@@ -345,6 +345,10 @@ struct WallView: View {
             // Les filtres partent avec le fil : « Tout / Club / Amis / Courses » posés au-dessus
             // d'une invitation à se connecter proposeraient de restreindre quatre listes vides.
             if appState.auth.isSignedIn && !isLoading {
+                // Ceux qui courent maintenant, avant tout le reste : dans une demi-heure ce sera
+                // trop tard pour les encourager. La vue disparaît d'elle-même quand personne ne
+                // court ; son écart vient avec elle.
+                EnCeMomentView()
                 tesGroupes
                     .padding(.bottom, HZEspace.entreSections)
             }

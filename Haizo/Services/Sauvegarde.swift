@@ -274,6 +274,7 @@ extension Sauvegarde {
         var distanceUnit: String?
         var coachNotificationsEnabled: Bool?
         var autoPauseEnabled: Bool?
+        var montrerQuandJeCours: Bool?
         var paceAlertsEnabled: Bool?
         var accentThemeID: String?
         var isLightMode: Bool?
@@ -361,6 +362,7 @@ extension Sauvegarde {
             distanceUnit = c.lire(String.self, .distanceUnit)
             coachNotificationsEnabled = c.lire(Bool.self, .coachNotificationsEnabled)
             autoPauseEnabled = c.lire(Bool.self, .autoPauseEnabled)
+            montrerQuandJeCours = c.lire(Bool.self, .montrerQuandJeCours)
             paceAlertsEnabled = c.lire(Bool.self, .paceAlertsEnabled)
             accentThemeID = c.lire(String.self, .accentThemeID)
             isLightMode = c.lire(Bool.self, .isLightMode)
@@ -388,6 +390,7 @@ extension Sauvegarde {
         var shoeID: UUID?
         var debriefedAt: Date?
         var clubClientId: UUID?
+        var encouragements: [String]?
 
         init() {}
 
@@ -410,6 +413,7 @@ extension Sauvegarde {
             shoeID = c.lire(UUID.self, .shoeID)
             debriefedAt = c.lire(Date.self, .debriefedAt)
             clubClientId = c.lire(UUID.self, .clubClientId)
+            encouragements = c.lire([String].self, .encouragements)
         }
     }
 

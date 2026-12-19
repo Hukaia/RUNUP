@@ -1060,3 +1060,35 @@ CREATE TABLE IF NOT EXISTS abonnements_apple (
 );
 CREATE INDEX IF NOT EXISTS idx_abonnements_apple_abonnement ON abonnements_apple(abonnement, signee_le);
 CREATE INDEX IF NOT EXISTS idx_abonnements_apple_type ON abonnements_apple(type, signee_le DESC);
+
+-- =====================================================================================
+-- LA COURSE EN DIRECT ET SES ENCOURAGEMENTS (chantiers Ladder, 19 décembre 2026).
+--
+-- Quelqu'un qui a allumé « Montrer quand je cours » signale, toutes les minutes pendant sa
+-- sortie, qu'il court encore et sa distance. Son club et ceux qui le suivent le voient en haut de
+-- la Communauté, et un toucher lui envoie un encouragement que la voix lui dit en courant.
+--
+-- CE QUI N'Y EST PAS, ET C'EST LE POINT : aucune position, aucun tracé. Une ligne par coureur, qui
+-- disparaît à la fin de la sortie, et des encouragements effacés en même temps : l'app les a
+-- gardés pour l'écran d'arrivée, le serveur n'en a plus besoin. Une sortie abandonnée sans fin
+-- propre (batterie, app tuée) n'est plus « en cours » trois minutes après son dernier signal, et
+-- sa ligne est remplacée au départ suivant.
+CREATE TABLE IF NOT EXISTS live_runs (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  distance_km NUMERIC(6,2) NOT NULL DEFAULT 0,
+  discipline TEXT NOT NULL DEFAULT 'run'
+);
+CREATE INDEX IF NOT EXISTS idx_live_runs_last_seen ON live_runs(last_seen_at);
+
+CREATE TABLE IF NOT EXISTS live_cheers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  runner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  from_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  run_started_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Posé quand le signal de la minute l'a remis au coureur : chacun n'est dit qu'une fois.
+  delivered_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_live_cheers_runner ON live_cheers(runner_id, run_started_at, created_at);

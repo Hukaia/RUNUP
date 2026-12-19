@@ -1285,6 +1285,10 @@ final class AppState {
             return
         }
         let vm = LiveRunViewModel(profile: profile, healthKit: healthKit, discipline: discipline)
+        if CourseEnDirect.doitSAnnoncer(montrer: profile.montrerQuandJeCours, connecte: auth.isSignedIn,
+                                        discipline: discipline, demonstration: Demonstration.enCours) {
+            vm.enDirect = CourseEnDirect(service: ClubService(auth: auth), discipline: discipline)
+        }
         liveRun = vm
         // `demarrer()` et non `start()` : trois secondes de décompte, pendant lesquelles le GPS
         // cherche déjà sa position. Voir `LiveRunViewModel.demarrer`.
@@ -1309,10 +1313,26 @@ final class AppState {
     func abandonnerLaCourse() {
         guard let vm = liveRun else { return }
         _ = vm.stop()
+        // Rien n'est gardé, mais le serveur doit apprendre que la sortie est finie.
+        rattacherLesEncouragements(de: vm, a: nil)
         LiveRunSnapshotStore.clear()
         liveRun = nil
         toast(String(localized: "Sortie non enregistrée"))
         go(.home)
+    }
+
+    /// La fin du direct (voir `CourseEnDirect`) : prévient le serveur et, quand la sortie est
+    /// gardée, pose sur son relevé qui l'a encouragée. Après coup, parce que la réponse arrive
+    /// après l'écran de fin ; le relevé est observé, l'écran se met à jour seul. Rien à faire
+    /// pour une sortie courue sans direct.
+    private func rattacherLesEncouragements(de vm: LiveRunViewModel, a releve: RunRecord?) {
+        guard vm.enDirect != nil else { return }
+        Task { [weak self] in
+            let noms = await vm.terminerLeDirect()
+            guard let releve, !noms.isEmpty, let self else { return }
+            releve.encouragements = noms
+            _ = self.enregistrer()
+        }
     }
 
     func endLiveRun() -> RunRecord? {
@@ -1324,6 +1344,7 @@ final class AppState {
         // and (since the HealthKit write only fires below, after this guard) it won't create a
         // phantom workout in Apple Health either.
         guard record.distanceKm >= 0.1 || record.durationSeconds >= 120 else {
+            rattacherLesEncouragements(de: vm, a: nil)
             LiveRunSnapshotStore.clear()
             toast(String(localized: "Course trop courte, rien n'a été enregistré."))
             go(.home)
@@ -1334,6 +1355,7 @@ final class AppState {
         // où la montre a déjà déposé sa séance.
         if let deja = sortieDejaEnregistree(date: record.date, discipline: record.discipline) {
             deja.completer(avec: record)
+            rattacherLesEncouragements(de: vm, a: deja)
             if enregistrer() { LiveRunSnapshotStore.clear() }
             // La fin de course ouvre son propre ressenti : la même sortie ne doit pas en reproposer
             // un second depuis la file.
@@ -1346,6 +1368,7 @@ final class AppState {
         if vm.signalDegrade { noterUnIncident(.signalGPSDegrade, sur: record) }
         vm.saveToHealthKit(record)
         modelContext.insert(record)
+        rattacherLesEncouragements(de: vm, a: record)
         // ÉCRIT SUR DISQUE, PUIS SEULEMENT L'INSTANTANÉ EFFACÉ (chantier 8 du check-up). Même
         // règle que la montre (`WatchSessionService`) : sans `save()`, le relevé n'existait qu'en
         // mémoire jusqu'à l'enregistrement automatique de SwiftData. Si l'écriture échoue,

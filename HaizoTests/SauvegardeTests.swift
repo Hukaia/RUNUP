@@ -55,6 +55,7 @@ final class SauvegardeTests: XCTestCase {
         p.todaySession = WorkoutSession(
             title: "Footing", subtitle: "Zone 2", durationMinutes: 40,
             pace: "5:30", zone: "Z2", kind: .easyFooting)
+        p.montrerQuandJeCours = true
         return p
     }
 
@@ -73,6 +74,11 @@ final class SauvegardeTests: XCTestCase {
                       sessionKind: .longRun),
         ].map { course in
             course.shoeID = chaussure
+            return course
+        }
+        .enumerated().map { rang, course in
+            // La première a été courue en direct, la seconde non : les deux formes doivent revenir.
+            if rang == 0 { course.encouragements = ["Inès", "Camille"] }
             return course
         }
     }
@@ -129,6 +135,8 @@ final class SauvegardeTests: XCTestCase {
         XCTAssertEqual(neuf.accentThemeID, "menthe")
         XCTAssertEqual(neuf.avatarImageData, origine.avatarImageData)
         XCTAssertTrue(neuf.onboarded)
+        // Éteint par défaut sur un profil neuf : la sauvegarde seule l'a rallumé.
+        XCTAssertTrue(neuf.montrerQuandJeCours)
         // Le programme en cours, et pas seulement les réponses : c'est lui qu'elle voit à
         // l'ouverture, et le régénérer donnerait une autre semaine que celle qu'elle suivait.
         XCTAssertEqual(neuf.weekSessions.count, 2)
@@ -157,6 +165,8 @@ final class SauvegardeTests: XCTestCase {
         XCTAssertEqual(relue.splits, ["5:20", "5:35"])
         XCTAssertEqual(relue.sessionKind, .easyFooting)
         XCTAssertEqual(relue.shoeID, paire)
+        XCTAssertEqual(relue.encouragements, ["Inès", "Camille"])
+        XCTAssertEqual(try XCTUnwrap(sauvegarde.courses.last).enRunRecord().encouragements, [])
         // LE TRACÉ. C'est la donnée que la migration qui vient va déplacer, donc celle dont la
         // sauvegarde doit prouver qu'elle sait la rendre.
         XCTAssertEqual(relue.route.count, 2)

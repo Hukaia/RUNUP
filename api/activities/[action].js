@@ -13,6 +13,7 @@ const { containsObjectionableContent } = require('../../lib/moderation');
 const { underDailyCap } = require('../../lib/rateLimit');
 const { canViewActivity, activityMetrics, isBlockedEitherWay } = require('../../lib/social');
 const { carteDeSortie } = require('../../lib/partagePublic');
+const enDirect = require('../../lib/enDirect');
 const {
   MAX_TITLE, MAX_NOTE, REJECTED, isLatLngPair, sanitizeOwnText, sanitizeRoutePreview,
   sanitizeAltitudes, sanitizeSplits, sanitizeEntierBorne, previentLeClub,
@@ -91,6 +92,23 @@ module.exports = withErrorHandling(async function handler(req, res) {
     case 'detail':
       if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
       return handleActivityDetail(req, res, userId);
+    // La course en direct et ses encouragements : voir lib/enDirect.js. Ici, pour la même raison
+    // que les itinéraires : un fichier de plus sous `api/` ferait échouer tout déploiement.
+    case 'liveStart':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return res.status(200).json(await enDirect.demarrer(userId, (req.body || {}).discipline));
+    case 'livePing':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return res.status(200).json(await enDirect.signaler(userId, (req.body || {}).distanceKm));
+    case 'liveEnd':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return res.status(200).json(await enDirect.terminer(userId));
+    case 'liveList':
+      if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
+      return res.status(200).json({ coureurs: await enDirect.enCeMoment(userId) });
+    case 'cheer':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return handleCheer(req, res, userId);
     default:
       return res.status(404).json({ error: 'not_found' });
   }
@@ -623,6 +641,21 @@ async function handleWall(req, res, userId, porteeForcee) {
 
 // Toggles the caller's kudos on one activity — real per-user state (activity_kudos), not a local
 // @State Set that resets whenever the app relaunches.
+// Un encouragement pendant une course. Rien n'est poussé sur le téléphone de la coureuse : elle
+// court, la voix le lui dira au signal de la minute (lib/enDirect.js). Une notification de plus
+// sur l'écran verrouillé, pendant l'effort, ne servirait à rien.
+async function handleCheer(req, res, userId) {
+  const { userId: coureur } = req.body || {};
+  if (!isUuid(coureur)) return res.status(400).json({ error: 'bad_request' });
+  if (!(await underDailyCap('cheer:' + userId, enDirect.PLAFOND_PAR_JOUR))) {
+    return res.status(429).json({ error: 'too_many_requests' });
+  }
+  const etat = await enDirect.encourager(userId, coureur);
+  if (etat === 'introuvable') return res.status(404).json({ error: 'not_found' });
+  if (etat === 'trop_tot') return res.status(429).json({ error: 'too_soon' });
+  return res.status(200).json({ envoye: true });
+}
+
 async function handleKudos(req, res, userId) {
   const { activityId } = req.body || {};
   if (!isUuid(activityId)) return res.status(400).json({ error: 'bad_request' });

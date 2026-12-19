@@ -216,6 +216,7 @@ enum SauvegardeService {
         if let v = p.distanceUnit { profil.distanceUnit = v }
         if let v = p.coachNotificationsEnabled { profil.coachNotificationsEnabled = v }
         if let v = p.autoPauseEnabled { profil.autoPauseEnabled = v }
+        if let v = p.montrerQuandJeCours { profil.montrerQuandJeCours = v }
         if let v = p.paceAlertsEnabled { profil.paceAlertsEnabled = v }
         if let v = p.accentThemeID { profil.accentThemeID = v }
         if let v = p.isLightMode { profil.isLightMode = v }
@@ -304,6 +305,7 @@ extension Sauvegarde.Profil {
         distanceUnit = m.distanceUnit
         coachNotificationsEnabled = m.coachNotificationsEnabled
         autoPauseEnabled = m.autoPauseEnabled
+        montrerQuandJeCours = m.montrerQuandJeCours
         paceAlertsEnabled = m.paceAlertsEnabled
         accentThemeID = m.accentThemeID
         isLightMode = m.isLightMode
@@ -331,6 +333,7 @@ extension Sauvegarde.Course {
         shoeID = m.shoeID
         debriefedAt = m.debriefedAt
         clubClientId = m.clubClientId
+        encouragements = m.encouragements.isEmpty ? nil : m.encouragements
     }
 
     func enRunRecord() -> RunRecord {
@@ -358,6 +361,7 @@ extension Sauvegarde.Course {
         r.shoeID = shoeID
         r.debriefedAt = debriefedAt
         r.clubClientId = clubClientId
+        r.encouragements = encouragements ?? []
         return r
     }
 }

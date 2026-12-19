@@ -643,6 +643,7 @@ struct ClubService {
         case sortie = "event_created"
         case jySerai = "event_rsvp"
         case abonnement = "follow"
+        case encouragement = "cheer"
     }
 
     private func compte(_ geste: Geste) {
@@ -954,6 +955,50 @@ struct ClubService {
         let response: KudosResponse = try await send(path: "api/activities/kudos", method: "POST", body: ["activityId": activityId])
         if response.kudoed { compte(.kudos) }
         return response.kudoed
+    }
+
+    // MARK: - La course en direct (voir lib/enDirect.js côté serveur)
+
+    /// Le départ d'une sortie, pour qui a allumé « Montrer quand je cours ». Rien d'autre que la
+    /// discipline : ni position, ni tracé.
+    func commencerLeDirect(discipline: String) async throws {
+        let _: EnDirectDepart = try await send(path: "api/activities/liveStart", method: "POST",
+                                               body: ["discipline": discipline])
+    }
+
+    /// Le signal de la minute : la distance parcourue, et en retour les encouragements pas encore
+    /// dits. `enCours == false` : le serveur n'a plus cette sortie, inutile d'insister.
+    func signalerLeDirect(distanceKm: Double) async throws -> EnDirectSignal {
+        try await send(path: "api/activities/livePing", method: "POST", body: ["distanceKm": distanceKm])
+    }
+
+    /// L'arrivée : qui a encouragé, une ligne par personne. Le serveur efface tout après.
+    func terminerLeDirect() async throws -> [EnDirectEncouragement] {
+        let fin: EnDirectFin = try await send(path: "api/activities/liveEnd", method: "POST", body: [:])
+        return fin.encouragements
+    }
+
+    /// Ceux que je peux voir courir en ce moment (mes clubs, ceux que je suis).
+    func coureursEnCeMoment() async throws -> [CoureurEnDirect] {
+        let liste: EnDirectListe = try await send(path: "api/activities/liveList", method: "GET")
+        return liste.coureurs
+    }
+
+    /// Ce que devient un encouragement. Les deux refus attendus du serveur sont des réponses, pas
+    /// des pannes : la sortie vient de se terminer (404), ou je l'ai déjà encouragée il y a moins
+    /// d'une minute, d'un autre appareil par exemple (429).
+    enum Encouragement { case envoye, sortieTerminee, dejaEnvoye }
+
+    func encourager(userId: String) async throws -> Encouragement {
+        do {
+            let _: EnDirectEnvoi = try await send(path: "api/activities/cheer", method: "POST", body: ["userId": userId])
+        } catch ClubServiceError.badResponse(404, _) {
+            return .sortieTerminee
+        } catch ClubServiceError.badResponse(429, _) {
+            return .dejaEnvoye
+        }
+        compte(.encouragement)
+        return .envoye
     }
 
     /// Oldest-first — a comment thread reads top-down, same as any chat/comment UI.
@@ -1545,6 +1590,38 @@ struct ClubService {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Date non reconnue: \(raw)")
         }
     }()
+}
+
+private struct EnDirectDepart: Decodable { var enCours: Bool }
+private struct EnDirectFin: Decodable { var encouragements: [EnDirectEncouragement] }
+private struct EnDirectListe: Decodable { var coureurs: [CoureurEnDirect] }
+private struct EnDirectEnvoi: Decodable { var envoye: Bool }
+
+struct EnDirectSignal: Decodable {
+    struct Recu: Decodable, Equatable {
+        var id: String
+        var nom: String
+    }
+    var enCours: Bool
+    var encouragements: [Recu]
+}
+
+/// Une personne qui m'a encouragé pendant la sortie, et combien de fois.
+struct EnDirectEncouragement: Codable, Equatable, Hashable {
+    var nom: String
+    var fois: Int
+}
+
+/// Quelqu'un que je peux voir courir en ce moment.
+struct CoureurEnDirect: Decodable, Identifiable, Equatable {
+    var userId: String
+    var nom: String
+    var avatarUrl: String?
+    var depuis: Date
+    var distanceKm: Double
+    var discipline: String
+    var vientDEncourager: Bool
+    var id: String { userId }
 }
 
 private struct FeedResponse: Decodable {

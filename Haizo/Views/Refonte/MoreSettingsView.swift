@@ -234,6 +234,14 @@ struct MoreSettingsView: View {
                     .accessibilityLabel("Consignes vocales pendant la séance")
             }
             ecranVerrouille
+            // Le direct n'existe qu'avec un compte : sans lui, personne ne pourrait me voir.
+            if appState.auth.isSignedIn {
+                MoreSettingsLigne(titre: String(localized: "Montrer quand je cours"),
+                                  precision: String(localized: "Tes clubs et ceux qui te suivent voient que tu cours et ta distance, et peuvent t'encourager. Jamais où tu es.")) {
+                    interrupteur(Binding(get: { profile.montrerQuandJeCours }, set: { profile.montrerQuandJeCours = $0 }))
+                        .accessibilityLabel("Montrer quand je cours")
+                }
+            }
         }
         // `activityEnablementUpdates` ET NON UNE LECTURE AU MONTAGE. Cette ligne existe pour
         // qu'elle aille rallumer l'interrupteur, donc elle est lue juste avant qu'il change —

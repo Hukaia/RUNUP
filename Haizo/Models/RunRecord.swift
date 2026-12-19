@@ -148,6 +148,12 @@ final class RunRecord {
     /// peuvent pas être retirées du fil depuis l'historique, seulement depuis le fil.
     var clubClientId: UUID? = nil
 
+    /// Qui a encouragé pendant cette sortie, une personne par nom, dans l'ordre du premier
+    /// encouragement (la course en direct, 19 décembre 2026). Vide pour toute sortie courue sans
+    /// « Montrer quand je cours », et pour toutes celles d'avant. Des noms seulement : ni
+    /// identifiant, ni heure. Ils restent sur le téléphone ; le serveur les a effacés à l'arrivée.
+    var encouragements: [String] = []
+
     init(
         date: Date = .now,
         title: String,

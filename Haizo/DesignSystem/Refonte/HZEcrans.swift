@@ -615,3 +615,17 @@ enum HZRendezVous {
     static let retraitDeRepetition: CGFloat = 14
     static let sansRetrait: CGFloat = 0
 }
+
+/// « En ce moment » : ceux qui courent maintenant, en haut de la Communauté (`EnCeMomentView`).
+enum HZEnDirect {
+    /// La liste se relit toutes les trente secondes tant que l'écran est affiché.
+    static let relecture: Duration = .seconds(30)
+    /// Le point du direct, posé sur les initiales, et son contour couleur de feuille.
+    static let point: CGFloat = 12
+    static let contourDuPoint: CGFloat = 2
+    static let sousLeNom: CGFloat = 2
+    static let coteDuCoeur: CGFloat = 14
+    static let secondesParMinute: Double = 60
+    static let aucuneMinute = 0
+    static let sansEcart: CGFloat = 0
+}

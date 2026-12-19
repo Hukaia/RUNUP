@@ -88,7 +88,29 @@ jobs:
           cd ci_scripts && python3 test_fonctions.py
           cd .. && python3 ci_scripts/check_fonctions.py
 
+      # UN VRAI POSTGRES, POUR LES BANCS QUI PORTENT SUR DES REQUÊTES.
+      #
+      # La course en direct (lib/enDirect.js) est presque entièrement en SQL : qui voit qui, la
+      # minute entre deux encouragements, l'heure qui sert de clé. Un faux `sql` qui reconnaît des
+      # morceaux de texte répondrait « oui » à une requête fausse, donc son banc applique
+      # `db/schema.sql` à une base vide et exécute le module. Postgres est déjà installé sur la
+      # machine, éteint : on l'allume. `HAIZO_PG_EXIGE` fait échouer le banc s'il ne trouve pas la
+      # base, au lieu de se déclarer sauté et de laisser la chaîne verte sans avoir rien éprouvé.
+      - name: Un Postgres local pour les bancs de requêtes
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'banc'"
+          echo "HAIZO_PG_HOTE=localhost" >> "$GITHUB_ENV"
+          echo "HAIZO_PG_PORT=5432" >> "$GITHUB_ENV"
+          echo "PGPASSWORD=banc" >> "$GITHUB_ENV"
+          echo "HAIZO_PG_EXIGE=1" >> "$GITHUB_ENV"
+
       - run: npm test
+
+      # Et le banc rougit-il quand on retire une garde ? Dix mutations de lib/enDirect.js, chacune
+      # avec le cas qui doit la voir, et un témoin qui doit rester vert.
+      - name: Les mutations de la course en direct
+        run: node ci_scripts/mutations_en_direct.js
 
       # ─── ET EST-CE QUE C'EST EN LIGNE ? ────────────────────────────────────────────────────
       #
