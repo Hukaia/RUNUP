@@ -91,6 +91,26 @@ enum CaptureSeed {
         Demonstration.instantFige(horloge, calendrier: calendrier)
     }
 
+    /// LE DÉBUT DU PROGRAMME, TEL QUE LE COMPTE L'AFFICHE DE LA COURSE.
+    ///
+    /// L'inscription de démonstration pose `programStartDate` à l'heure RÉELLE de la prise de vue,
+    /// alors que la scène se joue le dimanche précédent (`Demonstration.instantFige`). Le
+    /// programme commençait donc après « aujourd'hui », et l'affiche de la course sortait vide :
+    /// « 0 jours sur 37 », relevé sur la campagne du 19 décembre 2026.
+    ///
+    /// Les seize sorties remontent à six semaines. L'affiche compte donc depuis le lundi de cette
+    /// semaine-là, et montre ce que verrait quelqu'un qui a couru ces seize sorties dans son plan :
+    /// des cases pleines, et un trou les semaines où une séance a manqué.
+    ///
+    /// Seule l'affiche lit cette date. Déplacer `programStartDate` lui-même ferait passer le
+    /// moteur du plan par cinq semaines sautées d'un coup, et il redescendrait d'un palier.
+    static var debutDeLAffiche: Date? {
+        guard demande else { return nil }
+        let calendrier = Calendar.current
+        return calendrier.date(byAdding: .day, value: -41,
+                               to: calendrier.startOfDay(for: maintenantDeLaDemonstration()))
+    }
+
     /// `--film` : on FILME, on ne photographie pas.
     ///
     /// Le drapeau est posé sur le film et non sur les photos, et le sens compte. Les deux tournent
@@ -1265,33 +1285,78 @@ enum CaptureSeed {
     /// publiées montraient donc des carrés gris là où l'app, chez quelqu'un qui court avec, trace
     /// des routes. C'est la seule partie de ce fichier qui ait un effet hors de l'atelier.
     ///
-    /// Ce n'est pas une vraie trace GPS et ça n'essaie pas de l'être : c'est une boucle fermée à
-    /// trois harmoniques dont les amplitudes, les phases et le nombre de lobes dépendent de la
-    /// graine. Deux sorties de même longueur ne se ressemblent donc pas, et le rayon suit la
-    /// distance — une sortie de 14 km dessine une boucle plus large qu'une de 6.
+    /// Ce n'est pas une vraie trace GPS et ça n'essaie pas de l'être : c'est une boucle de rues
+    /// dont les virages dépendent de la graine. Deux sorties de même longueur ne se ressemblent
+    /// donc pas, et la longueur du tracé est celle de la sortie.
     ///
     /// Déterministe, exprès : une capture qui change de dessin à chaque exécution ne se compare
     /// pas à la précédente.
-    private static func trace(graine: Int, km: Double, points: Int = 90) -> [RunRecord.RoutePoint] {
+    private static func trace(graine: Int, km: Double) -> [RunRecord.RoutePoint] {
         // Le bassin de la Villette — le club de démonstration court à Paris 19e.
         let centreLat = 48.8886, centreLng = 2.3770
-        let rayonKm = km / (2 * .pi)
         let parDegreLat = 111.0
         let parDegreLng = 111.0 * cos(centreLat * .pi / 180)
 
-        let a1 = 0.18 + Double((graine * 7) % 5) * 0.06
-        let a2 = 0.10 + Double((graine * 11) % 4) * 0.05
-        let p1 = Double(graine % 7) * 0.9
-        let p2 = Double((graine * 3) % 5) * 1.3
-        let lobes1 = Double(2 + graine % 3)
-        let lobes2 = Double(4 + (graine * 2) % 3)
+        // DES RUES, PLUS DES FLEURS (19 décembre 2026).
+        //
+        // La boucle à trois harmoniques dessinait des fleurs et des haricots : sur le mur de la
+        // collection et sur les affiches de la fiche App Store, seize formes molles qui ne
+        // ressemblaient à aucune sortie. Un parcours en ville suit des rues : des lignes droites,
+        // des virages à angle droit sur une trame un peu tournée, puis le retour vers le départ.
+        // Les coins sont ensuite arrondis, comme un tracé GPS vu d'en haut.
+        var etat = (graine * 7919 + 13) % 233_280
+        func hasard() -> Double {
+            etat = (etat * 9301 + 49297) % 233_280
+            return Double(etat) / 233_280
+        }
+        let quart = Double.pi / 2
+        let trame = 0.35 + hasard() * 0.3
+        var cap = trame + Double(Int(hasard() * 4)) * quart
+        var x = 0.0, y = 0.0
+        var sommets: [(x: Double, y: Double)] = [(0, 0)]
+        let aller = 9
+        for i in 0..<(aller * 3) {
+            let retour = i >= aller
+            if retour {
+                let versLeDepart = atan2(-y, -x)
+                cap = trame + ((versLeDepart - trame) / quart).rounded() * quart
+            } else if hasard() < 0.7 {
+                cap += (hasard() < 0.5 ? 1 : -1) * (hasard() < 0.85 ? quart : quart / 2)
+            }
+            let longueur = 1 + hasard() * 2.5
+            x += cos(cap) * longueur
+            y += sin(cap) * longueur
+            sommets.append((x, y))
+            if retour && hypot(x, y) < 2 { break }
+        }
+        sommets.append((0, 0))
 
-        return (0..<points).map { i in
-            let t = Double(i) / Double(points) * 2 * .pi
-            let r = rayonKm * (1 + a1 * sin(lobes1 * t + p1) + a2 * cos(lobes2 * t + p2))
-            return RunRecord.RoutePoint(lat: centreLat + (r * sin(t)) / parDegreLat,
-                                        lng: centreLng + (r * cos(t)) / parDegreLng,
-                                        altitude: 35 + 8 * sin(3 * t + p1))
+        // Deux passes de Chaikin : la première ne rogne que les coins, la seconde les arrondit.
+        for coupe in [0.12, 0.25] {
+            var lisse = [sommets[0]]
+            for k in 0..<(sommets.count - 1) {
+                let a = sommets[k], b = sommets[k + 1]
+                lisse.append(((1 - coupe) * a.x + coupe * b.x, (1 - coupe) * a.y + coupe * b.y))
+                lisse.append((coupe * a.x + (1 - coupe) * b.x, coupe * a.y + (1 - coupe) * b.y))
+            }
+            lisse.append(sommets[sommets.count - 1])
+            sommets = lisse
+        }
+
+        // À l'échelle : la longueur du tracé est la distance de la sortie, et il est centré sur
+        // le bassin.
+        var longueurTotale = 0.0
+        for k in 1..<sommets.count {
+            longueurTotale += hypot(sommets[k].x - sommets[k - 1].x, sommets[k].y - sommets[k - 1].y)
+        }
+        let echelle = longueurTotale > 0 ? km / longueurTotale : 0
+        let milieuX = sommets.map { $0.x }.reduce(0, +) / Double(sommets.count)
+        let milieuY = sommets.map { $0.y }.reduce(0, +) / Double(sommets.count)
+        return sommets.enumerated().map { rang, p in
+            let t = Double(rang) / Double(sommets.count) * 2 * .pi
+            return RunRecord.RoutePoint(lat: centreLat + (p.y - milieuY) * echelle / parDegreLat,
+                                        lng: centreLng + (p.x - milieuX) * echelle / parDegreLng,
+                                        altitude: 35 + 8 * sin(3 * t + Double(graine % 7) * 0.9))
         }
     }
 

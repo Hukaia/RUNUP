@@ -12,7 +12,7 @@ struct CarteDeLAfficheDeLaCourse: View {
     @State private var ouverte = false
 
     init(debut: Date) {
-        let borne = Calendar.current.startOfDay(for: debut)
+        let borne = Calendar.current.startOfDay(for: AfficheDeLaCourse.debutCompte(debut) ?? debut)
         _sorties = Query(filter: #Predicate<RunRecord> { $0.date >= borne }, sort: \RunRecord.date)
     }
 
@@ -133,10 +133,19 @@ extension AfficheDeLaCourseVue {
 }
 
 extension AfficheDeLaCourse {
+    /// Le début du programme que l'affiche compte : celui du profil, sauf dans la démonstration
+    /// des captures, où il remonte avec les seize sorties. Voir `CaptureSeed.debutDeLAffiche`.
+    static func debutCompte(_ debut: Date?) -> Date? {
+        #if DEBUG
+        if let demonstration = CaptureSeed.debutDeLAffiche { return demonstration }
+        #endif
+        return debut
+    }
+
     /// L'affiche du programme en cours, lue sur le profil et les sorties.
     @MainActor
     static func etat(_ profil: UserProfile, sorties: [RunRecord], maintenant: Date) -> Etat? {
-        etat(objectif: profil.goalId, dateDeCourse: profil.raceDate, debut: profil.programStartDate,
+        etat(objectif: profil.goalId, dateDeCourse: profil.raceDate, debut: debutCompte(profil.programStartDate),
              joursDeCourse: profil.runningDays, nomDeLaDistance: profil.raceDistanceLabel,
              distanceKm: profil.effectiveRaceDistanceKm,
              formatTriathlon: profil.triathlonFormat.flatMap(TriathlonFormat.init(rawValue:)),
