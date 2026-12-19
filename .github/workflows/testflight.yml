@@ -255,6 +255,13 @@ jobs:
       - name: Vérifier la fiche App Store
         run: python3 ci_scripts/check_listing.py
 
+      # Les huit images de la fiche 3.5 : trois langues, des captures que le test prend vraiment,
+      # des cadrages dans l'image. Voir `appstore/composition/`.
+      - name: Vérifier la fiche composée, et ses cas
+        run: |
+          python3 ci_scripts/check_fiche_composee.py
+          cd ci_scripts && python3 test_fiche_composee.py
+
       - name: Vérifier que les polices demandées sont livrées
         run: python3 ci_scripts/check_fonts.py
 
