@@ -297,6 +297,23 @@ final class CapturesUITests: XCTestCase {
     /// Ce qu'elle montre suit le jour de la campagne : une sortie longue un dimanche, trois
     /// lignes de repos un jour de repos. Les deux sont des états réels, et c'est la même
     /// dépendance au jour que l'accueil.
+    // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
+    // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
+    // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas
+    // validée : ils sortent dans `diagnostic/`, à côté des autres, sans accroche.
+    func test40Recap() {
+        prendre(rang: 40, ecran: "recap", nom: "recap", diagnostic: true, arguments: ["--resume"])
+    }
+
+    func test41Collection() {
+        prendre(rang: 41, ecran: "collection", nom: "collection", diagnostic: true)
+    }
+
+    func test42AfficheDeLaCourse() {
+        prendre(rang: 42, ecran: "prog", nom: "affiche-course", diagnostic: true,
+                attente: 3.0, arguments: ["--feuille=affiche"])
+    }
+
     func test33Seance() {
         prendre(rang: 33, ecran: "prog", nom: "seance", diagnostic: true, seance: true)
     }
@@ -471,7 +488,8 @@ final class CapturesUITests: XCTestCase {
                          libre: Bool = false,
                          verrouille: Bool = false,
                          attente: TimeInterval = 2.0,
-                         tailleDuTexte: String? = nil) {
+                         tailleDuTexte: String? = nil,
+                         arguments: [String] = []) {
         let clair = ProcessInfo.processInfo.environment["Haizo_CAPTURES_CLAIR"] != nil
         let app = XCUIApplication()
         app.launchArguments = ["--captures", "--ecran=\(ecran)"]
@@ -493,6 +511,8 @@ final class CapturesUITests: XCTestCase {
         // La feuille de la séance du jour, qui ne s'atteint par aucun `--ecran=` : c'est une
         // feuille, pas un écran. Voir `CaptureSeed.seanceDemandee`.
         if seance { app.launchArguments += ["--seance"] }
+        // Les drapeaux qui n'ont pas de paramètre à eux : `--resume`, `--feuille=…`.
+        app.launchArguments += arguments
         // Le mode course libre : pas de programme, donc pas la carte qui porte la moitié de la
         // hauteur de l'accueil. Voir `CaptureSeed.libreDemandee`.
         if libre { app.launchArguments += ["--libre"] }

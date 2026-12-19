@@ -37,6 +37,13 @@ struct CarteDeLAfficheDeLaCourse: View {
             .sheet(isPresented: $ouverte) {
                 AfficheDeLaCourseFeuille(etat: etat).hzFeuille(detents: [.large])
             }
+            #if DEBUG
+            // `--feuille=affiche` : la feuille s'ouvre d'elle-même, pour la photographier. Elle
+            // n'a pas d'état dans `AppState` (elle naît ici), donc c'est la carte qui l'ouvre.
+            .onAppear {
+                if CaptureSeed.feuilleDemandee == "affiche" { ouverte = true }
+            }
+            #endif
         }
     }
 
