@@ -70,4 +70,26 @@ final class SeanceStructureeTests: XCTestCase {
         XCTAssertNil(SeanceStructuree.depuis(seance(60, allure: "", zone: "Z3", kind: .triBrick)))
         XCTAssertNil(SeanceStructuree.depuis(seance(50, allure: "", zone: "", kind: .hyroxStationRameur)))
     }
+
+    // MARK: - Le déroulé lisible (rendez-vous du dimanche)
+
+    /// Le 6 × 800 m se lit dans l'ordre : échauffement, « 5 fois » suivi de ses deux pas décalés,
+    /// le dernier effort, le retour au calme. La fourchette d'allure est dans le détail de l'effort.
+    func testLeDerouleSeLitDansLOrdre() throws {
+        let s = try XCTUnwrap(SeanceStructuree.depuis(
+            seance(52, allure: "4:00", zone: "Z4", kind: .vo2maxIntervals,
+                   intervalles: IntervalStructure(reps: 6, repMeters: 800))))
+        let lignes = s.lignes(locale: Locale(identifier: "fr_FR"))
+        XCTAssertEqual(lignes.map(\.intensite), [.echauffement, nil, .effort, .recuperation, .effort, .retourAuCalme])
+        XCTAssertEqual(lignes.map(\.dansLaRepetition), [false, false, true, true, false, false])
+        XCTAssertEqual(lignes.map(\.id), Array(0..<6), "des identifiants uniques pour la liste")
+        XCTAssertTrue(lignes[2].detail.contains(PaceModel.formatDuration(235)), lignes[2].detail)
+        XCTAssertTrue(lignes[2].detail.contains(PaceModel.formatDuration(245)), lignes[2].detail)
+        XCTAssertFalse(lignes[0].detail.contains("·"), "l'échauffement n'a pas de cible : " + lignes[0].detail)
+    }
+
+    func testUneDistanceDePlusDUnKilometreSeLitEnKilometres() {
+        let pas = SeanceStructuree.Pas(intensite: .effort, duree: .distance(metres: 3000), cible: nil)
+        XCTAssertEqual(SeanceStructuree.detail(pas, locale: Locale(identifier: "fr_FR")), "3,0 km")
+    }
 }

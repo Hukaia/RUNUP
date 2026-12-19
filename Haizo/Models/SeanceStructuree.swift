@@ -143,3 +143,68 @@ struct SeanceStructuree: Equatable {
         return total
     }
 }
+
+// MARK: - Le déroulé, en lignes lisibles (le rendez-vous du dimanche)
+
+extension SeanceStructuree {
+
+    /// Une ligne du déroulé : « Échauffement · 10 min », « 5 × », « 500 m · 4:56 à 5:06 /km ».
+    /// `dansLaRepetition` : la ligne appartient au bloc répété juste au-dessus, et se décale.
+    struct Ligne: Equatable, Identifiable {
+        let id: Int
+        let libelle: String
+        let detail: String
+        let intensite: Intensite?
+        let dansLaRepetition: Bool
+    }
+
+    /// Le déroulé de la séance, dans l'ordre. Des mots du catalogue et des nombres formatés : rien
+    /// n'est assemblé en cours de phrase.
+    func lignes(locale: Locale = .current) -> [Ligne] {
+        var resultat: [Ligne] = []
+        func ajouter(_ pas: Pas, dansLaRepetition: Bool) {
+            resultat.append(Ligne(id: resultat.count, libelle: Self.libelle(pas.intensite),
+                                  detail: Self.detail(pas, locale: locale),
+                                  intensite: pas.intensite, dansLaRepetition: dansLaRepetition))
+        }
+        for element in elements {
+            switch element {
+            case .pas(let pas):
+                ajouter(pas, dansLaRepetition: false)
+            case .repetition(let fois, let pas):
+                resultat.append(Ligne(id: resultat.count, libelle: String(localized: "\(fois) fois"),
+                                      detail: "", intensite: nil, dansLaRepetition: false))
+                pas.forEach { ajouter($0, dansLaRepetition: true) }
+            }
+        }
+        return resultat
+    }
+
+    static func libelle(_ intensite: Intensite) -> String {
+        switch intensite {
+        case .echauffement: return String(localized: "Échauffement")
+        case .effort: return String(localized: "Effort")
+        case .recuperation: return String(localized: "Récupération")
+        case .retourAuCalme: return String(localized: "Retour au calme")
+        case .continu: return String(localized: "Allure continue")
+        }
+    }
+
+    /// « 10 min · 6:03 à 6:33 /km », « 500 m · 4:56 à 5:06 /km », « 1 min 30 ».
+    static func detail(_ pas: Pas, locale: Locale = .current) -> String {
+        let duree: String
+        switch pas.duree {
+        case .temps(let secondes):
+            let minutes = secondes / 60, reste = secondes % 60
+            duree = reste == 0 ? String(localized: "\(minutes) min")
+                               : String(localized: "\(minutes) min \(String(format: "%02d", reste))")
+        case .distance(let metres):
+            duree = metres < 1000
+                ? String(localized: "\(metres) m")
+                : String(format: "%.1f km", locale: locale, Double(metres) / 1000)
+        }
+        guard let cible = pas.cible else { return duree }
+        let allure = String(localized: "\(PaceModel.formatDuration(Double(cible.rapide))) à \(PaceModel.formatDuration(Double(cible.lente))) /km")
+        return duree + " · " + allure
+    }
+}

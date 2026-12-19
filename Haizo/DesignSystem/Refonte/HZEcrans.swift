@@ -606,4 +606,12 @@ enum HZRendezVous {
     static let sousLeJour: CGFloat = 2
     /// Le point de couleur de la séance.
     static let point: CGFloat = 10
+    /// Le chevron d'un jour qui se déroule : à droite fermé, vers le bas ouvert.
+    static let coteDuChevron: CGFloat = 16
+    static let chevronFerme: Double = 0
+    static let chevronOuvert: Double = 90
+    /// Entre deux pas du déroulé, et le décalage des pas répétés sous « 5 fois ».
+    static let entreLesPas: CGFloat = 6
+    static let retraitDeRepetition: CGFloat = 14
+    static let sansRetrait: CGFloat = 0
 }

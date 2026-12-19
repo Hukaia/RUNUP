@@ -13,7 +13,10 @@ import SwiftData
 struct RendezVousView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduireLeMouvement
     @Query(sort: \RunRecord.date, order: .reverse) private var sorties: [RunRecord]
+    /// Le jour déroulé, s'il y en a un : un seul à la fois, la liste reste lisible.
+    @State private var deroule: Int?
 
     private var profile: UserProfile { appState.profile }
     private var maintenant: Date { Demonstration.maintenant }
@@ -112,7 +115,8 @@ struct RendezVousView: View {
             HZTitreDeSection(titre: String(localized: "Tes sept jours"))
             VStack(spacing: 0) {
                 ForEach(jours) { jour in
-                    ligne(jour, cle: jour.id == cle)
+                    let seance = semaine.jours.first { $0.weekday == jour.id }?.session
+                    ligne(jour, cle: jour.id == cle, seance: jour.estUnRepos ? nil : seance)
                     if jour.id != jours.last?.id {
                         Rectangle().fill(HZCouleur.filetFeuille).frame(height: HZRendezVous.filet)
                     }
@@ -122,7 +126,33 @@ struct RendezVousView: View {
         }
     }
 
-    private func ligne(_ jour: PlanSemaineModele.Jour, cle: Bool) -> some View {
+    /// Un jour, et son déroulé quand on le touche. Un repos ne se déroule pas.
+    private func ligne(_ jour: PlanSemaineModele.Jour, cle: Bool, seance: WorkoutSession?) -> some View {
+        let ouvert = deroule == jour.id && seance != nil
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                guard seance != nil else { return }
+                Haptics.selection()
+                withAnimation(HZMouvement.respecter(reduireLeMouvement, HZMouvement.ressort)) {
+                    deroule = ouvert ? nil : jour.id
+                }
+            } label: {
+                enTete(jour, cle: cle, deroulable: seance != nil, ouvert: ouvert)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(seance == nil ? "" : (ouvert ? String(localized: "Touche pour replier")
+                                                            : String(localized: "Touche pour voir le déroulé")))
+            if ouvert, let seance {
+                leDeroule(seance)
+                    .padding(.leading, HZRendezVous.largeurDuJour + HZEspace.groupe)
+                    .padding(.bottom, HZRendezVous.margeDeLigne)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .clipped()
+    }
+
+    private func enTete(_ jour: PlanSemaineModele.Jour, cle: Bool, deroulable: Bool, ouvert: Bool) -> some View {
         HStack(alignment: .center, spacing: HZEspace.groupe) {
             VStack(alignment: .leading, spacing: HZRendezVous.sousLeJour) {
                 Text(RendezVousDuDimanche.nomDuJour(jour.id).capitalized)
@@ -156,9 +186,50 @@ struct RendezVousView: View {
                 // Sur la feuille : la pilule d'aplat, noire le jour et grise la nuit, son texte blanc.
                 HZPilule(texte: String(localized: "Clé"), style: .etiquetteGrasse, fond: HZCouleur.aplat)
             }
+            if deroulable {
+                HZIcone(dessin: .chevron, cote: HZRendezVous.coteDuChevron, couleur: HZCouleur.secondaireSurClair)
+                    .rotationEffect(.degrees(ouvert ? HZRendezVous.chevronOuvert : HZRendezVous.chevronFerme))
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, HZRendezVous.margeDeLigne)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Le déroulé d'une séance : son principe en une phrase, ses blocs dessinés, puis ses pas en
+    /// clair. Le vélo, la natation, le HYROX et le renforcement n'ont pas de pas à la minute : la
+    /// phrase suffit.
+    private func leDeroule(_ seance: WorkoutSession) -> some View {
+        let blocs = SeanceEnBlocs.blocs(dureeMinutes: seance.durationMinutes, intervalles: seance.intervals,
+                                        allure: seance.pace, zone: seance.zone,
+                                        estUnRenforcement: seance.kind?.estUnRenforcement ?? false)
+        let lignes = SeanceStructuree.depuis(seance)?.lignes() ?? []
+        return VStack(alignment: .leading, spacing: HZEspace.entreCommandes) {
+            Text(seance.displaySubtitle)
+                .hzParagraphe(.c14, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+            if !blocs.isEmpty {
+                HZBlocsDeSeance(blocs: blocs)
+            }
+            if !lignes.isEmpty {
+                VStack(alignment: .leading, spacing: HZRendezVous.entreLesPas) {
+                    ForEach(lignes) { ligne in
+                        HStack(alignment: .firstTextBaseline, spacing: HZEspace.entrePilules) {
+                            Text(ligne.libelle)
+                                .hzTexte(.c14, ligne.intensite == .effort || ligne.intensite == nil ? .gras : .semi)
+                                .foregroundStyle(HZCouleur.encre)
+                            Spacer(minLength: 0)
+                            Text(ligne.detail)
+                                .hzTexte(.c14, .medium, tabulaire: true)
+                                .foregroundStyle(HZCouleur.secondaireSurClair)
+                        }
+                        .padding(.leading, ligne.dansLaRepetition ? HZRendezVous.retraitDeRepetition : HZRendezVous.sansRetrait)
+                    }
+                }
+            }
+        }
     }
 
     /// La semaine qui se termine, en une ligne : ce qui a été fait, et le bilan complet derrière.
