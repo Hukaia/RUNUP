@@ -22,6 +22,19 @@ ci-dessous ; les sections communes (catégorie, âge, URLs, copyright) ne se sai
 > annoncé fixe à 9 semaines quand `AdaptivePlanEngine.ProgramShape` en calcule 4 à 20 selon la date
 > de course, ou aucun terme du tout pour les objectifs sans date).
 
+> **Réécrite le 19 décembre 2026, pour la 3.5.** Chaque phrase a été confrontée au code ce jour-là.
+> Ce qui était faux et a été retiré : les calories en direct sur l'iPhone (seule la montre les
+> affiche en course), le bouton « + » à côté de START dans les notes de revue (retiré de l'accueil ;
+> le chemin est Statistiques > Historique > Ajouter), un compte de démonstration qui « porte un
+> plan » (le plan vit sur l'appareil), « le Club demande un compte, tout le reste fonctionne sans »
+> (les courses et les itinéraires en demandent un aussi), les noms d'onglets Explorer et Club
+> (Courses et Communauté depuis le 11 décembre). Ce qui manquait : les affiches et la collection,
+> la question du matin, l'affiche de la course, le bandeau du kilomètre, l'année en cases, les
+> médailles, « Ta montre », le duathlon, le HYROX refait. La question du matin, l'affiche de la
+> course et les dix minutes du repos n'existent qu'avec le programme : elles sont rangées sous
+> Haizo Plus. **Non vérifiable depuis le dépôt** : les prix et la durée de l'essai (lus dans App
+> Store Connect à l'exécution), et l'existence du compte de démonstration.
+
 ---
 
 # 🇫🇷 Français (langue principale)
@@ -48,52 +61,52 @@ place dans le texte promotionnel et dans la description, où il sera lu de toute
 
 ## Texte promotionnel (170 caractères max — modifiable à tout moment sans nouvelle review)
 ```
-Enregistre tes courses, rejoins le Club, garde tes stats — gratuitement, sans limite de temps. Et essaie ton programme sur mesure et ton coach pendant 7 jours.
+Nouveau : chaque sortie devient une affiche, et chaque matin ton plan s'ajuste à ta forme. Suivi GPS, stats et Communauté gratuits, sans limite de temps.
 ```
 
 ## Description (4000 caractères max)
 ```
-Enregistre tes courses, retrouve tes amis, suis tes progrès — gratuitement, sans limite de temps. Et quand tu veux un vrai programme, Haizo le construit sur mesure, et ton ressenti après chaque sortie règle la suite.
+Chaque sortie devient une affiche. Chaque matin, ton plan s'ajuste à ta forme. Et le suivi GPS, tes stats et la Communauté restent gratuits, sans limite de temps.
 
 GRATUIT, POUR TOUJOURS
-Le suivi GPS de tes courses : distance, allure, tracé, dénivelé, fréquence cardiaque. Ton historique complet et tes statistiques. Tes trois objectifs du jour et ta série. Ton bilan de la semaine. Apple Santé, l'Apple Watch, les widgets et l'écran verrouillé. Et tout le Club : classements, défis, fil d'activité, amis, itinéraires partagés. Sans compte à rebours et sans publicité.
+Le suivi GPS de tes sorties : distance, allure, tracé, dénivelé, et ta fréquence cardiaque avec une montre. Ton historique, tes records, ton année case par case, tes médailles, la carte de tes parcours, l'usure de tes chaussures et ton bilan de la semaine. Apple Santé, l'Apple Watch, les widgets et l'écran verrouillé. Et toute la Communauté : clubs, classements, défis, sorties de groupe, amis, et les itinéraires publiés autour de toi. Quand tu partages les tiens, les 300 premiers et derniers mètres sont retirés. Sans publicité.
 
-Haizo PLUS — 7 JOURS OFFERTS
-Le programme périodisé et son adaptation, le coach écrit et vocal, la préparation d'une date de course, tes temps prévus et ta charge d'entraînement.
+CHAQUE SORTIE DEVIENT UNE AFFICHE
+À la fin de chaque sortie, Haizo compose une affiche unique : ta distance en grand, ton tracé, tes kilomètres un par un, une couleur qui dépend de l'heure ou de la discipline. Elles se rangent dans ta collection. Ajoute une photo : ton tracé se dessine dessus. Partage-la en story, en vidéo ou en GPX.
 
-TON COACH IA — Haizo PLUS
-Un coach IA qui connaît ton objectif, ton programme, ta forme du jour et tes dernières sorties. Pose-lui une question avant ta séance ou parle-lui après une sortie difficile. Pendant l'effort, pose ta question à voix haute : il te répond dans les écouteurs. C'est une IA (Anthropic), pas un avis médical : l'app te demande ton accord avant le premier message.
+Haizo PLUS : 7 JOURS OFFERTS
+Le programme sur mesure, le coach écrit et vocal, la préparation d'une course, tes temps possibles et ta charge d'entraînement. Après l'inscription, ton programme est ouvert 3 jours.
 
-UN PROGRAMME QUI VIT AVEC TOI — Haizo PLUS
-Après chaque course, donne ton ressenti (RPE) — le programme ajuste la difficulté des semaines suivantes. Base, spécifique, affûtage : un vrai plan périodisé calé sur la date de ta course, de 4 à 20 semaines selon le temps qu'il te reste. Sans date de course (progresser, perdre du poids, reprendre en douceur, rester en forme), il tourne en continu avec ses semaines de décharge. Nuit trop courte ou séance de la veille trop dure ? La séance du jour s'allège d'elle-même.
+CHAQUE MATIN, UNE QUESTION (Haizo PLUS)
+« Comment tu te sens aujourd'hui ? » Pleine forme, ça va ou coup de mou. Un coup de mou allège ta séance du jour, et le reste de ta semaine ne bouge pas. Tu réponds depuis l'app, la notification ou le widget.
 
-HYROX, ULTRA, TRIATHLON — Haizo PLUS
-Trois préparations entières, pas des variantes du plan de course. HYROX : les huit stations et leurs transitions. Ultra : dénivelé, marche rapide, nuit. Triathlon : natation, vélo et enchaînements, du sprint à la longue distance.
+UN PROGRAMME QUI VIT AVEC TOI (Haizo PLUS)
+Ton ressenti après chaque sortie règle les semaines suivantes. Base, spécifique, affûtage : un plan périodisé calé sur la date de ta course, de 4 à 20 semaines. Sans date (progresser, reprendre, rester en forme), il tourne en continu avec ses semaines de décharge. Les jours de repos, dix minutes au sol, cinq mouvements choisis pour ton objectif.
 
-SUIVI DE COURSE EN DIRECT
-Carte et tracé en temps réel, allure, fréquence cardiaque, calories. Chaque sortie part dans Apple Santé, s'exporte en GPX, et se partage en carte avec ton tracé.
+TA COURSE SE DESSINE (Haizo PLUS)
+L'affiche de ta course se remplit d'une case par jour, jusqu'au départ. Le jour J, elle devient ton affiche de finisher.
 
-APPLE WATCH
-Lance ta course depuis ta montre, sans emporter ton iPhone : fréquence cardiaque au poignet, distance et calories en direct. Chaque course terminée au poignet revient sur le téléphone avec son bilan. Avec Haizo Plus, ta séance du jour est poussée sur la montre.
+TRAIL, TRIATHLON, HYROX (Haizo PLUS)
+Trail et ultra : dénivelé, marche rapide, sortie de nuit. Triathlon et duathlon : natation, vélo et enchaînements, du sprint à la longue distance. HYROX : force, circuits de stations et course compromise, adaptés au matériel que tu as.
 
-STATS QUI COMPTENT VRAIMENT
-Tendance d'allure, records personnels, carte de tes parcours, usure des chaussures. Avec Haizo Plus : prédictions sur 5 km, 10 km, semi et marathon, et charge d'entraînement sur 8 semaines.
+TON COACH IA (Haizo PLUS)
+Il connaît ton objectif, ton programme, ta forme et tes deux dernières semaines. Pose ta question avant la séance, ou à voix haute pendant l'effort : il répond dans tes écouteurs. C'est une IA (Anthropic), pas un avis médical, et l'app te demande ton accord avant le premier message.
 
-OÙ COURIR QUAND TU NE CONNAIS PAS L'ENDROIT
-Tu débarques dans une ville et tu ne sais pas où courir ? La carte montre les itinéraires publiés autour de toi, avec distance, dénivelé et souvent une photo. Partage les tiennes en deux gestes : les 300 premiers et derniers mètres sont retirés avant l'envoi, personne ne verra d'où tu pars ni où tu rentres.
+EN COURSE, L'ESSENTIEL EN GRAND
+Temps, kilomètres et cardio d'un coup d'œil. À chaque kilomètre, un bandeau te donne son temps. Pendant le fractionné, l'écran change de couleur entre l'effort et la récupération, et les vibrations te disent où tu en es.
 
-CLUB & COMMUNAUTÉ
-Classements de la semaine et général, défis de club, sorties de groupe, fil d'activité et badges. Et si tu préfères suivre quelques personnes plutôt qu'un club entier, un fil d'amis fait exactement ça.
+APPLE WATCH ET AUTRES MONTRES
+Lance ta sortie depuis l'Apple Watch, sans ton iPhone : cardio, distance et calories au poignet. Avec Haizo Plus, ta séance du jour est sur la montre. Tu cours avec une Garmin, une COROS, une Suunto ou une Polar ? Tes sorties arrivent par Apple Santé, et l'app te dit quoi activer.
 
-FIN DE PROGRAMME, PAS FIN DE L'HISTOIRE — Haizo PLUS
-À la fin : récupération encadrée, puis nouvel objectif ou course libre sans plan fixe.
+LES COURSES
+Plus de 200 courses dans le monde, du 5 km à l'ultra, avec le lien pour s'inscrire. Choisis celle que tu prépares : ton programme compte les semaines jusqu'au départ.
 
-La connexion à Apple Santé est optionnelle, mais affine la forme du jour. Le Club demande un compte ; tout le reste de l'app fonctionne sans.
+La Communauté, les courses et les itinéraires demandent un compte ; tout le reste fonctionne sans.
 
 ABONNEMENT Haizo PLUS
-Haizo fonctionne sans abonnement. Haizo Plus débloque le programme et le coach, après 7 jours d'essai gratuit.
-• Mensuel — 6,99 € par mois
-• Annuel — 39,99 € par an (soit 3,33 € par mois)
+Haizo Plus débloque le programme et le coach, après 7 jours d'essai gratuit.
+• Mensuel : 6,99 € par mois
+• Annuel : 39,99 € par an (soit 3,33 € par mois)
 Renouvellement automatique, résiliable à tout moment depuis les réglages de ton compte Apple.
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Politique de confidentialité : https://hukaia.github.io/RUNUP/privacy.html
@@ -101,34 +114,28 @@ Politique de confidentialité : https://hukaia.github.io/RUNUP/privacy.html
 
 ## Nouveautés de cette version (4000 caractères max — obligatoire pour une mise à jour)
 ```
-Haizo, c'est le nouveau nom de l'app. Et presque tout a changé.
+La plus grosse mise à jour de Haizo.
 
-UN NOUVEAU NOM, UN NOUVEAU DESSIN
-L'app change de nom et devient Haizo. Chaque écran a été redessiné : fond clair, une seule couleur d'accent, des chiffres qui se lisent d'un coup d'œil. La montre, le widget et l'activité en direct suivent le même dessin.
+CHAQUE SORTIE DEVIENT UNE AFFICHE
+Une affiche unique à la fin de chaque sortie, rangée dans ta collection. Ajoute une photo : ton tracé se dessine dessus. Et une story avec la carte de ta sortie.
 
-EXPLORER : TA PROCHAINE COURSE
-Un nouvel onglet pour la trouver parmi plus de 200 courses dans 39 pays, du 5 km au marathon et à l'ultra, avec un filtre par distance. Chaque course donne sa date, ses distances, son dénivelé et le lien pour s'inscrire. Choisis celle que tu prépares : ton programme compte les semaines jusqu'au départ.
+CHAQUE MATIN, UNE QUESTION
+« Comment tu te sens aujourd'hui ? » Un coup de mou allège ta séance du jour. Tu réponds depuis l'app, la notification ou le widget.
 
-CLUBS ET ITINÉRAIRES
-Rejoins un club, ouvert, sur demande ou avec un code : c'est son créateur qui choisit. Sorties proposées, fil d'activité, classement. Et des itinéraires partagés par d'autres coureurs, près de chez toi.
+L'AFFICHE DE TA COURSE
+Elle se remplit d'une case par jour jusqu'au départ, et devient ton affiche de finisher le jour J.
 
-UN VRAI PROGRAMME HYROX
-Une séance par station, le travail de force et de gainage autour, et une progression semaine après semaine.
+EN COURSE
+Un bandeau à chaque kilomètre, une couleur pour l'effort et une pour la récupération, et des vibrations qui veulent dire quelque chose.
 
-TES ALLURES VIENNENT DE QUELQUE PART
-Footing, marathon, seuil, VMA : tes quatre allures se calculent sur les tables VDOT de Jack Daniels, celles des entraîneurs depuis 1979. Sans chrono donné, ton plan part d'une hypothèse prudente.
+COURSES ET COMMUNAUTÉ
+Deux onglets neufs. Après un premier 5 km, 10 km ou semi, Haizo te propose trois courses de la distance suivante. Sans date de course, une course pour toi apparaît sur l'accueil.
 
-LA VOIX DIT LA SÉANCE
-« Première répétition : vise 4:30, foulée relâchée. » Tu l'entends sans sortir le téléphone. La montre et le widget parlent ta langue.
+HYROX, REFAIT
+Un vrai entraînement hybride : force, circuits de stations et course compromise, adaptés au matériel que tu as.
 
-TON CYCLE, SUR TA LONGUEUR DE CYCLE
-L'ovulation se calcule sur ta longueur de cycle, plus au milieu d'un cycle de 28 jours.
-
-LA FIN DE COURSE
-Tu peux arrêter sans enregistrer. Supprimer une sortie la retire aussi d'Apple Santé et du club.
-
-TU CHOISIS CE QUI PART
-Les statistiques d'usage se refusent, à l'inscription ou dans les réglages.
+ET AUSSI
+Ton année jour par jour dans les stats. Des médailles en couleur. Un vrai mode sombre. La séance du jour sur l'écran verrouillé. Dix minutes au sol les jours de repos. « Ta montre » dans les réglages, pour Garmin, COROS, Suunto et Polar. Trois jours pour découvrir ton programme après l'inscription. Le coach dit qu'il est une IA et te demande ton accord.
 ```
 
 ## Mots-clés (100 caractères max, séparés par des virgules sans espace)
@@ -176,87 +183,81 @@ Custom plan, stats and club
 
 ## Promotional text (170 characters max)
 ```
-Track your runs, join the Club, keep your stats — free, with no time limit. Then try your custom plan and your coach for 7 days.
+New: every run becomes a poster, and every morning your plan adapts to how you feel. GPS tracking, stats and Community stay free, with no time limit.
 ```
 
 ## Description (4000 characters max)
 ```
-Track your runs, find your friends, follow your progress — free, with no time limit. And when you want a real plan, Haizo builds it around your goal, and how each run felt shapes what comes next.
+Every run becomes a poster. Every morning, your plan adapts to how you feel. And GPS tracking, your stats and the Community stay free, with no time limit.
 
 FREE, FOREVER
-GPS tracking for every run: distance, pace, route, elevation, heart rate. Your full history and your stats. Today's three goals and your streak. Your weekly recap. Apple Health, Apple Watch, widgets and the Lock Screen. And the whole Club: leaderboards, challenges, activity feed, friends, shared routes. No countdown, no ads.
+GPS tracking of your runs: distance, pace, route, elevation, and your heart rate with a watch. Your history, records, your year square by square, medals, a map of your routes, shoe wear and your weekly recap. Apple Health, Apple Watch, widgets and the Lock Screen. And the whole Community: clubs, leaderboards, challenges, group runs, friends, and routes published around you. When you share yours, the first and last 300 m are removed. No ads.
 
-Haizo PLUS — 7 DAYS FREE
-The periodised plan and its adaptation, the coach by text and by voice, race-day preparation, your predicted times and your training load.
+EVERY RUN BECOMES A POSTER
+At the end of every run, Haizo designs a one-of-a-kind poster: your distance in big type, your route, each kilometre, and a colour set by the time of day or the sport. They line up in your collection. Add a photo and your route draws itself over it. Share it as a story, a video or a GPX file.
 
-YOUR AI COACH — Haizo PLUS
-An AI coach that knows your goal, your plan, how today is going and your runs from the last two weeks. Ask a question before a session, get advice on pace or recovery, or talk it through after a run that hurt. Mid-run you can even talk to it: press, ask out loud, hear the answer in your headphones. It is an artificial intelligence (Anthropic), not medical advice: the app asks for your consent before the first message.
+Haizo PLUS: 7 DAYS FREE
+The made-to-measure plan, the coach by text and voice, race preparation, your predicted times and your training load. After sign-up, your plan is open for 3 days.
 
-A PLAN THAT LIVES WITH YOU — Haizo PLUS
-After every run, rate how hard it felt (RPE) — the plan adjusts the difficulty of the weeks ahead. Base, specific, taper: a genuinely periodised plan built around your race date, 4 to 20 weeks depending on how long you have. With no race date (getting faster, losing weight, easing back in, staying fit), it runs continuously with built-in cutback weeks. Short night, or yesterday's session too brutal? Today's session eases off on its own.
+ONE QUESTION EVERY MORNING (Haizo PLUS)
+"How are you feeling today?" Full of energy, fine, or feeling flat. Feeling flat lightens today's session, and the rest of your week stays as it is. Answer in the app, from the notification or on the widget.
 
-HYROX, ULTRA, TRIATHLON — Haizo PLUS
-Three full preparations, not variations on the running plan. HYROX: the eight stations and their transitions. Ultra: elevation, fast hiking, running at night. Triathlon: swimming, cycling and brick sessions, from sprint to long distance.
+A PLAN THAT LIVES WITH YOU (Haizo PLUS)
+How each run felt sets the weeks ahead. Base, build, taper: a periodised plan set to your race date, from 4 to 20 weeks. With no date (get faster, come back, stay fit), it runs continuously with its recovery weeks. On rest days, ten minutes on the floor, five moves picked for your goal.
 
-LIVE RUN TRACKING
-Real-time map and route, pace, heart rate, calories. Every run is saved to Apple Health, exports as GPX, and shares as a card with your route on it.
+YOUR RACE TAKES SHAPE (Haizo PLUS)
+Your race poster fills in one square a day until the start. On race day, it becomes your finisher poster.
 
-APPLE WATCH
-Start a run from your watch and leave your iPhone at home: wrist heart rate, live distance and calories. Every run you finish on your wrist comes back to the phone with its debrief. With Haizo Plus, today's session is pushed to the watch.
+TRAIL, TRIATHLON, HYROX (Haizo PLUS)
+Trail and ultra: climbing, power hiking, night runs. Triathlon and duathlon: swim, bike and bricks, from sprint to long distance. HYROX: strength, station circuits and compromised running, adapted to the equipment you have.
 
-STATS THAT ACTUALLY MEAN SOMETHING
-Pace trend, personal records, a map of every route you've run, and shoe mileage tracking. With Haizo Plus: finish-time predictions for 5K, 10K, half and marathon, and eight weeks of training load.
+YOUR AI COACH (Haizo PLUS)
+It knows your goal, your plan, your form and your last two weeks. Ask before a session, or out loud mid-run: it answers in your earphones. It is an AI (Anthropic), not medical advice, and the app asks for your consent before the first message.
 
-WHERE TO RUN WHEN YOU DON'T KNOW THE PLACE
-New city, no idea where to run? The map shows routes published by other runners around you, with distance, elevation and often a photo of the spot. Filter by length, keep the ones you like, open the start in Maps. Sharing your own runs takes two taps — and the first and last 300 metres are stripped before anything is sent, so nobody sees where you set off from or came home to.
+MID-RUN, THE ESSENTIALS IN BIG TYPE
+Time, kilometres and heart rate at a glance. At every kilometre, a banner shows its split. During intervals, the screen changes colour between work and recovery, and the haptics tell you where you are.
 
-CLUB & COMMUNITY
-Weekly and all-time leaderboards, club challenges, group runs, an activity feed and badges. And if you'd rather follow a handful of people than a whole club, a friends feed does exactly that.
+APPLE WATCH AND OTHER WATCHES
+Start your run from Apple Watch, no iPhone needed: heart rate, distance and calories on your wrist. With Haizo Plus, today's session is on the watch. Running with a Garmin, COROS, Suunto or Polar? Your runs arrive through Apple Health, and the app tells you what to switch on.
 
-THE END OF A PLAN ISN'T THE END — Haizo PLUS
-When your plan finishes: a guided recovery block, then a new goal or free-run mode with no fixed plan at all.
+RACES
+Over 200 races worldwide, from 5K to ultra, with the sign-up link. Pick the one you're training for: your plan counts down the weeks to the start.
 
-Connecting Apple Health is optional but recommended for a more accurate daily readiness score. The Club needs an account; everything else works without one.
+The Community, races and routes need an account; everything else works without one.
 
 Haizo PLUS SUBSCRIPTION
-Haizo works without a subscription, with no time limit. Haizo Plus unlocks the plan and the coach, after a 7-day free trial.
-• Monthly — €6.99 per month
-• Yearly — €39.99 per year (€3.33 per month)
-Auto-renewing, cancellable at any time from your Apple account settings.
+Haizo Plus unlocks the plan and the coach, after a 7-day free trial.
+• Monthly: €6.99 per month
+• Yearly: €39.99 per year (€3.33 per month)
+Renews automatically, cancel anytime in your Apple account settings.
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://hukaia.github.io/RUNUP/privacy.html
 ```
 
 ## What's New in This Version (4000 characters max — required for an update)
 ```
-Haizo is the app's new name. And almost everything has changed.
+The biggest Haizo update yet.
 
-A NEW NAME, A NEW LOOK
-The app has a new name: Haizo. Every screen has been redrawn: light background, a single accent colour, numbers you read at a glance. The watch, the widget and the Live Activity follow the same design.
+EVERY RUN BECOMES A POSTER
+A one-of-a-kind poster at the end of every run, kept in your collection. Add a photo and your route draws itself over it. Plus a story with the map of your run.
 
-EXPLORE: YOUR NEXT RACE
-A new tab to find it among more than 200 races in 39 countries, from 5K to marathon and ultra, with a distance filter. Each race shows its date, distances, elevation and where to sign up. Pick the one you're training for: your plan counts the weeks to the start line.
+ONE QUESTION EVERY MORNING
+"How are you feeling today?" Feeling flat lightens today's session. Answer in the app, from the notification or on the widget.
 
-CLUBS AND ROUTES
-Join a club, open, on request or with a code: its creator decides. Planned runs, activity feed, leaderboard. And routes shared by other runners near you.
+YOUR RACE POSTER
+It fills in one square a day until the start, and becomes your finisher poster on race day.
 
-A REAL HYROX PROGRAMME
-One session per station, the strength and core work around them, and week-by-week progression.
+MID-RUN
+A banner at every kilometre, one colour for work and one for recovery, and haptics that mean something.
 
-YOUR PACES COME FROM SOMEWHERE
-Easy, marathon, threshold, VO2max: your four paces are computed from Jack Daniels' VDOT tables, used by coaches since 1979. Without a race time, your plan starts from a cautious assumption.
+RACES AND COMMUNITY
+Two new tabs. After your first 5K, 10K or half, Haizo suggests three races at the next distance. With no race date, a race picked for you appears on the home screen.
 
-THE VOICE CALLS THE SESSION
-"First rep: aim for 4:30, stay relaxed." You hear it without taking your phone out. The watch and the widget speak your language.
+HYROX, REBUILT
+Real hybrid training: strength, station circuits and compromised running, adapted to the equipment you have.
 
-YOUR CYCLE, ON YOUR CYCLE LENGTH
-Ovulation is computed from your own cycle length, no longer from the middle of a 28-day cycle.
-
-THE END OF A RUN
-You can stop without saving. Deleting a run also removes it from Apple Health and from your club.
-
-YOU CHOOSE WHAT LEAVES
-Usage statistics can be declined, at sign-up or in settings.
+AND ALSO
+Your year, day by day, in your stats. Medals in colour. A true dark mode. Today's session on the Lock Screen. Ten minutes on the floor on rest days. "Your watch" in Settings, for Garmin, COROS, Suunto and Polar. Three days to try your plan after sign-up. The coach says it is an AI and asks for your consent.
 ```
 
 ## Keywords (100 characters max, comma-separated, no spaces)
@@ -283,87 +284,81 @@ Plan a medida, stats y club
 
 ## Texto promocional (170 caracteres máx.)
 ```
-Registra tus carreras, únete al Club y guarda tus estadísticas: gratis y sin límite de tiempo. Y prueba tu plan a medida y tu entrenador 7 días.
+Nuevo: cada carrera se convierte en un póster, y cada mañana tu plan se ajusta a tu forma. Seguimiento GPS, estadísticas y Comunidad gratis, sin límite de tiempo.
 ```
 
 ## Descripción (4000 caracteres máx.)
 ```
-Registra tus carreras, encuentra a tus amigos, sigue tu progreso: gratis y sin límite de tiempo. Y cuando quieras un plan de verdad, Haizo lo construye a partir de tu objetivo, y tus sensaciones tras cada salida marcan lo que viene.
+Cada carrera se convierte en un póster. Cada mañana, tu plan se ajusta a tu forma. Y el seguimiento GPS, tus estadísticas y la Comunidad siguen gratis, sin límite de tiempo.
 
 GRATIS, PARA SIEMPRE
-El seguimiento GPS de cada carrera: distancia, ritmo, recorrido, desnivel y frecuencia cardiaca. Tu historial completo y tus estadísticas. Tus tres objetivos del día y tu racha. Tu resumen semanal. Apple Salud, Apple Watch, widgets y pantalla bloqueada. Y todo el Club: clasificaciones, retos, muro de actividad, amigos y rutas compartidas. Sin cuenta atrás y sin publicidad.
+El seguimiento GPS de tus carreras: distancia, ritmo, recorrido, desnivel, y tu frecuencia cardiaca con un reloj. Tu historial, tus récords, tu año casilla a casilla, tus medallas, el mapa de tus recorridos, el desgaste de tus zapatillas y tu resumen semanal. Apple Salud, el Apple Watch, los widgets y la pantalla bloqueada. Y toda la Comunidad: clubes, clasificaciones, retos, quedadas, amigos, y las rutas publicadas a tu alrededor. Cuando compartes las tuyas, se quitan los primeros y últimos 300 m. Sin publicidad.
 
-Haizo PLUS — 7 DÍAS GRATIS
-El plan periodizado y su adaptación, el entrenador por escrito y por voz, la preparación de una carrera, tus tiempos previstos y tu carga de entrenamiento.
+CADA CARRERA SE CONVIERTE EN UN PÓSTER
+Al terminar cada carrera, Haizo compone un póster único: tu distancia en grande, tu recorrido, tus kilómetros uno a uno y un color según la hora o la disciplina. Se guardan en tu colección. Añade una foto y tu recorrido se dibuja encima. Compártelo en story, en vídeo o en GPX.
 
-TU ENTRENADOR IA — Haizo PLUS
-Un entrenador IA que conoce tu objetivo, tu plan, cómo llevas el día y tus últimas salidas. Pregúntale antes de la sesión o háblale después de una salida dura. Mientras corres, pulsas, preguntas en voz alta y te responde en los auriculares. Es una IA (Anthropic), no un consejo médico: te pide tu consentimiento antes del primer mensaje.
+Haizo PLUS: 7 DÍAS GRATIS
+El plan a medida, el coach por escrito y por voz, la preparación de una carrera, tus tiempos posibles y tu carga de entrenamiento. Tras el registro, tu plan está abierto 3 días.
 
-UN PLAN QUE VIVE CONTIGO — Haizo PLUS
-Después de cada salida, valora lo dura que te resultó (RPE) — el plan ajusta la dificultad de las semanas siguientes. Base, específico, puesta a punto: un plan realmente periodizado alrededor de la fecha de tu carrera, de 4 a 20 semanas según el tiempo que te quede. Sin fecha de carrera (progresar, perder peso, volver poco a poco, mantenerte en forma), sigue de forma continua con sus semanas de descarga. ¿Mala noche, o sesión de ayer demasiado dura? La sesión de hoy se aligera sola.
+UNA PREGUNTA CADA MAÑANA (Haizo PLUS)
+«¿Cómo te sientes hoy?» En plena forma, bien o sin fuerzas. Sin fuerzas aligera la sesión del día, y el resto de tu semana no cambia. Respondes en la app, desde la notificación o en el widget.
 
-HYROX, ULTRA, TRIATLÓN — Haizo PLUS
-Tres preparaciones enteras, no variantes del plan de carrera. HYROX: las ocho estaciones y sus transiciones. Ultra: desnivel, marcha rápida, noche. Triatlón: natación, ciclismo y transiciones, del sprint a la larga distancia.
+UN PLAN QUE VIVE CONTIGO (Haizo PLUS)
+Cómo te sentiste en cada carrera ajusta las semanas siguientes. Base, específico, puesta a punto: un plan periodizado según la fecha de tu carrera, de 4 a 20 semanas. Sin fecha (mejorar, volver, mantenerte en forma), sigue sin fin con sus semanas de descarga. Los días de descanso, diez minutos en el suelo, cinco ejercicios elegidos para tu objetivo.
 
-SEGUIMIENTO EN DIRECTO
-Mapa y recorrido en tiempo real, ritmo, frecuencia cardíaca y calorías. Cada salida se guarda en Apple Salud, se exporta en GPX y se comparte como tarjeta con tu recorrido.
+TU CARRERA TOMA FORMA (Haizo PLUS)
+El póster de tu carrera se llena con una casilla por día hasta la salida. El día D, se convierte en tu póster de finisher.
 
-APPLE WATCH
-Empieza a correr desde el reloj y deja el iPhone en casa: frecuencia cardíaca en la muñeca, distancia y calorías en directo. Cada carrera que termines en la muñeca vuelve al teléfono con su balance. Con Haizo Plus, tu sesión del día se envía al reloj.
+TRAIL, TRIATLÓN, HYROX (Haizo PLUS)
+Trail y ultra: desnivel, marcha rápida, salida nocturna. Triatlón y duatlón: natación, bici y transiciones, del sprint a la larga distancia. HYROX: fuerza, circuitos de estaciones y carrera comprometida, adaptados al material que tienes.
 
-ESTADÍSTICAS QUE SIRVEN PARA ALGO
-Tendencia de ritmo, récords personales, un mapa con todos tus recorridos y control del desgaste de tus zapatillas. Con Haizo Plus: predicciones de tiempo en 5 km, 10 km, media y maratón, y ocho semanas de carga de entrenamiento.
+TU COACH IA (Haizo PLUS)
+Conoce tu objetivo, tu plan, tu forma y tus dos últimas semanas. Pregúntale antes de la sesión, o en voz alta en pleno esfuerzo: te responde en los auriculares. Es una IA (Anthropic), no un consejo médico, y la app te pide tu consentimiento antes del primer mensaje.
 
-DÓNDE CORRER CUANDO NO CONOCES EL SITIO
-¿Llegas a una ciudad nueva y no sabes por dónde correr? El mapa muestra las rutas publicadas a tu alrededor, con distancia, desnivel y muchas veces una foto. Comparte las tuyas en dos toques: los primeros y últimos 300 metros se recortan antes de enviar, nadie verá de dónde saliste ni dónde volviste.
+EN CARRERA, LO ESENCIAL EN GRANDE
+Tiempo, kilómetros y pulso de un vistazo. En cada kilómetro, un aviso te da su tiempo. En las series, la pantalla cambia de color entre esfuerzo y recuperación, y las vibraciones te dicen en qué punto estás.
 
-CLUB Y COMUNIDAD
-Clasificación semanal y general, retos de club, quedadas, muro de actividad e insignias. Y si prefieres seguir a unas pocas personas en vez de a un club entero, hay un muro de amigos.
+APPLE WATCH Y OTROS RELOJES
+Empieza tu carrera desde el Apple Watch, sin el iPhone: pulso, distancia y calorías en la muñeca. Con Haizo Plus, la sesión del día está en el reloj. ¿Corres con un Garmin, un COROS, un Suunto o un Polar? Tus carreras llegan por Apple Salud, y la app te dice qué activar.
 
-QUE ACABE EL PLAN NO ES EL FINAL — Haizo PLUS
-Al terminar: un bloque de recuperación guiado y, después, un nuevo objetivo o carrera libre sin plan fijo.
+CARRERAS
+Más de 200 carreras en el mundo, del 5K al ultra, con el enlace de inscripción. Elige la que preparas: tu plan cuenta las semanas hasta la salida.
 
-Conectar Apple Salud es opcional, pero afina la forma del día. El Club necesita una cuenta; todo lo demás funciona sin ella.
+La Comunidad, las carreras y las rutas piden una cuenta; todo lo demás funciona sin ella.
 
 SUSCRIPCIÓN Haizo PLUS
-Haizo funciona sin suscripción y sin límite de tiempo. Haizo Plus desbloquea el plan y el entrenador, tras 7 días de prueba gratis.
-• Mensual — 6,99 € al mes
-• Anual — 39,99 € al año (3,33 € al mes)
+Haizo Plus desbloquea el plan y el coach, tras 7 días de prueba gratis.
+• Mensual: 6,99 € al mes
+• Anual: 39,99 € al año (3,33 € al mes)
 Renovación automática, cancelable cuando quieras desde los ajustes de tu cuenta de Apple.
-Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Política de privacidad: https://hukaia.github.io/RUNUP/privacy.html
 ```
 
 ## Novedades de esta versión (4000 caracteres máx. — obligatorio para una actualización)
 ```
-Haizo es el nuevo nombre de la app. Y casi todo ha cambiado.
+La mayor actualización de Haizo.
 
-UN NOMBRE NUEVO, UN DISEÑO NUEVO
-La app cambia de nombre y pasa a llamarse Haizo. Cada pantalla se ha rediseñado: fondo claro, un solo color de acento, cifras que se leen de un vistazo. El reloj, el widget y la actividad en directo siguen el mismo diseño.
+CADA CARRERA SE CONVIERTE EN UN PÓSTER
+Un póster único al terminar cada carrera, guardado en tu colección. Añade una foto y tu recorrido se dibuja encima. Y una story con el mapa de tu carrera.
 
-EXPLORAR: TU PRÓXIMA CARRERA
-Una pestaña nueva para encontrarla entre más de 200 carreras en 39 países, del 5K al maratón y al ultra, con un filtro por distancia. Cada carrera muestra su fecha, sus distancias, su desnivel y dónde inscribirse. Elige la que preparas: tu plan cuenta las semanas hasta la salida.
+UNA PREGUNTA CADA MAÑANA
+«¿Cómo te sientes hoy?» Sin fuerzas aligera la sesión del día. Respondes en la app, desde la notificación o en el widget.
 
-CLUBES E ITINERARIOS
-Únete a un club, abierto, bajo solicitud o con un código: decide quien lo creó. Salidas propuestas, actividad, clasificación. E itinerarios compartidos por otros corredores cerca de ti.
+EL PÓSTER DE TU CARRERA
+Se llena con una casilla por día hasta la salida, y el día D se convierte en tu póster de finisher.
 
-UN PROGRAMA HYROX DE VERDAD
-Una sesión por estación, el trabajo de fuerza y core alrededor, y una progresión semana a semana.
+EN CARRERA
+Un aviso en cada kilómetro, un color para el esfuerzo y otro para la recuperación, y vibraciones que quieren decir algo.
 
-TUS RITMOS VIENEN DE ALGÚN SITIO
-Rodaje, maratón, umbral, VO2máx: tus cuatro ritmos se calculan con las tablas VDOT de Jack Daniels, las de los entrenadores desde 1979. Sin una marca, tu plan parte de una hipótesis prudente.
+CARRERAS Y COMUNIDAD
+Dos pestañas nuevas. Tras tu primer 5K, 10K o media, Haizo te propone tres carreras de la distancia siguiente. Sin fecha de carrera, aparece en el inicio una carrera elegida para ti.
 
-LA VOZ DICE LA SESIÓN
-«Primera repetición: apunta a 4:30, zancada suelta.» La oyes sin sacar el móvil. El reloj y el widget hablan tu idioma.
+HYROX, REHECHO
+Un entrenamiento híbrido de verdad: fuerza, circuitos de estaciones y carrera comprometida, adaptados al material que tienes.
 
-TU CICLO, SOBRE LA LONGITUD DE TU CICLO
-La ovulación se calcula sobre la longitud de tu ciclo, ya no sobre la mitad de un ciclo de 28 días.
-
-EL FINAL DE UNA CARRERA
-Puedes parar sin guardar. Borrar una salida también la quita de Apple Salud y del club.
-
-TÚ ELIGES LO QUE SALE
-Las estadísticas de uso se pueden rechazar, al registrarte o en los ajustes.
+Y ADEMÁS
+Tu año, día a día, en las estadísticas. Medallas en color. Un modo oscuro de verdad. La sesión del día en la pantalla bloqueada. Diez minutos en el suelo los días de descanso. «Tu reloj» en los ajustes, para Garmin, COROS, Suunto y Polar. Tres días para descubrir tu plan tras el registro. El coach dice que es una IA y te pide tu consentimiento.
 ```
 
 ## Palabras clave (100 caracteres máx., separadas por comas sin espacios)
@@ -567,14 +562,18 @@ lui donner le chemin qui montre l'app pleine sans quitter son bureau.
 
 ```
 DEMO ACCOUNT
-  Sign in with e-mail (not "Sign in with Apple") using the credentials in the fields above.
-  The account already has a generated training plan, a few logged runs and one club, so the
-  app is populated on first launch.
+  Sign in with e-mail (not "Sign in with Apple") using the credentials in the fields above,
+  from the Community tab. The account is a member of a club with activity in its feed.
+  The training plan and the run history live on the device, not in the account: the short
+  onboarding at first launch (about a minute) generates the plan, and Statistics > History >
+  Add logs runs without going outside (see below).
 
 FREE TIER AND SUBSCRIPTION
-  Most of the app is free with no time limit and no account required beyond the Club: GPS run
-  tracking, history, stats, daily goals, the weekly recap, Apple Health, Apple Watch, widgets,
-  and the whole social side (leaderboards, challenges, feed, friends, shared routes).
+  Most of the app is free with no time limit: GPS run tracking, history, stats and records,
+  the year-in-squares grid, the poster generated after every run and the poster collection,
+  story / video / GPX export, the weekly recap, Apple Health, Apple Watch, widgets, and the
+  whole social side (Community tab: clubs, leaderboards, challenges, feed, friends, shared
+  routes). The Community, the Races tab and shared routes need an account; the rest does not.
 
   Haizo Plus adds the periodised training plan and its week-to-week adaptation, the coach by
   text and by voice, race-day preparation, predicted race times and training load. A 7-day free
@@ -593,6 +592,12 @@ FREE TIER AND SUBSCRIPTION
   once, after the first run or at the end of those 3 days, and can be dismissed. The Coach tab
   offers it at any time.
 
+  Features that only exist alongside the plan (so with Plus, or during those 3 days): the
+  morning question on the Today tab ("How are you feeling today?" - "Feeling flat" lightens
+  today's session; it can also be answered from the session reminder notification and from the
+  medium Home Screen widget), the race poster that fills in one square per day until race day,
+  and the ten-minute floor routine shown on rest days.
+
 THE COACH IS AN AI
   The coach is an AI model made by Anthropic, called through our own server. The Coach screen
   says so. Before the first message, the app shows what is sent (the messages, a summary of the
@@ -603,10 +608,12 @@ THE COACH IS AN AI
   emergency services.
 
 SEEING A RUN WITHOUT GOING FOR A RUN
-  On the Home tab, next to the START button, the "+" logs an already-completed session: enter
-  a distance and a duration and confirm. This fills the stats, the weekly plan, the streak and
-  the club feed exactly as a real GPS run would, and needs neither location nor movement.
-  Use it if you would rather not walk around with the device.
+  Statistics tab > History > Add logs an already-completed run: enter a distance and a
+  duration and confirm. It fills the stats, the history and the weekly recap as a GPS run
+  would, and needs neither location nor movement. With the plan open, the session sheet on the
+  Today tab also offers "I already did it".
+  Note: on the Today tab, START is a press-and-hold button (a short tap shows "Keep your finger
+  pressed to start"), so a run cannot start by accident in a pocket.
 
 LOCATION
   Requested only when a run is started, and used only for distance, pace and the route trace.
@@ -623,14 +630,22 @@ CONTACTS
   other feature working.
 
 HEALTH
-  HealthKit reads heart rate during a run and workout history, and writes each completed run
-  back to Health as a workout. Nothing read from Health is stored on our server or shown to
-  other users.
+  HealthKit reads heart rate during a run, workout history and workout routes, sleep, steps,
+  active energy and cycling distance (used for the daily form, the daily goals and the history), and writes
+  each completed run back to Health as a workout. Nothing read from Health is stored on our
+  server or shown to other users. Runs recorded by a Garmin, COROS, Suunto or Polar watch reach
+  the app only through Apple Health; Settings > Data sources > "Your watch" explains what to
+  switch on in each brand's app. The app does not connect to those brands' services.
+
+PHOTOS
+  "Add a photo" on a finished run uses the system photo picker; the photo stays on the device
+  and is never uploaded.
 
 USER-GENERATED CONTENT (guideline 1.2)
   The club feed, comments and shared routes are user-generated. In the app: a blocklist filter
   runs server-side on every submission; any member can be reported or blocked from their
   profile and from the leaderboard (blocking hides content in both directions); and an account
-  can be deleted from Settings → More settings → Delete my account, which cascades and removes
-  the user's runs, comments, routes and club memberships.
+  can be deleted from Today tab > profile picture (top) > Settings > More settings > Account >
+  Delete my account (shown when signed in), which cascades and removes the user's runs,
+  comments, routes and club memberships.
 ```
