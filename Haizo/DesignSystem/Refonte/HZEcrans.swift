@@ -195,8 +195,6 @@ enum HZCoach {
     static let ecartDansUneBulle: CGFloat = 12
     /// Entre les trois réponses à la question du matin, dans la bulle du coach.
     static let entreLesReponsesDuMatin: CGFloat = 8
-    /// Une réponse plus longue en espagnol rétrécit avant de se couper.
-    static let retraitDesReponses: CGFloat = 0.8
     static let pointDeFrappe: CGFloat = 6
     static let interligne: CGFloat = 1.4
     /// Les trois seuils de la forme (sur 100) dont le message d'accueil du coach tire sa phrase.

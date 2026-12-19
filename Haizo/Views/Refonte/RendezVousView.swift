@@ -134,7 +134,9 @@ struct RendezVousView: View {
             }
             .frame(width: HZRendezVous.largeurDuJour, alignment: .leading)
             Circle()
-                .fill(AccueilModele.intensite(de: jour.famille)?.point ?? HZCouleur.pointEteint)
+                // Un repos : un point à peine marqué, la couleur du filet. Le point éteint de
+                // l'accueil est fait pour le noir, il pesait sur la feuille blanche.
+                .fill(AccueilModele.intensite(de: jour.famille)?.point ?? HZCouleur.filetFeuille)
                 .frame(width: HZRendezVous.point, height: HZRendezVous.point)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: HZRendezVous.sousLeJour) {
@@ -151,7 +153,8 @@ struct RendezVousView: View {
             }
             Spacer(minLength: 0)
             if cle {
-                HZPilule(texte: String(localized: "Clé"), style: .etiquetteGrasse)
+                // Sur la feuille : la pilule d'aplat, noire le jour et grise la nuit, son texte blanc.
+                HZPilule(texte: String(localized: "Clé"), style: .etiquetteGrasse, fond: HZCouleur.aplat)
             }
         }
         .padding(.vertical, HZRendezVous.margeDeLigne)

@@ -413,15 +413,15 @@ struct CoachView: View {
             VStack(alignment: .leading, spacing: HZCoach.ecartDansUneBulle) {
                 HZTexteDeBulle(texte: String(localized: "Avant ta séance du jour, \(profile.todaySession.displayTitle), comment tu te sens ? Si c'est un coup de mou, je l'allège."),
                                auteur: .coach)
-                HStack(spacing: HZCoach.entreLesReponsesDuMatin) {
+                // L'une sous l'autre : côte à côte dans une bulle, « Pleine forme » et « Coup de
+                // mou » sortaient coupés (« Pleine… », « Coup… »), vu sur les captures.
+                VStack(spacing: HZCoach.entreLesReponsesDuMatin) {
                     ForEach(FormeDuMatin.allCases, id: \.self) { forme in
                         HZBoutonPilule(libelle: RituelDuMatin.libelle(forme), hauteur: .reponse, etendu: true) {
                             withAnimation(reduceMotion ? nil : HZMouvement.ressort) {
                                 _ = appState.repondreAuMatin(forme)
                             }
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(HZCoach.retraitDesReponses)
                     }
                 }
             }

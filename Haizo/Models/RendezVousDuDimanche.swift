@@ -195,11 +195,13 @@ enum RendezVousDuDimanche {
         return phrases.joined(separator: " ")
     }
 
-    /// « lundi », « mardi »… dans la langue de l'appareil. `indice` : 0 = lundi.
+    /// « lundi », « Wednesday », « miércoles »… dans la langue de l'appareil, avec SA casse : le
+    /// français et l'espagnol l'écrivent en minuscules, l'anglais avec une capitale. Le forcer en
+    /// minuscules donnait « The key session: wednesday ». `indice` : 0 = lundi.
     static func nomDuJour(_ indice: Int, calendrier: Calendar = .current) -> String {
         let symboles = calendrier.standaloneWeekdaySymbols
         let rang = (indice + 1) % 7
-        return symboles.indices.contains(rang) ? symboles[rang].lowercased() : ""
+        return symboles.indices.contains(rang) ? symboles[rang] : ""
     }
 
     // MARK: - Une fois par dimanche
