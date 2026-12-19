@@ -80,9 +80,14 @@ final class SeanceStructureeTests: XCTestCase {
             seance(52, allure: "4:00", zone: "Z4", kind: .vo2maxIntervals,
                    intervalles: IntervalStructure(reps: 6, repMeters: 800))))
         let lignes = s.lignes(locale: Locale(identifier: "fr_FR"))
-        XCTAssertEqual(lignes.map(\.intensite), [.echauffement, nil, .effort, .recuperation, .effort, .retourAuCalme])
-        XCTAssertEqual(lignes.map(\.dansLaRepetition), [false, false, true, true, false, false])
-        XCTAssertEqual(lignes.map(\.id), Array(0..<6), "des identifiants uniques pour la liste")
+        // Six fois, comme le titre : le dernier effort, sans récupération après lui, est compté
+        // dans la répétition au lieu d'être écrit à part (« 5 fois » puis un effort isolé).
+        XCTAssertEqual(lignes.map(\.intensite), [.echauffement, nil, .effort, .recuperation, .retourAuCalme])
+        XCTAssertEqual(lignes[1].libelle, String(localized: "\(6) fois"))
+        XCTAssertEqual(lignes.map(\.dansLaRepetition), [false, false, true, true, false])
+        XCTAssertEqual(lignes.map(\.id), Array(0..<5), "des identifiants uniques pour la liste")
+        // La montre, elle, garde sa forme : cinq paires puis un dernier effort.
+        XCTAssertEqual(s.elements.count, 4)
         XCTAssertTrue(lignes[2].detail.contains(PaceModel.formatDuration(235)), lignes[2].detail)
         XCTAssertTrue(lignes[2].detail.contains(PaceModel.formatDuration(245)), lignes[2].detail)
         XCTAssertFalse(lignes[0].detail.contains("·"), "l'échauffement n'a pas de cible : " + lignes[0].detail)

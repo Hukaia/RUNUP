@@ -614,6 +614,8 @@ enum HZRendezVous {
     static let entreLesPas: CGFloat = 6
     static let retraitDeRepetition: CGFloat = 14
     static let sansRetrait: CGFloat = 0
+    /// Le titre d'un jour fermé tient sur une ligne ; ouvert, il s'affiche en entier.
+    static let lignesDuTitreFerme = 1
 }
 
 /// « En ce moment » : ceux qui courent maintenant, en haut de la Communauté (`EnCeMomentView`).

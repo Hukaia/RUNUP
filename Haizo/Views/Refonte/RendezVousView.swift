@@ -172,14 +172,21 @@ struct RendezVousView: View {
             Circle()
                 // Un repos : un point à peine marqué, la couleur du filet. Le point éteint de
                 // l'accueil est fait pour le noir, il pesait sur la feuille blanche.
-                .fill(AccueilModele.intensite(de: jour.famille)?.point ?? HZCouleur.filetFeuille)
+                // Le seuil, le fractionné et le renforcement n'ont pas de teinte d'intensité : ils
+                // se peignent à l'accent, comme partout ailleurs (`AccueilModele.intensite`). Ils
+                // tombaient sur la couleur du repos : relevé sur les captures du build 1794.
+                .fill(jour.estUnRepos ? HZCouleur.filetFeuille
+                                      : AccueilModele.intensite(de: jour.famille)?.point ?? HZCouleur.accent)
                 .frame(width: HZRendezVous.point, height: HZRendezVous.point)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: HZRendezVous.sousLeJour) {
                 Text(jour.titre)
                     .hzTexte(.c15, .gras)
                     .foregroundStyle(jour.estUnRepos ? HZCouleur.secondaireSurClair : HZCouleur.encre)
-                    .lineLimit(1)
+                    // Fermé, une ligne. Ouvert, le titre entier : « Fractionné léger 5 × 5… » au-
+                    // dessus du détail de ces cinq fois ne se lisait pas.
+                    .lineLimit(ouvert ? nil : HZRendezVous.lignesDuTitreFerme)
+                    .fixedSize(horizontal: false, vertical: ouvert)
                 if !jour.mesures.isEmpty {
                     Text(jour.mesures.map(AppState.texteDeLaMesure).joined(separator: " · "))
                         .hzTexte(.c13, .medium)

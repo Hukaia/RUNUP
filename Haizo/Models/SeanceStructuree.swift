@@ -167,12 +167,24 @@ extension SeanceStructuree {
                                   detail: Self.detail(pas, locale: locale),
                                   intensite: pas.intensite, dansLaRepetition: dansLaRepetition))
         }
-        for element in elements {
+        // LA MONTRE ET LA PERSONNE NE LISENT PAS LA MÊME CHOSE. La montre suit (effort, récup) × 4
+        // puis un dernier effort, parce que la récupération d'après le dernier n'existe pas. Écrit
+        // tel quel, « 5 × 500 m » devenait « 4 fois » suivi d'un effort isolé : relevé sur les
+        // captures du build 1794. À l'écran, une répétition suivie de son propre premier pas se
+        // lit « 5 fois », et ce dernier pas n'est pas répété en dessous.
+        var absorbe = false
+        for (rang, element) in elements.enumerated() {
             switch element {
             case .pas(let pas):
+                if absorbe { absorbe = false; continue }
                 ajouter(pas, dansLaRepetition: false)
             case .repetition(let fois, let pas):
-                resultat.append(Ligne(id: resultat.count, libelle: String(localized: "\(fois) fois"),
+                var total = fois
+                if rang + 1 < elements.count, case .pas(let suivant) = elements[rang + 1], suivant == pas.first {
+                    total += 1
+                    absorbe = true
+                }
+                resultat.append(Ligne(id: resultat.count, libelle: String(localized: "\(total) fois"),
                                       detail: "", intensite: nil, dansLaRepetition: false))
                 pas.forEach { ajouter($0, dansLaRepetition: true) }
             }
