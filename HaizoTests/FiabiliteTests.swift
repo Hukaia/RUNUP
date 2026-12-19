@@ -11,7 +11,8 @@ final class FiabiliteTests: XCTestCase {
         Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: jour, hour: heure))!
     }
 
-    private func instantane(publieLe jour: Date, demainConnu: Bool = true, demainRepos: Bool = false) -> DailyGoalsSnapshot {
+    private func instantane(publieLe jour: Date, demainConnu: Bool = true, demainRepos: Bool = false,
+                            demainCle: Bool = true) -> DailyGoalsSnapshot {
         var s = DailyGoalsSnapshot(progress: [1, 0.5, 0.8], streak: 4, accentThemeID: "rose", isLightMode: true,
                                    dailyGoalsDone: 1, dailyGoalsTotal: 3, activeCaloriesRemaining: 120,
                                    stepsRemaining: 900,
@@ -21,6 +22,7 @@ final class FiabiliteTests: XCTestCase {
         s.jour = Calendar.current.startOfDay(for: jour)
         s.demainConnu = demainConnu
         s.demainRepos = demainRepos
+        s.demainCle = demainCle
         s.demainNombre = demainRepos ? "Off" : "6 ×"
         s.demainTitre = demainRepos ? "Repos" : "Fractionné"
         return s
@@ -53,6 +55,8 @@ final class FiabiliteTests: XCTestCase {
         XCTAssertTrue(publie.pour(date(6, 7)).questionDuMatin)
         XCTAssertFalse(instantane(publieLe: date(5), demainRepos: true).pour(date(6, 7)).questionDuMatin)
         XCTAssertFalse(instantane(publieLe: date(6), demainConnu: false).pour(date(7, 7)).questionDuMatin)
+        XCTAssertFalse(instantane(publieLe: date(5), demainCle: false).pour(date(6, 7)).questionDuMatin,
+                       "un footing tranquille demain : la question ne se pose pas")
     }
 
     func testUnLendemainDeReposSAfficheEnRepos() {

@@ -46,7 +46,6 @@ struct AccueilView: View {
     @State private var coursesPourToi: [RaceEvent] = []
     @State private var uneCourseMasquee = UneCoursePourToi.estMasquee()
     /// « Changer » sous le mot du coach : la question se repose, le temps d'une réponse.
-    @State private var redemanderLaForme = false
     /// Le jour où les dix minutes d'un jour de repos ont été cochées. Voir `DixMinutesDuRepos`.
     ///
     /// Le JOUR, et pas un booléen figé à la construction : l'accueil reste en mémoire d'un jour à
@@ -147,13 +146,7 @@ struct AccueilView: View {
             if let jours = semaine {
                 semaineEnPoints(jours)
             }
-            if questionDuMatinPosee {
-                questionDuMatin
-            }
             seance
-            if let mot = motDuCoachDuMatin, !questionDuMatinPosee {
-                motDuMatin(mot)
-            }
             actions
         }
         .padding(.top, HZEspace.haut)
@@ -333,80 +326,11 @@ struct AccueilView: View {
 
     // MARK: - Le rituel du matin
 
-    private var questionDuMatinPosee: Bool {
-        guard planDebloque else { return false }
-        if redemanderLaForme { return true }
-        return RituelDuMatin.doitDemander(phase: profile.programPhase,
-                                          aUneSeance: !profile.isRestDayToday && profile.todaySession.durationMinutes > 0
-                                              && profile.todaySession.kind != .raceDay,
-                                          faite: profile.seanceDoneToday,
-                                          reponse: profile.reponseDuMatin,
-                                          maintenant: Demonstration.maintenant)
-    }
-
-    /// Le mot du coach après la réponse de CE jour, tant que la séance n'est pas faite.
-    private var motDuCoachDuMatin: String? {
-        guard planDebloque, !profile.seanceDoneToday,
-              let reponse = profile.reponseDuMatin, reponse.donnee(le: Demonstration.maintenant)
-        else { return nil }
-        return RituelDuMatin.motDuCoach(forme: reponse.forme, effet: reponse.effet)
-    }
-
-    private var questionDuMatin: some View {
-        VStack(alignment: .leading, spacing: HZAccueil.sousLaQuestion) {
-            Text(String(localized: "Comment tu te sens aujourd'hui ?"))
-                .hzTexte(.c20, .gras)
-                .foregroundStyle(HZCouleur.blanc)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: HZAccueil.entreLesReponses) {
-                reponse(.pleineForme, String(localized: "Pleine forme"))
-                reponse(.caVa, String(localized: "Ça va"))
-                reponse(.coupDeMou, String(localized: "Coup de mou"))
-            }
-        }
-        .padding(.horizontal, HZEspace.margeDeTitre)
-        .padding(.top, HZAccueil.sousLaSemaineLaQuestion)
-        .transition(.opacity)
-    }
-
-    private func reponse(_ forme: FormeDuMatin, _ libelle: String) -> some View {
-        HZBoutonPilule(libelle: libelle, hauteur: .petite,
-                       fond: HZCouleur.surfaceSombre, couleur: HZCouleur.blanc, etendu: true) {
-            withAnimation(reduireLeMouvement ? nil : HZMouvement.ressort) {
-                appState.repondreAuMatin(forme)
-                redemanderLaForme = false
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(HZAccueil.reductionDuNombre)
-    }
-
-    private func motDuMatin(_ mot: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: HZAccueil.apresLaBulle) {
-            HZIcone(dessin: .bulle, cote: HZAccueil.coteDeLaBulle, couleur: HZCouleur.secondaireSurSombre)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: HZAccueil.apresLaBulle) {
-                Text(mot)
-                    .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
-                    .foregroundStyle(HZCouleur.secondaireSurSombre)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    withAnimation(reduireLeMouvement ? nil : HZMouvement.ressort) { redemanderLaForme = true }
-                } label: {
-                    Text(String(localized: "Changer ma réponse"))
-                        .hzTexte(.c13, .gras)
-                        .foregroundStyle(HZCouleur.blanc)
-                        // Toute cible tactile fait au moins 44 points (DESIGN.md § 8) : une ligne de
-                        // 13 points n'en faisait que la moitié.
-                        .frame(minHeight: HZBoutonRond.zoneTactile, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, HZEspace.margeDeTitre)
-        .padding(.top, HZAccueil.sousLaPilule)
-        .transition(.opacity)
+    /// LA QUESTION DU MATIN EST POSÉE PAR LE COACH, DANS SA CONVERSATION (19 décembre 2026).
+    /// L'accueil ne la pose plus : une pastille sur « Coach » dit seulement qu'il a une question,
+    /// les jours où elle sert. Voir `RituelDuMatin.vautLaPeine`.
+    private var leCoachAUneQuestion: Bool {
+        RituelDuMatin.aPoser(profile, planOuvert: planDebloque, maintenant: Demonstration.maintenant)
     }
 
     private func texte(du nombre: AccueilModele.Nombre) -> String {
@@ -442,7 +366,8 @@ struct AccueilView: View {
                 }
             }
             HZAction(dessin: .bulle, libelle: String(localized: "Coach"),
-                     fondDeLaPastille: HZCouleur.surfaceSombre, encreDuLibelle: HZCouleur.blanc) {
+                     fondDeLaPastille: HZCouleur.surfaceSombre, encreDuLibelle: HZCouleur.blanc,
+                     signal: leCoachAUneQuestion) {
                 appState.go(.coach)
             }
             if planDebloque {

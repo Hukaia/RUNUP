@@ -1057,17 +1057,16 @@ final class AppState {
         snapshot.jour = Calendar.current.startOfDay(for: Demonstration.maintenant)
         // La question du matin, comme l'accueil la pose : avec le programme, un jour qui porte une
         // séance pas encore faite, sans réponse aujourd'hui, jamais le jour de la course.
-        snapshot.questionDuMatin = Entitlement.hasPlusCached && RituelDuMatin.doitDemander(
-            phase: profile.programPhase,
-            aUneSeance: !profile.isRestDayToday && profile.todaySession.durationMinutes > 0
-                && profile.todaySession.kind != .raceDay,
-            faite: profile.seanceDoneToday, reponse: profile.reponseDuMatin, maintenant: Demonstration.maintenant)
+        // Les jours où elle sert seulement : voir `RituelDuMatin.vautLaPeine`.
+        snapshot.questionDuMatin = RituelDuMatin.aPoser(profile, planOuvert: Entitlement.hasPlusCached,
+                                                        maintenant: Demonstration.maintenant)
         if let demain = seanceDeDemain {
             let heroDeDemain = AccueilModele.hero(session: demain.seance ?? AdaptivePlanEngine.restSession,
                                                   estUnJourDeRepos: demain.repos, faiteAujourdhui: false,
                                                   titreDeLaCourseLibre: String(localized: "Course libre"))
             snapshot.demainConnu = true
             snapshot.demainRepos = demain.repos
+            snapshot.demainCle = demain.seance.map(RituelDuMatin.estUneSeanceCle) ?? false
             snapshot.demainPrefixe = heroDeDemain.prefixe
             snapshot.demainNombre = Self.texteDuNombre(heroDeDemain.nombre)
             snapshot.demainTitre = heroDeDemain.titre
@@ -1460,6 +1459,15 @@ final class AppState {
         case .dejaAllegee, .inchangee, .rienAAdapter: Haptics.selection()
         }
         Analytics.shared.track(.formeDuMatin, ["forme": .string(forme.mesure), "effet": .string(effet.mesure)])
+        // L'ÉCHANGE S'ÉCRIT DANS LA CONVERSATION DU COACH (19 décembre 2026) : c'est lui qui pose
+        // la question, et c'est là qu'on retrouve ce qu'il a fait de la réponse, qu'elle vienne de
+        // sa bulle, du rappel de séance ou du widget. Rien ne part au serveur ici : ces deux
+        // lignes sont locales, comme le reste du fil tant qu'on n'écrit pas au coach.
+        let maintenant = Date.now
+        modelContext.insert(ChatMessage(role: .user, text: RituelDuMatin.libelle(forme), timestamp: maintenant))
+        modelContext.insert(ChatMessage(role: .coach, text: RituelDuMatin.motDuCoach(forme: forme, effet: effet),
+                                        timestamp: maintenant.addingTimeInterval(1)))
+        try? modelContext.save()
         publishWidgetSnapshot()
         return effet
     }

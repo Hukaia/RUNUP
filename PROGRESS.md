@@ -34,6 +34,8 @@ n'apparaît, l'avant/après est écrit ici, et les trois langues ont été véri
 | **Pas d'image iPad sur la fiche App Store.** « L'app iPad doit être différente, on ne va pas courir avec son iPad. » Haizo est une app iPhone (`TARGETED_DEVICE_FAMILY` vaut 1) : Apple n'en demande aucune, et une mise en page iPhone étirée dans un cadre d'iPad n'est pas une app iPad. | Charlotte | 10 novembre 2026 |
 | Politique de confidentialité du 15 décembre 2026 (cartes, partages, photo d'une sortie, forme du jour) recopiée sur `main`, donc publiée. `check_politique --exiger` : « 26 sections, texte compris, les mêmes que dans le dépôt ». | Charlotte | 15 décembre 2026 |
 | **Le serveur tourne à Francfort** (`fra1` dans `vercel.json`), à côté de la base Neon (AWS eu-central-1, lue dans la console par Charlotte). Il tournait à Washington : chaque requête en base traversait l'Atlantique. Mesuré depuis l'extérieur, une requête en base coûtait environ 100 ms de plus ; elle en coûte 12 depuis. Mêmes réponses de l'API avant et après. | Charlotte | 16 décembre 2026 |
+| **La question du matin est posée par le coach, dans sa conversation, et seulement les jours de séance clé** (fractionné, seuil ou plus vite, sortie longue, pas déjà allégée). L'accueil ne la pose plus : une pastille sur « Coach » le signale. Rappel de séance et widget suivent la même règle. « Seulement quand c'est utile, et c'est le coach qui le demande : refaire le programme du jour, c'est lui qui le fait. » | Charlotte | 19 décembre 2026 |
+| **La fiche App Store 3.5 attend** : on règle tout et on ajoute les fonctionnalités inspirées de Ladder avant de la refaire. Textes réécrits et composition des captures prêts (`appstore/composition/`). | Charlotte | 19 décembre 2026 |
 
 ## Ce qui attend une décision
 

@@ -47633,6 +47633,40 @@
           }
         }
       }
+    },
+    "Une question t'attend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A question is waiting for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te espera una pregunta"
+          }
+        }
+      }
+    },
+    "Avant ta séance du jour, %@, comment tu te sens ? Si c'est un coup de mou, je l'allège.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before today's session, %@, how are you feeling? If you're feeling flat, I'll lighten it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de tu sesión de hoy, %@, ¿cómo te sientes? Si estás sin fuerzas, la aligero."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

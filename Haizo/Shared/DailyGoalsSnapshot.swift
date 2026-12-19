@@ -128,6 +128,9 @@ struct DailyGoalsSnapshot: Codable, Equatable {
     var demainNombre: String? = nil
     var demainTitre: String? = nil
     var demainMesures: String? = nil
+    /// Demain porte une séance clé (fractionné, seuil, sortie longue) : la seule où la question du
+    /// matin se pose. Voir `RituelDuMatin.vautLaPeine`.
+    var demainCle: Bool = false
 
     /// LA QUESTION DU MATIN se pose aussi sur le widget (chantier « la signature ») : trois boutons,
     /// « Pleine forme », « Ça va », « Coup de mou », qui ouvrent l'app sur la séance adaptée. Vrai
@@ -141,7 +144,7 @@ struct DailyGoalsSnapshot: Codable, Equatable {
         case activeCaloriesGoal, stepsGoal
         case heroPrefixe, heroNombre, heroTitre, heroMesures, heroFaite
         case jour, demainConnu, demainRepos, demainPrefixe, demainNombre, demainTitre, demainMesures
-        case questionDuMatin
+        case questionDuMatin, demainCle
     }
 
     init(progress: [Double], streak: Int, accentThemeID: String, isLightMode: Bool,
@@ -203,6 +206,7 @@ struct DailyGoalsSnapshot: Codable, Equatable {
         demainTitre = try c.decodeIfPresent(String.self, forKey: .demainTitre)
         demainMesures = try c.decodeIfPresent(String.self, forKey: .demainMesures)
         questionDuMatin = try c.decodeIfPresent(Bool.self, forKey: .questionDuMatin) ?? false
+        demainCle = try c.decodeIfPresent(Bool.self, forKey: .demainCle) ?? false
     }
 
     /// CE QUE LE WIDGET MONTRE À `date`, et pas seulement ce qui a été publié.
@@ -229,8 +233,9 @@ struct DailyGoalsSnapshot: Codable, Equatable {
         suite.heroTitre = lendemainConnu ? demainTitre : nil
         suite.heroMesures = lendemainConnu ? demainMesures : nil
         suite.isRestDay = lendemainConnu && demainRepos
-        // Un nouveau jour avec une séance : la question n'a pas encore de réponse.
-        suite.questionDuMatin = lendemainConnu && !demainRepos
+        // Un nouveau jour avec une séance clé : la question n'a pas encore de réponse.
+        suite.questionDuMatin = lendemainConnu && !demainRepos && demainCle
+        suite.demainCle = false
         suite.dailyGoalsTotal = suite.isRestDay ? 2 : 3
         // Une nouvelle semaine commence (le jour publié était un dimanche), ou on ne sait plus
         // où on en est : rien n'y est encore fait.

@@ -72,6 +72,9 @@ struct HZAction: View {
     /// surface sombre et du blanc.
     var fondDeLaPastille: Color = HZCouleur.voile
     var encreDuLibelle: Color = HZCouleur.encreSurAccent
+    /// Un point d'accent en haut à droite de la pastille : quelque chose attend derrière ce
+    /// bouton. Pour « Coach », la question du matin (voir `RituelDuMatin.vautLaPeine`).
+    var signal: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -81,6 +84,15 @@ struct HZAction: View {
                         couleur: pleine ? HZCouleur.noir : HZCouleur.blanc)
                     .frame(width: HZDiametre.action.rawValue, height: HZDiametre.action.rawValue)
                     .background(pleine ? HZCouleur.blanc : fondDeLaPastille, in: Circle())
+                    .overlay(alignment: .topTrailing) {
+                        if signal {
+                            Circle()
+                                .fill(HZCouleur.accent)
+                                .frame(width: HZAction.coteDuSignal, height: HZAction.coteDuSignal)
+                                .overlay(Circle().stroke(HZCouleur.noir, lineWidth: HZAction.contourDuSignal))
+                                .accessibilityHidden(true)
+                        }
+                    }
                 Text(libelle)
                     .hzTexte(.c13, .gras)
                     .foregroundStyle(encreDuLibelle)
@@ -91,6 +103,7 @@ struct HZAction: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(signal ? String(localized: "Une question t'attend") : "")
     }
 
     static let ecart: CGFloat = 8
@@ -99,6 +112,9 @@ struct HZAction: View {
     static let coteDeLecture: CGFloat = 18
     /// Un libellé allemand ou espagnol plus long rétrécit avant de se couper.
     static let retraitDuLibelle: CGFloat = 0.8
+    /// Le point du signal, et le liseré noir qui le détache de la pastille.
+    static let coteDuSignal: CGFloat = 12
+    static let contourDuSignal: CGFloat = 2
 }
 
 /// « DÉMARRER », EN GARDANT LE DOIGT APPUYÉ (deuxième passe, 14 décembre 2026).

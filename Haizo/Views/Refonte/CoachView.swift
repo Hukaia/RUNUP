@@ -194,6 +194,12 @@ struct CoachView: View {
                                 .id(message.id)
                         }
 
+                        // LA QUESTION DU MATIN, posée par le coach les jours où elle sert. Elle
+                        // vient après le fil : c'est la dernière chose qu'il dit.
+                        if questionDuMatin && vm?.isTyping != true {
+                            bulleDuMatin
+                        }
+
                         if vm?.isTyping == true {
                             typingIndicator
                         }
@@ -214,7 +220,11 @@ struct CoachView: View {
                 // Atterrir sur le dernier message en rouvrant l'onglet : `onChange` seul ne se
                 // déclenche que sur un NOUVEAU message.
                 .onAppear {
-                    if let last = messages.last { scrollProxy.scrollTo(last.id, anchor: .bottom) }
+                    if questionDuMatin {
+                        scrollProxy.scrollTo(Self.idDeLaQuestion, anchor: .bottom)
+                    } else if let last = messages.last {
+                        scrollProxy.scrollTo(last.id, anchor: .bottom)
+                    }
                 }
             }
             .frame(maxHeight: .infinity)
@@ -384,6 +394,39 @@ struct CoachView: View {
                                etendu: true) { appState.plusPrompt = .coach }
             }
         }
+    }
+
+    // MARK: - La question du matin
+
+    /// Posée les jours de séance clé, tant qu'on n'y a pas répondu. Locale : la bulle et les
+    /// réponses ne passent pas par le serveur, et marchent donc aussi sans l'accord du coach ni son
+    /// abonnement, dès que le programme est ouvert. Voir `RituelDuMatin.aPoser`.
+    private var questionDuMatin: Bool {
+        RituelDuMatin.aPoser(profile, planOuvert: subscriptions.unlocks(.adaptivePlan),
+                             maintenant: Demonstration.maintenant)
+    }
+
+    private static let idDeLaQuestion = "questionDuMatin"
+
+    private var bulleDuMatin: some View {
+        HZBulle(auteur: .coach) {
+            VStack(alignment: .leading, spacing: HZCoach.ecartDansUneBulle) {
+                HZTexteDeBulle(texte: String(localized: "Avant ta séance du jour, \(profile.todaySession.displayTitle), comment tu te sens ? Si c'est un coup de mou, je l'allège."),
+                               auteur: .coach)
+                HStack(spacing: HZCoach.entreLesReponsesDuMatin) {
+                    ForEach(FormeDuMatin.allCases, id: \.self) { forme in
+                        HZBoutonPilule(libelle: RituelDuMatin.libelle(forme), hauteur: .reponse, etendu: true) {
+                            withAnimation(reduceMotion ? nil : HZMouvement.ressort) {
+                                _ = appState.repondreAuMatin(forme)
+                            }
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(HZCoach.retraitDesReponses)
+                    }
+                }
+            }
+        }
+        .id(Self.idDeLaQuestion)
     }
 
     /// Les trois points du coach qui écrit, qui rebondissent l'un après l'autre.

@@ -137,8 +137,11 @@ final class NotificationService: NSObject {
                         let sessionName = rappel.seance.displayTitle
                         content.body = String(localized: "\(sessionName) t'attend : \(rappel.seance.durationMinutes)′ à \(rappel.seance.pace)/km.")
                         // Un appui long donne les trois réponses du rituel du matin. Seulement avec
-                        // le programme : c'est lui que la réponse adapte.
-                        content.categoryIdentifier = RituelDuMatin.categorieDeNotification
+                        // le programme : c'est lui que la réponse adapte. Et seulement un jour de
+                        // séance clé, comme partout ailleurs : voir `RituelDuMatin.vautLaPeine`.
+                        if RituelDuMatin.estUneSeanceCle(rappel.seance) {
+                            content.categoryIdentifier = RituelDuMatin.categorieDeNotification
+                        }
                     } else {
                         content.title = String(localized: "Et si tu allais courir ?")
                         content.body = String(localized: "Une sortie aujourd'hui, même courte, et ta série tient.")

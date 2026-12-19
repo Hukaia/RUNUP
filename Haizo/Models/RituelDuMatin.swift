@@ -27,9 +27,11 @@ import Foundation
 ///
 /// # Ce qui n'est PAS demandé
 ///
-/// Rien à Apple Santé. La forme du jour, c'est la personne qui la dit, et elle reste dans l'app :
-/// elle n'est ni sauvegardée (voir `Sauvegarde.nonSauvegardees`), ni envoyée au serveur, sinon
-/// comme un compte anonyme dans la mesure d'audience (`morning_checkin`).
+/// Rien à Apple Santé. La forme du jour, c'est la personne qui la dit, et elle reste dans l'app.
+/// `reponseDuMatin` n'est pas sauvegardée (voir `Sauvegarde.nonSauvegardees`). Depuis le
+/// 19 décembre 2026, l'échange s'écrit aussi dans la conversation du coach (`AppState.repondreAuMatin`) :
+/// ces deux lignes suivent le sort du fil, sauvegarde comprise, et ne partent au serveur que si
+/// l'on écrit ensuite au coach. La politique de confidentialité le dit (« Forme du jour »).
 enum FormeDuMatin: String, Codable, CaseIterable, Sendable {
     case pleineForme
     case caVa
@@ -116,6 +118,60 @@ enum RituelDuMatin {
         guard phase == .active || phase == .freerun else { return false }
         guard aUneSeance, !faite else { return false }
         return !(reponse?.donnee(le: maintenant, calendrier: calendrier) ?? false)
+    }
+
+    /// LA QUESTION NE SE POSE QUE LES JOURS OÙ ELLE SERT, ET C'EST LE COACH QUI LA POSE
+    /// (19 décembre 2026).
+    ///
+    /// Posée chaque jour de séance, en haut de l'accueil, elle passait avant la séance elle-même,
+    /// et une question qu'on voit tous les jours apprend à ne plus la lire. Charlotte, en voyant
+    /// les captures : « seulement quand c'est utile », et « c'est le coach qui peut le demander,
+    /// puisque refaire le programme du jour, c'est lui qui le fait ».
+    ///
+    /// Utile veut dire : un jour de SÉANCE CLÉ (fractionné, allure seuil ou plus, sortie longue),
+    /// la seule où un coup de mou change vraiment quelque chose, et qui n'a pas déjà été allégée
+    /// ce matin par une nuit courte ou la séance dure de la veille. Un footing tranquille se
+    /// court aussi un jour de mou : la question ne s'y pose plus.
+    static func estUneSeanceCle(_ seance: WorkoutSession) -> Bool {
+        seance.isIntervalSession
+            || seance.zone.contains("3") || seance.zone.contains("4")
+            || seance.kind == .longRun || seance.kind == .specificLongRun
+    }
+
+    /// `doitDemander`, plus la règle ci-dessus : ce que l'app pose vraiment, dans la conversation
+    /// du coach, sur le widget et sur le rappel de séance.
+    static func vautLaPeine(seance: WorkoutSession, allegementDuJour: AllegementDuJour?,
+                            maintenant: Date, calendrier: Calendar = .current) -> Bool {
+        guard estUneSeanceCle(seance) else { return false }
+        // Une séance déjà allégée par autre chose qu'une réponse : il n'y a plus rien à demander.
+        if let allegement = allegementDuJour, allegement.sApplique(a: maintenant, calendrier: calendrier),
+           allegement.raison != raisonDuCoupDeMou {
+            return false
+        }
+        return true
+    }
+
+    /// La question du jour, lue sur le profil. `planOuvert` : le programme est débloqué (abonnement
+    /// ou découverte), puisque c'est lui que la réponse adapte.
+    static func aPoser(_ profil: UserProfile, planOuvert: Bool, maintenant: Date,
+                       calendrier: Calendar = .current) -> Bool {
+        guard planOuvert else { return false }
+        let seance = profil.todaySession
+        return doitDemander(phase: profil.programPhase,
+                            aUneSeance: !profil.isRestDayToday && seance.durationMinutes > 0 && seance.kind != .raceDay,
+                            faite: profil.seanceDoneToday, reponse: profil.reponseDuMatin,
+                            maintenant: maintenant, calendrier: calendrier)
+            && vautLaPeine(seance: seance, allegementDuJour: profil.allegementDuJour,
+                           maintenant: maintenant, calendrier: calendrier)
+    }
+
+    /// La réponse telle qu'elle s'affiche, sur les boutons et dans la conversation du coach.
+    static func libelle(_ forme: FormeDuMatin) -> String {
+        switch forme {
+        case .pleineForme: return String(localized: "Pleine forme")
+        case .caVa: return String(localized: "Ça va")
+        case .coupDeMou: return String(localized: "Coup de mou")
+        }
     }
 
     /// Ce que le coach dit après la réponse. Des clés du catalogue, en français.

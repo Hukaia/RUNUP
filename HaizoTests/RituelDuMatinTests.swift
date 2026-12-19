@@ -157,6 +157,39 @@ final class RituelDuMatinTests: XCTestCase {
         XCTAssertFalse(demande(nil, phase: .choice))
     }
 
+    /// SEULEMENT LES JOURS OÙ ELLE SERT (19 décembre 2026) : un fractionné, une séance au seuil ou
+    /// plus vite, une sortie longue. Pas un footing tranquille, et pas une séance déjà allégée ce
+    /// matin par une nuit courte : il n'y aurait plus rien à adapter.
+    func testLaQuestionNeSePoseQuUnJourDeSeanceCle() {
+        let maintenant = Date()
+        func seance(_ kind: SessionKind?, zone: String) -> WorkoutSession {
+            WorkoutSession(title: "Séance", subtitle: "", durationMinutes: 50, pace: "5:30", zone: zone, kind: kind)
+        }
+        let footing = seance(.easyFooting, zone: "Z2")
+        let sortieLongue = seance(.longRun, zone: "Z2")
+        let seuil = seance(.tempoRun, zone: "Z3")
+        let fractionne = seance(.vo2maxIntervals, zone: "Z5")
+
+        XCTAssertFalse(RituelDuMatin.estUneSeanceCle(footing))
+        XCTAssertTrue(RituelDuMatin.estUneSeanceCle(sortieLongue))
+        XCTAssertTrue(RituelDuMatin.estUneSeanceCle(seuil))
+        XCTAssertTrue(RituelDuMatin.estUneSeanceCle(fractionne))
+
+        XCTAssertFalse(RituelDuMatin.vautLaPeine(seance: footing, allegementDuJour: nil, maintenant: maintenant))
+        XCTAssertTrue(RituelDuMatin.vautLaPeine(seance: fractionne, allegementDuJour: nil, maintenant: maintenant))
+        let nuitCourte = AllegementDuJour(le: maintenant, raison: "Allégée · nuit courte")
+        XCTAssertFalse(RituelDuMatin.vautLaPeine(seance: fractionne, allegementDuJour: nuitCourte, maintenant: maintenant),
+                       "déjà allégée ce matin : rien à demander")
+        let hier = Calendar.current.date(byAdding: .day, value: -1, to: maintenant)!
+        XCTAssertTrue(RituelDuMatin.vautLaPeine(seance: fractionne,
+                                                allegementDuJour: AllegementDuJour(le: hier, raison: "Allégée · nuit courte"),
+                                                maintenant: maintenant),
+                      "l'allègement d'hier ne compte pas aujourd'hui")
+        let parLaReponse = AllegementDuJour(le: maintenant, raison: RituelDuMatin.raisonDuCoupDeMou)
+        XCTAssertTrue(RituelDuMatin.vautLaPeine(seance: fractionne, allegementDuJour: parLaReponse, maintenant: maintenant),
+                      "l'allègement qui vient de la réponse ne retire pas la question : doitDemander s'en charge")
+    }
+
     // MARK: - La réponse enregistrée
 
     /// SwiftData arrête le processus sur un `decode` dont la clé manque : tout est `decodeIfPresent`.
