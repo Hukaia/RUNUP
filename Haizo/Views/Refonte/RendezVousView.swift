@@ -37,6 +37,12 @@ struct RendezVousView: View {
         }
         .onAppear {
             RendezVousDuDimanche.marquerVu(maintenant)
+            #if DEBUG
+            // `--deroule` : la séance clé ouverte, pour la photographier.
+            if CaptureSeed.derouleDemande, let semaine {
+                deroule = RendezVousDuDimanche.seanceCle(semaine.jours)?.weekday
+            }
+            #endif
         }
     }
 

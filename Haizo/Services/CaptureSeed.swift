@@ -117,6 +117,11 @@ enum CaptureSeed {
         ProcessInfo.processInfo.arguments.contains("--rendezvous")
     }
 
+    /// `--deroule` : dans le rendez-vous, la séance clé déroulée.
+    static var derouleDemande: Bool {
+        ProcessInfo.processInfo.arguments.contains("--deroule")
+    }
+
     /// `--film` : on FILME, on ne photographie pas.
     ///
     /// Le drapeau est posé sur le film et non sur les photos, et le sens compte. Les deux tournent

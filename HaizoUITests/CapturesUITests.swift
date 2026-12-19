@@ -320,6 +320,12 @@ final class CapturesUITests: XCTestCase {
                 arguments: ["--rendezvous"])
     }
 
+    /// Le même, la séance clé déroulée : son principe, ses blocs, ses pas en clair.
+    func test44RendezVousDeroule() {
+        prendre(rang: 44, ecran: "prog", nom: "rendez-vous-deroule", diagnostic: true, attente: 3.0,
+                arguments: ["--rendezvous", "--deroule"])
+    }
+
     func test33Seance() {
         prendre(rang: 33, ecran: "prog", nom: "seance", diagnostic: true, seance: true)
     }
