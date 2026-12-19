@@ -289,10 +289,13 @@ struct WallView: View {
                         }
                     }
                     if let club {
-                        HZTuileDeCourse(mois: String(localized: "Ton club"),
-                                        distance: Pluriel.choisir(club.memberCount,
-                                                                  String(localized: "\(club.memberCount) membre"),
-                                                                  String(localized: "\(club.memberCount) membres")),
+                        // LE NOMBRE EN GRAND, LE MOT EN PETIT, comme « Mai » au-dessus de « 42,2 ».
+                        // « 18 membres » en caractères de distance ne tenait pas dans la tuile : il
+                        // sortait « 18 me… », relevé sur les captures du 19 décembre 2026.
+                        HZTuileDeCourse(mois: Pluriel.choisir(club.memberCount,
+                                                              String(localized: "Membre"),
+                                                              String(localized: "Membres")),
+                                        distance: club.memberCount.formatted(),
                                         nom: club.name,
                                         note: prochaineSortie.map {
                                             String(localized: "Prochaine sortie \($0.startsAt.formatted(.dateTime.weekday(.wide).hour()))")

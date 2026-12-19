@@ -109,3 +109,18 @@ seule surface qu'on voit AVANT d'installer — et personne ne l'aurait signalé,
 Elles vivent dans `appstore/captions.json`, six par langue, dans l'ordre des captures. Le script
 refuse de tourner s'il y a plus de captures que d'accroches — plutôt que de composer une image
 muette et de la laisser filer sur la fiche.
+
+## La fiche 3.5 : composée en HTML (19 décembre 2026)
+
+La série de la fiche 3.5 ne passe plus par `screenshots.py`. Elle est composée par
+`appstore/composition/` : `fiche.json` dit ce que montre chacune des huit images (ses textes
+dans les trois langues, la capture, les morceaux d'écran agrandis), `fiche.html` la dessine
+(fond noir, halo rose, iPhone en titane, un tracé qui traverse les huit images, Archivo
+élargi), et `composer.js` la photographie avec Chromium en 1290 × 2796 :
+
+    node appstore/composition/composer.js fr-FR <captures brutes, passe claire> <sortie>
+
+Les captures brutes sont celles du workflow « Captures App Store », dossier `clair/` : les six
+numérotées et, dans `diagnostic/`, `recap`, `collection`, `affiche-course` et `fil`.
+`ci_scripts/check_fiche_composee.py` refuse une fiche à laquelle il manque une langue, qui cite
+une capture que le test ne prend pas, ou dont un cadrage sort de l'image.

@@ -1,0 +1,259 @@
+{
+ "cadres": [
+  {
+   "id": "affiche",
+   "sourcil": {
+    "fr": "Tes affiches",
+    "en": "Your posters",
+    "es": "Tus pósters"
+   },
+   "titre": {
+    "fr": "Chaque sortie devient <em>une affiche</em>",
+    "en": "Every run becomes <em>a poster</em>",
+    "es": "Cada carrera, <em>un póster</em>"
+   },
+   "sous": {
+    "fr": "Ta distance, ton tracé, tes kilomètres. Jamais deux pareilles.",
+    "en": "Your distance, your route, every kilometre. Never the same twice.",
+    "es": "Tu distancia, tu recorrido, tus kilómetros. Nunca dos iguales."
+   },
+   "halo": {
+    "x": 645,
+    "y": 1850,
+    "r": 900,
+    "a": 0.34
+   },
+   "affiches": [
+    {
+     "ecran": "collection",
+     "crop": [
+      0.355,
+      0.213,
+      0.29,
+      0.239
+     ],
+     "largeur": 500,
+     "x": 40,
+     "y": 1260,
+     "r": -9,
+     "z": 1
+    },
+    {
+     "ecran": "collection",
+     "crop": [
+      0.66,
+      0.213,
+      0.295,
+      0.239
+     ],
+     "largeur": 500,
+     "x": 750,
+     "y": 1230,
+     "r": 8,
+     "z": 1
+    },
+    {
+     "ecran": "collection",
+     "crop": [
+      0.045,
+      0.213,
+      0.29,
+      0.239
+     ],
+     "largeur": 640,
+     "x": 325,
+     "y": 1120,
+     "r": 0,
+     "z": 2
+    }
+   ]
+  },
+  {
+   "id": "matin",
+   "ecran": "1-accueil",
+   "sourcil": {
+    "fr": "Le rituel du matin",
+    "en": "The morning ritual",
+    "es": "El ritual de la mañana"
+   },
+   "titre": {
+    "fr": "Chaque matin, ton plan <em>t'écoute</em>",
+    "en": "Every morning, your plan <em>listens</em>",
+    "es": "Cada mañana, tu plan <em>te escucha</em>"
+   },
+   "sous": {
+    "fr": "Un coup de mou ? Ta séance du jour s'allège.",
+    "en": "Feeling flat? Today's session gets lighter.",
+    "es": "¿Sin fuerzas? La sesión del día se aligera."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.03,
+      0.19,
+      0.94,
+      0.1
+     ],
+     "largeur": 1150,
+     "x": 70,
+     "y": 1640
+    }
+   ]
+  },
+  {
+   "id": "collection",
+   "ecran": "collection",
+   "sourcil": {
+    "fr": "Ta collection",
+    "en": "Your collection",
+    "es": "Tu colección"
+   },
+   "titre": {
+    "fr": "Une affiche de plus <em>à chaque sortie</em>",
+    "en": "One more poster <em>with every run</em>",
+    "es": "Un póster más <em>con cada carrera</em>"
+   },
+   "sous": {
+    "fr": "Toutes tes sorties, rangées comme des affiches.",
+    "en": "All your runs, lined up like posters.",
+    "es": "Todas tus carreras, en fila como pósters."
+   }
+  },
+  {
+   "id": "course",
+   "ecran": "affiche-course",
+   "sourcil": {
+    "fr": "Ton objectif",
+    "en": "Your race",
+    "es": "Tu carrera"
+   },
+   "titre": {
+    "fr": "Ta course <em>se dessine</em>",
+    "en": "Your race <em>takes shape</em>",
+    "es": "Tu carrera <em>toma forma</em>"
+   },
+   "sous": {
+    "fr": "Une case par jour d'entraînement, jusqu'au départ.",
+    "en": "One square per training day, until the start.",
+    "es": "Una casilla por día de entrenamiento, hasta la salida."
+   }
+  },
+  {
+   "id": "plan",
+   "ecran": "2-plan",
+   "sourcil": {
+    "fr": "Le programme",
+    "en": "The plan",
+    "es": "El plan"
+   },
+   "titre": {
+    "fr": "Le plan <em>se recalcule</em>",
+    "en": "The plan <em>recalculates</em>",
+    "es": "El plan <em>se recalcula</em>"
+   },
+   "sous": {
+    "fr": "Chaque semaine, sur ce que tu as vraiment couru.",
+    "en": "Every week, from what you actually ran.",
+    "es": "Cada semana, según lo que de verdad corriste."
+   }
+  },
+  {
+   "id": "recap",
+   "ecran": "recap",
+   "sourcil": {
+    "fr": "Après la sortie",
+    "en": "After the run",
+    "es": "Después de la carrera"
+   },
+   "titre": {
+    "fr": "Ta sortie, <em>sur la carte</em>",
+    "en": "Your run, <em>on the map</em>",
+    "es": "Tu carrera, <em>en el mapa</em>"
+   },
+   "sous": {
+    "fr": "Allure, cardio, dénivelé. Et ton affiche, prête à partager.",
+    "en": "Pace, heart rate, elevation. And your poster, ready to share.",
+    "es": "Ritmo, pulso, desnivel. Y tu póster, listo para compartir."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.045,
+      0.555,
+      0.91,
+      0.165
+     ],
+     "largeur": 1140,
+     "x": 75,
+     "y": 2150
+    }
+   ]
+  },
+  {
+   "id": "coach",
+   "ecran": "3-coach",
+   "sourcil": {
+    "fr": "Le coach IA",
+    "en": "The AI coach",
+    "es": "El coach IA"
+   },
+   "titre": {
+    "fr": "Un coach <em>qui t'a lue</em>",
+    "en": "A coach <em>who's read you</em>",
+    "es": "Un coach <em>que te lee</em>"
+   },
+   "sous": {
+    "fr": "Il répond avec tes allures, pas en généralités.",
+    "en": "It answers with your paces, not in generalities.",
+    "es": "Responde con tus ritmos, no con generalidades."
+   },
+   "appels": [
+    {
+     "crop": {
+      "fr": [
+       0.03,
+       0.41,
+       0.66,
+       0.262
+      ],
+      "es": [
+       0.03,
+       0.41,
+       0.66,
+       0.262
+      ],
+      "en": [
+       0.03,
+       0.41,
+       0.66,
+       0.236
+      ]
+     },
+     "largeur": 960,
+     "x": 40,
+     "y": 1540,
+     "r": -2
+    }
+   ]
+  },
+  {
+   "id": "communaute",
+   "ecran": "fil",
+   "sourcil": {
+    "fr": "La Communauté",
+    "en": "The Community",
+    "es": "La Comunidad"
+   },
+   "titre": {
+    "fr": "Tu ne cours <em>pas seule</em>",
+    "en": "You don't <em>run alone</em>",
+    "es": "No corres <em>sola</em>"
+   },
+   "sous": {
+    "fr": "Clubs, sorties de groupe, défis.",
+    "en": "Clubs, group runs, challenges.",
+    "es": "Clubes, quedadas, retos."
+   }
+  }
+ ]
+}

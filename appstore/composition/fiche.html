@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Composition de la fiche</title>
+<style>
+/* Les captures de la fiche App Store, composées en HTML et photographiées par Chromium.
+   Une bande de N cadres de 1290 × 2796, dessinée d'un seul tenant : le fond et le tracé rose
+   traversent les coupures, puis `composer.js` découpe un PNG par cadre. */
+@font-face{font-family:"Archivo";src:url("../../Haizo/Resources/Fonts/Archivo-Variable.ttf");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Instrument Sans";src:url("../../Haizo/Resources/Fonts/InstrumentSans-Medium.ttf");font-weight:500}
+@font-face{font-family:"DM Mono";src:url("../../Haizo/Resources/Fonts/DMMono-Medium.ttf");font-weight:500}
+:root{
+  --noir:#0B0B0C;--rose:#FC105E;--blanc:#FFFFFF;--gris:#A1A1A6;--titane1:#2b2b2e;--titane2:#8d8d93;
+  --W:1290px;--H:2796px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--noir)}
+body{width:calc(var(--W) * var(--n));height:var(--H);position:relative;overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#fond{position:absolute;inset:0}
+#trace{position:absolute;inset:0;width:100%;height:100%}
+.cadre{position:absolute;top:0;width:var(--W);height:var(--H)}
+.halo{position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none}
+
+/* le texte */
+.texte{position:absolute;left:112px;right:112px;top:176px}
+.sourcil{font:500 40px/1 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);margin-bottom:38px}
+.titre{font-family:"Archivo";font-weight:800;font-stretch:112%;font-size:122px;line-height:1.0;letter-spacing:-.022em;color:var(--blanc);text-wrap:balance}
+.titre em{font-style:normal;color:var(--rose)}
+.sous{font:500 54px/1.3 "Instrument Sans";color:var(--gris);margin-top:36px;max-width:1040px;text-wrap:pretty}
+
+/* le téléphone : un iPhone Pro, titane, île, coins de la dalle */
+.tel{position:absolute;width:1010px;left:140px;aspect-ratio:1320/2868;border-radius:162px;padding:13px;
+  background:linear-gradient(135deg,#5a5a5f 0%,#1d1d20 18%,#3c3c40 50%,#18181a 82%,#6a6a70 100%);
+  box-shadow:0 0 0 2px #000,0 90px 160px rgba(0,0,0,.65),0 30px 60px rgba(0,0,0,.5)}
+.tel::before{content:"";position:absolute;inset:6px;border-radius:156px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.dalle{position:relative;width:100%;height:100%;border-radius:150px;padding:20px;background:#000}
+.ecran{width:100%;height:100%;border-radius:131px;overflow:hidden;position:relative;background:#111}
+.ecran img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.ile{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:29%;height:84px;border-radius:44px;background:#000;z-index:3}
+.bouton{position:absolute;width:10px;border-radius:4px;background:linear-gradient(90deg,#1a1a1c,#55555a)}
+
+/* l'appel : un morceau de l'écran, agrandi, posé hors du téléphone */
+.appel{position:absolute;overflow:hidden;border-radius:46px;background:#111;
+  box-shadow:0 0 0 2px rgba(255,255,255,.10),0 50px 110px rgba(0,0,0,.70),0 18px 40px rgba(0,0,0,.45)}
+.appel img{position:absolute;display:block}
+
+/* le cadre d'ouverture : trois affiches en éventail */
+.affiche{position:absolute;overflow:hidden;border-radius:34px;background:#222;
+  box-shadow:0 0 0 2px rgba(255,255,255,.08),0 70px 140px rgba(0,0,0,.7),0 24px 48px rgba(0,0,0,.5)}
+.affiche img{position:absolute;display:block}
+</style>
+</head>
+<body>
+<svg id="trace" aria-hidden="true"></svg>
+<script>
+// ---- la configuration arrive de composer.js : window.FICHE = {langue, cadres:[…]} ----
+const F = window.FICHE;
+const W = 1290, H = 2796, N = F.cadres.length;
+document.documentElement.style.setProperty('--n', N);
+
+function img(src){const i=document.createElement('img');i.src=src;return i}
+function el(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;(parent||document.body).appendChild(e);return e}
+
+// Un morceau d'une capture, posé dans une boîte : `crop` en fractions [x, y, l, h] de la capture.
+function morceau(boite, src, crop, largeurBoite){
+  const [cx,cy,cw,ch]=crop; const k=largeurBoite/(cw*1320);
+  const i=img(src); i.style.width=(1320*k)+'px'; i.style.left=(-cx*1320*k)+'px'; i.style.top=(-cy*2868*k)+'px';
+  boite.style.width=largeurBoite+'px'; boite.style.height=(ch*2868*k)+'px'; boite.appendChild(i); return boite}
+
+F.cadres.forEach((c,i)=>{
+  const cadre=el('div','cadre'); cadre.style.left=(i*W)+'px';
+  // le halo rose derrière le sujet
+  const h=el('div','halo',cadre); const hx=c.halo?.x ?? 645, hy=c.halo?.y ?? 1900, hr=c.halo?.r ?? 760;
+  h.style.cssText+=`left:${hx-hr}px;top:${hy-hr}px;width:${2*hr}px;height:${2*hr}px;background:radial-gradient(circle,rgba(252,16,94,${c.halo?.a ?? .26}) 0%,rgba(252,16,94,.08) 40%,rgba(252,16,94,0) 70%)`;
+  // le texte
+  const t=el('div','texte',cadre);
+  if(c.sourcil) el('div','sourcil',t).textContent=c.sourcil;
+  const ti=el('div','titre',t); ti.innerHTML=c.titre; if(c.tailleTitre) ti.style.fontSize=c.tailleTitre+'px';
+  if(c.sous) el('div','sous',t).textContent=c.sous;
+
+  if(c.affiches){
+    // l'ouverture : des affiches en éventail, sans téléphone
+    c.affiches.forEach(a=>{
+      const b=el('div','affiche',cadre); morceau(b,a.src,a.crop,a.largeur);
+      b.style.left=a.x+'px'; b.style.top=a.y+'px'; b.style.transform=`rotate(${a.r||0}deg)`; b.style.zIndex=a.z||1;
+    });
+  } else {
+    const tel=el('div','tel',cadre); tel.style.top=(c.telHaut ?? 820)+'px';
+    if(c.telX!=null) tel.style.left=c.telX+'px';
+    [[.20,.06],[.29,.11],[.42,.11]].forEach(([y,hh])=>{const b=el('div','bouton',tel);b.style.cssText+=`left:-9px;top:${y*100}%;height:${hh*100}%`});
+    {const b=el('div','bouton',tel);b.style.cssText+=`right:-9px;top:30%;height:14%;transform:scaleX(-1)`}
+    const d=el('div','dalle',tel); const e=el('div','ecran',d); e.appendChild(img(c.ecran)); el('div','ile',e);
+    (c.appels||[]).forEach(a=>{const b=el('div','appel',cadre); morceau(b,c.ecran,a.crop,a.largeur); b.style.left=a.x+'px'; b.style.top=a.y+'px'; if(a.r) b.style.transform=`rotate(${a.r}deg)`; b.style.zIndex=5});
+  }
+});
+
+// ---- le tracé : une seule sortie qui traverse toute la bande, derrière les téléphones ----
+(function(){
+  const svg=document.getElementById('trace'); svg.setAttribute('viewBox',`0 0 ${N*W} ${H}`);
+  let s=17; const R=()=>{s=(s*9301+49297)%233280;return s/233280};
+  const pts=[]; const pas=W/3;
+  for(let x=-200;x<=N*W+200;x+=pas){ pts.push([x, 2350 + (R()-.5)*700 ]); }
+  // une courbe lisse par Catmull-Rom
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#FC105E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+})();
+window.PRET = Promise.all([document.fonts.ready, ...[...document.images].map(i=>i.decode().catch(()=>{}))]);
+</script>
+</body>
+</html>
