@@ -67,9 +67,12 @@ struct SeancesFaitesView: View {
             ZStack {
                 Circle()
                     .fill(medaille.pleine ? HZCouleur.accent : HZCouleur.surfaceClaire)
+                // `strokeBorder` et non `stroke` : le contour reste DANS le disque. Tracé à
+                // cheval sur le bord, sa moitié extérieure était coupée par la rangée défilante,
+                // et les disques avaient le haut aplati (captures du build 1798).
                 Circle()
-                    .stroke(medaille.pleine ? HZCouleur.accent : HZCouleur.filetGroupe,
-                            lineWidth: HZSeancesFaites.contourDuDisque)
+                    .strokeBorder(medaille.pleine ? HZCouleur.accent : HZCouleur.filetGroupe,
+                                  lineWidth: HZSeancesFaites.contourDuDisque)
                 HZIcone(dessin: .trophee, cote: HZSeancesFaites.coteDuTrophee,
                         couleur: medaille.pleine ? HZCouleur.blanc : HZCouleur.encre)
             }
@@ -91,7 +94,10 @@ struct SeancesFaitesView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Le mois seul : « nov. 2026 » ne tenait pas après « 3 semaines » et finissait en « nov. 20… »
+    /// (captures du build 1798). Les médailles sont rangées de la plus récente à la plus ancienne,
+    /// l'année se devine.
     private func mois(_ date: Date) -> String {
-        date.formatted(.dateTime.month(.abbreviated).year())
+        date.formatted(.dateTime.month(.abbreviated))
     }
 }
