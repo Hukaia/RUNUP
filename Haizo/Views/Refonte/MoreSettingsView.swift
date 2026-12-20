@@ -239,8 +239,10 @@ struct MoreSettingsView: View {
             ecranVerrouille
             // Le direct n'existe qu'avec un compte : sans lui, personne ne pourrait me voir.
             if appState.auth.isSignedIn {
+                // La dernière ligne du groupe : pas de filet sous elle, il dépassait sous la carte.
                 MoreSettingsLigne(titre: String(localized: "Montrer quand je cours"),
-                                  precision: String(localized: "Tes clubs et ceux qui te suivent voient que tu cours et ta distance, et peuvent t'encourager. Jamais où tu es.")) {
+                                  precision: String(localized: "Tes clubs et ceux qui te suivent voient que tu cours et ta distance, et peuvent t'encourager. Jamais où tu es."),
+                                  filet: false) {
                     interrupteur(Binding(get: { profile.montrerQuandJeCours }, set: { profile.montrerQuandJeCours = $0 }))
                         .accessibilityLabel("Montrer quand je cours")
                 }
@@ -374,7 +376,9 @@ struct MoreSettingsView: View {
 
     private var ecranVerrouilleContenu: some View {
         MoreSettingsLigne(titre: String(localized: "Course sur l'écran verrouillé"),
-                          precision: legendeEcranVerrouille, filet: false) {
+                          // Un filet dessous seulement quand « Montrer quand je cours » suit, c'est-à-dire
+                          // avec un compte : sans lui, cette ligne est la dernière de la carte.
+                          precision: legendeEcranVerrouille, filet: appState.auth.isSignedIn) {
             if !activitesEnDirectActives {
                 HZChevron()
             }
