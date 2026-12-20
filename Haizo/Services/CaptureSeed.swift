@@ -533,6 +533,9 @@ enum CaptureSeed {
         profil.xp = 4_180
         profil.completedDebriefsCount = 37
         profil.bilans = bilansDeDemonstration(maintenant: maintenant)
+        if rendezVousDemande {
+            tenirLaSemaine(profil)
+        }
 
         for releve in historique(maintenant: maintenant) {
             contexte.insert(releve)
@@ -549,6 +552,39 @@ enum CaptureSeed {
         profil.defaultShoeID = usee.id
         try? contexte.save()
         return profil
+    }
+
+    /// LA SEMAINE QUI SE TERMINE, TENUE, POUR LE RENDEZ-VOUS DU DIMANCHE.
+    ///
+    /// Relevé sur la capture du 20 décembre 2026 : le coach y disait « Moins de la moitié des
+    /// séances faites cette semaine : je garde le même niveau, sans monter. » Ce n'était pas un
+    /// défaut du rendez-vous, c'était la graine : aucune séance de la semaine en cours n'était
+    /// cochée (les seize sorties sont insérées dans l'historique, pas validées dans le plan),
+    /// donc le bilan valait 0 sur N, partout et toujours. Et le profil, deux écrans plus loin,
+    /// annonçait « 4 semaines tenues d'affilée ».
+    ///
+    /// La scène est un dimanche soir après une semaine faite : chaque séance prévue de la semaine
+    /// est cochée, sur le plan comme sur la bande, et chacune a été notée « facile ». Le moteur en
+    /// tire lui-même « je monte d'un cran » : rien n'est écrit à sa place. Réservé à `--rendezvous`
+    /// pour ne pas changer l'accueil des autres captures, qui montre une séance du jour à faire.
+    static func tenirLaSemaine(_ profil: UserProfile) {
+        let prevues = Set(profil.weekSessions.filter { jour in
+            guard let seance = jour.session else { return false }
+            return seance.kind != .rest && seance.durationMinutes > 0
+        }.map(\.weekday))
+        // Case par case, comme le moteur coche une séance faite : la semaine elle-même ne se
+        // remplace qu'au moteur (`check_entrees.py`).
+        for i in profil.weekSessions.indices where prevues.contains(profil.weekSessions[i].weekday) {
+            profil.weekSessions[i].completed = true
+        }
+        profil.weekStrip = profil.weekStrip.map { jour in
+            var coche = jour
+            if prevues.contains(jour.weekday) { coche.state = .done }
+            return coche
+        }
+        // 0 = « facile » sur l'échelle des débriefs : une moyenne sous 1,5 fait monter d'un palier.
+        profil.weekRPECount = prevues.count
+        profil.weekRPESum = 0
     }
 
     private static func vider<T: PersistentModel>(_ type: T.Type, dans contexte: ModelContext) {

@@ -69,86 +69,34 @@
    ]
   },
   {
-   "id": "matin",
-   "ecran": "1-accueil",
+   "id": "rendezvous",
+   "ecran": "rendez-vous",
    "sourcil": {
-    "fr": "Le rituel du matin",
-    "en": "The morning ritual",
-    "es": "El ritual de la mañana"
+    "fr": "Le rendez-vous du dimanche",
+    "en": "The Sunday check-in",
+    "es": "La cita del domingo"
    },
    "titre": {
-    "fr": "Chaque matin, ton plan <em>t'écoute</em>",
-    "en": "Every morning, your plan <em>listens</em>",
-    "es": "Cada mañana, tu plan <em>te escucha</em>"
+    "fr": "Dimanche, <em>ta semaine</em> t'attend",
+    "en": "Sunday: <em>your week</em> is ready",
+    "es": "El domingo, <em>tu semana</em> te espera"
    },
    "sous": {
-    "fr": "Un coup de mou ? Ta séance du jour s'allège.",
-    "en": "Feeling flat? Today's session gets lighter.",
-    "es": "¿Sin fuerzas? La sesión del día se aligera."
+    "fr": "Le coach te présente les sept jours qui viennent.",
+    "en": "Your coach walks you through the seven days ahead.",
+    "es": "Tu coach te presenta los siete días que vienen."
    },
    "appels": [
     {
      "crop": [
       0.03,
-      0.19,
+      0.415,
       0.94,
-      0.1
+      0.13
      ],
      "largeur": 1150,
      "x": 70,
      "y": 1640
-    }
-   ]
-  },
-  {
-   "id": "collection",
-   "ecran": "collection",
-   "sourcil": {
-    "fr": "Ta collection",
-    "en": "Your collection",
-    "es": "Tu colección"
-   },
-   "titre": {
-    "fr": "Une affiche de plus <em>à chaque sortie</em>",
-    "en": "One more poster <em>with every run</em>",
-    "es": "Un póster más <em>con cada carrera</em>"
-   },
-   "sous": {
-    "fr": "Toutes tes sorties, rangées comme des affiches.",
-    "en": "All your runs, lined up like posters.",
-    "es": "Todas tus carreras, en fila como pósters."
-   }
-  },
-  {
-   "id": "course",
-   "ecran": "affiche-course",
-   "sourcil": {
-    "fr": "Ton objectif",
-    "en": "Your race",
-    "es": "Tu carrera"
-   },
-   "titre": {
-    "fr": "Ta course <em>se dessine</em>",
-    "en": "Your race <em>takes shape</em>",
-    "es": "Tu carrera <em>toma forma</em>"
-   },
-   "sous": {
-    "fr": "Une case par jour d'entraînement, jusqu'au départ.",
-    "en": "One square per training day, until the start.",
-    "es": "Una casilla por día de entrenamiento, hasta la salida."
-   },
-   "appels": [
-    {
-     "crop": [
-      0.18,
-      0.165,
-      0.69,
-      0.565
-     ],
-     "largeur": 700,
-     "x": 500,
-     "y": 1500,
-     "r": 4
     }
    ]
   },
@@ -204,6 +152,102 @@
    ]
   },
   {
+   "id": "encourager",
+   "ecran": "fil",
+   "sourcil": {
+    "fr": "En ce moment",
+    "en": "Right now",
+    "es": "Ahora mismo"
+   },
+   "titre": {
+    "fr": "Encourage <em>tes amis en pleine course</em>",
+    "en": "Cheer your friends <em>mid-run</em>",
+    "es": "Anima a tus amigos <em>en plena carrera</em>"
+   },
+   "sous": {
+    "fr": "Ils l'entendent pendant qu'ils courent.",
+    "en": "They hear it while they run.",
+    "es": "Lo oyen mientras corren."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.03,
+      0.2,
+      0.94,
+      0.15
+     ],
+     "largeur": 1150,
+     "x": 70,
+     "y": 1700
+    }
+   ]
+  },
+  {
+   "id": "cohorte",
+   "ecran": "course-cohorte",
+   "sourcil": {
+    "fr": "Ta cohorte",
+    "en": "Your cohort",
+    "es": "Tu cohorte"
+   },
+   "titre": {
+    "fr": "Tous ceux qui préparent <em>ta course</em>",
+    "en": "Everyone training for <em>your race</em>",
+    "es": "Todos los que preparan <em>tu carrera</em>"
+   },
+   "sous": {
+    "fr": "Qui en est où cette semaine, séance par séance.",
+    "en": "Who's where this week, session by session.",
+    "es": "Quién va por dónde esta semana, sesión a sesión."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.03,
+      0.18,
+      0.94,
+      0.26
+     ],
+     "largeur": 1150,
+     "x": 70,
+     "y": 1560
+    }
+   ]
+  },
+  {
+   "id": "seances",
+   "ecran": "seances-faites",
+   "sourcil": {
+    "fr": "Séances faites",
+    "en": "Sessions done",
+    "es": "Sesiones hechas"
+   },
+   "titre": {
+    "fr": "Chaque bloc tenu, <em>une médaille</em>",
+    "en": "Every block done, <em>a medal</em>",
+    "es": "Cada bloque cumplido, <em>una medalla</em>"
+   },
+   "sous": {
+    "fr": "Tes semaines tenues s'additionnent, jusqu'au jour J.",
+    "en": "Your weeks add up, all the way to race day.",
+    "es": "Tus semanas se suman, hasta el día de la carrera."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.03,
+      0.02,
+      0.94,
+      0.225
+     ],
+     "largeur": 1150,
+     "x": 70,
+     "y": 1640
+    }
+   ]
+  },
+  {
    "id": "coach",
    "ecran": "3-coach",
    "sourcil": {
@@ -251,23 +295,56 @@
    ]
   },
   {
-   "id": "communaute",
-   "ecran": "fil",
+   "id": "collection",
+   "ecran": "collection",
    "sourcil": {
-    "fr": "La Communauté",
-    "en": "The Community",
-    "es": "La Comunidad"
+    "fr": "Ta collection",
+    "en": "Your collection",
+    "es": "Tu colección"
    },
    "titre": {
-    "fr": "Tu ne cours <em>pas seule</em>",
-    "en": "You don't <em>run alone</em>",
-    "es": "No corres <em>sola</em>"
+    "fr": "Une affiche de plus <em>à chaque sortie</em>",
+    "en": "One more poster <em>with every run</em>",
+    "es": "Un póster más <em>con cada carrera</em>"
    },
    "sous": {
-    "fr": "Clubs, sorties de groupe, défis.",
-    "en": "Clubs, group runs, challenges.",
-    "es": "Clubes, quedadas, retos."
+    "fr": "Toutes tes sorties, rangées comme des affiches.",
+    "en": "All your runs, lined up like posters.",
+    "es": "Todas tus carreras, en fila como pósters."
    }
+  },
+  {
+   "id": "course",
+   "ecran": "affiche-course",
+   "sourcil": {
+    "fr": "Ton objectif",
+    "en": "Your race",
+    "es": "Tu carrera"
+   },
+   "titre": {
+    "fr": "Ta course <em>se dessine</em>",
+    "en": "Your race <em>takes shape</em>",
+    "es": "Tu carrera <em>toma forma</em>"
+   },
+   "sous": {
+    "fr": "Une case par jour d'entraînement, jusqu'au départ.",
+    "en": "One square per training day, until the start.",
+    "es": "Una casilla por día de entrenamiento, hasta la salida."
+   },
+   "appels": [
+    {
+     "crop": [
+      0.18,
+      0.165,
+      0.69,
+      0.565
+     ],
+     "largeur": 700,
+     "x": 500,
+     "y": 1500,
+     "r": 4
+    }
+   ]
   }
  ]
 }

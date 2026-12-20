@@ -125,6 +125,35 @@ final class RendezVousDuDimancheTests: XCTestCase {
         XCTAssertGreaterThan(annoncee.seances, 0)
     }
 
+    /// La graine des captures : sans elle, le coach de la fiche App Store disait « moins de la
+    /// moitié des séances faites » (capture du 20 décembre 2026). Le témoin d'abord, la semaine
+    /// non cochée, pour prouver que le test sait voir la différence.
+    @MainActor
+    func testLaSemaineDeDemonstrationEstTenueEtFaitMonter() throws {
+        let container = try ModelContainer(for: UserProfile.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let p = UserProfile(name: "Test")
+        p.goalId = .race
+        p.raceDistance = .semi
+        p.level = .intermediaire
+        p.runningDays = [0, 2, 4, 6]
+        p.preferredLongRunDay = 6
+        p.programStartDate = PlanSemaineModele.lundi(de: Date(), calendrier: .current)
+        p.raceDate = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date())
+        container.mainContext.insert(p)
+        AdaptivePlanEngine.applyProgramSettingsChange(p)
+
+        let avant = try XCTUnwrap(RendezVousDuDimanche.aVenir(p, maintenant: Date()))
+        XCTAssertEqual(avant.mouvement, .retenu, "témoin : rien de coché, le coach retient")
+
+        CaptureSeed.tenirLaSemaine(p)
+        let bilan = AdaptivePlanEngine.bilanDeLaSemaine(p)
+        XCTAssertGreaterThan(bilan.prevues, 0)
+        XCTAssertEqual(bilan.faites, bilan.prevues)
+        let apres = try XCTUnwrap(RendezVousDuDimanche.aVenir(p, maintenant: Date()))
+        XCTAssertEqual(apres.mouvement, .monte)
+    }
+
     @MainActor
     func testRienAAnnoncerHorsDUnProgrammeEnCours() throws {
         let container = try ModelContainer(for: UserProfile.self,

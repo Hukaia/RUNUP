@@ -9945,3 +9945,31 @@ Une relecture serrée de tout le code écrit depuis le 14 décembre (sans compil
 ### Constaté, pas encore corrigé
 
 - À confirmer sur téléphone : ouvrir une sortie depuis un profil (deux couvertures plein écran sur la même racine).
+
+## La fiche App Store de la 3.5 (20 décembre)
+
+**Les textes.** Promo, description et nouveautés réécrites en français, anglais et espagnol
+(`APP_STORE_LISTING.md`, `check_listing.py` : conforme). Entrent : le rendez-vous du dimanche,
+les encouragements en direct, la cohorte d'une course, les séances faites et leurs médailles. La
+question du matin est décrite telle qu'elle est maintenant (le coach demande les jours de séance
+clé, pas tous les matins). Strava n'y est pas, exprès : l'app Strava est limitée à dix comptes
+tant que Strava ne l'a pas validée. Les notes pour l'examen d'Apple ont deux sections de plus.
+
+**Les images : dix au lieu de huit.** Entrent le rendez-vous, « En ce moment », la cohorte et
+les séances faites ; sort « Chaque matin, ton plan t'écoute », qui décrivait l'ancienne question
+de tous les matins. Composées à blanc avec les captures du build 1798 dans les trois langues :
+titres sur trois lignes au plus, rien ne chevauche le téléphone.
+
+**Un défaut de la démonstration, trouvé en regardant l'image.** Le coach du rendez-vous disait
+« Moins de la moitié des séances faites cette semaine » à côté d'un profil qui annonçait
+« 4 semaines tenues d'affilée ». Aucune séance de la semaine en cours n'était cochée dans la
+graine, donc le bilan valait toujours 0 sur N. `CaptureSeed.tenirLaSemaine` coche la semaine
+(case par case, comme le moteur) pour la seule capture `--rendezvous`, et le moteur en tire de
+lui-même « je monte d'un cran ». Test : `testLaSemaineDeDemonstrationEstTenueEtFaitMonter`, avec
+son témoin (avant la graine, le coach retient).
+
+**Une capture de plus, `seances-faites`.** `profil-bas` bute au bas de la page et coupe le titre
+de la section sous l'îlot ; deux défilements au lieu de trois.
+
+Reste : les captures brutes de la CI avec ces changements, le réglage fin des cadrages sur
+elles, l'accord de Charlotte sur les images, puis l'envoi à App Store Connect.

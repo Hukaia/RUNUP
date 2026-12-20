@@ -332,6 +332,13 @@ final class CapturesUITests: XCTestCase {
         prendre(rang: 45, ecran: "club", nom: "course-cohorte", diagnostic: true, course: true, defilements: 1)
     }
 
+    /// « Séances faites » sur le profil, pour la fiche App Store. `profil-bas` (trois défilements)
+    /// bute au bas de la page et coupe le titre de la section sous l'îlot : deux défilements la
+    /// posent plus bas dans l'écran, avec son titre (20 décembre 2026).
+    func test46SeancesFaites() {
+        prendre(rang: 46, ecran: "profile", nom: "seances-faites", diagnostic: true, defilements: 2)
+    }
+
     func test33Seance() {
         prendre(rang: 33, ecran: "prog", nom: "seance", diagnostic: true, seance: true)
     }
