@@ -58,10 +58,20 @@ final class SecuriteDuPlanTests: XCTestCase {
 
     /// La distance de la sortie longue d'une semaine, retrouvée depuis sa durée et l'allure de
     /// footing : le moteur parle en minutes, les règles de sécurité en kilomètres.
+    ///
+    /// LE JOUR DE COURSE N'EST PAS UNE SORTIE LONGUE, et il faut l'écarter ici. Ces profils posent
+    /// la course exactement N semaines après « maintenant », donc le même jour de la semaine que
+    /// celui où le banc tourne. Un dimanche, elle tombe sur le jour de la sortie longue
+    /// (`preferredLongRunDay`, le plus grand des `jours`), et la semaine de course porte ce jour-là
+    /// la course elle-même (`SessionKind.raceDay`, 36 km pour un marathon). Lue comme une sortie
+    /// longue, elle faisait « affûtage à 36 km pour un pic à 4,4 km » et « +577 % » : 75 échecs à
+    /// la CI du dimanche 20 décembre 2026, sur un moteur qui n'avait pas bougé depuis la veille,
+    /// où les mêmes tests passaient parce que la course tombait un samedi.
     @MainActor
     private func sortieLongueKm(semaine: Int, _ p: UserProfile) -> Double? {
         let jours = AdaptivePlanEngine.generateWeekSessions(weekNumber: semaine, tier: p.weekTier, profile: p)
-        guard let s = jours.first(where: { $0.weekday == p.preferredLongRunDay })?.session else { return nil }
+        guard let s = jours.first(where: { $0.weekday == p.preferredLongRunDay })?.session,
+              s.kind != .raceDay else { return nil }
         let allure = PaceModel.zones(for: p).easySecPerKm
         guard allure > 0 else { return nil }
         return Double(s.durationMinutes) * 60 / allure
