@@ -49316,6 +49316,329 @@
           }
         }
       }
+    },
+    "Séance du plan Haizo : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haizo plan session: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión del plan Haizo: %@"
+          }
+        }
+      }
+    },
+    "Sortie enregistrée avec Haizo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run recorded with Haizo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida registrada con Haizo"
+          }
+        }
+      }
+    },
+    "Semaine tenue, %lld d'affilée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week kept, %lld in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana cumplida, %lld seguidas"
+          }
+        }
+      }
+    },
+    "Encouragements reçus en courant : %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheers received while running: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ánimos recibidos mientras corrías: %lld"
+          }
+        }
+      }
+    },
+    "Strava": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava"
+          }
+        }
+      }
+    },
+    "Envoyer mes sorties sur Strava": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send my runs to Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar mis salidas a Strava"
+          }
+        }
+      }
+    },
+    "Chaque sortie validée part sur ton compte Strava, avec la séance du plan, ta semaine tenue et le nombre d'encouragements reçus. Si ta montre l'y a déjà mise, Haizo complète seulement sa description.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each confirmed run goes to your Strava account, with the plan session, your week kept and the number of cheers received. If your watch already put it there, Haizo only adds to its description."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada salida confirmada va a tu cuenta de Strava, con la sesión del plan, tu semana cumplida y el número de ánimos recibidos. Si tu reloj ya la subió, Haizo solo completa su descripción."
+          }
+        }
+      }
+    },
+    "Autoriser l'envoi des sorties": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow sending runs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir el envío de salidas"
+          }
+        }
+      }
+    },
+    "Strava est connecté en lecture seule. Reconnecte-le en laissant cochée l'autorisation d'envoyer des activités.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava is connected read-only. Reconnect it and keep the permission to upload activities checked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava está conectado solo en lectura. Vuelve a conectarlo dejando marcado el permiso para subir actividades."
+          }
+        }
+      }
+    },
+    "Se déconnecter de Strava": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect from Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar de Strava"
+          }
+        }
+      }
+    },
+    "Envoie tes sorties sur ton compte Strava, avec ce que Haizo sait d'elles.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send your runs to your Strava account, with what Haizo knows about them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía tus salidas a tu cuenta de Strava, con lo que Haizo sabe de ellas."
+          }
+        }
+      }
+    },
+    "Strava a refusé la connexion. Tant que Strava n'a pas validé Haizo, seuls quelques comptes peuvent s'y connecter.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava refused the connection. Until Strava approves Haizo, only a few accounts can connect."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava rechazó la conexión. Hasta que Strava apruebe Haizo, solo unas pocas cuentas pueden conectarse."
+          }
+        }
+      }
+    },
+    "Connexion à Strava impossible : %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't connect to Strava: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con Strava: %@."
+          }
+        }
+      }
+    },
+    "Déconnexion de Strava impossible : %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't disconnect from Strava: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo desconectar de Strava: %@."
+          }
+        }
+      }
+    },
+    "Strava n'a pas autorisé l'envoi. Reconnecte Strava dans les réglages.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava didn't allow the upload. Reconnect Strava in settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strava no permitió el envío. Vuelve a conectar Strava en los ajustes."
+          }
+        }
+      }
+    },
+    "Sortie non envoyée sur Strava : %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run not sent to Strava: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida no enviada a Strava: %@."
+          }
+        }
+      }
+    },
+    "Sortie envoyée sur Strava": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run sent to Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida enviada a Strava"
+          }
+        }
+      }
+    },
+    "Envoi sur Strava…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending to Strava…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviando a Strava…"
+          }
+        }
+      }
+    },
+    "Envoyer sur Strava": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to Strava"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar a Strava"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

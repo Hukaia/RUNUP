@@ -275,6 +275,7 @@ extension Sauvegarde {
         var coachNotificationsEnabled: Bool?
         var autoPauseEnabled: Bool?
         var montrerQuandJeCours: Bool?
+        var envoyerSurStrava: Bool?
         /// Le bilan des semaines passées (`SeancesFaites`) : la série et les médailles en dépendent.
         var bilansDesSemaines: [BilanDeSemaine]?
         var paceAlertsEnabled: Bool?
@@ -365,6 +366,7 @@ extension Sauvegarde {
             coachNotificationsEnabled = c.lire(Bool.self, .coachNotificationsEnabled)
             autoPauseEnabled = c.lire(Bool.self, .autoPauseEnabled)
             montrerQuandJeCours = c.lire(Bool.self, .montrerQuandJeCours)
+            envoyerSurStrava = c.lire(Bool.self, .envoyerSurStrava)
             bilansDesSemaines = c.lireTableau(BilanDeSemaine.self, .bilansDesSemaines)
             paceAlertsEnabled = c.lire(Bool.self, .paceAlertsEnabled)
             accentThemeID = c.lire(String.self, .accentThemeID)
@@ -394,6 +396,7 @@ extension Sauvegarde {
         var debriefedAt: Date?
         var clubClientId: UUID?
         var encouragements: [String]?
+        var stravaEnvoyeeId: Int?
 
         init() {}
 
@@ -417,6 +420,7 @@ extension Sauvegarde {
             debriefedAt = c.lire(Date.self, .debriefedAt)
             clubClientId = c.lire(UUID.self, .clubClientId)
             encouragements = c.lire([String].self, .encouragements)
+            stravaEnvoyeeId = c.lire(Int.self, .stravaEnvoyeeId)
         }
     }
 

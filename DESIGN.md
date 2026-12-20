@@ -512,6 +512,9 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   avant les badges. Trois chiffres en `chiffreDeLigne` (semaines tenues d'affilée, séances faites du plan, prochain palier),
   puis les médailles en rangée défilante : un disque de 56, à l'accent avec le trophée blanc quand le bloc est plein, sur
   `surfaceClaire` cerclé de `filetGroupe` sinon ; le nom du bloc, « 22 sur 24 séances », « 6 semaines · nov. 2026 ».
+- **Strava** (20 décembre) : dans Plus de réglages, le bouton officiel « Connect with Strava » (`BoutonStravaConnexion`,
+  l'image orange fournie par Strava, à sa hauteur de 48 points, jamais redessinée) ; sur l'écran de fin, le lien « View on
+  Strava » en toutes lettres, comme les règles de Strava l'imposent. Aucune autre couleur de Strava dans l'app.
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

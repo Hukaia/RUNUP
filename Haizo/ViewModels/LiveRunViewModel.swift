@@ -1002,9 +1002,7 @@ final class LiveRunViewModel {
             avgHeartRate: heartRate ?? 0,
             elevationGainM: Int(location.elevationGainMeters.rounded()),
             realSplitSeconds: splitSecondsPerKm,
-            route: zip(location.route, location.routeAltitudes).map { coord, altitude in
-                RunRecord.RoutePoint(lat: coord.latitude, lng: coord.longitude, altitude: altitude)
-            },
+            route: Self.pointsDuTrace(location),
             // Le type de séance suit la course dans son relevé : `title` est du texte affiché,
             // donc traduit, et tout ce qui voudrait en déduire quelque chose (le badge fractionné
             // du club) doit lire ce champ-ci. Passé au constructeur, qui s'en sert aussi pour
@@ -1033,6 +1031,17 @@ final class LiveRunViewModel {
         return record
     }
 
+    /// Le tracé tel que le GPS l'a relevé : position, altitude quand elle est fiable, et heure de
+    /// chaque point. Les trois tableaux sont parallèles ; une heure manquante (instantané d'avant
+    /// le 20 décembre 2026 relu après une reprise) reste nil plutôt que d'être inventée.
+    private static func pointsDuTrace(_ location: LocationService) -> [RunRecord.RoutePoint] {
+        location.route.indices.map { i in
+            RunRecord.RoutePoint(lat: location.route[i].latitude, lng: location.route[i].longitude,
+                                 altitude: location.routeAltitudes.indices.contains(i) ? location.routeAltitudes[i] : nil,
+                                 time: location.routeTimes.indices.contains(i) ? location.routeTimes[i] : nil)
+        }
+    }
+
     /// Écrit l'état courant sur disque, au plus une fois toutes les dix secondes.
     ///
     /// C'est le compromis qui compte ici : à dix secondes, une app tuée ne perd au pire que dix
@@ -1053,9 +1062,7 @@ final class LiveRunViewModel {
                 splitSecondsPerKm: splitSecondsPerKm,
                 sessionTitle: session.displayTitle,
                 sessionKind: session.kind,
-                route: zip(location.route, location.routeAltitudes).map { coord, altitude in
-                    RunRecord.RoutePoint(lat: coord.latitude, lng: coord.longitude, altitude: altitude)
-                }
+                route: Self.pointsDuTrace(location)
             )
         )
     }

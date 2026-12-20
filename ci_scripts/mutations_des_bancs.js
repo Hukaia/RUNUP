@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Les bancs sur vraie base rougissent-ils quand on casse le code exprès ?
 //
-// Deux bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js) et la cohorte d'une
-// course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js). Chaque mutation retire
+// Trois bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js), la cohorte d'une
+// course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js), et l'envoi sur Strava
+// (tests/stravaPartage.test.js, lib/stravaPartage.js, face à un faux Strava strict, sans base). Chaque mutation retire
 // une garde d'un fichier et déclare le test qui DOIT rougir. Un banc qui reste vert devant une
 // garde retirée ne protège rien : c'est ce que ce script débusque. Le TÉMOIN de chaque banc
 // (aucune mutation) doit, lui, rester entièrement vert.
@@ -17,6 +18,7 @@ const RACINE = path.join(__dirname, '..');
 const EN_DIRECT = { fichier: path.join(RACINE, 'lib', 'enDirect.js'), banc: path.join(RACINE, 'tests', 'enDirect.test.js') };
 const COHORTE = { fichier: path.join(RACINE, 'lib', 'cohorte.js'), banc: path.join(RACINE, 'tests', 'cohorte.test.js') };
 const COURSES = { fichier: path.join(RACINE, 'api', 'races', '[action].js'), banc: COHORTE.banc };
+const STRAVA = { fichier: path.join(RACINE, 'lib', 'stravaPartage.js'), banc: path.join(RACINE, 'tests', 'stravaPartage.test.js') };
 
 if (!process.env.HAIZO_PG_HOTE) {
   console.error('mutations_des_bancs : aucun Postgres indiqué (HAIZO_PG_HOTE), rien n’a été éprouvé.');
@@ -132,6 +134,48 @@ const MUTATIONS = [
     avant: '      AND u.id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ${userId})\n    ORDER BY\n      -- Celles et ceux',
     apres: '    ORDER BY\n      -- Celles et ceux',
     rougit: 'un blocage cache la semaine',
+  },
+  // ─── L'envoi sur Strava ───
+  {
+    ...STRAVA, nom: 'une activité déjà là est ignorée, on crée un doublon',
+    avant: '  if (existante) {', apres: '  if (false) {',
+    rougit: 'déjà sur Strava',
+  },
+  {
+    ...STRAVA, nom: 'n’importe quelle activité dans la demi-heure est « la même »',
+    avant: '    .filter((a) => a.ecart <= ECART_TOLERE_SECONDES)\n', apres: '',
+    rougit: 'une activité d’un autre sport',
+  },
+  {
+    ...STRAVA, nom: 'le sport n’est plus comparé',
+    avant: '    .filter((a) => memeFamille(sport, a))\n', apres: '',
+    rougit: 'une activité d’un autre sport',
+  },
+  {
+    ...STRAVA, nom: 'la description se répète à chaque envoi',
+    avant: '  if (actuelle.includes(description)) return;', apres: '',
+    rougit: 'renvoyer la même sortie',
+  },
+  {
+    ...STRAVA, nom: 'un doublon signalé au suivi n’est plus complété',
+    avant: "    const doublon = doublonDe(corps?.error);\n    if (doublon) {\n      await ajouterLaDescription(requete, jeton, doublon, description);\n      return { activiteId: doublon, mode: 'completee' };\n    }\n    if (corps?.error)",
+    apres: '    if (corps?.error)',
+    rougit: 'un fichier jugé en double',
+  },
+  {
+    ...STRAVA, nom: 'un fichier refusé passe pour « en cours »',
+    avant: "    if (corps?.error) throw new ErreurStrava('strava_fichier_refuse', 422);", apres: '',
+    rougit: 'un fichier refusé pour une autre raison',
+  },
+  {
+    ...STRAVA, nom: 'un GPX même sans heures',
+    avant: '  if (sortie.gpx) {', apres: '  if (true) {',
+    rougit: 'sans heures, une activité manuelle',
+  },
+  {
+    ...STRAVA, nom: 'une pause de trop après le dernier suivi',
+    avant: '    if (essai < ESSAIS_DE_SUIVI - 1) await attendre(PAUSE_DE_SUIVI_MS);', apres: '    await attendre(PAUSE_DE_SUIVI_MS);',
+    rougit: 'encore en traitement après quatre suivis',
   },
 ];
 

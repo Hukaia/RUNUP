@@ -17,11 +17,16 @@ final class RunRecord {
         /// before this field existed still decodes fine (a non-optional field with no inline
         /// default would fail Codable synthesis against old, key-less JSON).
         var altitude: Double?
+        /// L'heure réelle du point GPS. Nil pour tout tracé enregistré avant le 20 décembre 2026,
+        /// et pour les tracés qui ne viennent pas du GPS du téléphone : un fichier GPX ne porte
+        /// alors pas d'heures, plutôt que des heures inventées (voir `GPXExporter`).
+        var time: Date?
 
-        init(lat: Double, lng: Double, altitude: Double? = nil) {
+        init(lat: Double, lng: Double, altitude: Double? = nil, time: Date? = nil) {
             self.lat = lat
             self.lng = lng
             self.altitude = altitude
+            self.time = time
         }
 
         /// Rien que des `decodeIfPresent` : ce point est ENREGISTRÉ, et le décodeur de SwiftData
@@ -38,9 +43,10 @@ final class RunRecord {
             lat = try c.decodeIfPresent(Double.self, forKey: .lat) ?? 0
             lng = try c.decodeIfPresent(Double.self, forKey: .lng) ?? 0
             altitude = try c.decodeIfPresent(Double.self, forKey: .altitude)
+            time = try c.decodeIfPresent(Date.self, forKey: .time)
         }
 
-        private enum CodingKeys: String, CodingKey { case lat, lng, altitude }
+        private enum CodingKeys: String, CodingKey { case lat, lng, altitude, time }
     }
 
     var date: Date
@@ -153,6 +159,12 @@ final class RunRecord {
     /// « Montrer quand je cours », et pour toutes celles d'avant. Des noms seulement : ni
     /// identifiant, ni heure. Ils restent sur le téléphone ; le serveur les a effacés à l'arrivée.
     var encouragements: [String] = []
+
+    /// L'activité Strava où cette sortie est PARTIE (envoyée par Haizo, ou déjà là et complétée),
+    /// 20 décembre 2026. À ne pas confondre avec `stravaActivityId`, qui dit qu'elle VIENT de Strava
+    /// (importée) : l'historique s'en sert pour savoir que Haizo ne l'a pas écrite dans Santé, et une
+    /// sortie envoyée l'a bien été. Nil tant qu'elle n'est pas sur Strava.
+    var stravaEnvoyeeId: Int? = nil
 
     init(
         date: Date = .now,

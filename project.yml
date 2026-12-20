@@ -101,9 +101,9 @@ targets:
         # `SplashView`), but this stops the default white flash before that even appears.
         UILaunchScreen:
           UIColorName: LaunchBackground
-        # Lets ASWebAuthenticationSession capture Strava's OAuth redirect (see StravaService.swift)
-        # — Strava's app settings must have this exact URI (runup://strava-callback) added as an
-        # "Authorization Callback Domain"/redirect URI once she creates her Strava API application.
+        # Lets ASWebAuthenticationSession capture Strava's OAuth redirect (see StravaService.swift) :
+        # `haizo://runup-nu.vercel.app/strava`, dont l'hôte est l'« Authorization Callback Domain »
+        # déclaré dans l'application Strava de Haizo (Client ID 310218, créée le 20 décembre 2026).
         CFBundleURLTypes:
           - CFBundleURLSchemes:
               - haizo

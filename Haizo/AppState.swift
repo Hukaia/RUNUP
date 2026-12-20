@@ -1362,6 +1362,74 @@ final class AppState {
         }
     }
 
+    // MARK: - Strava
+
+    /// L'état de la connexion Strava, tel que le serveur l'a dit la dernière fois (nil : pas
+    /// encore demandé, ou pas de compte). Relu par les réglages et l'écran de fin.
+    var etatStrava: EtatStrava?
+
+    func rafraichirStrava() async {
+        guard auth.isSignedIn, !Demonstration.enCours else { etatStrava = nil; return }
+        if let etat = try? await StravaService(auth: auth).etat() { etatStrava = etat }
+    }
+
+    /// ENVOIE UNE SORTIE SUR STRAVA, avec la description de Haizo (voir `StravaPartage`). Rend
+    /// vrai quand l'activité existe sur Strava (créée, ou déjà là et complétée) ; l'identifiant est
+    /// alors posé sur le relevé (`stravaEnvoyeeId`), ce qui empêche un second envoi et donne le lien
+    /// « View on Strava ».
+    ///
+    /// Un envoi encore en traitement chez Strava est suivi une fois, vingt secondes plus tard. S'il
+    /// ne l'est toujours pas, le relevé reste sans identifiant : un nouvel envoi est sans risque,
+    /// Strava le reconnaîtra comme le même et le serveur complétera l'activité existante.
+    @discardableResult
+    func envoyerSurStrava(_ run: RunRecord) async -> Bool {
+        // Ni une sortie qui VIENT de Strava (importée), ni une qui y est déjà partie.
+        guard auth.isSignedIn, !Demonstration.enCours, run.stravaActivityId == nil,
+              run.stravaEnvoyeeId == nil else { return false }
+        let seances = SeancesFaites.etat(profile)
+        let description = StravaPartage.description(
+            titre: run.titreAffiche, seanceDuPlan: run.sessionKind != nil,
+            semainesTenues: seances.semainesTenues, semaineTenue: seances.semaineTenue,
+            encouragements: run.encouragements)
+        let service = StravaService(auth: auth)
+        do {
+            var resultat = try await service.envoyer(StravaPartage.envoi(run, description: description))
+            if resultat.activiteId == nil, let envoi = resultat.uploadId {
+                try? await Task.sleep(for: StravaPartage.attenteDuSuivi)
+                resultat = try await service.suivre(envoi: envoi, description: description)
+            }
+            guard let activite = resultat.activiteId else { return false }
+            run.stravaEnvoyeeId = activite
+            _ = enregistrer()
+            return true
+        } catch StravaServiceError.ecritureNonAccordee {
+            etatStrava = EtatStrava(connecte: true, peutEnvoyer: false)
+            toast(String(localized: "Strava n'a pas autorisé l'envoi. Reconnecte Strava dans les réglages."))
+            return false
+        } catch {
+            toast(String(localized: "Sortie non envoyée sur Strava : \(PanneReseau.motif(pour: error))."))
+            return false
+        }
+    }
+
+    /// À la validation d'une sortie : l'envoie toute seule si « Envoyer mes sorties sur Strava » est
+    /// allumé et que Strava le permet (voir `StravaPartage.doitPartirSeule`). En tâche de fond : la
+    /// validation ne l'attend pas.
+    func envoyerSurStravaSiDemande(_ run: RunRecord) {
+        guard profile.envoyerSurStrava, run.stravaActivityId == nil, run.stravaEnvoyeeId == nil else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            if self.etatStrava == nil { await self.rafraichirStrava() }
+            guard StravaPartage.doitPartirSeule(run, reglage: self.profile.envoyerSurStrava,
+                                                connexion: self.etatStrava) else { return }
+            if await self.envoyerSurStrava(run) {
+                self.notify(icon: "arrow.up.forward.app.fill", colorHex: AppNotification.accent,
+                            title: String(localized: "Sortie envoyée sur Strava"),
+                            text: run.titreAffiche)
+            }
+        }
+    }
+
     func endLiveRun() -> RunRecord? {
         guard let vm = liveRun else { return nil }
         let record = vm.stop()

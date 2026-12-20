@@ -243,6 +243,12 @@ CREATE TABLE IF NOT EXISTS strava_connections (
   connected_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Les permissions que la personne a VRAIMENT accordées à l'autorisation (Strava la laisse décocher
+-- chacune) : « read,activity:read_all,activity:write ». Sans `activity:write`, Haizo n'envoie rien
+-- et l'app propose de reconnecter (voir lib/stravaPartage.js, 20 décembre 2026). NULL pour une
+-- connexion d'avant : elle n'avait demandé que la lecture.
+ALTER TABLE strava_connections ADD COLUMN IF NOT EXISTS scopes TEXT;
+
 -- ============================================================================
 -- Corrective migrations (idempotent) — run after any of the tables above
 -- already exist. Fresh databases get the same end state from the blocks below

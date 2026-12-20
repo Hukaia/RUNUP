@@ -90,9 +90,9 @@ TOLERES = [
      "donc renommer le dépôt la casse — ce qui est déjà arrivé une fois au changement de "
      "propriétaire, et que `Liens.swift` raconte en entier."),
     ("runup://",
-     "Le schéma d'URL. `runup://strava-callback` est déclaré dans les réglages de l'app chez "
-     "Strava, hors de notre portée, et `runup://live` est dans les widgets déjà posés sur des "
-     "écrans d'accueil."),
+     "Le schéma d'URL. `runup://live` est dans les widgets déjà posés sur des écrans "
+     "d'accueil. (Le retour de Strava ne l'utilise plus : depuis le 20 décembre 2026, "
+     "l'application Strava de Haizo revient sur `haizo://runup-nu.vercel.app/strava`.)"),
     ("X-RunUp-Session-Renewed",
      "Un en-tête HTTP partagé avec le serveur. Le renommer des DEUX côtés passerait les gardes, "
      "et casserait quand même : l'app se livre en jours par TestFlight quand le serveur se "

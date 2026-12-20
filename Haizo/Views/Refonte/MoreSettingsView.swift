@@ -85,6 +85,8 @@ struct MoreSettingsView: View {
         dismiss()
     }
     @State private var isDeletingAccount = false
+    /// La connexion à Strava en cours (la feuille de Strava est ouverte, ou le serveur répond).
+    @State private var stravaEnCours = false
     @State private var firstNameText = ""
     @State private var usernameText = ""
     @State private var lastNameText = ""
@@ -168,6 +170,7 @@ struct MoreSettingsView: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: HZEspace.entreSections) {
             course
+            if appState.auth.isSignedIn { strava }
             watch
             programme
             blessure
@@ -251,6 +254,87 @@ struct MoreSettingsView: View {
             for await actives in ActivityAuthorizationInfo().activityEnablementUpdates {
                 activitesEnDirectActives = actives
             }
+        }
+    }
+
+    // MARK: - Strava
+
+    /// STRAVA (20 décembre 2026) : se connecter avec le bouton officiel, puis choisir d'y envoyer
+    /// ses sorties. Le bouton est l'image fournie par Strava (`BoutonStravaConnexion`), comme ses
+    /// règles de marque l'exigent ; il ouvre leur page d'autorisation.
+    private var strava: some View {
+        HZGroupeDeReglages(titre: String(localized: "Strava")) {
+            if let etat = appState.etatStrava, etat.connecte {
+                if etat.peutEnvoyer {
+                    MoreSettingsLigne(titre: String(localized: "Envoyer mes sorties sur Strava"),
+                                      precision: String(localized: "Chaque sortie validée part sur ton compte Strava, avec la séance du plan, ta semaine tenue et le nombre d'encouragements reçus. Si ta montre l'y a déjà mise, Haizo complète seulement sa description.")) {
+                        interrupteur(Binding(get: { profile.envoyerSurStrava }, set: { profile.envoyerSurStrava = $0 }))
+                            .accessibilityLabel("Envoyer mes sorties sur Strava")
+                    }
+                } else {
+                    MoreSettingsLigne(titre: String(localized: "Autoriser l'envoi des sorties"),
+                                      precision: String(localized: "Strava est connecté en lecture seule. Reconnecte-le en laissant cochée l'autorisation d'envoyer des activités.")) {
+                        boutonStrava
+                    }
+                }
+                MoreSettingsLigne(titre: String(localized: "Se déconnecter de Strava"), filet: false) {
+                    Button(String(localized: "Déconnecter")) { Task { await deconnecterStrava() } }
+                        .hzTexte(.c15, .semi)
+                        .foregroundStyle(HZCouleur.encre)
+                        .disabled(stravaEnCours)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                    Text("Envoie tes sorties sur ton compte Strava, avec ce que Haizo sait d'elles.")
+                        .hzParagraphe(.c13, .medium, interligne: HZReglages.interligne)
+                        .foregroundStyle(HZCouleur.secondaireSurClair)
+                        .fixedSize(horizontal: false, vertical: true)
+                    boutonStrava
+                }
+                .padding(.vertical, HZReglages.margeDUneLigneALaPrecision)
+            }
+        }
+        .task { await appState.rafraichirStrava() }
+    }
+
+    private var boutonStrava: some View {
+        Button { Task { await connecterStrava() } } label: {
+            Image("BoutonStravaConnexion")
+                .resizable()
+                .scaledToFit()
+                .frame(height: HZReglages.hauteurDuBoutonStrava)
+        }
+        .buttonStyle(.plain)
+        .disabled(stravaEnCours)
+        .opacity(stravaEnCours ? HZReglages.opaciteEnCours : HZReglages.opacitePleine)
+        .accessibilityLabel("Connect with Strava")
+    }
+
+    private func connecterStrava() async {
+        stravaEnCours = true
+        defer { stravaEnCours = false }
+        do {
+            try await StravaService(auth: appState.auth).connect()
+            await appState.rafraichirStrava()
+            if appState.etatStrava?.peutEnvoyer == true { profile.envoyerSurStrava = true }
+        } catch StravaServiceError.cancelled {
+            return
+        } catch StravaServiceError.refuseeParStrava {
+            appState.toast(String(localized: "Strava a refusé la connexion. Tant que Strava n'a pas validé Haizo, seuls quelques comptes peuvent s'y connecter."))
+        } catch {
+            appState.toast(String(localized: "Connexion à Strava impossible : \(PanneReseau.motif(pour: error))."))
+        }
+    }
+
+    private func deconnecterStrava() async {
+        stravaEnCours = true
+        defer { stravaEnCours = false }
+        do {
+            try await StravaService(auth: appState.auth).disconnect()
+            profile.envoyerSurStrava = false
+            appState.etatStrava = EtatStrava(connecte: false, peutEnvoyer: false)
+        } catch {
+            appState.toast(String(localized: "Déconnexion de Strava impossible : \(PanneReseau.motif(pour: error))."))
         }
     }
 

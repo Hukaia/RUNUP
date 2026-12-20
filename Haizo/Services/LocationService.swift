@@ -24,6 +24,11 @@ final class LocationService: NSObject {
     /// separate from `route` rather than folding into a richer point type since most call sites
     /// (distance/route-trace rendering) only ever needed lat/lng.
     private(set) var routeAltitudes: [Double?] = []
+    /// Parallèle à `route` lui aussi : l'heure RÉELLE de chaque point, celle du relevé GPS
+    /// (`CLLocation.timestamp`). C'est ce qui permet d'envoyer une sortie à Strava avec ses vrais
+    /// temps (20 décembre 2026) : sans elle, Strava ne peut calculer ni l'allure ni les segments, et
+    /// inventer des heures fausserait les classements des autres coureurs.
+    private(set) var routeTimes: [Date] = []
     private(set) var distanceMeters: Double = 0
     /// Vitesse instantanée, ou `nil` quand l'appareil ne la connaît pas.
     ///
@@ -135,6 +140,7 @@ final class LocationService: NSObject {
     func start() {
         route = []
         routeAltitudes = []
+        routeTimes = []
         distanceMeters = 0
         elevation.remetAZero()
         lastLocation = nil
@@ -307,6 +313,7 @@ final class LocationService: NSObject {
             // digne de foi ?
             let altitudeFiable = loc.verticalAccuracy >= 0 && loc.verticalAccuracy < ElevationGain.precisionVerticaleMax
             routeAltitudes.append(altitudeFiable ? loc.altitude : nil)
+            routeTimes.append(loc.timestamp)
         }
     }
 

@@ -218,6 +218,8 @@ struct DebriefSheet: View {
         let seancesAvant = SeancesFaites.etat(appState.profile)
         AdaptivePlanEngine.applyDebrief(rpe: rpe, run: run, profile: appState.profile)
         celebrerLesSeancesFaites(depuis: seancesAvant)
+        // Après les séances faites : la description dit si la semaine vient d'être tenue.
+        appState.envoyerSurStravaSiDemande(run)
         let distance = String(format: "%.1f", locale: Locale.current, run.distanceKm)
         // A distance-less séance (HYROX/renfo logged without GPS) shouldn't read
         // "a couru 0,0 km" in the club feed.

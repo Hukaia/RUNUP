@@ -26,6 +26,8 @@ struct RecapView: View {
     /// course d'une semaine passée fausserait en silence l'adaptation de celle-ci. Le bouton est donc
     /// masqué dès que cette valeur est posée.
     var historicalRun: RunRecord? = nil
+    /// Un envoi sur Strava en cours depuis cet écran.
+    @State private var envoiStravaEnCours = false
     @State private var showDebrief = false
     @State private var fermetureSansRessenti = false
     /// Le tracé en grand. Voir `RouteZoomView` : la carte du fond est inerte par nécessité, et c'est
@@ -558,6 +560,35 @@ struct RecapView: View {
                     }
                 }
             }
+            strava(run)
+        }
+        .task { if appState.etatStrava == nil { await appState.rafraichirStrava() } }
+    }
+
+    /// STRAVA : le lien vers l'activité quand la sortie y est (avec le texte que Strava impose,
+    /// « View on Strava »), sinon le bouton pour l'y envoyer quand Strava est connecté et le permet.
+    /// Rien pour une sortie qui VIENT de Strava, ni quand Strava n'est pas connecté.
+    @ViewBuilder private func strava(_ run: RunRecord) -> some View {
+        if let activite = run.stravaEnvoyeeId, let lien = StravaPartage.lien(activite) {
+            Link(destination: lien) {
+                Text(verbatim: "View on Strava")
+                    .hzTexte(.c15, .gras)
+                    .foregroundStyle(HZCouleur.encre)
+                    .underline()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, HZEspace.entreCommandes)
+            }
+        } else if run.stravaActivityId == nil, appState.etatStrava?.peutEnvoyer == true {
+            HZBoutonPilule(libelle: envoiStravaEnCours ? String(localized: "Envoi sur Strava…")
+                                                        : String(localized: "Envoyer sur Strava"),
+                           hauteur: .grande, fond: HZCouleur.surfaceClaire, couleur: HZCouleur.encre, etendu: true) {
+                envoiStravaEnCours = true
+                Task {
+                    if await appState.envoyerSurStrava(run) { Haptics.success() }
+                    envoiStravaEnCours = false
+                }
+            }
+            .disabled(envoiStravaEnCours)
         }
     }
 

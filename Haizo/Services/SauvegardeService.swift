@@ -217,6 +217,7 @@ enum SauvegardeService {
         if let v = p.coachNotificationsEnabled { profil.coachNotificationsEnabled = v }
         if let v = p.autoPauseEnabled { profil.autoPauseEnabled = v }
         if let v = p.montrerQuandJeCours { profil.montrerQuandJeCours = v }
+        if let v = p.envoyerSurStrava { profil.envoyerSurStrava = v }
         if let v = p.bilansDesSemaines, !v.isEmpty { profil.bilans = v }
         if let v = p.paceAlertsEnabled { profil.paceAlertsEnabled = v }
         if let v = p.accentThemeID { profil.accentThemeID = v }
@@ -307,6 +308,7 @@ extension Sauvegarde.Profil {
         coachNotificationsEnabled = m.coachNotificationsEnabled
         autoPauseEnabled = m.autoPauseEnabled
         montrerQuandJeCours = m.montrerQuandJeCours
+        envoyerSurStrava = m.envoyerSurStrava
         bilansDesSemaines = m.bilansDesSemaines
         paceAlertsEnabled = m.paceAlertsEnabled
         accentThemeID = m.accentThemeID
@@ -336,6 +338,7 @@ extension Sauvegarde.Course {
         debriefedAt = m.debriefedAt
         clubClientId = m.clubClientId
         encouragements = m.encouragements.isEmpty ? nil : m.encouragements
+        stravaEnvoyeeId = m.stravaEnvoyeeId
     }
 
     func enRunRecord() -> RunRecord {
@@ -364,6 +367,7 @@ extension Sauvegarde.Course {
         r.debriefedAt = debriefedAt
         r.clubClientId = clubClientId
         r.encouragements = encouragements ?? []
+        r.stravaEnvoyeeId = stravaEnvoyeeId
         return r
     }
 }

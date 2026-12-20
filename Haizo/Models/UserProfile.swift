@@ -377,6 +377,10 @@ final class UserProfile {
     /// m'encourager ; la voix me le dit. ÉTEINT PAR DÉFAUT : annoncer à d'autres qu'on est dehors
     /// en ce moment se choisit, ça ne s'impose pas. Ni position ni tracé ne partent, allumé ou non.
     var montrerQuandJeCours: Bool = false
+    /// « Envoyer mes sorties sur Strava » (20 décembre 2026) : chaque sortie validée part sur son
+    /// compte Strava, avec la description de Haizo (voir `StravaPartage`). Éteint par défaut, et
+    /// sans effet tant que Strava n'est pas connecté avec le droit d'écrire.
+    var envoyerSurStrava: Bool = false
     /// Spoken pace-zone nudges during a live run ("accélère un peu" / "ralentis légèrement") when
     /// her real recent pace drifts off the session's target — on by default (this is the one
     /// place a competitor's "voice coaching" is usually just a scripted clip; Haizo's is a real
