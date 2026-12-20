@@ -48891,6 +48891,431 @@
           }
         }
       }
+    },
+    "Fais 3 jours de séance, sans jamais plus de trois jours d'écart entre deux.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train on 3 days, never more than three days apart."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrena 3 días, sin más de tres días entre dos."
+          }
+        }
+      }
+    },
+    "Fais 7 jours de séance, sans jamais plus de trois jours d'écart entre deux.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train on 7 days, never more than three days apart."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrena 7 días, sin más de tres días entre dos."
+          }
+        }
+      }
+    },
+    "Fais 30 jours de séance, sans jamais plus de trois jours d'écart entre deux.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train on 30 days, never more than three days apart."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrena 30 días, sin más de tres días entre dos."
+          }
+        }
+      }
+    },
+    "Séances faites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones hechas"
+          }
+        }
+      }
+    },
+    "semaine tenue d'affilée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "week kept in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "semana cumplida seguida"
+          }
+        }
+      }
+    },
+    "semaines tenues d'affilée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "weeks kept in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "semanas cumplidas seguidas"
+          }
+        }
+      }
+    },
+    "séance faite du plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plan session done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sesión del plan hecha"
+          }
+        }
+      }
+    },
+    "séances faites du plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plan sessions done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sesiones del plan hechas"
+          }
+        }
+      }
+    },
+    "prochain palier, dans %lld séance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "next milestone, %lld session to go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "próximo hito, falta %lld sesión"
+          }
+        }
+      }
+    },
+    "prochain palier, dans %lld séances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "next milestone, %lld sessions to go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "próximo hito, faltan %lld sesiones"
+          }
+        }
+      }
+    },
+    "Une semaine est tenue quand toutes ses séances prévues sont faites. Chaque semaine terminée s'ajoute ici le lundi, et chaque bloc du programme mené au bout te donne sa médaille.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A week is kept when all its planned sessions are done. Each finished week is added here on Monday, and every block of the plan you see through earns its medal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una semana se cumple cuando todas sus sesiones previstas están hechas. Cada semana terminada se añade aquí el lunes, y cada bloque del plan que completas te da su medalla."
+          }
+        }
+      }
+    },
+    "%lld sur %lld séances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld sesiones"
+          }
+        }
+      }
+    },
+    "%lld semaine · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld week · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld semana · %@"
+          }
+        }
+      }
+    },
+    "%lld semaines · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weeks · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld semanas · %@"
+          }
+        }
+      }
+    },
+    "Bloc de base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base block"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloque de base"
+          }
+        }
+      }
+    },
+    "Bloc spécifique": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specific block"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloque específico"
+          }
+        }
+      }
+    },
+    "Cycle %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciclo %lld"
+          }
+        }
+      }
+    },
+    "Semaine tenue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week kept"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semana cumplida"
+          }
+        }
+      }
+    },
+    "Toutes tes séances de la semaine sont faites. %lld semaines tenues d'affilée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your sessions this week are done. %lld weeks kept in a row."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas tus sesiones de la semana están hechas. %lld semanas cumplidas seguidas."
+          }
+        }
+      }
+    },
+    "Toutes tes séances de la semaine sont faites.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your sessions this week are done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas tus sesiones de la semana están hechas."
+          }
+        }
+      }
+    },
+    "%lld séances faites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sesiones hechas"
+          }
+        }
+      }
+    },
+    "Prochain palier : %lld séances.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next milestone: %lld sessions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo hito: %lld sesiones."
+          }
+        }
+      }
+    },
+    "Le dernier palier. Tout ce qui suit est en plus.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last milestone. Everything after is a bonus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El último hito. Todo lo que sigue es un extra."
+          }
+        }
+      }
+    },
+    "%lld semaine tenue d'affilée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld week kept in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld semana cumplida seguida"
+          }
+        }
+      }
+    },
+    "%lld semaines tenues d'affilée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weeks kept in a row"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld semanas cumplidas seguidas"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

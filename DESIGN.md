@@ -508,6 +508,10 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   « Je prépare cette course » et « Qui la prépare ». Trois chiffres en `chiffreDeLigne` (combien la préparent, jours avant le
   départ, combien ont tout fait cette semaine), puis jusqu'à huit lignes « Inès · 3 sur 4 » avec une `HZJauge` fine, à
   l'encre, à l'accent quand tout est fait. Ma ligne dit « Toi ». Sans partage, une phrase et la pilule « Montrer ma semaine ».
+- **« Séances faites »** (`SeancesFaitesView`, mesures dans `HZSeancesFaites`, 20 décembre) : sur la feuille du profil,
+  avant les badges. Trois chiffres en `chiffreDeLigne` (semaines tenues d'affilée, séances faites du plan, prochain palier),
+  puis les médailles en rangée défilante : un disque de 56, à l'accent avec le trophée blanc quand le bloc est plein, sur
+  `surfaceClaire` cerclé de `filetGroupe` sinon ; le nom du bloc, « 22 sur 24 séances », « 6 semaines · nov. 2026 ».
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

@@ -343,6 +343,10 @@ struct ProfileView: View {
         HZFeuille {
             if !runs.isEmpty { collection }
             communaute
+            // Seulement quand il y a un plan à tenir, ou une trace d'en avoir tenu un.
+            if profile.programPhase == .active || !profile.bilans.isEmpty {
+                SeancesFaitesView(etat: SeancesFaites.etat(profile))
+            }
             badgesDuProfil
             if let prochain = leProchain, let avancee = prochain.progressText {
                 prochainBadge(prochain, avancee: avancee)

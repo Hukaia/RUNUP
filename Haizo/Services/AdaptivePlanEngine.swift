@@ -170,7 +170,7 @@ enum AdaptivePlanEngine {
         }
     }
 
-    private static var mondayCalendar: Calendar {
+    static var mondayCalendar: Calendar {
         var cal = Calendar.current
         cal.firstWeekday = 2 // Monday — matches the app's L-M-M-J-V-S-D week strip.
         return cal
@@ -259,6 +259,9 @@ enum AdaptivePlanEngine {
         // periodize toward, so it never auto-ends here — see `ProgramShape`.
         let shape = ProgramShape.compute(goal: profile.goalId, raceDate: profile.raceDate, from: startDate)
         if let totalWeeks = shape.totalWeeks, elapsedWeeks >= totalWeeks {
+            // La dernière semaine, celle de la course, a son bilan comme les autres : c'est elle
+            // qui ferme l'affûtage et lui donne sa médaille (voir `SeancesFaites`).
+            enregistrerLeBilanDeLaSemaine(profile, premierLundi: startOfStartWeek, shape: shape)
             endProgram(profile)
             return
         }
@@ -278,6 +281,8 @@ enum AdaptivePlanEngine {
             // ressenti, aucune variation. Voir `transitionDeSemaine`.
             let gapWeeks = newWeekNumber - profile.weekNumber
             if gapWeeks >= 1 {
+                // AVANT de régénérer : c'est la semaine qui se termine qu'on garde.
+                enregistrerLeBilanDeLaSemaine(profile, premierLundi: startOfStartWeek, shape: shape)
                 let bilan = bilanDeLaSemaine(profile)
                 let transition = transitionDeSemaine(palier: profile.weekTier,
                                                      sommeRPE: profile.weekRPESum,
@@ -2722,6 +2727,22 @@ enum AdaptivePlanEngine {
     }
 
     // MARK: Program-end flow
+
+    /// LE BILAN DE LA SEMAINE QUI SE TERMINE, gardé pour les séances faites (`SeancesFaites`) :
+    /// les mêmes chiffres que ceux qui décident du palier de la semaine d'après. Une semaine où
+    /// rien n'était prévu (zéro séance) n'est pas gardée : elle n'a rien à tenir.
+    static func enregistrerLeBilanDeLaSemaine(_ profile: UserProfile, premierLundi: Date, shape: ProgramShape) {
+        guard let debut = profile.programStartDate, profile.weekNumber >= 1 else { return }
+        let bilan = bilanDeLaSemaine(profile)
+        guard bilan.prevues > 0,
+              let lundi = mondayCalendar.date(byAdding: .weekOfYear, value: profile.weekNumber - 1, to: premierLundi)
+        else { return }
+        let semaine = BilanDeSemaine(lundi: lundi, numero: profile.weekNumber,
+                                     bloc: trainingBlock(forWeek: profile.weekNumber, shape: shape).rawValue,
+                                     prevues: bilan.prevues, faites: bilan.faites,
+                                     debutDuProgramme: debut, totalSemaines: shape.totalWeeks)
+        profile.bilans = SeancesFaites.enregistrer(semaine, dans: profile.bilans)
+    }
 
     static func endProgram(_ profile: UserProfile) {
         profile.programPhase = .recovery

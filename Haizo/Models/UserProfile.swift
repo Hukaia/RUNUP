@@ -322,6 +322,14 @@ final class UserProfile {
     /// reset after a real gap (and not double-count a 2-session day). Optional so profiles from
     /// before this field existed migrate as nil (their first debrief just continues the streak).
     var lastStreakDate: Date?
+    /// Le bilan de chaque semaine du programme, enregistré quand elle se termine : séances
+    /// prévues et faites, bloc, programme (voir `SeancesFaites`, 20 décembre 2026). Optionnel et
+    /// lu par `bilans` : un type à nous ajouté à un modèle doit l'être (`check_model_defaults.py`).
+    var bilansDesSemaines: [BilanDeSemaine]? = nil
+    var bilans: [BilanDeSemaine] {
+        get { bilansDesSemaines ?? [] }
+        set { bilansDesSemaines = newValue.isEmpty ? nil : newValue }
+    }
     var xp: Int
     /// Last up to 5 debrief severities (`3 - RPE.rawValue`, so 0 = facile ... 3 = tropDur, same
     /// scale the weekly tier adaptation already uses) — feeds the real `readiness` score below.

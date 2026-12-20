@@ -249,6 +249,9 @@ struct RendezVousView: View {
     private func laSemaineQuiFinit(_ semaine: RendezVousDuDimanche.Semaine) -> some View {
         let enCours = AdaptivePlanEngine.currentWeekRange(from: maintenant)
         let km = sorties.filter { enCours.contains($0.date) }.onFoot.reduce(0) { $0 + $1.distanceKm }
+        // Les semaines tenues d'affilée, celle qui se termine comprise quand elle l'est (voir
+        // `SeancesFaites`). Rien à dire à zéro : la ligne du dessus dit déjà ce qui a été fait.
+        let tenues = SeancesFaites.etat(appState.profile, maintenant: maintenant).semainesTenues
         return Button {
             dismiss()
             appState.go(.weeklyRecap)
@@ -261,6 +264,12 @@ struct RendezVousView: View {
                     Text(String(localized: "\(semaine.faites) séances sur \(semaine.prevues) · \(String(format: "%.1f", locale: Locale.current, km)) km"))
                         .hzTexte(.c15, .gras)
                         .foregroundStyle(HZCouleur.encre)
+                    if tenues > 0 {
+                        Text(Pluriel.choisir(tenues, String(localized: "\(tenues) semaine tenue d'affilée"),
+                                             String(localized: "\(tenues) semaines tenues d'affilée")))
+                            .hzTexte(.c13, .semi)
+                            .foregroundStyle(HZCouleur.secondaireSurClair)
+                    }
                 }
                 Spacer(minLength: 0)
                 Text(String(localized: "Le bilan"))

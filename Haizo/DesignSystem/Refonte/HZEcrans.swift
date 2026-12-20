@@ -641,3 +641,15 @@ enum HZCohorte {
     static let sousLeChiffre: CGFloat = 2
     static let sousLeNom: CGFloat = 6
 }
+
+/// « Séances faites », sur le profil (`SeancesFaitesView`).
+enum HZSeancesFaites {
+    static let sousLesChiffres: CGFloat = 6
+    static let sousLeChiffre: CGFloat = 2
+    static let entreLesMedailles: CGFloat = 16
+    static let dansLaTuile: CGFloat = 4
+    static let disque: CGFloat = 56
+    static let contourDuDisque: CGFloat = 2
+    static let coteDuTrophee: CGFloat = 24
+    static let largeurDeTuile: CGFloat = 132
+}

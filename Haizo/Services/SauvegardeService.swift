@@ -217,6 +217,7 @@ enum SauvegardeService {
         if let v = p.coachNotificationsEnabled { profil.coachNotificationsEnabled = v }
         if let v = p.autoPauseEnabled { profil.autoPauseEnabled = v }
         if let v = p.montrerQuandJeCours { profil.montrerQuandJeCours = v }
+        if let v = p.bilansDesSemaines, !v.isEmpty { profil.bilans = v }
         if let v = p.paceAlertsEnabled { profil.paceAlertsEnabled = v }
         if let v = p.accentThemeID { profil.accentThemeID = v }
         if let v = p.isLightMode { profil.isLightMode = v }
@@ -306,6 +307,7 @@ extension Sauvegarde.Profil {
         coachNotificationsEnabled = m.coachNotificationsEnabled
         autoPauseEnabled = m.autoPauseEnabled
         montrerQuandJeCours = m.montrerQuandJeCours
+        bilansDesSemaines = m.bilansDesSemaines
         paceAlertsEnabled = m.paceAlertsEnabled
         accentThemeID = m.accentThemeID
         isLightMode = m.isLightMode

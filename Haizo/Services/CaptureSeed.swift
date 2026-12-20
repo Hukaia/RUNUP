@@ -532,6 +532,7 @@ enum CaptureSeed {
         profil.streak = 23
         profil.xp = 4_180
         profil.completedDebriefsCount = 37
+        profil.bilans = bilansDeDemonstration(maintenant: maintenant)
 
         for releve in historique(maintenant: maintenant) {
             contexte.insert(releve)
@@ -1466,6 +1467,25 @@ enum CaptureSeed {
         case .vo2maxIntervals, .lightIntervals: return 19
         case .tempoRun: return 18
         default: return 8
+        }
+    }
+
+    /// LES SÉANCES FAITES DE LA DÉMONSTRATION : un programme 10 km de huit semaines, terminé la
+    /// semaine dernière. Une base avec une séance manquée (médaille cerclée), un spécifique et un
+    /// affûtage tenus (médailles pleines), quatre semaines tenues d'affilée.
+    static func bilansDeDemonstration(maintenant: Date) -> [BilanDeSemaine] {
+        let calendrier = AdaptivePlanEngine.mondayCalendar
+        let lundiCourant = PlanSemaineModele.lundi(de: maintenant)
+        guard let debut = calendrier.date(byAdding: .weekOfYear, value: -8, to: lundiCourant) else { return [] }
+        let semaines: [(AdaptivePlanEngine.TrainingBlock, Int, Int)] = [
+            (.base, 3, 3), (.base, 3, 3), (.base, 4, 4), (.deload, 3, 2),
+            (.specifique, 4, 4), (.specifique, 4, 4), (.specifique, 4, 4), (.affutage, 3, 3),
+        ]
+        return semaines.enumerated().compactMap { rang, semaine in
+            guard let lundi = calendrier.date(byAdding: .weekOfYear, value: rang, to: debut) else { return nil }
+            return BilanDeSemaine(lundi: lundi, numero: rang + 1, bloc: semaine.0.rawValue,
+                                  prevues: semaine.1, faites: semaine.2,
+                                  debutDuProgramme: debut, totalSemaines: semaines.count)
         }
     }
 

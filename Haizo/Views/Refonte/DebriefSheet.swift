@@ -163,6 +163,29 @@ struct DebriefSheet: View {
             .background(HZCouleur.feuille)
     }
 
+    /// Une semaine qui vient d'être tenue, un palier de séances faites franchi : une entrée dans
+    /// la cloche chacun, au moment même où ça arrive (voir `SeancesFaites.celebrations`).
+    private func celebrerLesSeancesFaites(depuis avant: SeancesFaites.Etat) {
+        let apres = SeancesFaites.etat(appState.profile)
+        for celebration in SeancesFaites.celebrations(avant: avant, apres: apres) {
+            switch celebration {
+            case .semaineTenue(let serie):
+                appState.notify(icon: "checkmark.seal.fill", colorHex: AppNotification.accent,
+                                title: String(localized: "Semaine tenue"),
+                                text: serie >= SeancesFaites.serieAnnoncee
+                                    ? String(localized: "Toutes tes séances de la semaine sont faites. \(serie) semaines tenues d'affilée.")
+                                    : String(localized: "Toutes tes séances de la semaine sont faites."))
+            case .palier(let n):
+                appState.notify(icon: "medal.fill", colorHex: AppNotification.accent,
+                                title: String(localized: "\(n) séances faites"),
+                                text: SeancesFaites.prochainPalier(apres: n)
+                                    .map { String(localized: "Prochain palier : \($0) séances.") }
+                                    ?? String(localized: "Le dernier palier. Tout ce qui suit est en plus."))
+            }
+            Haptics.impact(.heavy)
+        }
+    }
+
     private func valider() {
         // Blocks a double-tap (or reopening this sheet for a run already validated)
         // from crediting XP/streak/club-feed a second time for the same run —
@@ -192,7 +215,9 @@ struct DebriefSheet: View {
                 appState.notify(icon: "shoe.fill", colorHex: AppNotification.avertissement, title: String(localized: "\(shoe.name) en fin de vie"), text: String(localized: "Cette paire dépasse \(Int(shoe.alertThresholdKm)) km. Pense à la changer bientôt."))
             }
         }
+        let seancesAvant = SeancesFaites.etat(appState.profile)
         AdaptivePlanEngine.applyDebrief(rpe: rpe, run: run, profile: appState.profile)
+        celebrerLesSeancesFaites(depuis: seancesAvant)
         let distance = String(format: "%.1f", locale: Locale.current, run.distanceKm)
         // A distance-less séance (HYROX/renfo logged without GPS) shouldn't read
         // "a couru 0,0 km" in the club feed.

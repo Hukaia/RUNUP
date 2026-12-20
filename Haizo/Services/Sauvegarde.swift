@@ -275,6 +275,8 @@ extension Sauvegarde {
         var coachNotificationsEnabled: Bool?
         var autoPauseEnabled: Bool?
         var montrerQuandJeCours: Bool?
+        /// Le bilan des semaines passées (`SeancesFaites`) : la série et les médailles en dépendent.
+        var bilansDesSemaines: [BilanDeSemaine]?
         var paceAlertsEnabled: Bool?
         var accentThemeID: String?
         var isLightMode: Bool?
@@ -363,6 +365,7 @@ extension Sauvegarde {
             coachNotificationsEnabled = c.lire(Bool.self, .coachNotificationsEnabled)
             autoPauseEnabled = c.lire(Bool.self, .autoPauseEnabled)
             montrerQuandJeCours = c.lire(Bool.self, .montrerQuandJeCours)
+            bilansDesSemaines = c.lireTableau(BilanDeSemaine.self, .bilansDesSemaines)
             paceAlertsEnabled = c.lire(Bool.self, .paceAlertsEnabled)
             accentThemeID = c.lire(String.self, .accentThemeID)
             isLightMode = c.lire(Bool.self, .isLightMode)

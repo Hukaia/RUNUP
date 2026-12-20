@@ -28,13 +28,13 @@ enum ClubBadgeCatalog {
     }
 
     static let all: [Definition] = [
-        Definition(key: "streak3", symbole: "flame.fill", name: String(localized: "Série de 3 jours"), detail: String(localized: "Enchaîne des séances sans jour d'interruption.")),
+        Definition(key: "streak3", symbole: "flame.fill", name: String(localized: "Série de 3 jours"), detail: String(localized: "Fais 3 jours de séance, sans jamais plus de trois jours d'écart entre deux.")),
         Definition(key: "interval3", symbole: "bolt.fill", name: String(localized: "Fractionné pro"), detail: String(localized: "Réalise des séances de fractionné ou de VMA.")),
         Definition(key: "earlyRun", symbole: "sunrise.fill", name: String(localized: "Lève-tôt"), detail: String(localized: "Termine une séance avant 7h du matin.")),
         Definition(key: "elevation300", symbole: "mountain.2.fill", name: String(localized: "300 m de D+"), detail: String(localized: "Cumule du dénivelé positif sur tes sorties.")),
         Definition(key: "firstRun", symbole: "shoeprints.fill", name: String(localized: "Première course"), detail: String(localized: "Termine ta toute première sortie sur Haizo.")),
-        Definition(key: "streak7", symbole: "sparkles", name: String(localized: "Série de 7 jours"), detail: String(localized: "Enchaîne 7 jours de séances sans interruption.")),
-        Definition(key: "streak30", symbole: "crown.fill", name: String(localized: "Série de 30 jours"), detail: String(localized: "Enchaîne 30 jours de séances sans interruption.")),
+        Definition(key: "streak7", symbole: "sparkles", name: String(localized: "Série de 7 jours"), detail: String(localized: "Fais 7 jours de séance, sans jamais plus de trois jours d'écart entre deux.")),
+        Definition(key: "streak30", symbole: "crown.fill", name: String(localized: "Série de 30 jours"), detail: String(localized: "Fais 30 jours de séance, sans jamais plus de trois jours d'écart entre deux.")),
         Definition(key: "tenRuns", symbole: "target", name: String(localized: "10 courses"), detail: String(localized: "Termine 10 sorties au total.")),
         Definition(key: "fiftyRuns", symbole: "flame.circle.fill", name: String(localized: "50 courses"), detail: String(localized: "Termine 50 sorties au total.")),
         Definition(key: "distance50", symbole: "flag.checkered", name: String(localized: "50 km cumulés"), detail: String(localized: "Cumule 50 km sur l'ensemble de tes sorties.")),
