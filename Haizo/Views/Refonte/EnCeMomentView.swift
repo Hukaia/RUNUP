@@ -53,8 +53,10 @@ struct EnCeMomentView: View {
                     .frame(width: HZDiametre.commande.rawValue, height: HZDiametre.commande.rawValue)
                     .background(HZCouleur.noir, in: Circle())
                 // Le point qui dit « maintenant », comme le point d'un direct.
+                // L'accent, pas l'aplat : l'aplat est noir le jour, et le point se perdait sur le
+                // disque noir des initiales (captures du build 1796).
                 Circle()
-                    .fill(HZCouleur.aplat)
+                    .fill(HZCouleur.accent)
                     .frame(width: HZEnDirect.point, height: HZEnDirect.point)
                     .overlay(Circle().stroke(HZCouleur.feuille, lineWidth: HZEnDirect.contourDuPoint))
             }

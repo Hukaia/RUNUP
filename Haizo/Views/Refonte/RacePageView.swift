@@ -670,8 +670,16 @@ struct RacePageView: View {
 
     // MARK: - 3. Qui la prépare
 
+    /// Les autres, pas moi : le serveur me rend dans la liste (c'est elle qui porte ma semaine pour
+    /// « Ta cohorte »), mais « Qui la prépare » me montrait à moi-même, « à ton allure », avec de
+    /// quoi me signaler et me bloquer (captures du build 1796).
+    private var lesAutres: [RaceRunner] {
+        let moi = appState.auth.currentUser?.id
+        return (page?.runners ?? []).filter { $0.id != moi }
+    }
+
     private var coureursAffiches: [RaceRunner] {
-        let tous = page?.runners ?? []
+        let tous = lesAutres
         return filtrePartenaires ? tous.filter(\.lookingForPartner) : tous
     }
 
@@ -679,7 +687,7 @@ struct RacePageView: View {
         VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
             HZTitreDeSection(titre: String(localized: "Qui la prépare"))
 
-            if (page?.runners ?? []).contains(where: \.lookingForPartner) {
+            if lesAutres.contains(where: \.lookingForPartner) {
                 filtreDesPartenaires
             }
 
