@@ -326,6 +326,12 @@ final class CapturesUITests: XCTestCase {
                 arguments: ["--rendezvous", "--deroule"])
     }
 
+    /// La page d'une course, un écran plus bas : « Ta cohorte », ses trois chiffres et la semaine
+    /// de chacun en jauges (chantiers Ladder, 20 décembre 2026).
+    func test45CourseCohorte() {
+        prendre(rang: 45, ecran: "club", nom: "course-cohorte", diagnostic: true, course: true, defilements: 1)
+    }
+
     func test33Seance() {
         prendre(rang: 33, ecran: "prog", nom: "seance", diagnostic: true, seance: true)
     }

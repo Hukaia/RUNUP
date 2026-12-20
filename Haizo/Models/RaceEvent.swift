@@ -424,6 +424,9 @@ struct RaceRunner: Decodable, Identifiable, Hashable, Nomme {
     /// pas s'entraîner parce qu'il tient à sa vie privée.
     var km4Weeks: Double?
     var runs4Weeks: Int?
+    /// Sa semaine en cours, pour la cohorte : nil quand elle ne la partage pas, ou ne l'a pas
+    /// encore envoyée cette semaine (voir lib/cohorte.js). Jamais « 0 sur 0 » à sa place.
+    var week: SemaineDeCohorte?
 
     var partageSonEntrainement: Bool { km4Weeks != nil }
 
@@ -461,6 +464,43 @@ struct RacePage: Decodable {
     var me: RaceFollow?
     var runners: [RaceRunner]
     var posts: [RacePost]
+    /// Le résumé de la cohorte. Optionnel : un serveur d'avant les cohortes ne le rend pas, et la
+    /// page s'affiche alors comme avant.
+    var cohort: ResumeDeCohorte?
+}
+
+/// Séances prévues et faites cette semaine, telles que la personne les a partagées.
+struct SemaineDeCohorte: Decodable, Hashable {
+    var prevues: Int
+    var faites: Int
+
+    var toutFait: Bool { prevues > 0 && faites >= prevues }
+    /// La part faite, bornée à 1 : une séance de plus que prévu ne fait pas « plus que tout ».
+    var part: Double { prevues > 0 ? min(1, Double(faites) / Double(prevues)) : 0 }
+}
+
+/// Combien préparent la course, combien ont partagé leur semaine, combien ont tout fait.
+struct ResumeDeCohorte: Decodable, Hashable {
+    var total: Int
+    var semaineConnue: Int
+    var toutFait: Int
+}
+
+extension RacePage {
+    /// LA SEMAINE DE LA COHORTE, du plus avancé au moins avancé : la part faite d'abord (« 3 sur 3 »
+    /// devant « 4 sur 5 »), puis le nombre de séances faites, puis le nom. Seulement ceux qui l'ont
+    /// partagée : quelqu'un qui ne partage pas n'est pas « dernier », il n'est pas dans la liste.
+    var classementDeLaSemaine: [RaceRunner] {
+        runners
+            .filter { ($0.week?.prevues ?? 0) > 0 }
+            .sorted { a, b in
+                let pa = a.week?.part ?? 0, pb = b.week?.part ?? 0
+                if pa != pb { return pa > pb }
+                let fa = a.week?.faites ?? 0, fb = b.week?.faites ?? 0
+                if fa != fb { return fa > fb }
+                return a.nomComplet.localizedCompare(b.nomComplet) == .orderedAscending
+            }
+    }
 }
 
 extension RaceEvent {

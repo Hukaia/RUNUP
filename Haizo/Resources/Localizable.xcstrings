@@ -48670,6 +48670,227 @@
           }
         }
       }
+    },
+    "Ta cohorte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cohort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cohorte"
+          }
+        }
+      }
+    },
+    "la prépare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "training for it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la prepara"
+          }
+        }
+      }
+    },
+    "la préparent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "training for it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la preparan"
+          }
+        }
+      }
+    },
+    "a tout fait cette semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "did everything this week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lo hizo todo esta semana"
+          }
+        }
+      }
+    },
+    "ont tout fait cette semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "did everything this week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lo hicieron todo esta semana"
+          }
+        }
+      }
+    },
+    "Ta semaine n'apparaît pas : tu ne partages pas ta préparation sur cette course.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week isn't shown: you're not sharing your training on this race."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu semana no aparece: no compartes tu preparación en esta carrera."
+          }
+        }
+      }
+    },
+    "Montrer ma semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show my week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar mi semana"
+          }
+        }
+      }
+    },
+    "Personne n'a encore partagé sa semaine. Elle apparaît ici dès la première séance faite.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody has shared their week yet. It shows up here after the first session done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadie ha compartido aún su semana. Aparece aquí en cuanto se hace la primera sesión."
+          }
+        }
+      }
+    },
+    "Toi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tú"
+          }
+        }
+      }
+    },
+    "%@ : %lld séances faites sur %lld cette semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld of %lld sessions done this week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld de %lld sesiones hechas esta semana"
+          }
+        }
+      }
+    },
+    "%lld sur %lld séance cette semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld session this week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld sesión esta semana"
+          }
+        }
+      }
+    },
+    "%lld sur %lld séances cette semaine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld sessions this week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld sesiones esta semana"
+          }
+        }
+      }
+    },
+    "Les autres coureurs de cette course verront ton volume des 4 dernières semaines et tes séances de la semaine (faites sur prévues). Rien d'autre : ni tes parcours, ni tes allures réelles, ni tes dates de sortie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other runners on this race will see your volume over the last 4 weeks and this week's sessions (done out of planned). Nothing else: not your routes, your actual paces or your run dates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los demás corredores de esta carrera verán tu volumen de las últimas 4 semanas y tus sesiones de la semana (hechas sobre previstas). Nada más: ni tus recorridos, ni tus ritmos reales, ni tus fechas de salida."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

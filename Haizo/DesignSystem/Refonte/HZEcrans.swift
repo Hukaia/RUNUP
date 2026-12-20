@@ -631,3 +631,13 @@ enum HZEnDirect {
     static let aucuneMinute = 0
     static let sansEcart: CGFloat = 0
 }
+
+/// « Ta cohorte », sur la page d'une course (`RacePageView.taCohorte`).
+enum HZCohorte {
+    /// Les huit premiers de la semaine : au-delà, la liste « Qui la prépare » en dessous les montre.
+    static let lignesDuClassement = 8
+    static let entreLesLignes: CGFloat = 14
+    static let sousLesChiffres: CGFloat = 6
+    static let sousLeChiffre: CGFloat = 2
+    static let sousLeNom: CGFloat = 6
+}

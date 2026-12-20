@@ -234,6 +234,9 @@ struct RacePageView: View {
                 }
             } else {
                 maParticipation
+                if let resume = page?.cohort, resume.total > 0 {
+                    taCohorte(resume)
+                }
                 quiLaPrepare
                 leMur
                 boutonSignalerLaCourse
@@ -524,7 +527,7 @@ struct RacePageView: View {
                 actif: $cherchePartenaire, filet: true)
             interrupteurDeCourse(
                 titre: String(localized: "Montrer où j'en suis de ma préparation"),
-                detail: String(localized: "Les autres coureurs de cette course verront ton volume des 4 dernières semaines. Rien d'autre : ni tes parcours, ni tes allures réelles, ni tes dates de sortie."),
+                detail: String(localized: "Les autres coureurs de cette course verront ton volume des 4 dernières semaines et tes séances de la semaine (faites sur prévues). Rien d'autre : ni tes parcours, ni tes allures réelles, ni tes dates de sortie."),
                 actif: $partageEntrainement, filet: false)
         }
         .padding(.horizontal, HZEspace.groupe)
@@ -574,6 +577,95 @@ struct RacePageView: View {
         // marche. Au-delà, c'est une lecture ratée, pas un objectif.
         guard allure >= HZCourse.allureMinimaleVisee, allure <= HZCourse.allureMaximaleVisee else { return nil }
         return allure
+    }
+
+    // MARK: - 2 bis. Ta cohorte
+
+    /// TOUS CEUX QUI PRÉPARENT CETTE COURSE, ET LEUR SEMAINE (chantiers Ladder, 20 décembre 2026).
+    ///
+    /// Trois chiffres : combien la préparent, dans combien de jours, combien ont fait toutes leurs
+    /// séances cette semaine. Puis la semaine de ceux qui la partagent, en « 3 sur 4 » et non en
+    /// kilomètres : un premier 10 km et un marathon se lisent pareil. Ceux qui ne partagent pas
+    /// ne sont pas en bas de la liste, ils n'y sont pas (voir `RacePage.classementDeLaSemaine`).
+    private func taCohorte(_ resume: ResumeDeCohorte) -> some View {
+        let classement = page?.classementDeLaSemaine ?? []
+        let jePartage = page?.me?.sharesTraining ?? false
+        return VStack(alignment: .leading, spacing: HZEspace.sousUnTitre) {
+            HZTitreDeSection(titre: String(localized: "Ta cohorte"))
+            HStack(alignment: .top, spacing: HZEspace.groupe) {
+                chiffreDeCohorte(resume.total.formatted(),
+                                 Pluriel.choisir(resume.total, String(localized: "la prépare"),
+                                                 String(localized: "la préparent")))
+                if let jours = courante.joursRestants, jours >= 0 {
+                    chiffreDeCohorte(jours.formatted(),
+                                     Pluriel.choisir(jours, String(localized: "jour avant le départ"),
+                                                     String(localized: "jours avant le départ")))
+                }
+                if resume.semaineConnue > 0 {
+                    chiffreDeCohorte(resume.toutFait.formatted(),
+                                     Pluriel.choisir(resume.toutFait, String(localized: "a tout fait cette semaine"),
+                                                     String(localized: "ont tout fait cette semaine")))
+                }
+            }
+            if !classement.isEmpty {
+                VStack(spacing: HZCohorte.entreLesLignes) {
+                    ForEach(classement.prefix(HZCohorte.lignesDuClassement)) { coureur in
+                        ligneDeLaSemaine(coureur)
+                    }
+                }
+                .padding(.top, HZCohorte.sousLesChiffres)
+            }
+            if jeLaPrepare && !jePartage {
+                VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                    HZPhrase(texte: String(localized: "Ta semaine n'apparaît pas : tu ne partages pas ta préparation sur cette course."))
+                    HZBoutonPilule(libelle: String(localized: "Montrer ma semaine"), hauteur: .petite,
+                                   fond: HZCouleur.surfaceClaire, couleur: HZCouleur.encre) {
+                        ouvrirLeFormulaire()
+                    }
+                }
+            } else if classement.isEmpty {
+                HZPhrase(texte: String(localized: "Personne n'a encore partagé sa semaine. Elle apparaît ici dès la première séance faite."))
+            }
+        }
+    }
+
+    private func chiffreDeCohorte(_ valeur: String, _ libelle: String) -> some View {
+        VStack(alignment: .leading, spacing: HZCohorte.sousLeChiffre) {
+            Text(verbatim: valeur)
+                .hzAffichage(.chiffreDeLigne)
+                .foregroundStyle(HZCouleur.encre)
+                .lineLimit(1)
+            Text(libelle)
+                .hzParagraphe(.c13, .medium, interligne: HZReglages.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// « Inès · 3 sur 4 », et la jauge en dessous : à l'accent quand tout est fait.
+    private func ligneDeLaSemaine(_ coureur: RaceRunner) -> some View {
+        let semaine = coureur.week ?? SemaineDeCohorte(prevues: 0, faites: 0)
+        let cEstMoi = coureur.id == appState.auth.currentUser?.id
+        return VStack(alignment: .leading, spacing: HZCohorte.sousLeNom) {
+            HStack {
+                Text(cEstMoi ? String(localized: "Toi") : coureur.nomComplet)
+                    .hzTexte(.c15, cEstMoi ? .gras : .semi)
+                    .foregroundStyle(HZCouleur.encre)
+                    .lineLimit(1)
+                Spacer(minLength: HZEspace.entrePilules)
+                Text(String(localized: "\(semaine.faites) sur \(semaine.prevues)"))
+                    .hzTexte(.c14, .semi)
+                    .foregroundStyle(semaine.toutFait ? HZCouleur.encre : HZCouleur.secondaireSurClair)
+            }
+            HZJauge(fraction: semaine.part,
+                    couleur: semaine.toutFait ? HZCouleur.accent : HZCouleur.encre,
+                    epaisseur: HZHub.epaisseurDeLaJaugeFine)
+                .frame(height: HZHub.epaisseurDeLaJaugeFine)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "\(cEstMoi ? String(localized: "Toi") : coureur.nomComplet) : \(semaine.faites) séances faites sur \(semaine.prevues) cette semaine"))
     }
 
     // MARK: - 3. Qui la prépare
@@ -690,6 +782,14 @@ struct RacePageView: View {
 
             // La ligne qui demande le plus de soin de la page : « n'a pas partagé » et « 0 km »
             // ne sont pas la même phrase.
+            if let semaine = coureur.week, semaine.prevues > 0 {
+                Text(Pluriel.choisir(semaine.prevues,
+                                     String(localized: "\(semaine.faites) sur \(semaine.prevues) séance cette semaine"),
+                                     String(localized: "\(semaine.faites) sur \(semaine.prevues) séances cette semaine")))
+                    .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                    .foregroundStyle(HZCouleur.encre)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let km = coureur.km4Weeks {
                 Text(String(localized: "\(Distances.km(km)) sur 4 semaines · \(sortiesLisibles(coureur.runs4Weeks ?? 0))"))
                     .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
@@ -1075,6 +1175,10 @@ struct RacePageView: View {
             )
             Haptics.impact(.light)
             formulairePresente = false
+            // Le partage vient peut-être d'être coché : cette course n'a jamais reçu ma semaine,
+            // quoi qu'en dise la mémoire de l'envoi. Envoyée AVANT de recharger, pour que ma ligne
+            // de la cohorte la porte déjà.
+            if partageEntrainement { await appState.envoyerMaSemaineALaCohorte(forcer: true) }
             await charger()
             onParticipationChanged()
             caler(chrono: propre)

@@ -504,6 +504,10 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   `petite` « Encourager » à l'accent, qui devient « Encouragé » sur `surfaceClaire` une fois envoyé. **Aucune rangée** quand
   personne ne court, ni quand le chargement échoue : c'est un bonus au-dessus du fil, pas une page. À l'arrivée, le résumé
   porte le même bandeau que le record (disque à l'accent, cœur blanc), « Encouragements reçus en courant » et les prénoms.
+- **« Ta cohorte »** (`RacePageView.taCohorte`, mesures dans `HZCohorte`, 20 décembre) : sur la page d'une course, entre
+  « Je prépare cette course » et « Qui la prépare ». Trois chiffres en `chiffreDeLigne` (combien la préparent, jours avant le
+  départ, combien ont tout fait cette semaine), puis jusqu'à huit lignes « Inès · 3 sur 4 » avec une `HZJauge` fine, à
+  l'encre, à l'accent quand tout est fait. Ma ligne dit « Toi ». Sans partage, une phrase et la pilule « Montrer ma semaine ».
 - `HZEntree` : l'entrée dans l'app, six écrans, une question chacun — le nom, l'objectif, les jours, le niveau, les statistiques d'usage (oui ou non, rien de coché d'avance), le compte.
   `HZPaywall` : noir plein écran, « Haizo Plus » en grand, tout ce que l'App Store exige visible sans défiler. `HZRecap` : le bilan
   de la semaine, ce que le haut noir ajoute à celui des Stats.

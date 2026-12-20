@@ -24,6 +24,7 @@ const { containsObjectionableContent } = require('../../lib/moderation');
 const { underDailyCap } = require('../../lib/rateLimit');
 const { sendPushToUser } = require('../../lib/apns');
 const { isBlockedEitherWay } = require('../../lib/social');
+const cohorte = require('../../lib/cohorte');
 // Le même repli que la recherche de personnes et de clubs : accents, casse, traits d'union,
 // ligatures. « marathon de paris » trouve « Marathon de PARIS », et surtout l'index UNIQUE sur
 // (nom replié, date) empêche les deux d'exister en même temps.
@@ -78,6 +79,10 @@ module.exports = withErrorHandling(async function handler(req, res) {
     case 'deletePost':
       if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
       return handleDeletePost(req, res, userId);
+    // La semaine de la cohorte : voir lib/cohorte.js.
+    case 'semaine':
+      if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+      return handleSemaine(req, res, userId);
     case 'dossards':
       if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
       return handleDossards(req, res, userId);
@@ -363,9 +368,26 @@ async function handleFollow(req, res, userId) {
       target_chrono = EXCLUDED.target_chrono,
       target_pace_sec_per_km = EXCLUDED.target_pace_sec_per_km,
       shares_training = EXCLUDED.shares_training,
-      looking_for_partner = EXCLUDED.looking_for_partner
+      looking_for_partner = EXCLUDED.looking_for_partner,
+      -- Décocher le partage efface la semaine de la cohorte : elle n'était gardée que pour être
+      -- montrée (voir lib/cohorte.js).
+      semaine_du = CASE WHEN EXCLUDED.shares_training THEN race_followers.semaine_du END,
+      seances_prevues = CASE WHEN EXCLUDED.shares_training THEN race_followers.seances_prevues END,
+      seances_faites = CASE WHEN EXCLUDED.shares_training THEN race_followers.seances_faites END
   `;
   res.status(200).json({ ok: true });
+}
+
+// La semaine en cours, envoyée par l'app quand elle change (une séance faite, le plan du lundi).
+// Posée sur chaque course à venir où la personne partage sa préparation, nulle part ailleurs.
+async function handleSemaine(req, res, userId) {
+  const { lundi, prevues, faites } = req.body || {};
+  const jour = cohorte.lundiValide(lundi);
+  const p = cohorte.compteValide(prevues);
+  const f = cohorte.compteValide(faites);
+  if (!jour || p === null || f === null) return res.status(400).json({ error: 'bad_request' });
+  const courses = await cohorte.enregistrerLaSemaine(userId, { lundi: jour, prevues: p, faites: f });
+  res.status(200).json({ courses });
 }
 
 async function handleUnfollow(req, res, userId) {
@@ -444,6 +466,10 @@ async function handlePage(req, res, userId) {
     LIMIT 100
   `;
 
+  // LA COHORTE : la semaine de chacun (pour qui la partage) et le résumé. Le lundi est celui de
+  // la lectrice, envoyé par l'app ; absent ou faux, la page s'affiche sans semaine.
+  const semaine = await cohorte.semaineDeLaCohorte(raceId, cohorte.lundiValide(req.query.lundi));
+
   // Le fil. Les messages de premier niveau d'abord, leurs réponses rattachées côté client —
   // une page de course a des dizaines de messages, pas des milliers, et deux listes à plat
   // coûtent moins qu'une requête récursive.
@@ -488,7 +514,10 @@ async function handlePage(req, res, userId) {
         ? null : Number(row.km_4_semaines),
       runs4Weeks: row.sorties_4_semaines === null || row.sorties_4_semaines === undefined
         ? null : Number(row.sorties_4_semaines),
+      // null = semaine non partagée, ou pas encore envoyée cette semaine.
+      week: semaine.parPersonne.get(row.id) || null,
     })),
+    cohort: semaine.resume,
     posts: messages.map((row) => ({
       id: row.id,
       parentId: row.parent_id || null,

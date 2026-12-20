@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Les bancs sur vraie base rougissent-ils quand on casse le code exprès ?
+//
+// Deux bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js) et la cohorte d'une
+// course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js). Chaque mutation retire
+// une garde d'un fichier et déclare le test qui DOIT rougir. Un banc qui reste vert devant une
+// garde retirée ne protège rien : c'est ce que ce script débusque. Le TÉMOIN de chaque banc
+// (aucune mutation) doit, lui, rester entièrement vert.
+//
+// Il lui faut le même Postgres que le banc (HAIZO_PG_HOTE, HAIZO_PG_PORT). Le fichier d'origine
+// est remis en place quoi qu'il arrive.
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const RACINE = path.join(__dirname, '..');
+const EN_DIRECT = { fichier: path.join(RACINE, 'lib', 'enDirect.js'), banc: path.join(RACINE, 'tests', 'enDirect.test.js') };
+const COHORTE = { fichier: path.join(RACINE, 'lib', 'cohorte.js'), banc: path.join(RACINE, 'tests', 'cohorte.test.js') };
+const COURSES = { fichier: path.join(RACINE, 'api', 'races', '[action].js'), banc: COHORTE.banc };
+
+if (!process.env.HAIZO_PG_HOTE) {
+  console.error('mutations_des_bancs : aucun Postgres indiqué (HAIZO_PG_HOTE), rien n’a été éprouvé.');
+  process.exit(1);
+}
+
+const MUTATIONS = [
+  // ─── La course en direct ───
+  {
+    ...EN_DIRECT,
+    nom: 'heure de départ aux microsecondes',
+    avant: "date_trunc('milliseconds', now())", apres: 'now()',
+    rougit: 'l’arrivée rend une ligne par personne',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'blocage oublié dans la liste',
+    avant: "WHERE (b.blocker_id = ${lecteur} AND b.blocked_id = l.user_id)\n             OR (b.blocker_id = l.user_id AND b.blocked_id = ${lecteur}))",
+    apres: 'WHERE false)',
+    rougit: 'un blocage, dans un sens ou dans l’autre',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'suivi en attente compté comme accepté',
+    avant: "f.followee_id = l.user_id AND f.status = 'accepted'", apres: 'f.followee_id = l.user_id',
+    rougit: 'un suivi accepté suffit',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'suivi lu dans le mauvais sens',
+    avant: 'f.follower_id = ${lecteur} AND f.followee_id = l.user_id', apres: 'f.followee_id = ${lecteur} AND f.follower_id = l.user_id',
+    rougit: 'le suivi compte dans un seul sens',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'club : la présence du coureur n’est plus vérifiée',
+    avant: 'JOIN club_members p ON p.club_id = v.club_id\n            WHERE v.user_id = ${lecteur} AND p.user_id = l.user_id)',
+    apres: 'JOIN club_members p ON p.club_id = v.club_id\n            WHERE v.user_id = ${lecteur})',
+    rougit: 'sans club commun ni suivi',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'encouragement remis à chaque signal',
+    avant: 'AND c.delivered_at IS NULL', apres: '',
+    rougit: 'le signal remet chaque encouragement une fois',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'sortie éteinte jamais considérée comme finie',
+    avant: 'AND l.last_seen_at > now() - make_interval(secs => ${VIVANT_SECONDES})', apres: '',
+    rougit: 'trois minutes sans signal',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'plus de minute entre deux encouragements',
+    avant: "if (recent.length > 0) return 'trop_tot';", apres: '',
+    rougit: 'une minute entre deux encouragements',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'on peut s’encourager soi-même',
+    avant: 'if (lecteur === coureur) return null;', apres: '',
+    rougit: 'on ne se voit pas soi-même',
+  },
+  {
+    ...EN_DIRECT,
+    nom: 'le nouveau départ garde les vieux encouragements',
+    avant: 'await sql`DELETE FROM live_cheers WHERE runner_id = ${userId}`;\n  const { rows } = await sql`\n    INSERT',
+    apres: 'const { rows } = await sql`\n    INSERT',
+    rougit: 'un nouveau départ efface',
+  },
+  // ─── La cohorte ───
+  {
+    ...COHORTE, nom: 'semaine gardée sans le partage coché',
+    avant: '       AND f.shares_training\n       AND r.race_date >= CURRENT_DATE', apres: '       AND r.race_date >= CURRENT_DATE',
+    rougit: 'sans le partage coché',
+  },
+  {
+    ...COHORTE, nom: 'semaine posée sur une course passée',
+    avant: '       AND r.race_date >= CURRENT_DATE\n', apres: '\n',
+    rougit: 'une course passée',
+  },
+  {
+    ...COHORTE, nom: 'la semaine d’avant montrée comme celle-ci',
+    avant: '         AND f.semaine_du = ${lundi}::date\n', apres: '\n',
+    rougit: 'la semaine d’avant',
+  },
+  {
+    ...COHORTE, nom: '« tout fait » sans regarder les séances faites',
+    avant: '\n                              AND seances_faites >= seances_prevues)', apres: ')',
+    rougit: 'une semaine partagée se lit sur la page',
+  },
+  {
+    ...COHORTE, nom: 'un mardi accepté comme lundi',
+    avant: 'if (date.getUTCDay() !== 1) return null;', apres: '',
+    rougit: 'ce que l’app envoie est borné',
+  },
+  {
+    ...COHORTE, nom: 'plus de borne sur le nombre de séances',
+    avant: 'valeur >= 0 && valeur <= SEANCES_MAX', apres: 'true',
+    rougit: 'ce que l’app envoie est borné',
+  },
+  {
+    ...COURSES, nom: 'décocher le partage garde la semaine',
+    avant: 'semaine_du = CASE WHEN EXCLUDED.shares_training THEN race_followers.semaine_du END',
+    apres: 'semaine_du = race_followers.semaine_du',
+    rougit: 'décocher le partage efface',
+  },
+  {
+    // La semaine d'une personne bloquée n'est retirée que par la liste de la page : c'est donc
+    // cette garde-là qui doit rougir (voir l'en-tête de `semaineDeLaCohorte`).
+    ...COURSES, nom: 'la page montre quelqu’un qui m’a bloqué',
+    avant: '      AND u.id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ${userId})\n    ORDER BY\n      -- Celles et ceux',
+    apres: '    ORDER BY\n      -- Celles et ceux',
+    rougit: 'un blocage cache la semaine',
+  },
+];
+
+function jouer(banc) {
+  const r = spawnSync(process.execPath, ['--test', banc], { encoding: 'utf8', env: process.env });
+  const rouges = [...r.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
+  const sautes = /# skipped [1-9]/.test(r.stdout);
+  return { rouges, sautes, sortie: r.stdout };
+}
+
+const fichiers = [...new Set(MUTATIONS.map((m) => m.fichier))];
+const originaux = new Map(fichiers.map((f) => [f, fs.readFileSync(f, 'utf8')]));
+const remettre = () => { for (const [f, texte] of originaux) fs.writeFileSync(f, texte); };
+let echecs = 0;
+try {
+  for (const banc of new Set(MUTATIONS.map((m) => m.banc))) {
+    const temoin = jouer(banc);
+    if (temoin.rouges.length || temoin.sautes) {
+      console.error(`TÉMOIN rouge ou sauté (${path.basename(banc)}) :`, temoin.rouges, temoin.sortie.slice(-800));
+      process.exit(1);
+    }
+    console.log(`TÉMOIN vert : ${path.basename(banc)}`);
+  }
+  for (const m of MUTATIONS) {
+    const original = originaux.get(m.fichier);
+    // UNE SEULE OCCURRENCE : un texte présent deux fois muterait peut-être une autre requête que
+    // celle qu'on croit (c'est arrivé : le filtre des blocages existe trois fois dans api/races).
+    const occurrences = original.split(m.avant).length - 1;
+    if (occurrences !== 1) {
+      console.error(`✗ ${m.nom} : le texte à muter apparaît ${occurrences} fois, la mutation ne prouve rien`);
+      echecs++;
+      continue;
+    }
+    fs.writeFileSync(m.fichier, original.replace(m.avant, m.apres));
+    const { rouges } = jouer(m.banc);
+    if (rouges.some((t) => t.startsWith(m.rougit))) {
+      console.log(`✓ ${m.nom} → rouge : ${m.rougit}…`);
+    } else {
+      console.error(`✗ ${m.nom} : « ${m.rougit}… » est resté vert (rouges : ${JSON.stringify(rouges)})`);
+      echecs++;
+    }
+    fs.writeFileSync(m.fichier, original);
+  }
+} finally {
+  remettre();
+}
+if (echecs) process.exit(1);
+console.log(`${MUTATIONS.length} mutations, toutes vues.`);

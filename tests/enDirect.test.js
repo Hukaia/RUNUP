@@ -6,80 +6,17 @@
 // reconnaîtrait des morceaux de texte répondrait « oui » à des requêtes fausses. Ce banc applique
 // `db/schema.sql` à une base Postgres vide et exécute le module tel quel.
 //
-// Il lui faut un Postgres joignable par `psql` : `HAIZO_PG_HOTE` (hôte ou dossier de la socket)
-// et `HAIZO_PG_PORT`. Sans eux, il se déclare SAUTÉ, jamais vert. La CI du serveur en démarre un
-// (.github/workflows/server.yml) et exige qu'il ait tourné (`HAIZO_PG_EXIGE`).
-//
-// Le pont vers `psql` imite le pilote Neon sur le point qui compte : une colonne horaire revient
-// en `Date` JavaScript, à la milliseconde. C'est ce qui a fait tronquer `started_at` (voir
-// `demarrer`) : avec les microsecondes, l'arrivée ne retrouvait aucun encouragement.
+// La base, et ce qu'il faut pour qu'elle existe, sont décrites dans tests/fixtures/baseReelle.js.
+// Son pont vers `psql` rend les heures en `Date` à la milliseconde, comme le pilote Neon : c'est
+// ce qui a fait tronquer `started_at` (voir `demarrer`) ; avec les microsecondes, l'arrivée ne
+// retrouvait aucun encouragement.
 const test = require('node:test');
 const assert = require('node:assert');
-const { execFileSync } = require('node:child_process');
-const path = require('node:path');
+const { preparer } = require('./fixtures/baseReelle');
 
-const HOTE = process.env.HAIZO_PG_HOTE;
-const PORT = process.env.HAIZO_PG_PORT || '5432';
-const UTILISATEUR = process.env.HAIZO_PG_UTILISATEUR || 'postgres';
-const BASE = 'haizo_en_direct_' + process.pid;
-const disponible = Boolean(HOTE);
-
-if (!disponible && process.env.HAIZO_PG_EXIGE) {
-  throw new Error('HAIZO_PG_EXIGE est posé mais aucun Postgres n’est indiqué (HAIZO_PG_HOTE)');
-}
-
-function psql(base, args) {
-  return execFileSync('psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-h', HOTE, '-p', PORT, '-U', UTILISATEUR, '-d', base, ...args], {
-    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
-  });
-}
-
-function litteral(v) {
-  if (v === null || v === undefined) return 'NULL';
-  if (typeof v === 'number') return String(v);
-  if (typeof v === 'boolean') return v ? 'true' : 'false';
-  if (v instanceof Date) return `'${v.toISOString()}'`;
-  return `'${String(v).replace(/'/g, "''")}'`;
-}
-
-const HORAIRE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)$/;
-function commeNeon(ligne) {
-  const sortie = {};
-  for (const [cle, valeur] of Object.entries(ligne)) {
-    sortie[cle] = typeof valeur === 'string' && HORAIRE.test(valeur) ? new Date(valeur) : valeur;
-  }
-  return sortie;
-}
-
-async function sqlReel(chaines, ...valeurs) {
-  let requete = chaines[0];
-  valeurs.forEach((v, i) => { requete += litteral(v) + chaines[i + 1]; });
-  const renvoie = /^\s*(SELECT|WITH)/i.test(requete) || /RETURNING/i.test(requete);
-  if (!renvoie) {
-    psql(BASE, ['-c', requete]);
-    return { rows: [] };
-  }
-  const sortie = psql(BASE, ['-At', '-c', `WITH t AS (${requete}) SELECT coalesce(json_agg(t), '[]') FROM t`]);
-  return { rows: JSON.parse(sortie).map(commeNeon) };
-}
-
-let enDirect;
-if (disponible) {
-  const dbPath = require.resolve('../lib/db');
-  require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { sql: sqlReel } };
-  psql('postgres', ['-c', `DROP DATABASE IF EXISTS ${BASE}`]);
-  psql('postgres', ['-c', `CREATE DATABASE ${BASE}`]);
-  psql(BASE, ['-f', path.join(__dirname, '..', 'db', 'schema.sql')]);
-  enDirect = require('../lib/enDirect');
-  test.after(() => { psql('postgres', ['-c', `DROP DATABASE IF EXISTS ${BASE}`]); });
-}
-
-const options = { skip: disponible ? false : 'aucun Postgres indiqué (HAIZO_PG_HOTE)' };
-
-function un(requete) {
-  return JSON.parse(psql(BASE, ['-At', '-c', `WITH t AS (${requete}) SELECT coalesce(json_agg(t), '[]') FROM t`]));
-}
-function faire(requete) { psql(BASE, ['-c', requete]); }
+const base = preparer(test, 'en_direct');
+const { options, un, faire, litteral } = base;
+const enDirect = base.disponible ? require('../lib/enDirect') : null;
 
 function personne(nom) {
   return un(`INSERT INTO users (name) VALUES (${litteral(nom)}) RETURNING id`)[0].id;

@@ -695,6 +695,14 @@ CREATE TABLE IF NOT EXISTS race_followers (
 );
 
 CREATE INDEX IF NOT EXISTS idx_race_followers_user ON race_followers (user_id);
+
+-- LA SEMAINE EN COURS, POUR LA COHORTE (chantiers Ladder, 20 décembre 2026 ; voir lib/cohorte.js).
+-- Séances prévues et faites, et le lundi de la semaine dont elles parlent. Écrites SEULEMENT
+-- quand `shares_training` est vrai, et effacées quand il redevient faux : une donnée qu'on ne
+-- montre pas n'a pas à être gardée. NULL partout pour qui ne partage pas.
+ALTER TABLE race_followers ADD COLUMN IF NOT EXISTS semaine_du DATE;
+ALTER TABLE race_followers ADD COLUMN IF NOT EXISTS seances_prevues SMALLINT;
+ALTER TABLE race_followers ADD COLUMN IF NOT EXISTS seances_faites SMALLINT;
 -- La mise en relation trie par écart d'allure : l'index la rend utile même sur une grosse course.
 CREATE INDEX IF NOT EXISTS idx_race_followers_pace ON race_followers (race_id, target_pace_sec_per_km);
 

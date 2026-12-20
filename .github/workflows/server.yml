@@ -107,10 +107,10 @@ jobs:
 
       - run: npm test
 
-      # Et le banc rougit-il quand on retire une garde ? Dix mutations de lib/enDirect.js, chacune
+      # Et le banc rougit-il quand on retire une garde ? Les mutations de lib/enDirect.js, lib/cohorte.js et api/races, chacune
       # avec le cas qui doit la voir, et un témoin qui doit rester vert.
-      - name: Les mutations de la course en direct
-        run: node ci_scripts/mutations_en_direct.js
+      - name: Les mutations des bancs sur vraie base (direct, cohorte)
+        run: node ci_scripts/mutations_des_bancs.js
 
       # ─── ET EST-CE QUE C'EST EN LIGNE ? ────────────────────────────────────────────────────
       #

@@ -1205,6 +1205,33 @@ final class AppState {
             for: profile, seancesDeLaSemaine: seances,
             rendezVous: Entitlement.hasPlusCached && profile.programPhase == .active)
         reprogrammerLaRelance()
+        partagerMaSemaineAvecLaCohorte()
+    }
+
+    /// Ma semaine en cours (séances prévues, faites) envoyée aux courses que je prépare en
+    /// partageant ma préparation : voir `SemaineALaCohorte` et lib/cohorte.js. Appelée avec le
+    /// bilan du dimanche, donc à chaque ouverture et après chaque séance ; `forcer` depuis la page
+    /// d'une course où l'on vient de cocher le partage. Une panne réseau n'efface pas la mémoire :
+    /// l'envoi suivant réessaiera.
+    func partagerMaSemaineAvecLaCohorte(forcer: Bool = false) {
+        Task { await envoyerMaSemaineALaCohorte(forcer: forcer) }
+    }
+
+    /// La même chose, attendue : la page d'une course recharge APRÈS, pour que ma propre ligne
+    /// porte déjà ma semaine.
+    func envoyerMaSemaineALaCohorte(forcer: Bool) async {
+        guard auth.isSignedIn, !Demonstration.enCours else { return }
+        let bilan = AdaptivePlanEngine.bilanDeLaSemaine(profile)
+        let lundi = PlanSemaineModele.lundi(de: .now)
+        let cle = SemaineALaCohorte.cle(lundi: lundi, prevues: bilan.prevues, faites: bilan.faites)
+        guard SemaineALaCohorte.aEnvoyer(prevues: bilan.prevues, faites: bilan.faites, cle: cle,
+                                         dejaEnvoyee: UserDefaults.standard.string(forKey: SemaineALaCohorte.cleDeMemoire),
+                                         forcer: forcer, programmeEnCours: profile.programPhase == .active)
+        else { return }
+        let service = ClubService(auth: auth)
+        guard (try? await service.envoyerLaSemaineALaCohorte(lundi: lundi, prevues: bilan.prevues,
+                                                             faites: bilan.faites)) != nil else { return }
+        UserDefaults.standard.set(cle, forKey: SemaineALaCohorte.cleDeMemoire)
     }
 
     /// « Ça fait un moment », comptée depuis la dernière sortie enregistrée. Appelée par

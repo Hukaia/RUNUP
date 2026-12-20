@@ -1406,8 +1406,28 @@ struct ClubService {
         return response.items
     }
 
-    func racePage(raceId: String) async throws -> RacePage {
-        try await send(path: "api/races/page", method: "GET", query: ["raceId": raceId])
+    /// `lundi` : celui de MA semaine (« 2026-12-14 »). Le serveur ne rend la semaine des autres que
+    /// si c'est la même que la mienne, pour qu'une semaine passée ne se fasse pas passer pour
+    /// celle-ci (voir lib/cohorte.js).
+    func racePage(raceId: String, lundi: Date = PlanSemaineModele.lundi(de: .now)) async throws -> RacePage {
+        try await send(path: "api/races/page", method: "GET",
+                       query: ["raceId": raceId, "lundi": Self.jourISO(lundi)])
+    }
+
+    /// Ma semaine en cours, posée sur chaque course que je prépare EN PARTAGEANT ma préparation.
+    /// Le serveur ne la garde nulle part ailleurs. Rend le nombre de courses touchées.
+    @discardableResult
+    func envoyerLaSemaineALaCohorte(lundi: Date, prevues: Int, faites: Int) async throws -> Int {
+        let reponse: SemaineEnvoyee = try await send(path: "api/races/semaine", method: "POST", body: [
+            "lundi": Self.jourISO(lundi), "prevues": prevues, "faites": faites,
+        ])
+        return reponse.courses
+    }
+
+    /// « 2026-12-14 », dans le calendrier et le fuseau de l'appareil : c'est SON lundi.
+    static func jourISO(_ date: Date, calendrier: Calendar = .current) -> String {
+        let c = calendrier.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     /// Crée une course, OU rend celle qui existait déjà.
@@ -1592,6 +1612,7 @@ struct ClubService {
     }()
 }
 
+private struct SemaineEnvoyee: Decodable { var courses: Int }
 private struct EnDirectDepart: Decodable { var enCours: Bool }
 private struct EnDirectFin: Decodable { var encouragements: [EnDirectEncouragement] }
 private struct EnDirectListe: Decodable { var coureurs: [CoureurEnDirect] }

@@ -1,6 +1,6 @@
 # Politique de confidentialité — Haizo
 
-**Dernière mise à jour : 19 décembre 2026**
+**Dernière mise à jour : 20 décembre 2026**
 
 Cette politique explique quelles données l'application Haizo collecte, comment elles sont utilisées, et avec qui elles sont partagées.
 
@@ -78,6 +78,9 @@ les membres de ton club et les personnes que tu as acceptées voient tes sorties
 
 ### Course en direct
 Si tu allumes « Montrer quand je cours » (Réglages, éteint par défaut), ton téléphone prévient notre serveur quand tu pars courir, puis toutes les minutes pendant la sortie, avec ta distance et ta discipline : ni ta position, ni ton tracé, ni ton allure. Les membres de ton club et les personnes que tu as acceptées voient alors que tu cours, depuis quand et à quelle distance tu en es, et peuvent t'envoyer un encouragement ; la voix te dit leur prénom pendant la course. À l'arrivée, l'app garde sur ton téléphone, avec la sortie (et donc dans sa sauvegarde), le prénom des personnes qui t'ont envoyé un encouragement, et notre serveur efface la sortie et ses encouragements. Une sortie qui s'interrompt sans arrivée (batterie, app fermée) n'est plus montrée trois minutes après son dernier signal, et elle est effacée à ta sortie suivante.
+
+### Les courses que tu prépares
+Quand tu dis préparer une course dans l'app, les personnes connectées qui ouvrent sa page voient ton prénom, ton nom de famille, ton pseudo et ta photo de profil si tu les as donnés, le chrono que tu vises et si tu cherches quelqu'un pour courir avec toi. Si tu coches « Montrer où j'en suis de ma préparation » (décoché par défaut, réglable course par course), elles voient aussi ton volume des quatre dernières semaines (kilomètres et nombre de sorties publiées) et ta semaine en cours : le nombre de séances faites sur le nombre prévu, que ton téléphone envoie à notre serveur à l'ouverture de l'app et après chaque séance. Cette semaine n'est enregistrée que sur les courses où la case est cochée, jamais ailleurs, et elle est effacée quand tu la décoches ou que tu te retires de la course. Ni tes parcours, ni tes allures réelles, ni tes dates de sortie ne sont montrés. La page affiche aussi des totaux qui ne nomment personne : combien préparent la course et combien ont fait toutes leurs séances de la semaine.
 
 ### Retrouver tes contacts
 si tu le demandes, l'app calcule sur ton téléphone une empreinte (SHA-256) des adresses email de ton carnet et n'envoie que ces empreintes, pour te dire lesquels de tes contacts utilisent déjà Haizo. Ni les adresses ni les noms de ton carnet ne quittent le téléphone, et les empreintes ne sont pas conservées.

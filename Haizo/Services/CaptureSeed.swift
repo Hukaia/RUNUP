@@ -891,14 +891,21 @@ enum CaptureSeed {
               "runners": [
                 { "id": "3", "name": "Margaux", "lastName": "Hubert", "isPrivate": false,
                   "followStatus": "accepted", "targetChrono": "3:30", "targetPaceSecPerKm": 298,
-                  "lookingForPartner": true, "km4Weeks": 182.4, "runs4Weeks": 16 },
+                  "lookingForPartner": true, "km4Weeks": 182.4, "runs4Weeks": 16,
+                  "week": { "prevues": 5, "faites": 5 } },
                 { "id": "2", "name": "Inès", "lastName": "Lambert", "username": "ines",
                   "isPrivate": false, "followStatus": "accepted", "targetChrono": "3:48",
                   "targetPaceSecPerKm": 324, "lookingForPartner": true,
-                  "km4Weeks": 146.0, "runs4Weeks": 14 },
+                  "km4Weeks": 146.0, "runs4Weeks": 14,
+                  "week": { "prevues": 4, "faites": 3 } },
+                { "id": "1", "name": "Charlotte", "lastName": "Perret", "isPrivate": false,
+                  "targetChrono": "3:45", "targetPaceSecPerKm": 320, "lookingForPartner": false,
+                  "km4Weeks": 158.2, "runs4Weeks": 15,
+                  "week": { "prevues": 4, "faites": 4 } },
                 { "id": "5", "name": "Lina", "lastName": "Diallo", "isPrivate": false, "targetChrono": "sub-4",
                   "lookingForPartner": false }
               ],
+              "cohort": { "total": 143, "semaineConnue": 61, "toutFait": 24 },
               "posts": [
                 { "id": "m1", "kind": "partner",
                   "text": "Je vise 3h30, sorties longues le dimanche matin au bois. Quelqu'un sur ce rythme ?",
