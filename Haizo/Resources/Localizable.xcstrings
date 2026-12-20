@@ -49436,23 +49436,6 @@
         }
       }
     },
-    "Autoriser l'envoi des sorties": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow sending runs"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permitir el envío de salidas"
-          }
-        }
-      }
-    },
     "Strava est connecté en lecture seule. Reconnecte-le en laissant cochée l'autorisation d'envoyer des activités.": {
       "extractionState": "manual",
       "localizations": {

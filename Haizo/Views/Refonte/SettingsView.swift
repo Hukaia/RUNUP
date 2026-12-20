@@ -29,6 +29,7 @@ struct SettingsView: View {
 
                 apparence
                 sources
+                if appState.auth.isSignedIn { ReglagesStrava() }
                 preferences
                 objectifs
                 compte
@@ -107,8 +108,9 @@ struct SettingsView: View {
 
     // MARK: - Sources de données
 
-    /// Apple Santé seulement : les lignes Strava et Garmin sont retirées tant que ces intégrations
-    /// ne fonctionnent pas (aucune mention visible d'un service qui ne l'est pas).
+    /// Apple Santé et la montre. Strava a son propre groupe juste dessous (`ReglagesStrava`) depuis
+    /// que l'envoi des sorties fonctionne ; Garmin reste absent tant que son intégration n'existe pas
+    /// (aucune mention visible d'un service qui ne fonctionne pas).
     private var sources: some View {
         HZGroupeDeReglages(titre: String(localized: "Sources de données")) {
             HZLigneDeReglage(titre: ConnectedSource.apple.title,
