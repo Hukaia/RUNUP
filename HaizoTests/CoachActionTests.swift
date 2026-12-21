@@ -465,6 +465,16 @@ final class CoachActionPlanEffectTests: XCTestCase {
 
     // MARK: - « Je fais une sortie longue de 50 min aujourd'hui » (21 décembre 2026)
 
+    /// La semaine GÉNÉRÉE. `refreshProgramForCurrentDate` ne la produit pas sur ce profil de test
+    /// (les sept jours sortaient vides : build 1802), et des assertions posées sur une semaine
+    /// vide ne prouvaient rien, ou échouaient pour une mauvaise raison.
+    @MainActor
+    private func semaineGeneree(_ profile: UserProfile) {
+        AdaptivePlanEngine.applyProgramSettingsChange(profile)
+        XCTAssertTrue(profile.weekSessions.contains { ($0.session?.durationMinutes ?? 0) > 0 },
+                      "la semaine de test doit porter des séances")
+    }
+
     @MainActor
     private func jourDuPlan(_ profile: UserProfile, _ jour: Int) -> PlannedDay? {
         profile.weekSessions.first { $0.weekday == jour }
@@ -477,7 +487,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testLaSeanceChoisieRemplaceCelleDuJourEtSurvitALaRegeneration() {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
         let autresAvant = profile.weekSessions.filter { $0.weekday != aujourdhui }.map(\.session?.title)
 
@@ -499,7 +509,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testUnChoixDHierNeToucheRienAujourdHui() {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         let hier = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!
         let choix = SeanceDuJourChoisie(le: hier, minutes: 77)
         XCTAssertFalse(choix.sApplique(a: Date()))
@@ -513,7 +523,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testUneSeanceDejaFaiteNeSeRemplacePas() {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
         guard let i = profile.weekSessions.firstIndex(where: { $0.weekday == aujourdhui }) else {
             return XCTFail("la semaine n'a pas de jour d'aujourd'hui")
@@ -529,7 +539,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testEchangerFaitVenirLaSeanceDUnAutreJour() throws {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
         let autre = try XCTUnwrap(profile.weekSessions.first {
             $0.weekday != aujourdhui && ($0.session?.durationMinutes ?? 0) > 0 && !$0.completed
@@ -546,7 +556,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testEchangerAvecAujourdHuiNeFaitRien() {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         XCTAssertNil(AdaptivePlanEngine.applyCoachAction(
             .swapToday(withDay: AdaptivePlanEngine.currentWeekdayIndex()), to: profile))
     }
@@ -555,7 +565,7 @@ final class CoachActionPlanEffectTests: XCTestCase {
     func testAnnulerDefaitLaSeanceChoisie() {
         let profile = makeProfile()
         profile.programPhase = .active
-        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        semaineGeneree(profile)
         let avant = profile.weekSessions.map(\.session?.durationMinutes)
         let instantane = AdaptivePlanEngine.snapshot(profile)
         _ = AdaptivePlanEngine.applyCoachAction(.replaceToday(minutes: 50), to: profile)

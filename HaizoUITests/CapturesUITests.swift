@@ -333,10 +333,10 @@ final class CapturesUITests: XCTestCase {
     }
 
     /// « Séances faites » sur le profil, pour la fiche App Store. `profil-bas` (trois défilements)
-    /// bute au bas de la page et coupe le titre de la section sous l'îlot : deux défilements la
-    /// posent plus bas dans l'écran, avec son titre (20 décembre 2026).
+    /// bute au bas de la page et coupe le titre de la section sous l'îlot. Deux défilements
+    /// butaient aussi : image identique au pixel près sur le build 1802. Un seul, donc.
     func test46SeancesFaites() {
-        prendre(rang: 46, ecran: "profile", nom: "seances-faites", diagnostic: true, defilements: 2)
+        prendre(rang: 46, ecran: "profile", nom: "seances-faites", diagnostic: true, defilements: 1)
     }
 
     func test33Seance() {

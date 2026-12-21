@@ -205,9 +205,9 @@
     {
      "crop": [
       0.03,
-      0.18,
+      0.19,
       0.94,
-      0.26
+      0.255
      ],
      "largeur": 1150,
      "x": 70,
@@ -237,9 +237,9 @@
     {
      "crop": [
       0.03,
-      0.02,
+      0.024,
       0.94,
-      0.225
+      0.215
      ],
      "largeur": 1150,
      "x": 70,
@@ -256,37 +256,23 @@
     "es": "El coach IA"
    },
    "titre": {
-    "fr": "Un coach <em>qui t'a lue</em>",
-    "en": "A coach <em>who's read you</em>",
-    "es": "Un coach <em>que te lee</em>"
+    "fr": "Il prend <em>de tes nouvelles</em>",
+    "en": "It <em>checks in</em> on you",
+    "es": "Te pregunta <em>cómo estás</em>"
    },
    "sous": {
-    "fr": "Il répond avec tes allures, pas en généralités.",
-    "en": "It answers with your paces, not in generalities.",
-    "es": "Responde con tus ritmos, no con generalidades."
+    "fr": "Avant chaque séance clé. Un coup de mou ? Il allège celle du jour.",
+    "en": "Before every key session. Feeling flat? It lightens today's.",
+    "es": "Antes de cada sesión clave. ¿Sin fuerzas? Aligera la del día."
    },
    "appels": [
     {
-     "crop": {
-      "fr": [
-       0.03,
-       0.41,
-       0.66,
-       0.262
-      ],
-      "es": [
-       0.03,
-       0.41,
-       0.66,
-       0.262
-      ],
-      "en": [
-       0.03,
-       0.41,
-       0.66,
-       0.236
-      ]
-     },
+     "crop": [
+      0.03,
+      0.462,
+      0.69,
+      0.282
+     ],
      "largeur": 960,
      "x": 40,
      "y": 1540,
