@@ -2046,12 +2046,22 @@ enum AdaptivePlanEngine {
 
         // ÉTAPE 3 — LES RÈGLES DU JOUR, sur le jour où la séance se trouve VRAIMENT.
         let semaine: [PlannedDay] = (0..<7).map { weekday in
-            guard var archetype = assignation[weekday] else { return PlannedDay(weekday: weekday, session: nil) }
-
-            // La date réelle de ce jour-là, calculée une fois : la phase du cycle et
-            // l'allègement du jour la lisent tous les deux.
+            // La date réelle de ce jour-là, calculée une fois : la séance choisie, la phase du
+            // cycle et l'allègement du jour la lisent tous.
             let dateDuJour = lundiDeLaSemaine
                 .flatMap { calendrier.date(byAdding: .day, value: weekday, to: $0) }
+
+            // LA SÉANCE CHOISIE AVEC LE COACH remplace celle du jour, jour de repos compris :
+            // « je cours aujourd'hui » un jour sans séance est une demande comme une autre. Elle
+            // a le dernier mot sur tout le reste, allègement du jour compris : c'est elle qui a
+            // décidé, en connaissant sa forme. Voir `SeanceDuJourChoisie`.
+            if let choisie = profile.seanceDuJourChoisie,
+               let jour = dateDuJour, choisie.sApplique(a: jour, calendrier: calendrier) {
+                return PlannedDay(weekday: weekday,
+                                  session: choisie.seance(allureFacile: PaceModel.zones(for: profile).easy))
+            }
+
+            guard var archetype = assignation[weekday] else { return PlannedDay(weekday: weekday, session: nil) }
 
             // La phase du cycle est lue POUR CE JOUR-LÀ. Elle arrive après le budget qualité :
             // une séance de vitesse remplacée par un footing n'est plus la séance dont
@@ -2726,6 +2736,33 @@ enum AdaptivePlanEngine {
         return enregistrerDeplacement(de: today, vers: today + 1, profile: profile)
     }
 
+    /// Remplace la séance du jour par une séance d'endurance de la durée choisie avec le coach.
+    /// Rend `false` hors d'un programme en cours (rien à remplacer : la course libre recalcule sa
+    /// séance à chaque affichage) ou quand la séance du jour est déjà faite.
+    static func remplacerLaSeanceDuJour(minutes: Int, profile: UserProfile) -> Bool {
+        guard profile.programPhase == .active else { return false }
+        let today = currentWeekdayIndex()
+        if profile.weekSessions.first(where: { $0.weekday == today })?.completed == true { return false }
+        let jour = Calendar.current.startOfDay(for: Demonstration.maintenant)
+        profile.seanceDuJourChoisie = SeanceDuJourChoisie(le: jour, minutes: minutes)
+        applyProgramSettingsChange(profile)
+        return true
+    }
+
+    /// Échange la séance du jour avec celle d'un autre jour de la semaine : faire aujourd'hui la
+    /// sortie longue de dimanche, et le fractionné du jour dimanche. Le même échange que
+    /// « Déplacer », donc les mêmes refus (jour fait, deux jours sans séance). Un jour de repos
+    /// aujourd'hui marche aussi : c'est alors la séance de l'autre jour qui vient ici.
+    static func echangerLaSeanceDuJour(avec jour: Int, profile: UserProfile) -> Bool {
+        let today = currentWeekdayIndex()
+        guard (0..<7).contains(jour), jour != today else { return false }
+        let aujourdhuiASaSeance = (profile.weekSessions.first(where: { $0.weekday == today })?
+            .session?.durationMinutes ?? 0) > 0
+        return aujourdhuiASaSeance
+            ? enregistrerDeplacement(de: today, vers: jour, profile: profile)
+            : enregistrerDeplacement(de: jour, vers: today, profile: profile)
+    }
+
     // MARK: Program-end flow
 
     /// LE BILAN DE LA SEMAINE QUI SE TERMINE, gardé pour les séances faites (`SeancesFaites`) :
@@ -2831,6 +2868,8 @@ enum AdaptivePlanEngine {
         // laissant le déplacement dans la liste : la régénération suivante le rejouait, et
         // l'annulation se défaisait toute seule sans que rien ne le dise.
         var deplacementsDeLaSemaine: [DeplacementDeSeance]
+        // Touché par `.replaceToday`, pour la même raison.
+        var seanceDuJourChoisie: SeanceDuJourChoisie?
         var weekSessions: [PlannedDay]
         var weekStrip: [DayStatus]
         var todaySession: WorkoutSession
@@ -2845,6 +2884,7 @@ enum AdaptivePlanEngine {
             runningDaysBeforeEase: profile.runningDaysBeforeEase,
             longRunDayBeforeEase: profile.longRunDayBeforeEase,
             deplacementsDeLaSemaine: profile.deplacementsDeLaSemaine,
+            seanceDuJourChoisie: profile.seanceDuJourChoisie,
             weekSessions: profile.weekSessions,
             weekStrip: profile.weekStrip,
             todaySession: profile.todaySession
@@ -2859,6 +2899,7 @@ enum AdaptivePlanEngine {
         profile.runningDaysBeforeEase = snapshot.runningDaysBeforeEase
         profile.longRunDayBeforeEase = snapshot.longRunDayBeforeEase
         profile.deplacementsDeLaSemaine = snapshot.deplacementsDeLaSemaine
+        profile.seanceDuJourChoisie = snapshot.seanceDuJourChoisie
         profile.weekSessions = snapshot.weekSessions
         profile.weekStrip = snapshot.weekStrip
         profile.todaySession = snapshot.todaySession
@@ -2928,6 +2969,18 @@ enum AdaptivePlanEngine {
         case .moveTodaysSession:
             guard moveTodaySessionToTomorrow(profile) else { return nil }
             return String(localized: "Séance du jour décalée à demain")
+
+        case .replaceToday(let minutes):
+            guard remplacerLaSeanceDuJour(minutes: minutes, profile: profile) else { return nil }
+            let seance = profile.todaySession
+            return String(localized: "Séance du jour remplacée : \(seance.durationMinutes) min en endurance")
+
+        case .swapToday(let jour):
+            guard echangerLaSeanceDuJour(avec: jour, profile: profile) else { return nil }
+            // Le nom du jour avec la casse de SA langue : « dimanche », « Sunday ». Voir
+            // `RendezVousDuDimanche.nomDuJour`.
+            let nom = RendezVousDuDimanche.nomDuJour(jour)
+            return String(localized: "Séance du jour échangée avec celle de \(nom)")
 
         case .resumeNormal:
             let hadEase = profile.trainingEase != nil

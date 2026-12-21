@@ -181,6 +181,36 @@ final class CoachActionTests: XCTestCase {
                                         today: today, calendar: calendar), .resumeNormal)
     }
 
+    // MARK: - La séance du jour (21 décembre 2026)
+
+    func testRemplacerLaSeanceDuJourEstBorne() {
+        XCTAssertEqual(CoachAction.make(name: "replace_todays_session", input: input(#"{"minutes":50}"#),
+                                        today: today, calendar: calendar), .replaceToday(minutes: 50))
+        XCTAssertEqual(CoachAction.make(name: "replace_todays_session", input: input(#"{"minutes":400}"#),
+                                        today: today, calendar: calendar), .replaceToday(minutes: SeanceDuJourChoisie.maximum))
+        XCTAssertEqual(CoachAction.make(name: "replace_todays_session", input: input(#"{"minutes":3}"#),
+                                        today: today, calendar: calendar), .replaceToday(minutes: SeanceDuJourChoisie.minimum))
+        XCTAssertNil(CoachAction.make(name: "replace_todays_session", input: input("{}"),
+                                      today: today, calendar: calendar), "sans durée, rien à poser")
+    }
+
+    func testEchangerNAccepteQueLesJoursDeLaSemaine() {
+        XCTAssertEqual(CoachAction.make(name: "swap_todays_session", input: input(#"{"with_day":6}"#),
+                                        today: today, calendar: calendar), .swapToday(withDay: 6))
+        for jour in [-1, 7, 12] {
+            XCTAssertNil(CoachAction.make(name: "swap_todays_session", input: input("{\"with_day\":\(jour)}"),
+                                          today: today, calendar: calendar), "jour \(jour)")
+        }
+        XCTAssertNil(CoachAction.make(name: "swap_todays_session", input: input("{}"),
+                                      today: today, calendar: calendar))
+    }
+
+    func testUneSeanceChoisieRelueSansSesClesNeVautRien() throws {
+        let relue = try JSONDecoder().decode(SeanceDuJourChoisie.self, from: Data("{}".utf8))
+        XCTAssertFalse(relue.sApplique(a: Date()), "un choix sans jour est expiré, pas éternel")
+        XCTAssertEqual(relue.minutes, SeanceDuJourChoisie.minimum)
+    }
+
     func testUnknownToolAndMalformedInputAreRefused() {
         XCTAssertNil(CoachAction.make(name: "delete_everything", input: input("{}"),
                                       today: today, calendar: calendar))
@@ -431,6 +461,109 @@ final class CoachActionPlanEffectTests: XCTestCase {
         XCTAssertNil(profile.runningDaysBeforeEase)
         _ = AdaptivePlanEngine.applyCoachAction(.resumeNormal, to: profile)
         XCTAssertEqual(profile.runningDays, [0, 2, 4, 6], "on ne revient pas à deux séances")
+    }
+
+    // MARK: - « Je fais une sortie longue de 50 min aujourd'hui » (21 décembre 2026)
+
+    @MainActor
+    private func jourDuPlan(_ profile: UserProfile, _ jour: Int) -> PlannedDay? {
+        profile.weekSessions.first { $0.weekday == jour }
+    }
+
+    /// Le cas de Charlotte : le coach disait « ça marche » et la séance guidée restait le
+    /// fractionné. La séance du jour devient 50 minutes d'endurance, et le reste ; un passage du
+    /// générateur ne l'efface pas.
+    @MainActor
+    func testLaSeanceChoisieRemplaceCelleDuJourEtSurvitALaRegeneration() {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
+        let autresAvant = profile.weekSessions.filter { $0.weekday != aujourdhui }.map(\.session?.title)
+
+        let phrase = AdaptivePlanEngine.applyCoachAction(.replaceToday(minutes: 50), to: profile)
+        XCTAssertNotNil(phrase, "l'action doit se dire dans le fil")
+        XCTAssertEqual(profile.todaySession.durationMinutes, 50)
+        XCTAssertEqual(profile.todaySession.kind, .longRun, "50 minutes, c'est une sortie longue")
+        XCTAssertNil(profile.todaySession.intervals, "plus de fractionné")
+        XCTAssertEqual(jourDuPlan(profile, aujourdhui)?.session?.durationMinutes, 50)
+
+        AdaptivePlanEngine.applyProgramSettingsChange(profile)
+        XCTAssertEqual(profile.todaySession.durationMinutes, 50, "effacée à la régénération")
+        XCTAssertEqual(profile.weekSessions.filter { $0.weekday != aujourdhui }.map(\.session?.title), autresAvant,
+                       "les autres jours ne bougent pas")
+    }
+
+    /// TÉMOIN du précédent : le même choix, posé HIER, ne touche pas la séance d'aujourd'hui.
+    @MainActor
+    func testUnChoixDHierNeToucheRienAujourdHui() {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        let hier = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!
+        let choix = SeanceDuJourChoisie(le: hier, minutes: 77)
+        XCTAssertFalse(choix.sApplique(a: Date()))
+        profile.seanceDuJourChoisie = choix
+        AdaptivePlanEngine.applyProgramSettingsChange(profile)
+        XCTAssertNotEqual(profile.todaySession.durationMinutes, 77)
+        XCTAssertNotEqual(jourDuPlan(profile, AdaptivePlanEngine.currentWeekdayIndex())?.session?.durationMinutes, 77)
+    }
+
+    @MainActor
+    func testUneSeanceDejaFaiteNeSeRemplacePas() {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
+        guard let i = profile.weekSessions.firstIndex(where: { $0.weekday == aujourdhui }) else {
+            return XCTFail("la semaine n'a pas de jour d'aujourd'hui")
+        }
+        profile.weekSessions[i].completed = true
+        XCTAssertNil(AdaptivePlanEngine.applyCoachAction(.replaceToday(minutes: 50), to: profile))
+        XCTAssertNil(profile.seanceDuJourChoisie)
+    }
+
+    /// « Je fais ma sortie longue aujourd'hui » : la séance de l'autre jour vient ici, celle du
+    /// jour part là-bas. Rien n'est perdu ni dupliqué.
+    @MainActor
+    func testEchangerFaitVenirLaSeanceDUnAutreJour() throws {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
+        let autre = try XCTUnwrap(profile.weekSessions.first {
+            $0.weekday != aujourdhui && ($0.session?.durationMinutes ?? 0) > 0 && !$0.completed
+        }?.weekday)
+        let ici = jourDuPlan(profile, aujourdhui)?.session?.title
+        let labas = jourDuPlan(profile, autre)?.session?.title
+
+        XCTAssertNotNil(AdaptivePlanEngine.applyCoachAction(.swapToday(withDay: autre), to: profile))
+        XCTAssertEqual(jourDuPlan(profile, aujourdhui)?.session?.title, labas)
+        XCTAssertEqual(jourDuPlan(profile, autre)?.session?.title, ici)
+    }
+
+    @MainActor
+    func testEchangerAvecAujourdHuiNeFaitRien() {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        XCTAssertNil(AdaptivePlanEngine.applyCoachAction(
+            .swapToday(withDay: AdaptivePlanEngine.currentWeekdayIndex()), to: profile))
+    }
+
+    @MainActor
+    func testAnnulerDefaitLaSeanceChoisie() {
+        let profile = makeProfile()
+        profile.programPhase = .active
+        AdaptivePlanEngine.refreshProgramForCurrentDate(profile)
+        let avant = profile.weekSessions.map(\.session?.durationMinutes)
+        let instantane = AdaptivePlanEngine.snapshot(profile)
+        _ = AdaptivePlanEngine.applyCoachAction(.replaceToday(minutes: 50), to: profile)
+        AdaptivePlanEngine.restore(instantane, to: profile)
+        XCTAssertNil(profile.seanceDuJourChoisie)
+        AdaptivePlanEngine.applyProgramSettingsChange(profile)
+        XCTAssertEqual(profile.weekSessions.map(\.session?.durationMinutes), avant,
+                       "le choix doit partir avec l'annulation, sinon la régénération le rejoue")
     }
 
     /// Deux allègements successifs doivent rendre l'état d'avant le PREMIER, pas l'intermédiaire.

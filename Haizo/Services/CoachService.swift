@@ -306,9 +306,36 @@ enum CoachService {
         Profil : \(s.name), coureuse \(s.level.title.lowercased()), objectif \(s.goalDisplay)\(raceDateStr)\(raceIn). \(programLengthDesc), actuellement semaine \(s.weekNumber) (bloc \(block.rawValue)). \(extraBlock)
         Aujourd'hui : \(s.hasReadinessData ? "forme \(s.readiness)/100" : "pas encore assez de données pour estimer sa forme du jour"). Séance du jour : \(s.todaySession.title) (\(s.todaySession.durationMinutes) min, allure \(s.todaySession.pace), \(s.todaySession.zone)). Série de \(s.streak) jours.
         \(CoachLanguage.current.styleDirective) Aucun emoji. Tu peux ajuster ses séances, donner des conseils d'allure, de récup, de nutrition, d'objectif. Tu ne donnes JAMAIS d'avis médical : en cas de douleur persistante, blessure ou symptôme inquiétant, conseille-lui de consulter un médecin.
-        Tu peux modifier son programme pour de vrai, avec les outils fournis. Sers-t'en quand tu annonces un changement — dire « on allège cette semaine » sans appeler l'outil ne change rien à son programme, et elle le découvrira en ouvrant l'onglet. À l'inverse, n'appelle pas d'outil pour un simple conseil, ni pour confirmer quelque chose qui est déjà en place. Appelle AUTANT d'outils qu'il en faut pour couvrir toute sa demande, dans le même message : « deux fois par semaine, trente minutes maximum » en demande deux — la fréquence est `set_running_days`, la durée est `ease_training_load`. N'en appliquer qu'une partie est pire que rien : elle croit avoir été entendue et découvre un programme à moitié changé. Dis en toutes lettres tout ce que tu changes : c'est appliqué immédiatement.
+        Sa semaine : \(Self.semaine(s)).
+        Tu peux modifier son programme pour de vrai, avec les outils fournis. Sers-t'en quand tu annonces un changement — dire « on allège cette semaine » sans appeler l'outil ne change rien à son programme, et elle le découvrira en ouvrant l'onglet. À l'inverse, n'appelle pas d'outil pour un simple conseil, ni pour confirmer quelque chose qui est déjà en place. Appelle AUTANT d'outils qu'il en faut pour couvrir toute sa demande, dans le même message : « deux fois par semaine, trente minutes maximum » en demande deux — la fréquence est `set_running_days`, la durée est `ease_training_load`. N'en appliquer qu'une partie est pire que rien : elle croit avoir été entendue et découvre un programme à moitié changé. Dis en toutes lettres tout ce que tu changes : c'est appliqué immédiatement. Si elle t'annonce qu'elle fait autre chose aujourd'hui que la séance prévue, change la séance du jour : `replace_todays_session` pour une sortie en endurance d'une autre durée, `swap_todays_session` pour faire aujourd'hui la séance d'un autre jour de sa semaine. Ne promets jamais ce qu'aucun outil ne fait : une séance ne se met pas de côté pour plus tard, les semaines suivantes sont recalculées chaque lundi. Si sa demande ne correspond à aucun outil, dis-le franchement au lieu de faire comme si c'était fait.
         Aujourd'hui nous sommes le \(Self.isoDayFormatter.string(from: .now)) (format des dates attendu par les outils).
         """
+    }
+}
+
+extension CoachService {
+    /// Voir `MessagesRequest.actionsVersion`. À monter avec chaque outil ajouté dans
+    /// `lib/outilsDuCoach.js`, jamais avant que l'app ne sache l'appliquer.
+    static let versionDesOutils = 2
+
+    /// Les sept jours de sa semaine, pour que le coach sache ce qu'il échange : sans eux, il ne
+    /// connaissait que la séance du jour, et « fais ta sortie longue aujourd'hui » ne pouvait
+    /// désigner aucun jour. Les noms de jours en français, comme le reste du prompt.
+    static func semaine(_ s: UserProfile) -> String {
+        let jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+        let aujourdhui = AdaptivePlanEngine.currentWeekdayIndex()
+        return s.weekSessions.sorted { $0.weekday < $1.weekday }.compactMap { jour in
+            guard jours.indices.contains(jour.weekday) else { return nil }
+            var ligne = jours[jour.weekday]
+            if jour.weekday == aujourdhui { ligne += " (aujourd'hui)" }
+            if let seance = jour.session, seance.durationMinutes > 0 {
+                ligne += " \(seance.title) \(seance.durationMinutes) min"
+                if jour.completed { ligne += ", faite" }
+            } else {
+                ligne += " repos"
+            }
+            return ligne
+        }.joined(separator: " ; ")
     }
 }
 
@@ -322,10 +349,17 @@ private struct MessagesRequest: Encodable {
     /// trafiqué peut donc se priver des actions, jamais s'en inventer — ce qui est exactement la
     /// même logique que le modèle et le plafond de jetons, imposés côté serveur depuis le début.
     var allowActions: Bool
+    /// La version de la liste d'outils que CETTE app sait appliquer. Le serveur n'ajoute jamais
+    /// un outil qu'elle ne connaît pas : une app plus ancienne recevrait un appel qu'elle ne sait
+    /// pas traduire (`CoachAction.make` rend `nil`), et le coach annoncerait un changement qui
+    /// n'a pas lieu, exactement la panne que les outils `replace_todays_session` et
+    /// `swap_todays_session` corrigent (21 décembre 2026). Voir `lib/outilsDuCoach.js`.
+    var actionsVersion: Int = CoachService.versionDesOutils
 
     private enum CodingKeys: String, CodingKey {
         case system, messages
         case allowActions = "allow_actions"
+        case actionsVersion = "actions_version"
     }
 }
 

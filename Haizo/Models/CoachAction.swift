@@ -15,13 +15,18 @@ enum CoachAction: Equatable, Sendable {
     case runningDays(days: [Int], longRunDay: Int?)
     /// Décaler la séance du jour à demain.
     case moveTodaysSession
+    /// Remplacer la séance du jour par une séance d'endurance de tant de minutes. Voir
+    /// `SeanceDuJourChoisie`.
+    case replaceToday(minutes: Int)
+    /// Échanger la séance du jour avec celle d'un autre jour de la semaine (0 = lundi).
+    case swapToday(withDay: Int)
     /// Tout lever : plus d'allègement, plus de zone sensible.
     case resumeNormal
 }
 
 /// Les champs que peuvent porter les appels d'outil, tous réunis dans une seule structure.
 ///
-/// Un type par outil serait plus orthodoxe, et n'apporterait rien ici : les cinq schémas sont
+/// Un type par outil serait plus orthodoxe, et n'apporterait rien ici : les sept schémas sont
 /// définis par nous, dans `api/coach.js`, et leurs champs sont disjoints. Ce que le décodage doit
 /// garantir, c'est qu'un champ absent ou du mauvais type ne fasse pas échouer l'appel entier —
 /// d'où des optionnels partout, et la validation réelle dans `CoachAction.make`.
@@ -33,6 +38,8 @@ private struct CoachToolInput: Decodable {
     var area: String?
     var days: [Int]?
     var long_run_day: Int?
+    var minutes: Int?
+    var with_day: Int?
 }
 
 extension CoachAction {
@@ -93,6 +100,16 @@ extension CoachAction {
 
         case "resume_normal_training":
             return .resumeNormal
+
+        // Bornée ici ET dans `SeanceDuJourChoisie` : la valeur vient d'un modèle de langage, et
+        // une séance de 400 minutes ne doit être représentable nulle part.
+        case "replace_todays_session":
+            guard let minutes = fields.minutes else { return nil }
+            return .replaceToday(minutes: SeanceDuJourChoisie.borner(minutes))
+
+        case "swap_todays_session":
+            guard let jour = fields.with_day, (0...6).contains(jour) else { return nil }
+            return .swapToday(withDay: jour)
 
         default:
             return nil

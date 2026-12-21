@@ -125,6 +125,11 @@ struct Sauvegarde: Codable, Equatable {
         "UserProfile.allegementDuJour": """
         L'allègement réactif d'UN jour civil — nuit courte, ou séance jugée trop dure la veille.         Son propre repère (`lastSameDayAdjustmentCheckDay`) n'est pas restauré non plus, donc le         contrôle se rejoue après une restauration et relit le vrai sommeil de la vraie nuit. Le         restaurer, c'est raccourcir la séance du jour au nom d'une nuit qui n'est pas celle-là.
         """,
+        "UserProfile.seanceDuJourChoisie": """
+        La séance choisie avec le coach pour UN jour civil. Restaurée un autre jour, elle ne \
+        s'appliquerait à rien ; restaurée le jour même, elle referait un choix que la coureuse \
+        peut redemander en une phrase.
+        """,
         "RunRecord.photo": """
         La photo d'une sortie, choisie dans la photothèque. Elle y est encore : la recopier dans la \
         sauvegarde la ferait peser des dizaines de mégaoctets pour une image qu'on retrouve en deux \

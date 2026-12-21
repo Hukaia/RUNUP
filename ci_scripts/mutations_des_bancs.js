@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Les bancs sur vraie base rougissent-ils quand on casse le code exprès ?
 //
-// Trois bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js), la cohorte d'une
-// course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js), et l'envoi sur Strava
-// (tests/stravaPartage.test.js, lib/stravaPartage.js, face à un faux Strava strict, sans base). Chaque mutation retire
+// Quatre bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js), la cohorte d'une
+// course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js), l'envoi sur Strava
+// (tests/stravaPartage.test.js, lib/stravaPartage.js, face à un faux Strava strict, sans base), et
+// les outils du coach (tests/outilsDuCoach.test.js, lib/outilsDuCoach.js et api/coach.js). Chaque mutation retire
 // une garde d'un fichier et déclare le test qui DOIT rougir. Un banc qui reste vert devant une
 // garde retirée ne protège rien : c'est ce que ce script débusque. Le TÉMOIN de chaque banc
 // (aucune mutation) doit, lui, rester entièrement vert.
@@ -19,6 +20,8 @@ const EN_DIRECT = { fichier: path.join(RACINE, 'lib', 'enDirect.js'), banc: path
 const COHORTE = { fichier: path.join(RACINE, 'lib', 'cohorte.js'), banc: path.join(RACINE, 'tests', 'cohorte.test.js') };
 const COURSES = { fichier: path.join(RACINE, 'api', 'races', '[action].js'), banc: COHORTE.banc };
 const STRAVA = { fichier: path.join(RACINE, 'lib', 'stravaPartage.js'), banc: path.join(RACINE, 'tests', 'stravaPartage.test.js') };
+const OUTILS = { fichier: path.join(RACINE, 'lib', 'outilsDuCoach.js'), banc: path.join(RACINE, 'tests', 'outilsDuCoach.test.js') };
+const COACH = { fichier: path.join(RACINE, 'api', 'coach.js'), banc: OUTILS.banc };
 
 if (!process.env.HAIZO_PG_HOTE) {
   console.error('mutations_des_bancs : aucun Postgres indiqué (HAIZO_PG_HOTE), rien n’a été éprouvé.');
@@ -176,6 +179,27 @@ const MUTATIONS = [
     ...STRAVA, nom: 'une pause de trop après le dernier suivi',
     avant: '    if (essai < ESSAIS_DE_SUIVI - 1) await attendre(PAUSE_DE_SUIVI_MS);', apres: '    await attendre(PAUSE_DE_SUIVI_MS);',
     rougit: 'encore en traitement après quatre suivis',
+  },
+  // ─── Les outils du coach, versionnés ───
+  {
+    ...OUTILS, nom: 'une app sans version reçoit les outils qu’elle ne sait pas appliquer',
+    avant: '  if (Number.isInteger(version) && version >= 2) return OUTILS_V2;', apres: '  return OUTILS_V2;',
+    rougit: 'sans version, une app déjà publiée',
+  },
+  {
+    ...OUTILS, nom: 'une version en chaîne de caractères est crue',
+    avant: 'Number.isInteger(version) && version >= 2', apres: 'Number(version) >= 2',
+    rougit: 'ce qui n\'est pas un entier connu',
+  },
+  {
+    ...COACH, nom: 'le point d’entrée ignore la version annoncée',
+    avant: 'body.tools = outilsDuCoach(versionDesOutils);', apres: 'body.tools = outilsDuCoach(2);',
+    rougit: 'le point d\'entrée joint la liste',
+  },
+  {
+    ...COACH, nom: 'les outils partent même sans allow_actions',
+    avant: '  if (allowActions === true) {', apres: '  if (true) {',
+    rougit: 'TÉMOIN : sans allow_actions',
   },
 ];
 

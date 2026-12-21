@@ -49622,6 +49622,57 @@
           }
         }
       }
+    },
+    "Choisie avec le coach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen with your coach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegida con tu coach"
+          }
+        }
+      }
+    },
+    "Séance du jour remplacée : %lld min en endurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's session replaced: %lld min easy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de hoy sustituida: %lld min de fondo"
+          }
+        }
+      }
+    },
+    "Séance du jour échangée avec celle de %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's session swapped with %@'s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de hoy intercambiada con la del %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

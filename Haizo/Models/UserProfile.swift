@@ -253,6 +253,9 @@ final class UserProfile {
     /// L'allègement réactif décidé pour aujourd'hui — nuit courte, ou séance jugée trop dure
     /// hier. Une entrée du générateur pour la même raison. Voir `AllegementDuJour`.
     var allegementDuJour: AllegementDuJour? = nil
+    /// La séance du jour choisie avec le coach, à la place de celle du plan. Une entrée du
+    /// générateur, valable pour son seul jour civil. Voir `SeanceDuJourChoisie`.
+    var seanceDuJourChoisie: SeanceDuJourChoisie? = nil
     /// La réponse au rituel du matin (« Pleine forme », « Ça va », « Coup de mou ») et son jour.
     /// Elle dit si la question se pose encore aujourd'hui, et ce que le coach a répondu. Voir
     /// `RituelDuMatin`.

@@ -215,3 +215,78 @@ struct AllegementDuJour: Codable, Equatable, Sendable {
         case le, raison
     }
 }
+
+/// La séance du jour qu'elle a CHOISIE avec le coach, à la place de celle du plan.
+///
+/// # LE COACH LE DISAIT ET RIEN NE SE PASSAIT (21 décembre 2026)
+///
+/// « Je fais une sortie longue de 50 min aujourd'hui en EF » : le coach a répondu « ça marche,
+/// 50 min en EF […] tes 3 × 1 km, on les garde pour la prochaine séance ». Aucun de ses outils ne
+/// savait faire ni l'un ni l'autre. La séance guidée, une heure plus tard, était le fractionné du
+/// plan. Le prompt lui interdisait pourtant d'annoncer un changement sans outil ; il n'avait
+/// simplement aucun outil pour celui-là.
+///
+/// Une entrée du générateur, comme `AllegementDuJour` et pour la même raison : posée dans la
+/// séance, elle serait effacée à la prochaine régénération. Elle ne vaut que pour son jour civil.
+///
+/// Toujours de l'endurance fondamentale. C'est le seul remplacement qu'un coach puisse poser sans
+/// connaître la fatigue réelle : une séance de qualité choisie au fil d'une conversation, c'est
+/// ainsi qu'on en colle deux de suite. Pour faire aujourd'hui une séance prévue un autre jour, il
+/// y a l'échange de deux jours (`swap_todays_session`), qui garde les règles de la semaine.
+struct SeanceDuJourChoisie: Codable, Equatable, Sendable {
+    /// Le jour civil pour lequel elle a été choisie.
+    var le: Date
+    /// Sa durée, déjà bornée par `borner`.
+    var minutes: Int
+
+    /// Les bornes d'une séance choisie dans une conversation. Sous un quart d'heure, ce n'est pas
+    /// une séance ; au-delà de deux heures et demie, ce n'est plus une décision à prendre au
+    /// détour d'un message.
+    static let minimum = 15
+    static let maximum = 150
+    /// À partir de quelle durée la séance s'appelle « Sortie longue » plutôt que « Footing ».
+    static let seuilDeSortieLongue = 45
+    /// La mention affichée sur la séance. Une clé française, traduite à l'affichage comme les
+    /// raisons d'`AllegementDuJour`.
+    static let mention = "Choisie avec le coach"
+
+    static func borner(_ minutes: Int) -> Int {
+        min(max(minutes, minimum), maximum)
+    }
+
+    func sApplique(a jour: Date, calendrier: Calendar = .current) -> Bool {
+        calendrier.isDate(le, inSameDayAs: jour)
+    }
+
+    /// La séance elle-même, à l'allure facile de son profil.
+    func seance(allureFacile: String) -> WorkoutSession {
+        let longue = minutes >= Self.seuilDeSortieLongue
+        return WorkoutSession(
+            title: longue ? "Sortie longue" : "Footing endurance",
+            subtitle: "choisie avec le coach : allure facile, en aisance respiratoire",
+            durationMinutes: minutes,
+            pace: allureFacile,
+            zone: "Z2",
+            adjustment: Self.mention,
+            kind: longue ? .longRun : .enduranceFooting,
+            role: longue ? .longRun : .easy
+        )
+    }
+
+    init(le: Date, minutes: Int) {
+        self.le = le
+        self.minutes = Self.borner(minutes)
+    }
+
+    /// Rien que des `decodeIfPresent`, pour la raison donnée sur `DeplacementDeSeance`. Un choix
+    /// dont on a perdu le jour est un choix EXPIRÉ : `.distantPast` ne vaut aucun jour civil.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        le = try c.decodeIfPresent(Date.self, forKey: .le) ?? .distantPast
+        minutes = Self.borner(try c.decodeIfPresent(Int.self, forKey: .minutes) ?? Self.minimum)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case le, minutes
+    }
+}

@@ -9973,3 +9973,40 @@ de la section sous l'îlot ; deux défilements au lieu de trois.
 
 Reste : les captures brutes de la CI avec ces changements, le réglage fin des cadrages sur
 elles, l'accord de Charlotte sur les images, puis l'envoi à App Store Connect.
+
+## Le coach disait « ça marche » et la séance ne changeait pas (21 décembre)
+
+**Ce qu'a vu Charlotte.** « Je fais une sortie longue de 50 min aujourd'hui en EF. » Le coach :
+« Ça marche, 50 min en EF […] Tes 3 × 1 km, on les garde pour la prochaine séance. » Dans les
+oreilles, une heure plus tard : le fractionné du plan.
+
+**Pourquoi.** Le coach avait cinq outils (alléger jusqu'à une date, zone sensible, jours de
+course, décaler à demain, tout lever) et aucun ne savait remplacer la séance du jour ni la
+faire échanger avec un autre jour. Il ne connaissait d'ailleurs que la séance du jour, pas la
+semaine. Et « on les garde pour la prochaine séance » n'existe pas : la semaine suivante est
+recalculée le lundi.
+
+**Ce qui change.**
+- Deux outils : `replace_todays_session` (la séance du jour devient une sortie en endurance de
+  la durée choisie, entre 15 et 150 min, « Sortie longue » à partir de 45) et
+  `swap_todays_session` (faire aujourd'hui la séance d'un autre jour de la semaine, le même
+  échange que « Déplacer »).
+- La séance choisie est une ENTRÉE du générateur (`SeanceDuJourChoisie`), valable pour son seul
+  jour : une régénération ne l'efface pas, « Annuler » la défait.
+- Le coach reçoit les sept jours de la semaine, et le prompt lui interdit de promettre ce
+  qu'aucun outil ne fait.
+- Les outils sont VERSIONNÉS côté serveur (`lib/outilsDuCoach.js`) : une app sans version reçoit
+  exactement ses cinq outils d'avant, pour qu'un build déjà installé ne reçoive jamais un outil
+  qu'il ne sait pas appliquer (il dirait « c'est fait » sans rien faire, la même panne).
+
+**Preuves locales.** `tests/outilsDuCoach.test.js` (8 cas, dont le point d'entrée réel face à un
+faux Anthropic et un faux `sql` qui refuse toute requête autre que le compteur) ; quatre
+mutations de plus dans `mutations_des_bancs.js`, 30 sur 30 vues. Côté app,
+`CoachActionTests` : bornes des deux outils, remplacement qui survit à la régénération, choix
+d'hier sans effet aujourd'hui, séance faite non remplacée, échange, annulation. Ils tournent dans
+la CI (pas de Swift ici).
+
+**Ce qui part quand.** Le serveur part au prochain déploiement Vercel ; l'app avec le prochain
+build. Tant que l'iPhone a l'ancien build, rien ne change pour lui, et c'est voulu. La politique
+de confidentialité dit maintenant que le coach reçoit les séances de la semaine en cours : à
+recopier sur `main`.

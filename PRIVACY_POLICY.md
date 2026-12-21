@@ -1,6 +1,6 @@
 # Politique de confidentialité — Haizo
 
-**Dernière mise à jour : 20 décembre 2026**
+**Dernière mise à jour : 21 décembre 2026**
 
 Cette politique explique quelles données l'application Haizo collecte, comment elles sont utilisées, et avec qui elles sont partagées.
 
@@ -51,7 +51,7 @@ Si tu ajoutes une photo à une sortie, elle reste sur ton téléphone : elle n'e
 Le coach te demande comment tu te sens, dans sa conversation, les jours de séance clé (fractionné, allure seuil ou plus vite, sortie longue). Ta réponse adapte la séance du jour et s'inscrit dans cette conversation, sur ton appareil : comme le reste de la conversation, elle entre dans la sauvegarde, et elle ne part vers notre serveur que si tu écris ensuite au coach (voir « Messages envoyés au coach »). Si tu as accepté les statistiques d'usage, notre serveur compte la réponse (« Pleine forme », « Ça va » ou « Coup de mou ») et ce qu'elle a fait à la séance, comme les autres événements ci-dessous.
 
 ### Messages envoyés au coach
-Les messages que tu écris au coach, ainsi qu'un résumé de ton profil, de ta forme du jour et de tes sorties des deux dernières semaines (jour, discipline, distance, durée, et tes derniers ressentis ; jamais le tracé, l'heure, la fréquence cardiaque ni les calories), nécessaires pour que le coach te réponde de façon pertinente, sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
+Les messages que tu écris au coach, ainsi qu'un résumé de ton profil, de ta forme du jour, des séances de ta semaine en cours (leur nom, leur durée, et si elles sont faites) et de tes sorties des deux dernières semaines (jour, discipline, distance, durée, et tes derniers ressentis ; jamais le tracé, l'heure, la fréquence cardiaque ni les calories), nécessaires pour que le coach te réponde de façon pertinente, sont envoyés à notre serveur, qui les relaie à **l'API d'Anthropic (Claude)** pour générer les réponses du coach. Nous ne stockons pas ces messages sur notre serveur — ils ne font que transiter le temps de la réponse.
 
 Voir la politique de confidentialité d'Anthropic : https://www.anthropic.com/legal/privacy
 
