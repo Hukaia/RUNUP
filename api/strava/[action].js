@@ -80,7 +80,23 @@ async function handleStatus(req, res, userId) {
     connectedAt: rows[0]?.connected_at || null,
     // Peut-on envoyer des sorties ? Seulement si l'écriture a été accordée.
     canShare: peutEcrire(rows[0]?.scopes),
+    // La connexion est-elle proposée à qui n'est pas encore connecté ? Voir `connexionOuverte`.
+    open: connexionOuverte(process.env),
   });
+}
+
+// LA CONNEXION À STRAVA, FERMÉE TANT QUE STRAVA N'A PAS VALIDÉ Haizo (21 décembre 2026).
+//
+// Strava limite une app non validée à dix comptes. Au-delà, sa page d'autorisation affiche une
+// erreur (« Limit of connected athletes exceeded »). Un examinateur d'Apple qui toucherait le
+// bouton tomberait dessus, et une fonction qui mène à une page d'erreur est un motif de refus
+// (règle 2.1). L'app ne montre donc le bouton que si ce drapeau est levé ; une personne déjà
+// connectée garde tout, puisque sa connexion existe déjà.
+//
+// Fermée par défaut : il faut écrire STRAVA_OUVERT=1 dans Vercel pour l'ouvrir, le jour où Strava
+// a levé la limite. Toute autre valeur, ou rien, la laisse fermée.
+function connexionOuverte(env) {
+  return env.STRAVA_OUVERT === '1';
 }
 
 function peutEcrire(scopes) {

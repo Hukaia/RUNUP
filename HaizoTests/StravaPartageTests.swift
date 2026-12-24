@@ -72,6 +72,17 @@ final class StravaPartageTests: XCTestCase {
                                          "dureeSecondes", "distanceMetres", "idExterne"])
     }
 
+    /// Tant que Strava n'a pas validé Haizo, la section n'existe que pour qui est déjà connecté
+    /// (21 décembre 2026) : un examinateur d'Apple ne doit pas tomber sur la page d'erreur de
+    /// Strava. Une personne connectée garde de quoi régler l'envoi et se déconnecter.
+    func testStravaNeSeMontreQueConnecteOuOuvert() {
+        XCTAssertFalse(EtatStrava(connecte: false, peutEnvoyer: false, ouverte: false).aMontrer)
+        XCTAssertTrue(EtatStrava(connecte: false, peutEnvoyer: false, ouverte: true).aMontrer)
+        XCTAssertTrue(EtatStrava(connecte: true, peutEnvoyer: true, ouverte: false).aMontrer)
+        XCTAssertFalse(EtatStrava(connecte: false, peutEnvoyer: false).aMontrer,
+                       "un serveur qui ne dit rien laisse la connexion fermée")
+    }
+
     func testCeQuiPartToutSeul() {
         let connecte = EtatStrava(connecte: true, peutEnvoyer: true)
         XCTAssertTrue(StravaPartage.doitPartirSeule(sortie(), reglage: true, connexion: connecte))

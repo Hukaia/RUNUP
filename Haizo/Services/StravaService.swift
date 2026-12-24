@@ -92,7 +92,8 @@ final class StravaService: NSObject {
     /// Connectée ou non, et autorisée à envoyer des sorties ou non.
     func etat() async throws -> EtatStrava {
         let response: StatusResponse = try await send(path: "api/strava/status", method: "GET")
-        return EtatStrava(connecte: response.connected, peutEnvoyer: response.canShare ?? false)
+        return EtatStrava(connecte: response.connected, peutEnvoyer: response.canShare ?? false,
+                          ouverte: response.open ?? false)
     }
 
     func status() async throws -> Bool {
@@ -181,6 +182,15 @@ struct StravaImportedRun: Decodable {
 struct EtatStrava: Equatable {
     var connecte: Bool
     var peutEnvoyer: Bool
+    /// La connexion est-elle proposée à qui n'est pas encore connecté ? Le serveur la ferme tant
+    /// que Strava n'a pas validé Haizo (dix comptes au plus) : un examinateur d'Apple qui
+    /// toucherait le bouton tomberait sur la page d'erreur de Strava. Voir `connexionOuverte`
+    /// dans `api/strava/[action].js`. Un serveur qui ne le dit pas la laisse fermée.
+    var ouverte: Bool = false
+
+    /// Faut-il montrer Strava dans les Réglages ? Toujours à qui est connecté : il doit pouvoir
+    /// régler l'envoi et se déconnecter. Aux autres, seulement quand la connexion est ouverte.
+    var aMontrer: Bool { connecte || ouverte }
 }
 
 /// Ce que rend un envoi : une activité (`activiteId`), ou un envoi encore en traitement chez Strava
@@ -205,5 +215,5 @@ enum StravaServiceError: Error {
 }
 
 private struct OkResponse: Decodable { var ok: Bool }
-private struct StatusResponse: Decodable { var connected: Bool; var canShare: Bool? }
+private struct StatusResponse: Decodable { var connected: Bool; var canShare: Bool?; var open: Bool? }
 private struct ImportResponse: Decodable { var items: [StravaImportedRun] }

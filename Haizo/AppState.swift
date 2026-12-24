@@ -1403,7 +1403,7 @@ final class AppState {
             _ = enregistrer()
             return true
         } catch StravaServiceError.ecritureNonAccordee {
-            etatStrava = EtatStrava(connecte: true, peutEnvoyer: false)
+            etatStrava = EtatStrava(connecte: true, peutEnvoyer: false, ouverte: etatStrava?.ouverte ?? false)
             toast(String(localized: "Strava n'a pas autorisé l'envoi. Reconnecte Strava dans les réglages."))
             return false
         } catch {

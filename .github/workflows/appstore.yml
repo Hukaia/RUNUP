@@ -237,6 +237,37 @@ jobs:
           cd ci_scripts && python3 test_banniere.py
           cd .. && python3 ci_scripts/check_banniere.py \
             --dossier "$RUNNER_TEMP/captures/raw" --plafond 25
+      # LA FICHE QUI PART EST CELLE QUE CHARLOTTE A VALIDÉE (21 décembre 2026).
+      #
+      # `out/` dans l'artéfact de « Captures App Store » est composé par `ci_scripts/screenshots.py`,
+      # l'ancienne composition en Pillow. La fiche de la 3.5 est composée en HTML par
+      # `appstore/composition/composer.js` (dix images, textes et cadrages dans `fiche.json`),
+      # et c'est elle qui a été montrée et validée. L'envoyer telle quelle aurait publié une
+      # autre série que celle qui a été regardée. On la compose donc ICI, depuis les captures
+      # brutes du même artéfact, juste avant de l'envoyer.
+      #
+      # Playwright hors du dépôt, comme dans `page-club.yml` : `package.json` décrit ce qui part
+      # chez Vercel. `NODE_PATH` suffit à ce que `require('playwright')` le trouve.
+      - uses: actions/setup-node@v4
+        if: startsWith(inputs.action, 'pousser-les-captures')
+        with:
+          node-version: "22"
+
+      - name: Composer la fiche validée
+        if: startsWith(inputs.action, 'pousser-les-captures')
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP/pw" install --no-audit --no-fund playwright@1.64.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          python3 ci_scripts/check_fiche_composee.py
+          rm -rf "$RUNNER_TEMP/fiche"
+          for langue in fr-FR en-US es-ES; do
+            node appstore/composition/composer.js "$langue" \
+              "$RUNNER_TEMP/captures/raw/$langue/clair" "$RUNNER_TEMP/fiche/$langue"
+          done
+          ls -1R "$RUNNER_TEMP/fiche"
+
       - name: Exécuter
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -262,8 +293,8 @@ jobs:
             pousser-la-fiche-essai)   python3 ci_scripts/asc.py push-metadata "$VERSION" --dry-run ;;
             pousser-la-fiche)         python3 ci_scripts/asc.py push-metadata "$VERSION" ;;
             composer-les-captures)    python3 ci_scripts/screenshots.py "$LANGUE" ;;
-            pousser-les-captures-essai) python3 ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/captures/out" --dry-run ;;
-            pousser-les-captures)     python3 ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/captures/out" ;;
+            pousser-les-captures-essai) python3 ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/fiche" --dry-run ;;
+            pousser-les-captures)     python3 ci_scripts/asc.py push-screenshots "$VERSION" --dir "$RUNNER_TEMP/fiche" ;;
             pourquoi-pas-soumettable) python3 ci_scripts/asc.py pret "$VERSION" ;;
             liberer-la-file)          python3 ci_scripts/asc.py liberer ;;
             lister-les-captures)      python3 ci_scripts/asc.py list-screenshots "$VERSION" ;;

@@ -7,7 +7,7 @@
 // comme le test les nomme : `1-accueil.png` pour les six de la série historique, `recap.png`,
 // `collection.png`, `affiche-course.png`, `fil.png`… pour celles du dossier `diagnostic/`. Les
 // deux formes sont cherchées, à la racine du dossier puis dans `diagnostic/`.
-// Sortie : `1.png` … `8.png` en 1290 × 2796, la taille qu'App Store Connect exige.
+// Sortie : `1.png` … `10.png` en 1290 × 2796, la taille qu'App Store Connect exige.
 //
 // POURQUOI DU HTML ET PLUS PILLOW (19 décembre 2026). `ci_scripts/screenshots.py` dessinait le
 // châssis, le dégradé et le texte à la main, pixel par pixel. La refonte de la fiche demandait

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Les bancs sur vraie base rougissent-ils quand on casse le code exprès ?
 //
-// Quatre bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js), la cohorte d'une
+// Cinq bancs : la course en direct (tests/enDirect.test.js, lib/enDirect.js), la cohorte d'une
 // course (tests/cohorte.test.js, lib/cohorte.js et api/races/[action].js), l'envoi sur Strava
 // (tests/stravaPartage.test.js, lib/stravaPartage.js, face à un faux Strava strict, sans base), et
-// les outils du coach (tests/outilsDuCoach.test.js, lib/outilsDuCoach.js et api/coach.js). Chaque mutation retire
+// les outils du coach (tests/outilsDuCoach.test.js, lib/outilsDuCoach.js et api/coach.js), et
+// l'ouverture de la connexion à Strava (tests/stravaOuverture.test.js, api/strava/[action].js). Chaque mutation retire
 // une garde d'un fichier et déclare le test qui DOIT rougir. Un banc qui reste vert devant une
 // garde retirée ne protège rien : c'est ce que ce script débusque. Le TÉMOIN de chaque banc
 // (aucune mutation) doit, lui, rester entièrement vert.
@@ -22,6 +23,7 @@ const COURSES = { fichier: path.join(RACINE, 'api', 'races', '[action].js'), ban
 const STRAVA = { fichier: path.join(RACINE, 'lib', 'stravaPartage.js'), banc: path.join(RACINE, 'tests', 'stravaPartage.test.js') };
 const OUTILS = { fichier: path.join(RACINE, 'lib', 'outilsDuCoach.js'), banc: path.join(RACINE, 'tests', 'outilsDuCoach.test.js') };
 const COACH = { fichier: path.join(RACINE, 'api', 'coach.js'), banc: OUTILS.banc };
+const OUVERTURE = { fichier: path.join(RACINE, 'api', 'strava', '[action].js'), banc: path.join(RACINE, 'tests', 'stravaOuverture.test.js') };
 
 if (!process.env.HAIZO_PG_HOTE) {
   console.error('mutations_des_bancs : aucun Postgres indiqué (HAIZO_PG_HOTE), rien n’a été éprouvé.');
@@ -200,6 +202,17 @@ const MUTATIONS = [
     ...COACH, nom: 'les outils partent même sans allow_actions',
     avant: '  if (allowActions === true) {', apres: '  if (true) {',
     rougit: 'TÉMOIN : sans allow_actions',
+  },
+  // ─── La connexion à Strava, fermée tant que Strava n'a pas validé Haizo ───
+  {
+    ...OUVERTURE, nom: 'la connexion est toujours ouverte',
+    avant: "  return env.STRAVA_OUVERT === '1';", apres: '  return true;',
+    rougit: 'sans STRAVA_OUVERT, la connexion est fermée',
+  },
+  {
+    ...OUVERTURE, nom: 'n’importe quelle valeur ouvre la connexion',
+    avant: "  return env.STRAVA_OUVERT === '1';", apres: '  return Boolean(env.STRAVA_OUVERT);',
+    rougit: 'toute autre valeur la laisse fermée',
   },
 ];
 

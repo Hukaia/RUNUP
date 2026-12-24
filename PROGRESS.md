@@ -10010,3 +10010,22 @@ la CI (pas de Swift ici).
 build. Tant que l'iPhone a l'ancien build, rien ne change pour lui, et c'est voulu. La politique
 de confidentialité dit maintenant que le coach reçoit les séances de la semaine en cours : à
 recopier sur `main`.
+
+## Strava fermé aux nouveaux comptes pendant l'examen, et la fiche validée qui part vraiment (21 décembre)
+
+**Strava.** Tant que Strava n'a pas validé Haizo, son app est limitée à dix comptes ; au-delà, la
+page d'autorisation affiche une erreur. Un examinateur d'Apple qui toucherait « Connect with
+Strava » tomberait dessus. Le serveur dit maintenant `open` dans `api/strava/status`, faux sauf si
+`STRAVA_OUVERT=1` est écrit dans Vercel. L'app ne montre la section Strava des Réglages qu'à qui
+est déjà connecté, ou quand la connexion est ouverte (`EtatStrava.aMontrer`) ; rien tant que
+l'état n'est pas connu. Une app plus ancienne ignore le champ et garde le bouton : seuls les
+builds à partir du prochain sont concernés, ce qui est le cas de celui qu'Apple examinera.
+Banc : `tests/stravaOuverture.test.js` (4 cas, dont le témoin d'une personne connectée qui garde
+tout), deux mutations de plus, 32 sur 32 vues. Le jour où Strava lève la limite : écrire
+`STRAVA_OUVERT=1` dans Vercel, sans nouvelle version de l'app.
+
+**La fiche.** `pousser-les-captures` envoyait `out/` de l'artéfact des captures, composé par
+l'ancien `screenshots.py`. La fiche validée par Charlotte le 21 décembre est celle de
+`appstore/composition/composer.js`. Le workflow « App Store » la compose maintenant lui-même
+depuis les captures brutes du même artéfact (trois langues, dix images), et c'est elle qu'il
+envoie. À lancer depuis la branche de travail (le workflow lu est celui de la branche choisie).

@@ -6,7 +6,9 @@ import SwiftUI
 ///
 /// Dans les Réglages, sous « Sources de données », et plus dans « Plus de réglages » : c'est là qu'on
 /// cherche ce qui relie Haizo à d'autres services (Charlotte : « trop loin dans les réglages »).
-/// Seulement avec un compte : la connexion vit sur le serveur.
+/// Seulement avec un compte : la connexion vit sur le serveur. Et seulement quand
+/// `EtatStrava.aMontrer` : tant que Strava n'a pas validé Haizo, la section n'existe que pour qui
+/// est déjà connecté (21 décembre 2026). C'est `SettingsView` qui en décide, et qui charge l'état.
 struct ReglagesStrava: View {
     @Environment(AppState.self) private var appState
     private var profile: UserProfile { appState.profile }
@@ -37,7 +39,6 @@ struct ReglagesStrava: View {
                 invitation(String(localized: "Envoie tes sorties sur ton compte Strava, avec ce que Haizo sait d'elles."))
             }
         }
-        .task { await appState.rafraichirStrava() }
     }
 
     /// Une phrase, et le bouton officiel dessous.
@@ -88,7 +89,10 @@ struct ReglagesStrava: View {
         do {
             try await StravaService(auth: appState.auth).disconnect()
             profile.envoyerSurStrava = false
-            appState.etatStrava = EtatStrava(connecte: false, peutEnvoyer: false)
+            // La connexion reste proposée telle que le serveur l'a dit : se déconnecter quand elle
+            // est fermée fait disparaître la section, ce qui est juste (rien à y faire).
+            appState.etatStrava = EtatStrava(connecte: false, peutEnvoyer: false,
+                                             ouverte: appState.etatStrava?.ouverte ?? false)
         } catch {
             appState.toast(String(localized: "Déconnexion de Strava impossible : \(PanneReseau.motif(pour: error))."))
         }

@@ -29,7 +29,9 @@ struct SettingsView: View {
 
                 apparence
                 sources
-                if appState.auth.isSignedIn { ReglagesStrava() }
+                // Rien tant que l'état n'est pas connu : montrer le bouton puis le retirer une
+                // seconde plus tard serait pire que l'attendre. Voir `EtatStrava.aMontrer`.
+                if appState.auth.isSignedIn, appState.etatStrava?.aMontrer == true { ReglagesStrava() }
                 preferences
                 objectifs
                 compte
@@ -46,6 +48,8 @@ struct SettingsView: View {
         }
         // Le refus peut avoir changé dans l'app Santé depuis la dernière fois.
         .task { appState.healthKit.relireLAutorisationDEcriture() }
+        // L'état de Strava, qui décide si la section s'affiche. Avec un compte seulement.
+        .task { if appState.auth.isSignedIn { await appState.rafraichirStrava() } }
         // Le bloc du cycle n'est pas dans CETTE feuille : il est derrière « Plus de réglages ».
         #if DEBUG
         .onAppear {
