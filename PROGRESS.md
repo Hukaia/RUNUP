@@ -10029,3 +10029,9 @@ l'ancien `screenshots.py`. La fiche validée par Charlotte le 21 décembre est c
 `appstore/composition/composer.js`. Le workflow « App Store » la compose maintenant lui-même
 depuis les captures brutes du même artéfact (trois langues, dix images), et c'est elle qu'il
 envoie. À lancer depuis la branche de travail (le workflow lu est celui de la branche choisie).
+
+**Et la déconnexion révoque l'accès chez Strava.** « Se déconnecter » effaçait la connexion chez
+nous sans rien dire à Strava : Haizo y restait autorisée, et la personne comptait toujours dans la
+limite des dix comptes. Le serveur appelle maintenant `POST /oauth/deauthorize` avant d'effacer,
+au mieux (Strava injoignable n'empêche pas la déconnexion). Banc : `tests/stravaDeconnexion.test.js`
+(3 cas face à un faux Strava strict), trois mutations de plus, 35 sur 35 vues.

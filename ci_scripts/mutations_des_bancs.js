@@ -24,6 +24,8 @@ const STRAVA = { fichier: path.join(RACINE, 'lib', 'stravaPartage.js'), banc: pa
 const OUTILS = { fichier: path.join(RACINE, 'lib', 'outilsDuCoach.js'), banc: path.join(RACINE, 'tests', 'outilsDuCoach.test.js') };
 const COACH = { fichier: path.join(RACINE, 'api', 'coach.js'), banc: OUTILS.banc };
 const OUVERTURE = { fichier: path.join(RACINE, 'api', 'strava', '[action].js'), banc: path.join(RACINE, 'tests', 'stravaOuverture.test.js') };
+const DECONNEXION = { fichier: OUVERTURE.fichier, banc: path.join(RACINE, 'tests', 'stravaDeconnexion.test.js') };
+const REVOCATION = { fichier: path.join(RACINE, 'lib', 'strava.js'), banc: DECONNEXION.banc };
 
 if (!process.env.HAIZO_PG_HOTE) {
   console.error('mutations_des_bancs : aucun Postgres indiqué (HAIZO_PG_HOTE), rien n’a été éprouvé.');
@@ -213,6 +215,22 @@ const MUTATIONS = [
     ...OUVERTURE, nom: 'n’importe quelle valeur ouvre la connexion',
     avant: "  return env.STRAVA_OUVERT === '1';", apres: '  return Boolean(env.STRAVA_OUVERT);',
     rougit: 'toute autre valeur la laisse fermée',
+  },
+  {
+    ...DECONNEXION, nom: 'la déconnexion ne révoque plus rien chez Strava',
+    avant: '    if (jeton) await revoquer(jeton);', apres: '',
+    rougit: 'se déconnecter révoque le jeton',
+  },
+  {
+    ...DECONNEXION, nom: 'une panne de Strava empêche la déconnexion',
+    avant: "  } catch (e) {\n    console.error('strava deauthorize:', e.message);\n  }\n",
+    apres: "  } finally {}\n",
+    rougit: 'Strava injoignable',
+  },
+  {
+    ...REVOCATION, nom: 'la révocation part en GET',
+    avant: "  const res = await fetch(DEAUTHORIZE_URL, {\n    method: 'POST',", apres: "  const res = await fetch(DEAUTHORIZE_URL, {\n    method: 'GET',",
+    rougit: 'se déconnecter révoque le jeton',
   },
 ];
 

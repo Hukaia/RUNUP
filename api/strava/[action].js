@@ -4,7 +4,7 @@
 const { sql } = require('../../lib/db');
 const { requireAuth } = require('../../lib/auth');
 const { withErrorHandling } = require('../../lib/http');
-const { exchangeCodeForTokens, validAccessToken, fetchRecentRuns } = require('../../lib/strava');
+const { exchangeCodeForTokens, validAccessToken, fetchRecentRuns, revoquer } = require('../../lib/strava');
 const { partager, suivre, sortieValide, ErreurStrava } = require('../../lib/stravaPartage');
 const { underDailyCap } = require('../../lib/rateLimit');
 
@@ -69,6 +69,15 @@ async function handleConnect(req, res, userId) {
 }
 
 async function handleDisconnect(req, res, userId) {
+  // La révocation chez Strava d'abord (voir `revoquer`), au mieux : si Strava ne répond pas, la
+  // déconnexion se fait quand même chez nous. Haizo n'a plus de jeton, donc plus aucun accès
+  // utilisable, et la personne peut retirer Haizo elle-même dans strava.com/settings/apps.
+  try {
+    const jeton = await validAccessToken(sql, userId);
+    if (jeton) await revoquer(jeton);
+  } catch (e) {
+    console.error('strava deauthorize:', e.message);
+  }
   await sql`DELETE FROM strava_connections WHERE user_id = ${userId}`;
   res.status(200).json({ ok: true });
 }
