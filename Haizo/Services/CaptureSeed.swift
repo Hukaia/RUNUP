@@ -494,8 +494,8 @@ enum CaptureSeed {
         // même conversation.
         viderLeStock(dans: contexte)
 
-        let profil = UserProfile(name: "Charlotte")
-        profil.lastName = "Perret"
+        let profil = UserProfile(name: "Nina")
+        profil.lastName = "Moreau"
         contexte.insert(profil)
         // Posé AVANT `applyOnboarding` sans que l'ordre importe : `AppState` recopie ce champ
         // dans `ThemeStore` au moment où il charge le profil, donc bien après.
@@ -671,7 +671,7 @@ enum CaptureSeed {
                     "isOpen": true, "isOwner": false, "city": "Paris 19e",
                     "description": "\(libre("On se retrouve au bassin de la Villette les mardis et les dimanches. Tous les rythmes, du premier 5 km au marathon.", en: "We meet at the Bassin de la Villette on Tuesdays and Sundays. Every pace welcome, from a first 5K to a marathon.", es: "Nos vemos en el Bassin de la Villette los martes y los domingos. Todos los ritmos, desde el primer 5K hasta el maratón."))" },
           "leaderboard": [
-            { "id": "1", "name": "Charlotte", "lastName": "Perret", "xp": 4180, "rank": 1, "isMe": true,
+            { "id": "1", "name": "Nina", "lastName": "Moreau", "xp": 4180, "rank": 1, "isMe": true,
               "bio": "\(libre("Je cours le matin, avant que la ville se réveille.", en: "I run in the morning, before the city wakes up.", es: "Corro por la mañana, antes de que la ciudad se despierte."))", "joinedAt": "\(ilYAJours(214))",
               "activitiesCount": 16, "badgeKeys": ["firstRun", "tenRuns", "streak7", "distance50"] },
             { "id": "2", "name": "Inès", "lastName": "Lambert", "xp": 3940, "rank": 2, "isMe": false, "role": "owner",
@@ -692,7 +692,7 @@ enum CaptureSeed {
               "targetKm": 52.0, "pctOfTarget": 93 },
             { "id": "2", "name": "Inès", "lastName": "Lambert", "weekKm": 41.2, "rank": 2, "isMe": false,
               "targetKm": 45.0, "pctOfTarget": 92 },
-            { "id": "1", "name": "Charlotte", "lastName": "Perret", "weekKm": 33.8, "rank": 3, "isMe": true,
+            { "id": "1", "name": "Nina", "lastName": "Moreau", "weekKm": 33.8, "rank": 3, "isMe": true,
               "targetKm": 32.0, "pctOfTarget": 106 },
             { "id": "4", "name": "Sarah", "lastName": "Benali", "weekKm": 22.4, "rank": 4, "isMe": false,
               "targetKm": 30.0, "pctOfTarget": 75 },
@@ -739,8 +739,8 @@ enum CaptureSeed {
             "createdAt": "\(ilYAAujourdHui(3))", "distanceKm": 12.4, "durationSeconds": 4190,
             "avgPace": "5:38", "elevationGainM": 86, "isPersonalRecord": false,
             "contentKey": "long_run", "kudos": 7, "kudoedByMe": true, "commentsCount": 2,
-            "kudosNames": ["Charlotte Perret", "Margaux Hubert", "Sarah Benali"],
-            "lastComment": { "name": "Charlotte", "lastName": "Perret", "text": "\(commentaire())" },
+            "kudosNames": ["Nina Moreau", "Margaux Hubert", "Sarah Benali"],
+            "lastComment": { "name": "Nina", "lastName": "Moreau", "text": "\(commentaire())" },
             "routePreview": [
               [48.88120, 2.36900], [48.88433, 2.37412], [48.88739, 2.37922],
               [48.89030, 2.38427], [48.89303, 2.38924], [48.89557, 2.39413],
@@ -757,12 +757,12 @@ enum CaptureSeed {
             "createdAt": "\(ilYAAujourdHui(9))", "distanceKm": 6.0, "durationSeconds": 1764,
             "avgPace": "4:54", "isPersonalRecord": true,
             "contentKey": "vo2max_intervals", "kudos": 11, "kudoedByMe": false, "commentsCount": 4,
-            "kudosNames": ["Inès Lambert", "Lina Diallo", "Charlotte Perret"] },
+            "kudosNames": ["Inès Lambert", "Lina Diallo", "Nina Moreau"] },
           { "id": "c", "userId": "5", "name": "Lina", "lastName": "Diallo", "text": "a couru 8,2 km · Tempo",
             "createdAt": "\(ilYAAujourdHui(22))", "distanceKm": 8.2, "durationSeconds": 2583,
             "avgPace": "5:15", "elevationGainM": 42, "isPersonalRecord": false,
             "contentKey": "tempo_run", "kudos": 5, "kudoedByMe": false, "commentsCount": 1,
-            "kudosNames": ["Charlotte Perret"] }
+            "kudosNames": ["Nina Moreau"] }
         ]
         """
 
@@ -935,7 +935,7 @@ enum CaptureSeed {
                   "targetPaceSecPerKm": 324, "lookingForPartner": true,
                   "km4Weeks": 146.0, "runs4Weeks": 14,
                   "week": { "prevues": 4, "faites": 3 } },
-                { "id": "1", "name": "Charlotte", "lastName": "Perret", "isPrivate": false,
+                { "id": "1", "name": "Nina", "lastName": "Moreau", "isPrivate": false,
                   "targetChrono": "3:45", "targetPaceSecPerKm": 320, "lookingForPartner": false,
                   "km4Weeks": 158.2, "runs4Weeks": 15,
                   "week": { "prevues": 4, "faites": 4 } },
@@ -1027,7 +1027,7 @@ enum CaptureSeed {
                             "raceDate": "2027-04-04", "distanceKm": 42.195, "discipline": "run" },
                   "members": 3,
                   "runners": [
-                    { "id": "1", "name": "Charlotte", "lastName": "Perret" },
+                    { "id": "1", "name": "Nina", "lastName": "Moreau" },
                     { "id": "2", "name": "Inès", "lastName": "Lambert" },
                     { "id": "3", "name": "Margaux", "lastName": "Hubert" }
                   ]
@@ -1106,8 +1106,8 @@ enum CaptureSeed {
         // Le XP est celui du profil et celui du classement : trois nombres identiques, trois
         // endroits, et c'est la seule capture où l'incohérence se verrait d'un coup d'œil.
         etat.auth.poserUneSessionDeDemonstration(
-            AuthenticatedUser(id: "1", name: "Charlotte", xpTotal: 4_180, lastName: "Perret",
-                              username: "charlotte")
+            AuthenticatedUser(id: "1", name: "Nina", xpTotal: 4_180, lastName: "Moreau",
+                              username: "nina")
         )
     }
 
@@ -1266,8 +1266,8 @@ enum CaptureSeed {
     private static func resultat(maintenant: Date, hyrox: Bool = false) -> AdaptivePlanEngine.OnboardingResult {
         let calendrier = Calendar.current
         return AdaptivePlanEngine.OnboardingResult(
-            name: "Charlotte",
-            lastName: "Perret",
+            name: "Nina",
+            lastName: "Moreau",
             birthdate: calendrier.date(byAdding: .year, value: -31, to: maintenant),
             sex: "female",
             goal: hyrox ? .hyrox : .race,

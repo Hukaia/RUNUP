@@ -288,9 +288,9 @@ final class RefonteUITests: XCTestCase {
         let champs = inscription.textFields
         XCTAssertTrue(champs.firstMatch.waitForExistence(timeout: 5), "les champs du nom doivent exister")
         champs.element(boundBy: 0).tap()
-        champs.element(boundBy: 0).typeText("Charlotte")
+        champs.element(boundBy: 0).typeText("Nina")
         champs.element(boundBy: 1).tap()
-        champs.element(boundBy: 1).typeText("Perret")
+        champs.element(boundBy: 1).typeText("Moreau")
         photographier("inscription-nom", app: inscription)
         inscription.buttons["Continuer"].tap()
         Thread.sleep(forTimeInterval: 1.0)
