@@ -2,7 +2,7 @@
   "fr-FR": {
     "ouverture": {
       "mot": "Haizo",
-      "sous": "Course · Trail · Triathlon",
+      "sous": "Course · Trail · HYROX · Triathlon",
       "duree": 1.6
     },
     "fin": {
@@ -12,31 +12,31 @@
     },
     "plans": {
       "accueil": [
-        "Ta journée, en un écran",
+        "Ta journée, <em>en un écran</em>",
         "Ta séance du jour, ta forme, ta dernière sortie."
       ],
       "accueil-bas": [
-        "Et ce que tu as déjà couru",
+        "Et ce que tu as <em>déjà couru</em>",
         "Tes dernières sorties, en distance et en allure."
       ],
       "coach": [
-        "Un coach qui t'a lue",
+        "Un coach <em>qui t'a lue</em>",
         "Il répond sur tes allures, pas en généralités."
       ],
       "stats": [
-        "Ta forme, mesurée",
+        "Ta forme, <em>mesurée</em>",
         "Sur tes vraies sorties, pas sur des moyennes."
       ],
       "stats-bas": [
-        "Tes vrais records",
+        "Tes <em>vrais records</em>",
         "Une sortie par point, quatre semaines."
       ],
       "profil": [
-        "Ce que tu construis",
+        "Ce que tu <em>construis</em>",
         "Tes badges, ton club, tes itinéraires."
       ],
       "retour": [
-        "Et demain, ça recommence",
+        "Et demain, <em>ça recommence</em>",
         "Le plan se recalcule sur ce que tu as couru."
       ]
     }
@@ -44,7 +44,7 @@
   "en-US": {
     "ouverture": {
       "mot": "Haizo",
-      "sous": "Road · Trail · Triathlon",
+      "sous": "Road · Trail · HYROX · Triathlon",
       "duree": 1.6
     },
     "fin": {
@@ -54,31 +54,31 @@
     },
     "plans": {
       "accueil": [
-        "Your day, on one screen",
+        "Your day, <em>on one screen</em>",
         "Today's session, your form, your last run."
       ],
       "accueil-bas": [
-        "And what you've already run",
+        "And what you've <em>already run</em>",
         "Your latest runs, in distance and pace."
       ],
       "coach": [
-        "A coach who read you",
+        "A coach <em>who read you</em>",
         "It answers on your paces, not in generalities."
       ],
       "stats": [
-        "Your form, measured",
+        "Your form, <em>measured</em>",
         "On your real runs, not on averages."
       ],
       "stats-bas": [
-        "Your real records",
+        "Your <em>real records</em>",
         "One run per point, four weeks."
       ],
       "profil": [
-        "What you're building",
+        "What you're <em>building</em>",
         "Your badges, your club, your routes."
       ],
       "retour": [
-        "And tomorrow, again",
+        "And tomorrow, <em>again</em>",
         "The plan recalculates on what you ran."
       ]
     }
@@ -86,7 +86,7 @@
   "es-ES": {
     "ouverture": {
       "mot": "Haizo",
-      "sous": "Ruta · Trail · Triatlón",
+      "sous": "Ruta · Trail · HYROX · Triatlón",
       "duree": 1.6
     },
     "fin": {
@@ -96,31 +96,31 @@
     },
     "plans": {
       "accueil": [
-        "Tu día, en una pantalla",
+        "Tu día, <em>en una pantalla</em>",
         "La sesión de hoy, tu forma, tu última carrera."
       ],
       "accueil-bas": [
-        "Y lo que ya has corrido",
+        "Y lo que <em>ya has corrido</em>",
         "Tus últimas salidas, en distancia y en ritmo."
       ],
       "coach": [
-        "Un coach que te lee",
+        "Un coach <em>que te lee</em>",
         "Responde sobre tus ritmos, no en general."
       ],
       "stats": [
-        "Tu forma, medida",
+        "Tu forma, <em>medida</em>",
         "En tus carreras reales, no en medias."
       ],
       "stats-bas": [
-        "Tus récords reales",
+        "Tus <em>récords reales</em>",
         "Una salida por punto, cuatro semanas."
       ],
       "profil": [
-        "Lo que construyes",
+        "Lo que <em>construyes</em>",
         "Tus insignias, tu club, tus rutas."
       ],
       "retour": [
-        "Y mañana, otra vez",
+        "Y mañana, <em>otra vez</em>",
         "El plan se recalcula según lo que corriste."
       ]
     }

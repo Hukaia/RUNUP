@@ -10053,3 +10053,13 @@ maintenant dans tout l'enregistrement, guidé par le contenu ; sur cette prise, 
 tient (21,25 à 22 s). Rejoué en local sur l'enregistrement en échec : 21,6 s retrouvé.
 `test_montage.py` : un décalage annoncé à vingt secondes du vrai est retrouvé (rouge avec
 l'ancienne fenêtre, vérifié), et le témoin d'un enregistrement sans écrans ne tient nulle part.
+
+**Le film d'aperçu prend le style de la fiche.** Il gardait l'ancienne (fond os, petit téléphone,
+« Course · Trail · Triathlon ») à côté des dix images noir et rose. Ses calques sont maintenant
+photographiés par Chromium depuis `appstore/composition/film.html` (`film.js`), qui reprend les
+pièces de `fiche.html` : fond noir, halo et tracé roses, Archivo avec les mots en rose, le même
+téléphone, réduit pour tenir entier (la barre d'onglets reste visible). La géométrie du téléphone
+n'est définie qu'une fois, dans `montage.py`, et passée à la page. Ouverture « Course · Trail ·
+HYROX · Triathlon ». Monté en local sur la prise espagnole qui avait échoué : 22,4 s, 886 × 1920,
+sept plans sur sept vérifiés sur leur écran. `test_montage.py` : 18 cas, dont la géométrie et les
+coins arrondis ; la CI installe Playwright avant eux.

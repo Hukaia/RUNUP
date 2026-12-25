@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Calques du film d'aperçu</title>
+<style>
+/* LES CALQUES DU FILM D'APERÇU, dans le style de la fiche (25 décembre 2026).
+   Le film gardait l'ancienne fiche (fond os, petit téléphone, logo en minuscules) à côté des dix
+   images noir et rose validées par Charlotte. Cette page reprend les pièces de `fiche.html` —
+   mêmes polices, mêmes couleurs, même halo, même tracé, même téléphone — et `film.js` en
+   photographie les calques séparément : le décor, l'île, le titre, les cartes. La vidéo de l'app
+   est posée entre le décor et l'île par `montage.py`.
+   La GÉOMÉTRIE du téléphone vient de `montage.py` (window.FILM.geo) : c'est lui qui pose la vidéo
+   dans l'écran, une seule source pour les deux évite qu'elle tombe à côté. */
+@font-face{font-family:"Archivo";src:url("../../Haizo/Resources/Fonts/Archivo-Variable.ttf");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Instrument Sans";src:url("../../Haizo/Resources/Fonts/InstrumentSans-Medium.ttf");font-weight:500}
+@font-face{font-family:"DM Mono";src:url("../../Haizo/Resources/Fonts/DMMono-Medium.ttf");font-weight:500}
+:root{--noir:#0B0B0C;--rose:#FC105E;--blanc:#FFFFFF;--gris:#A1A1A6}
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent}
+body{width:1290px;height:2796px;position:relative;overflow:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+body.opaque{background:var(--noir)}
+#trace{position:absolute;inset:0;width:100%;height:100%}
+.halo{position:absolute;border-radius:50%;filter:blur(40px)}
+
+.texte{position:absolute;left:112px;right:112px;top:176px}
+.titre{font-family:"Archivo";font-weight:800;font-stretch:112%;font-size:112px;line-height:1.0;letter-spacing:-.022em;color:var(--blanc);text-wrap:balance}
+.titre em{font-style:normal;color:var(--rose)}
+.sous{font:500 52px/1.3 "Instrument Sans";color:var(--gris);margin-top:32px;max-width:1040px;text-wrap:pretty}
+
+.tel{position:absolute;background:linear-gradient(135deg,#5a5a5f 0%,#1d1d20 18%,#3c3c40 50%,#18181a 82%,#6a6a70 100%);
+  box-shadow:0 0 0 2px #000,0 90px 160px rgba(0,0,0,.65),0 30px 60px rgba(0,0,0,.5)}
+.dalle{position:absolute;background:#000}
+.ecran{position:absolute;background:#000}
+.ile{position:absolute;background:#000}
+.bouton{position:absolute;width:9px;border-radius:4px;background:linear-gradient(90deg,#1a1a1c,#55555a)}
+
+.carte{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center}
+/* La marque est l'image template de l'app (alpha seul), teintée en blanc. Pas de masque CSS :
+   Chromium refuse un masque lu sur file://, et la carte sortait vide. */
+.marque{display:block;margin:0 auto;filter:brightness(0) invert(1)}
+.carte .sous{margin:56px auto 0;max-width:none;font-size:56px}
+</style>
+</head>
+<body>
+<script>
+const F = window.FILM;              // {calque, geo, titre, sous, ...}
+const G = F.geo;
+function el(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;(parent||document.body).appendChild(e);return e}
+function px(e,o){for(const k in o) e.style[k]=o[k]+'px'}
+
+function decor(){
+  document.body.classList.add('opaque');
+  const h=el('div','halo'); const hr=820, hx=645, hy=1900;
+  h.style.cssText+=`left:${hx-hr}px;top:${hy-hr}px;width:${2*hr}px;height:${2*hr}px;background:radial-gradient(circle,rgba(252,16,94,.30) 0%,rgba(252,16,94,.08) 40%,rgba(252,16,94,0) 70%)`;
+  // Le même tracé que la fiche : une sortie qui passe derrière le téléphone.
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.id='trace';
+  svg.setAttribute('viewBox','0 0 1290 2796'); document.body.appendChild(svg);
+  let s=17; const R=()=>{s=(s*9301+49297)%233280;return s/233280};
+  const pts=[]; for(let x=-200;x<=1490;x+=430){pts.push([x,2350+(R()-.5)*700])}
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+  svg.innerHTML=`<path d="${d}" fill="none" stroke="#FC105E" stroke-width="14" stroke-linecap="round" opacity=".9"/>`;
+}
+
+function telephone(){
+  const t=el('div','tel'); px(t,{left:G.telX,top:G.telY,width:G.telW,height:G.telH,borderRadius:G.telR});
+  [[.20,.06],[.29,.11],[.42,.11]].forEach(([y,hh])=>{const b=el('div','bouton',t);b.style.cssText+=`left:-8px;top:${y*100}%;height:${hh*100}%`});
+  {const b=el('div','bouton',t);b.style.cssText+=`right:-8px;top:30%;height:14%;transform:scaleX(-1)`}
+  const d=el('div','dalle',t); px(d,{left:G.dalleX,top:G.dalleY,width:G.dalleW,height:G.dalleH,borderRadius:G.dalleR});
+  const e=el('div','ecran'); px(e,{left:G.x,top:G.y,width:G.w,height:G.h,borderRadius:G.r});
+}
+
+function ile(){ const i=el('div','ile'); px(i,{left:G.ileX,top:G.ileY,width:G.ileW,height:G.ileH,borderRadius:G.ileH/2}); }
+
+function titre(){
+  const t=el('div','texte'); const ti=el('div','titre',t); ti.innerHTML=F.titre;
+  if(F.sous) el('div','sous',t).textContent=F.sous;
+}
+
+function carte(){
+  decor();
+  const c=el('div','carte'); const m=el('img','marque',c);
+  m.src='../../Haizo/Resources/Assets.xcassets/haizo-mot.imageset/haizo-mot.png';
+  m.style.width=F.marqueW+'px'; m.style.height=F.marqueH+'px';
+  if(F.sous) el('div','sous',c).textContent=F.sous;
+}
+
+({decor:()=>{decor();telephone()}, ile, titre, carte})[F.calque]();
+window.PRET = Promise.all([document.fonts.ready, ...[...document.images].map(i=>i.decode())]);
+</script>
+</body>
+</html>

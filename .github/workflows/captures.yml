@@ -84,6 +84,9 @@ on:
       - "ci_scripts/montage.py"
       - "ci_scripts/bascules.py"
       - "appstore/apercu.json"
+      # Les calques du film, dans le style de la fiche.
+      - "appstore/composition/film.html"
+      - "appstore/composition/film.js"
       # ET LES CINQ SCRIPTS QUE CE WORKFLOW EST LE SEUL À LANCER.
       #
       # Ils étaient nommés dans les étapes ci-dessous sans être dans ce filtre : les modifier ne
@@ -306,6 +309,19 @@ jobs:
       # couleur par défaut venait d'un fichier parti avec l'ancien design system. Soixante minutes
       # de machine pour une erreur que `--help` montre en une seconde, parce qu'il évalue les
       # mêmes valeurs par défaut.
+      # LES CALQUES DU FILM SONT PHOTOGRAPHIÉS PAR CHROMIUM (25 décembre 2026).
+      #
+      # Le film a pris le style de la fiche de la 3.5 : ses calques viennent de
+      # `appstore/composition/film.html`, photographiés par `film.js` (voir `montage.py`). Playwright
+      # est installé hors du dépôt, comme dans `page-club.yml` : `package.json` décrit ce qui part
+      # chez Vercel. `NODE_PATH` passe aux étapes suivantes pour que `require('playwright')` le trouve.
+      - name: Installer Chromium pour les calques du film
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP/pw" install --no-audit --no-fund playwright@1.64.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+
       - name: Les outils du film se chargent-ils
         run: |
           set -euo pipefail

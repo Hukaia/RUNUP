@@ -9,9 +9,10 @@ courante du FRANÇAIS, et les trois se terminaient sur la carte d'ouverture au l
 fin. Le montage ne redessinait un calque que si son fichier manquait, et les trois langues
 partagent un dossier.
 
-Aucune durée, aucun découpage ne pouvait le dire. Ces cas le disent en une seconde, sans ffmpeg
-ni simulateur : ils ne dessinent que des calques.
+Aucune durée, aucun découpage ne pouvait le dire. Ces cas le disent en quelques secondes, sans
+simulateur : ils ne dessinent que des calques (par Chromium depuis le 25 décembre 2026).
 """
+import os
 import pathlib
 import shutil
 import subprocess
@@ -19,12 +20,20 @@ import sys
 import tempfile
 import unittest
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import montage as M  # noqa: E402
 
+#: Les calques sont photographiés par Chromium (`appstore/composition/film.js`). Sur la machine
+#: des captures, Playwright est installé avant ces cas : son absence y est une faute, pas une
+#: raison de sauter. Ailleurs, les cas qui dessinent des calques sont sautés, en le disant.
+CHROMIUM = subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0
+if not CHROMIUM and os.environ.get("GITHUB_ACTIONS"):
+    raise SystemExit("Playwright introuvable : le film ne peut pas dessiner ses calques.")
 
+
+@unittest.skipUnless(CHROMIUM, "Playwright absent : les calques du film ne se dessinent pas ici")
 class Calques(unittest.TestCase):
     def setUp(self):
         self.dossier = pathlib.Path(tempfile.mkdtemp())
@@ -39,12 +48,14 @@ class Calques(unittest.TestCase):
         self.assertNotEqual(francais, titre.read_bytes(),
                             "le titre anglais est celui que le français avait laissé")
 
-    def test_le_decor_suit_la_ligne_courante_de_sa_langue(self):
-        fond, _, _ = M.plaque("a", "b", 1, 7, "un programme qui se recalcule", self.dossier)
-        francais = fond.read_bytes()
-        fond, _, _ = M.plaque("a", "b", 1, 7, "a plan that recalculates", self.dossier)
-        self.assertNotEqual(francais, fond.read_bytes(),
-                            "la ligne courante est restée dans la langue précédente")
+    def test_le_decor_ne_porte_aucun_texte(self):
+        """Le décor du film de la 3.5 n'a pas de ligne courante, comme la fiche : il est le
+        même dans toutes les langues. Un texte qui s'y glisserait resterait d'une langue à
+        l'autre, c'est le défaut du 24 novembre."""
+        fond, _, _ = M.plaque("Ta journée", "a", 1, 7, "", self.dossier)
+        premier = fond.read_bytes()
+        fond, _, _ = M.plaque("Your day", "b", 1, 7, "", self.dossier)
+        self.assertEqual(premier, fond.read_bytes())
 
     def test_la_carte_de_fin_nest_pas_celle_douverture(self):
         """Le même mot aux deux bouts du film, deux sous-titres : deux fichiers, deux images."""
@@ -135,31 +146,26 @@ class Decalage(unittest.TestCase):
         self.assertFalse(M.tient(self.PLANS, 10.8, self.images, self.references))
 
 
-class PhraseDuBas(unittest.TestCase):
-    """La phrase du bas, dans le film : entière, et dans le cadre.
+class Geometrie(unittest.TestCase):
+    """Le téléphone du film : une seule géométrie, et une vidéo qui n'y est pas déformée."""
 
-    Le film reprenait la ligne courante des images fixes, qui traverse six images côte à côte :
-    vue un cadre à la fois, elle commençait et finissait au milieu d'un mot. Signalé par
-    Charlotte le 24 novembre 2026.
-    """
+    def test_lecran_a_les_proportions_dune_capture(self):
+        w, h = M.ECRAN_WH
+        self.assertLess(abs(w / h - 1320 / 2868), 0.002, M.ECRAN_WH)
 
-    def test_chaque_langue_tient_dans_le_cadre_sans_rien_perdre(self):
-        import json
-        textes = json.loads((M.RACINE / "appstore/captions.json").read_text(encoding="utf-8"))
-        d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-        police = ImageFont.truetype(str(M.S.FONTS / "DMMono-Medium.ttf"), M.S.BANDEAU_TAILLE)
-        largeur = M.S.CANVAS[0] - 2 * M.S.MARGE
-        for langue, bloc in textes.items():
-            bandeau = bloc.get("bandeau") if isinstance(bloc, dict) else None
-            if not bandeau:
-                continue
-            lignes = M.lignes_du_bandeau(bandeau, d, police)
-            for ligne in lignes:
-                self.assertLessEqual(M.S.tracked_width(d, ligne, police, M.S.BANDEAU_CHASSE),
-                                     largeur, f"{langue} : « {ligne} » sort du cadre")
-            promesse = bandeau.split(" — ", 1)[-1].strip()
-            self.assertEqual(" ".join(lignes).lower(), promesse.lower(),
-                             f"{langue} : la phrase du film n'est pas la phrase entière")
+    def test_le_telephone_tient_entier_dans_le_cadre(self):
+        """Dans un film, la barre d'onglets doit rester visible : on y voit l'app changer d'écran."""
+        g = M.GEO
+        self.assertGreaterEqual(g["telX"], 0)
+        self.assertLessEqual(g["telX"] + g["telW"], M.CANVAS[0])
+        self.assertLessEqual(g["telY"] + g["telH"], M.CANVAS[1])
+
+    def test_lecran_est_dans_le_telephone(self):
+        g = M.GEO
+        self.assertGreater(g["x"], g["telX"])
+        self.assertLess(g["x"] + g["w"], g["telX"] + g["telW"])
+        self.assertGreater(g["y"], g["telY"])
+        self.assertLess(g["y"] + g["h"], g["telY"] + g["telH"])
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg absent : ce cas tourne après son installation")
@@ -183,7 +189,7 @@ class PlanMonte(unittest.TestCase):
 
     def morceau(self, ecran: Image.Image, nom: str) -> pathlib.Path:
         """Une seconde de film : l'écran donné, posé là où le montage pose le téléphone."""
-        cadre = Image.new("RGB", M.S.CANVAS, (240, 236, 228))
+        cadre = Image.new("RGB", M.CANVAS, (11, 11, 12))
         cadre.paste(ecran.resize(M.ECRAN_WH), M.ECRAN_XY)
         image = self.dossier / f"{nom}.png"
         cadre.save(image)
@@ -210,6 +216,7 @@ class PlanMonte(unittest.TestCase):
         for nom in ("retour", "coach", "profil"):
             self.assertIsNotNone(M.verifier_le_plan(nom, m, 1.0, self.temoins, self.dossier), nom)
 
+    @unittest.skipUnless(CHROMIUM, "Playwright absent : les calques du film ne se dessinent pas ici")
     def test_les_coins_de_lecran_ne_depassent_pas_du_telephone(self):
         """Une vidéo toute rouge, montée : aucun rouge hors du contour du téléphone.
 

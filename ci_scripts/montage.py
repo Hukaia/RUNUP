@@ -14,16 +14,23 @@ quelqu'un qui tapote des onglets. Pas de rythme, pas de cadrage, pas d'emphase, 
 de la fiche : ni le fond os, ni la typographie, ni les filets. Les captures et la vidéo
 racontaient deux produits différents.
 
-Ce script fait de la vidéo ce que `screenshots.py` fait des captures, et avec les MÊMES pièces :
-le même fond, le même châssis d'appareil, la même police de titrage, les mêmes filets, la même
-ligne courante. Une fiche qu'on fait défiler, et une vidéo qui se joue, doivent se reconnaître.
+Ce script fait de la vidéo ce que la fiche fait des captures, et avec les MÊMES pièces : le
+même fond noir, le même halo et le même tracé roses, le même téléphone, les mêmes polices. Une
+fiche qu'on fait défiler, et une vidéo qui se joue, doivent se reconnaître.
+
+# LE STYLE DE LA FICHE DE LA 3.5 (25 décembre 2026)
+
+Les calques étaient dessinés par Pillow avec les pièces de `screenshots.py` : fond os, filets,
+petit téléphone, logo en minuscules. La fiche validée par Charlotte le 21 décembre est composée
+en HTML (`appstore/composition/fiche.html`) : noir, rose, Archivo. Le film gardait l'ancienne,
+juste à côté. Ses calques sont maintenant photographiés par Chromium depuis
+`appstore/composition/film.html`, qui reprend les pièces de la fiche ; voir `calques`.
 
 # COMMENT
 
-Chaque plan est un morceau de l'enregistrement, posé dans l'écran du châssis, sur un fond
-composé par Pillow — exactement l'image d'une capture, mais avec de la vidéo dans l'écran. Les
-plans s'enchaînent par des coupes franches : un fondu entre deux plans de trois secondes mange
-un cinquième du film pour ne rien dire.
+Chaque plan est un morceau de l'enregistrement, posé dans l'écran du téléphone, entre le décor
+(fond, halo, tracé, téléphone) et l'île. Les plans s'enchaînent par des coupes franches : un
+fondu entre deux plans de trois secondes mange un cinquième du film pour ne rien dire.
 
 Le titre de chaque plan entre par un glissement court. Le reste ne bouge pas : ce qui doit bouger
 dans un aperçu d'app, c'est l'app.
@@ -36,11 +43,11 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import screenshots as S  # noqa: E402
 import bascules as B  # noqa: E402
-from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 LARGEUR, HAUTEUR = 886, 1920
@@ -48,197 +55,113 @@ IPS = 30
 DEBIT = "11M"
 SECONDES_MIN, SECONDES_MAX = 15, 30
 
-# Le châssis, calculé une fois depuis les constantes de la fiche : les deux images doivent poser
-# l'appareil au même endroit, à la même taille, sinon on voit qu'elles ont été faites séparément.
-BEZEL = round(S.SCREEN_W * S.BEZEL)
-CHASSIS = (S.SCREEN_W + 2 * BEZEL, round(S.SCREEN_W * 2868 / 1320) + 2 * BEZEL)
-CHASSIS_X = (S.CANVAS[0] - CHASSIS[0]) // 2
-ECRAN_XY = (CHASSIS_X + BEZEL, S.DEVICE_TOP + BEZEL)
-ECRAN_WH = (S.SCREEN_W, CHASSIS[1] - 2 * BEZEL)
+# LE TÉLÉPHONE DU FILM, et c'est la seule définition de sa géométrie.
+#
+# `film.html` le dessine avec ces nombres (ils lui sont passés), et `plan_video` pose la vidéo
+# exactement dans son écran. Deux définitions finiraient par diverger, et la vidéo tomberait à
+# côté de son trou.
+#
+# Le même téléphone que la fiche (1010 px de large), réduit pour tenir EN ENTIER sous le titre :
+# dans un film, la barre d'onglets doit rester visible, on y voit l'app changer d'écran. L'écran
+# a exactement les proportions d'une capture (1320 × 2868), pour que la vidéo n'y soit pas
+# déformée.
+CANVAS = (1290, 2796)
+TEL_W, TEL_Y = 900, 760
+_K = TEL_W / 1010
+_CADRE, _DALLE = round(13 * _K), round(20 * _K)
+_ECRAN_W = TEL_W - 2 * (_CADRE + _DALLE)
+ECRAN_WH = (_ECRAN_W, round(_ECRAN_W * 2868 / 1320))
+TEL_X = (CANVAS[0] - TEL_W) // 2
+ECRAN_XY = (TEL_X + _CADRE + _DALLE, TEL_Y + _CADRE + _DALLE)
+RAYON_ECRAN = round(131 * _K)
+GEO = {
+    "telX": TEL_X, "telY": TEL_Y, "telW": TEL_W,
+    "telH": ECRAN_WH[1] + 2 * (_CADRE + _DALLE), "telR": round(162 * _K),
+    "dalleX": _CADRE, "dalleY": _CADRE,
+    "dalleW": ECRAN_WH[0] + 2 * _DALLE, "dalleH": ECRAN_WH[1] + 2 * _DALLE,
+    "dalleR": round(150 * _K),
+    "x": ECRAN_XY[0], "y": ECRAN_XY[1], "w": ECRAN_WH[0], "h": ECRAN_WH[1], "r": RAYON_ECRAN,
+    "ileW": round(ECRAN_WH[0] * 0.29), "ileH": round(84 * _K),
+    "ileX": ECRAN_XY[0] + (ECRAN_WH[0] - round(ECRAN_WH[0] * 0.29)) // 2,
+    "ileY": ECRAN_XY[1] + round(36 * _K),
+}
+#: Le noir de la fiche, pour les marges qu'Apple laisserait autour du film.
+NOIR_DE_LA_FICHE = "0x0B0B0C"
+FILM_JS = RACINE / "appstore" / "composition" / "film.js"
 
 
-def lignes_du_bandeau(bandeau: str, draw: ImageDraw.ImageDraw,
-                      police: ImageFont.FreeTypeFont) -> list[str]:
-    """La phrase du bas, ENTIÈRE, en deux lignes équilibrées qui tiennent dans le cadre.
+def calques(commandes: list[dict]) -> None:
+    """Photographie des calques de `film.html` (un seul lancement de Chromium par appel).
 
-    On garde la promesse (« un programme qui se recalcule, un coach qui te lit, un club qui
-    court avec toi ») et on laisse les disciplines, que la carte d'ouverture vient de dire. La
-    coupe tombe sur la virgule qui équilibre le mieux les deux lignes.
+    Chaque commande : `calque` (« decor », « ile », « titre » ou « carte »), `sortie`, et ce que
+    le calque écrit. Les calques sont TOUJOURS redessinés, jamais repris d'un fichier déjà là :
+    voir `plaque`.
     """
-    phrase = bandeau.split(" — ", 1)[-1].strip()
-    phrase = phrase[:1].upper() + phrase[1:]
-    largeur = S.CANVAS[0] - 2 * S.MARGE
-    mesure = lambda s: S.tracked_width(draw, s, police, S.BANDEAU_CHASSE)  # noqa: E731
-    if mesure(phrase) <= largeur:
-        return [phrase]
-    coupes = [i + 1 for i, c in enumerate(phrase) if c == ","]
-    candidats = [(max(mesure(phrase[:i].strip()), mesure(phrase[i:].strip())), i) for i in coupes]
-    if not candidats:
-        return [phrase]
-    _, i = min(candidats)
-    return [phrase[:i].strip(), phrase[i:].strip()]
-
-
-def fond(rang: int, bandeau: str) -> Image.Image:
-    """Le décor d'un plan, SANS son titre : le fond, les filets, et la phrase du bas.
-
-    # LA PHRASE DU BAS EST ENTIÈRE DANS LE FILM, ET C'EST LA CORRECTION DU 24 NOVEMBRE.
-
-    Le fond était la tranche de la bande des six images fixes, ligne courante comprise. Sur la
-    fiche, cette ligne traverse les six images posées côte à côte, et c'est voulu. Dans un film,
-    on ne voit qu'un cadre à la fois : la phrase commençait et finissait au milieu d'un mot, et
-    sautait d'un morceau à un autre toutes les deux secondes. Charlotte l'a vue « coupée ».
-
-    Le film garde le papier et les filets de sa tranche, sans la ligne courante, et pose la
-    phrase entière, centrée sous le filet du bas.
-    """
-    img = S.cadre((rang - 1) % S.TOTAL + 1, "").convert("RGBA")
-    if bandeau:
-        calque = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(calque)
-        police = ImageFont.truetype(str(S.FONTS / "DMMono-Medium.ttf"), S.BANDEAU_TAILLE)
-        lignes = lignes_du_bandeau(bandeau, d, police)
-        interligne = round(S.BANDEAU_TAILLE * 1.6)
-        bas = S.FILET_BAS + S.FILET
-        haut = bas + (img.height - bas - interligne * len(lignes)) // 2
-        for k, ligne in enumerate(lignes):
-            w = S.tracked_width(d, ligne, police, S.BANDEAU_CHASSE)
-            S.tracked(d, ((img.width - w) / 2, haut + k * interligne), ligne, police,
-                      S.ENCRE + (130,), S.BANDEAU_CHASSE)
-        img.alpha_composite(calque)
-    return img.convert("RGB")
-
-
-def titre_calque(titre: str, sous: str, rang: int, total: int) -> Image.Image:
-    """Le titre seul, sur du transparent, pour pouvoir le faire ENTRER.
-
-    Il était cuit dans le fond, donc il apparaissait d'un bloc avec le reste : sept mises en page
-    fixes qui se succèdent. Séparé, il peut monter de quarante pixels en un tiers de seconde,
-    ce qui suffit à faire d'une coupe un début de plan.
-
-    C'est le SEUL mouvement ajouté. Dans l'aperçu d'une app, ce qui doit bouger est l'app ; tout
-    le reste qui s'agite lui vole l'attention qu'on a trois secondes pour lui donner.
-    """
-    calque = Image.new("RGBA", S.CANVAS, (0, 0, 0, 0))
-    S._accroche(calque, (titre, sous), rang, total, numero=False)
-    return calque
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+        json.dump({"geo": GEO, "calques": [{**c, "sortie": str(c["sortie"])} for c in commandes]},
+                  f, ensure_ascii=False)
+    try:
+        subprocess.run(["node", str(FILM_JS), f.name], check=True)
+    finally:
+        pathlib.Path(f.name).unlink(missing_ok=True)
 
 
 def masque_ecran() -> Image.Image:
     """La forme de l'écran : un rectangle aux coins arrondis, blanc dedans, noir dehors.
 
-    UNE SEULE FORME POUR LE TROU DU CHÂSSIS ET POUR LA VIDÉO, et c'est la correction du 24
-    novembre. Seul le châssis était arrondi ; la vidéo passait dessous en rectangle. Le châssis
-    étant transparent hors de son contour, les quatre angles de la vidéo dépassaient à chaque
-    coin du téléphone (noirs sur l'accueil, blancs sur le bas des pages), dans les trois films.
+    UNE SEULE FORME POUR LE TROU DU TÉLÉPHONE ET POUR LA VIDÉO, et c'est la correction du 24
+    novembre : la vidéo passait en rectangle sous un téléphone arrondi, et ses quatre angles
+    dépassaient à chaque coin, dans les trois films.
     """
     masque = Image.new("L", ECRAN_WH, 0)
     ImageDraw.Draw(masque).rounded_rectangle((0, 0, ECRAN_WH[0] - 1, ECRAN_WH[1] - 1),
-                                             radius=S.SCREEN_W * S.SCREEN_RADIUS, fill=255)
+                                             radius=RAYON_ECRAN, fill=255)
     return masque
-
-
-def chassis() -> Image.Image:
-    """Le châssis seul, écran TRANSPARENT, pour se poser par-dessus la vidéo.
-
-    `S.device` exige une capture : on lui en donne une noire, puis on perce l'écran. Reprendre
-    son dessin à la main donnerait un deuxième châssis à maintenir, et les deux divergeraient —
-    c'est le défaut que `screenshots.py` a déjà corrigé trois fois sur d'autres valeurs.
-    """
-    noir = Image.new("RGB", (1320, 2868), (0, 0, 0))
-    corps, _, b = S.device(noir, screen_w=S.SCREEN_W)
-    vide = Image.new("RGBA", ECRAN_WH, (0, 0, 0, 0))
-    corps.paste(vide, (b, b), masque_ecran())
-    return corps
 
 
 def plaque(titre: str, sous: str, rang: int, total: int, bandeau: str,
            dossier: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
-    """Les trois calques d'un plan : le décor (avec l'ombre portée), le châssis percé, le titre.
+    """Les trois calques d'un plan : le décor (téléphone compris), l'île, le titre.
 
     # RIEN N'EST REPRIS D'UN FICHIER DÉJÀ LÀ, ET C'EST LA CORRECTION DU 24 NOVEMBRE.
 
-    Chaque calque n'était dessiné que si son fichier manquait. Or le workflow monte les trois
+    Chaque calque n'était dessiné que si son fichier manquait. Or le workflow montait les trois
     langues dans le même dossier de travail, le français d'abord : les films anglais et espagnol
-    reprenaient donc `titre-1.png`, `fond-1.png`… tels que le français les avait laissés. L'app à
-    l'écran parlait anglais, le titre au-dessus et la ligne courante en dessous parlaient
-    français. Rien ne le disait : le montage réussissait, les durées étaient justes.
+    reprenaient les titres que le français avait laissés. Un calque coûte une fraction de seconde
+    à dessiner ; il n'y avait rien à économiser, seulement de quoi se tromper de langue.
 
-    Un calque coûte une fraction de seconde à dessiner, et chacun n'est demandé qu'une fois par
-    film. Il n'y avait rien à économiser, seulement de quoi se tromper de langue.
+    `total` et `bandeau` ne servent plus : le film de la 3.5 n'a ni numéro ni ligne courante,
+    comme la fiche. Ils restent dans la signature pour les appelants.
     """
     dossier.mkdir(parents=True, exist_ok=True)
-    f = dossier / f"fond-{rang}.png"
-    img = fond(rang, bandeau).convert("RGBA")
-    # L'ombre de l'appareil appartient au FOND : posée avec le châssis, elle s'appliquerait
-    # par-dessus la vidéo et noircirait le bas de l'écran.
-    silhouette = Image.new("L", CHASSIS, 0)
-    ImageDraw.Draw(silhouette).rounded_rectangle(
-        (0, 0, CHASSIS[0] - 1, CHASSIS[1] - 1),
-        radius=S.SCREEN_W * S.SCREEN_RADIUS + BEZEL, fill=255)
-    ombre = Image.new("RGBA", S.CANVAS, (0, 0, 0, 0))
-    ombre.paste(Image.new("RGBA", CHASSIS, (0, 0, 0, 120)), (CHASSIS_X, S.DEVICE_TOP + 26),
-                silhouette)
-    img.alpha_composite(ombre.filter(ImageFilter.GaussianBlur(40)))
-    img.convert("RGB").save(f)
-    c = dossier / "chassis.png"
-    chassis().save(c)
+    f, c, tt = dossier / f"fond-{rang}.png", dossier / "ile.png", dossier / f"titre-{rang}.png"
+    calques([{"calque": "decor", "sortie": f}, {"calque": "ile", "sortie": c},
+             {"calque": "titre", "sortie": tt, "titre": titre, "sous": sous}])
     masque_ecran().save(dossier / "masque-ecran.png")
-    tt = dossier / f"titre-{rang}.png"
-    titre_calque(titre, sous, rang, total).save(tt)
     return f, c, tt
 
 
-#: Le mot de la marque, dessiné. Lu dans les ressources de l'app : un seul fichier porte la
-#: forme, et `check_marque.py` vérifie qu'il existe toujours là où les scripts le cherchent.
+#: Le mot de la marque, dessiné. Lu dans les ressources de l'app par `film.html` : un seul fichier
+#: porte la forme, et `check_marque.py` vérifie qu'il existe toujours là où on le cherche.
 MARQUE = "Haizo/Resources/Assets.xcassets/haizo-mot.imageset/haizo-mot.png"
+#: La marque sur les cartes : 170 px de haut, ses proportions (695 × 222) pour la largeur.
+MARQUE_H = 170
 
 
 def carte_titre(dossier: pathlib.Path, bandeau: str, mot: str, sous: str,
                 role: str) -> pathlib.Path:
-    """L'image d'ouverture ou de fin : le fond de la fiche, et le nom au centre.
+    """L'image d'ouverture ou de fin : le décor de la fiche, la marque dessinée au centre.
 
-    Deux secondes à l'entrée, une et demie à la sortie, sur vingt-quatre : Apple demande qu'un
-    aperçu soit d'abord du contenu capturé dans l'app, et c'est aussi ce qu'on veut — une carte
-    de titre longue est une publicité, pas une démonstration.
+    Une seconde et demie à chaque bout : Apple demande qu'un aperçu soit d'abord du contenu
+    capturé dans l'app. NOMMÉE PAR SON RÔLE, et toujours redessinée : le film s'est terminé un
+    jour sur sa carte d'ouverture, retrouvée déjà là sous le même nom.
     """
-    # NOMMÉE PAR SON RÔLE, ET TOUJOURS REDESSINÉE. Le fichier portait le MOT (« haizo »), qui
-    # est le même à l'ouverture et à la fin : la carte de fin trouvait celle d'ouverture déjà
-    # là et la rendait telle quelle. Le film se terminait sur « Course · Trail · Triathlon » au
-    # lieu de « Sur l'App Store », dans les trois langues.
     f = dossier / f"carte-{role}.png"
-    # Le même décor que les plans : la phrase du bas entière, pas la tranche de la ligne courante.
-    img = fond(1, bandeau).convert("RGBA")
-    d = ImageDraw.Draw(img)
-
-    # LE MOT EST POSÉ, PAS COMPOSÉ — correction du 16 novembre.
-    #
-    # Il était écrit à 220 points dans Bricolage Grotesque Condensed, c'est-à-dire dans une
-    # TROISIÈME fonte : ni celle de l'app, ni celle du logo. Ce carton est la première et la
-    # dernière image que quelqu'un voit de la marque sur l'App Store, et il y montrait le nom
-    # composé au lieu de la marque dessinée.
-    #
-    # LA FORME VIENT DU FICHIER DE L'APP, et il n'y en a qu'un. `haizo-mot.png` est une image
-    # template : elle ne porte que l'alpha, donc on la teinte ici de l'encre du cadre comme
-    # SwiftUI la teinte là-bas. Un seul dessin, deux rendus — plutôt qu'un second exemplaire
-    # dans `appstore/` qui divergerait au premier ajustement.
-    #
-    # LA TAILLE EST MESURÉE SUR CE QU'ELLE REMPLACE : le nom composé en capitales rendait
-    # 151 pixels d'encre de haut. Le mot dessiné est posé à cette hauteur-là, et fait alors
-    # 473 pixels de large, soit 37 % du cadre. Le poids vertical de la carte ne bouge pas.
-    forme = Image.open(S.ROOT / MARQUE).convert("RGBA")
-    hauteur = 151
-    largeur_marque = round(forme.width * hauteur / forme.height)
-    forme = forme.resize((largeur_marque, hauteur), Image.LANCZOS)
-    encre = Image.new("RGBA", forme.size, S.ENCRE + (255,))
-    encre.putalpha(forme.getchannel("A"))
-    y = S.CANVAS[1] // 2 - 190
-    img.alpha_composite(encre, ((S.CANVAS[0] - largeur_marque) // 2, y))
-
-    petite = ImageFont.truetype(str(S.FONTS / "InstrumentSans-Regular.ttf"), 54)
-    w = d.textlength(sous, font=petite)
-    d.text(((S.CANVAS[0] - w) / 2, y + 250), sous, font=petite, fill=S.ENCRE + (160,))
-    img.convert("RGB").save(f)
+    largeur = round(MARQUE_H * 695 / 222)
+    calques([{"calque": "carte", "sortie": f, "sous": sous,
+              "marqueW": largeur, "marqueH": MARQUE_H}])
+    with Image.open(f) as im:
+        im.convert("RGB").save(f)
     return f
 
 
@@ -250,7 +173,7 @@ ENTREE_MONTEE = 40
 def plan_video(entree: pathlib.Path, debut: float, duree: float,
                fond_png: pathlib.Path, chassis_png: pathlib.Path, titre_png: pathlib.Path,
                sortie: pathlib.Path) -> None:
-    """Un plan : l'enregistrement dans l'écran, entre le décor et le châssis, titre par-dessus."""
+    """Un plan : l'enregistrement dans l'écran, entre le décor et l'île, titre par-dessus."""
     d, h = ENTREE_DUREE, ENTREE_MONTEE
     # `fps` AVANT `trim`, ET C'EST LE DÉFAUT QUI A FAIT UN FILM TROP COURT.
     #
@@ -270,8 +193,8 @@ def plan_video(entree: pathlib.Path, debut: float, duree: float,
         f"[brut][forme]alphamerge[ecran];"
         f"[1:v]loop=loop=-1:size=1:start=0,setpts=N/{IPS}/TB[bg];"
         f"[bg][ecran]overlay={ECRAN_XY[0]}:{ECRAN_XY[1]}:shortest=1[pose];"
-        f"[2:v]loop=loop=-1:size=1:start=0,setpts=N/{IPS}/TB[ch];"
-        f"[pose][ch]overlay={CHASSIS_X}:{S.DEVICE_TOP}:shortest=1[avecapp];"
+        f"[2:v]loop=loop=-1:size=1:start=0,setpts=N/{IPS}/TB,format=rgba[ch];"
+        f"[pose][ch]overlay=0:0:shortest=1[avecapp];"
         # Le titre monte et se révèle. `fade` agit sur l'alpha du calque, pas sur l'image dessous.
         f"[3:v]loop=loop=-1:size=1:start=0,setpts=N/{IPS}/TB,"
         f"format=rgba,fade=t=in:st=0:d={d}:alpha=1[titre];"
@@ -547,7 +470,7 @@ def main() -> int:
     # son absence : la campagne 271 a passé le découpage, huit plans sur huit sur le bon écran,
     # puis s'est arrêtée ici. Et la raison ne tenait plus : la fiche est composée sur un papier
     # os, pas sur le fond de l'app.
-    a.add_argument("--fond", default="0x%02X%02X%02X" % S.PAPIER[0][1])
+    a.add_argument("--fond", default=NOIR_DE_LA_FICHE)
     options = a.parse_args()
 
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
