@@ -265,9 +265,9 @@
    "id": "coach",
    "ecran": "3-coach",
    "sourcil": {
-    "fr": "Le coach IA",
-    "en": "The AI coach",
-    "es": "El coach IA"
+    "fr": "Ton coach",
+    "en": "Your coach",
+    "es": "Tu coach"
    },
    "titre": {
     "fr": "Il prend <em>de tes nouvelles</em>",

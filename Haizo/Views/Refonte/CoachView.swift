@@ -115,9 +115,13 @@ struct CoachView: View {
                     .hzAffichage(.titreDuCoach)
                     .foregroundStyle(HZCouleur.blanc)
                 // Un sous-titre honnête : l'ancien point vert « en ligne » ne mesurait rien (il
-                // était écrit en dur, allumé même en mode avion). Et il dit ce qu'est le coach
-                // (chantier 9 du check-up) : une IA, pas une personne.
-                Text(String(localized: "Une IA qui connaît ton programme"))
+                // était écrit en dur, allumé même en mode avion).
+                //
+                // « IA » n'y est plus (Charlotte, 25 décembre 2026 : on ne la met pas en avant).
+                // Ce que le coach est reste dit là où la loi le demande, avant le premier échange :
+                // l'écran d'accord (`AccordDuCoach`) le nomme, avec Anthropic, et rien ne part
+                // sans cet accord. Le coach lui-même le dit si on le lui demande.
+                Text(String(localized: "Il connaît ton programme"))
                     .hzTexte(.c13, .medium)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
             }

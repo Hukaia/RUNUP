@@ -102,8 +102,8 @@ Ton ressenti après chaque sortie règle les semaines suivantes. Les jours de s�
 TRAIL, TRIATHLON, HYROX (Haizo PLUS)
 Trail et ultra : dénivelé, marche rapide, sortie de nuit. Triathlon et duathlon : natation, vélo et enchaînements. HYROX : force, circuits de stations et course compromise, adaptés à ton matériel.
 
-TON COACH IA (Haizo PLUS)
-Il connaît ton objectif, ton programme et tes deux dernières semaines. Pose ta question avant la séance, ou à voix haute en courant : il répond dans tes écouteurs. C'est une IA (Anthropic), pas un avis médical, et l'app te demande ton accord avant le premier message.
+TON COACH (Haizo PLUS)
+Il connaît ton objectif, ton programme et tes deux dernières semaines. Pose ta question avant la séance, ou à voix haute en courant : il répond dans tes écouteurs. Il ne remplace pas un avis médical, et rien ne lui est envoyé sans ton accord.
 
 EN COURSE, L'ESSENTIEL EN GRAND
 Temps, kilomètres et cardio d'un coup d'œil, un bandeau à chaque kilomètre, et pendant le fractionné une couleur pour l'effort, une pour la récupération.
@@ -224,8 +224,8 @@ How you felt after each run shapes the weeks ahead. On key session days, your co
 TRAIL, TRIATHLON, HYROX (Haizo PLUS)
 Trail and ultra: elevation, power hiking, night runs. Triathlon and duathlon: swim, bike and bricks. HYROX: strength, station circuits and compromised running, adapted to your equipment.
 
-YOUR AI COACH (Haizo PLUS)
-It knows your goal, your plan and your last two weeks. Ask before your session, or out loud while running: it answers in your earphones. It's an AI (Anthropic), not medical advice, and the app asks for your consent before the first message.
+YOUR COACH (Haizo PLUS)
+It knows your goal, your plan and your last two weeks. Ask before your session, or out loud while running: it answers in your earphones. It doesn't replace medical advice, and nothing is sent to it without your consent.
 
 ON THE RUN, THE ESSENTIALS IN BIG TYPE
 Time, kilometers and heart rate at a glance, a banner at every kilometer, and during intervals one color for effort, another for recovery.
@@ -325,8 +325,8 @@ Cómo te sentiste tras cada salida ajusta las semanas siguientes. Los días de s
 TRAIL, TRIATLÓN, HYROX (Haizo PLUS)
 Trail y ultra: desnivel, marcha rápida, salida nocturna. Triatlón y duatlón: natación, bici y transiciones. HYROX: fuerza, circuitos de estaciones y carrera comprometida, adaptados a tu material.
 
-TU COACH IA (Haizo PLUS)
-Conoce tu objetivo, tu plan y tus dos últimas semanas. Pregunta antes de la sesión, o en voz alta mientras corres: te responde en los auriculares. Es una IA (Anthropic), no un consejo médico, y la app te pide tu consentimiento antes del primer mensaje.
+TU COACH (Haizo PLUS)
+Conoce tu objetivo, tu plan y tus dos últimas semanas. Pregunta antes de la sesión, o en voz alta mientras corres: te responde en los auriculares. No sustituye un consejo médico, y no se le envía nada sin tu consentimiento.
 
 EN CARRERA, LO ESENCIAL EN GRANDE
 Tiempo, kilómetros y pulso de un vistazo, un aviso en cada kilómetro y, en las series, un color para el esfuerzo y otro para la recuperación.

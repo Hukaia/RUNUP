@@ -43634,23 +43634,6 @@
         }
       }
     },
-    "Une IA qui connaît ton programme": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An AI that knows your plan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una IA que conoce tu plan"
-          }
-        }
-      }
-    },
     "Pour parler au coach, donne d'abord ton accord dans l'onglet Coach.": {
       "extractionState": "manual",
       "localizations": {
@@ -49670,6 +49653,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesión de hoy intercambiada con la del %@"
+          }
+        }
+      }
+    },
+    "Il connaît ton programme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knows your plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conoce tu plan"
           }
         }
       }

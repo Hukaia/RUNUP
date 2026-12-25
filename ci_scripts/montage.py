@@ -368,8 +368,23 @@ MARGE_DU_PLAN = 0.15
 #: monte) : on y demande seulement qu'il soit reconnu, sans être plus loin de sa capture qu'un
 #: AUTRE écran ne le serait (45 et plus, mesuré). Au MILIEU, il doit être posé : `ECART_MAXIMUM`.
 ECART_AUX_BORDS = 40.0
-#: Jusqu'où chercher autour du décalage reçu, et à quel pas.
-RECHERCHE, PAS_DE_RECHERCHE = 10.0, 0.25
+#: Le pas auquel chercher le décalage, dans tout l'enregistrement.
+#:
+#: # TOUT L'ENREGISTREMENT, ET PLUS DIX SECONDES AUTOUR DE L'HEURE ANNONCÉE (25 décembre 2026)
+#:
+#: Le film espagnol de la campagne 306 n'a pas été monté : « aucun décalage, à 10 s près de
+#: 34,98 s ». Relu image par image, le bon décalage était 21,6 s, treize secondes plus tôt.
+#: L'enregistrement de `simctl` est à cadence variable : il n'écrit une image que quand l'écran
+#: bouge, et sa première image, son zéro, peut arriver bien après la ligne « Recording started »
+#: qu'on horodate. L'heure annoncée n'est donc qu'un point de départ, et la fenêtre de dix
+#: secondes supposait une précision que cette horloge n'a pas.
+#:
+#: Le contenu, lui, ne se trompe pas : sur les 80 secondes de cette prise, UNE seule plage de
+#: décalages (21,25 à 22 s) met chaque plan sur son écran, à ses deux bords et en son milieu. La
+#: passe à blanc montre les mêmes écrans dans un autre ordre et à d'autres intervalles ; elle ne
+#: tient pour aucun décalage. Chercher partout ne fabrique donc pas de faux accord, et entre
+#: deux plages, s'il y en avait, c'est la plus proche de l'heure annoncée qui gagne.
+PAS_DE_RECHERCHE = 0.25
 
 
 def derouler(entree: pathlib.Path, travail: pathlib.Path) -> dict[int, pathlib.Path]:
@@ -423,15 +438,19 @@ def decalage_juste(plans: list[dict], decalage: float, images: dict[int, pathlib
                    references: dict[str, Image.Image]) -> float | None:
     """Le décalage reçu s'il tient ; sinon le milieu de la plage qui tient, la plus proche.
 
-    Rend `None` quand aucun décalage ne met tous les plans sur leur écran : il n'y a alors pas
-    de film à monter, et c'est au montage de le dire.
+    Cherché dans TOUT l'enregistrement (voir `PAS_DE_RECHERCHE`). Rend `None` quand aucun
+    décalage ne met tous les plans sur leur écran : il n'y a alors pas de film à monter, et
+    c'est au montage de le dire.
     """
     if tient(plans, decalage, images, references):
         return decalage
-    n = int(round(RECHERCHE / PAS_DE_RECHERCHE))
-    bons = [k for k in range(-n, n + 1)
-            if decalage + k * PAS_DE_RECHERCHE >= 0
-            and tient(plans, decalage + k * PAS_DE_RECHERCHE, images, references)]
+    # De zéro jusqu'au dernier décalage qui laisse encore le dernier plan dans l'enregistrement.
+    duree = (max(images) + 1) / IPS if images else 0.0
+    fin = max((p["fin"] for p in plans), default=0.0)
+    premier = -int(decalage // PAS_DE_RECHERCHE)
+    dernier = int((duree - fin - decalage) // PAS_DE_RECHERCHE)
+    bons = [k for k in range(premier, dernier + 1)
+            if tient(plans, decalage + k * PAS_DE_RECHERCHE, images, references)]
     if not bons:
         return None
     # Les plages de décalages CONSÉCUTIFS qui tiennent ; on garde la plus proche du décalage
@@ -562,8 +581,8 @@ def main() -> int:
             juste = decalage_juste(bornes, options.decalage, images, references)
             if juste is None:
                 raise SystemExit(
-                    f"Aucun décalage, à {RECHERCHE:.0f} s près de {options.decalage:.2f} s, ne "
-                    f"met chaque plan sur son écran dans l'enregistrement déroulé. Pas de film.")
+                    f"Aucun décalage, dans tout l'enregistrement (annoncé : {options.decalage:.2f} s), "
+                    f"ne met chaque plan sur son écran. Pas de film.")
             if juste != options.decalage:
                 print(f"  DÉCALAGE RELU : {options.decalage:.2f} s ne tient pas dans la lecture "
                       f"du montage ; {juste:.2f} s met chaque plan sur son écran "

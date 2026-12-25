@@ -116,8 +116,19 @@ class Decalage(unittest.TestCase):
         """Une seconde d'avance : le plan du coach commencerait sur l'accueil."""
         self.assertFalse(M.tient(self.PLANS, 9.0, self.images, self.references))
 
-    def test_hors_de_portee_il_ny_a_pas_de_film(self):
-        self.assertIsNone(M.decalage_juste(self.PLANS, 30.0, self.images, self.references))
+    def test_vingt_secondes_de_trop_sont_retrouvees(self):
+        """Le film espagnol du 21 décembre : l'heure annoncée à treize secondes du vrai, hors
+        de l'ancienne fenêtre de dix. Le contenu le retrouve quand même."""
+        trouve = M.decalage_juste(self.PLANS, 30.0, self.images, self.references)
+        self.assertIsNotNone(trouve)
+        self.assertLess(abs(trouve - self.VRAI), 0.4, trouve)
+
+    def test_sans_les_ecrans_il_ny_a_pas_de_film(self):
+        """TÉMOIN : un enregistrement qui ne montre que le simulateur ne tient nulle part."""
+        simulateur = self.dossier / "simulateur.png"
+        Image.new("L", (32, 60), 120).save(simulateur)
+        rien = {n: simulateur for n in self.images}
+        self.assertIsNone(M.decalage_juste(self.PLANS, 10.0, rien, self.references))
 
     def test_le_simulateur_nest_pas_un_ecran(self):
         """Un décalage qui met le dernier plan après la fin de l'app ne tient pas."""

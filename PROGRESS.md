@@ -10035,3 +10035,21 @@ nous sans rien dire à Strava : Haizo y restait autorisée, et la personne compt
 limite des dix comptes. Le serveur appelle maintenant `POST /oauth/deauthorize` avant d'effacer,
 au mieux (Strava injoignable n'empêche pas la déconnexion). Banc : `tests/stravaDeconnexion.test.js`
 (3 cas face à un faux Strava strict), trois mutations de plus, 35 sur 35 vues.
+
+## Plus d'« IA » sur la fiche, et le film d'aperçu qui ne se montait pas (25 décembre)
+
+**L'IA n'est plus mise en avant** (Charlotte : « on ne mentionne pas l'IA dans tous les cas »).
+La fiche dit « Ton coach » dans les trois langues, l'image 8 aussi, et le sous-titre de l'écran du
+coach devient « Il connaît ton programme ». Ce qui reste, et pourquoi : l'écran d'accord avant le
+premier message nomme l'IA et Anthropic (règle 5.1.2(i) d'Apple, et l'AI Act européen qui demande
+de le dire au plus tard au premier échange) ; la note privée à l'examinateur d'Apple le dit aussi ;
+le coach le dit si on le lui demande.
+
+**Le film espagnol de la campagne 306 n'était pas monté** : « aucun décalage, à 10 s près de
+34,98 s ». Relu image par image, le bon décalage était 21,6 s. L'enregistrement de `simctl` est à
+cadence variable et sa première image peut arriver bien après « Recording started » : l'heure
+annoncée était fausse de treize secondes, hors de la fenêtre de dix. `montage.py` cherche
+maintenant dans tout l'enregistrement, guidé par le contenu ; sur cette prise, une seule plage
+tient (21,25 à 22 s). Rejoué en local sur l'enregistrement en échec : 21,6 s retrouvé.
+`test_montage.py` : un décalage annoncé à vingt secondes du vrai est retrouvé (rouge avec
+l'ancienne fenêtre, vérifié), et le témoin d'un enregistrement sans écrans ne tient nulle part.
