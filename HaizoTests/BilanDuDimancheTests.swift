@@ -83,4 +83,28 @@ final class BilanDuDimancheTests: XCTestCase {
         XCTAssertEqual(NotificationService.genre(identifiant: UUID().uuidString, distante: false), "other")
         XCTAssertEqual(NotificationService.genre(identifiant: "haizo.weekly-recap-reminder", distante: true), "push")
     }
+
+    // MARK: - Le bilan en double, laissé par l'ancien nom
+
+    /// L'identifiant exact que l'ancien nom posait, répété chaque dimanche, est retiré ; ceux de
+    /// Haizo restent. Le témoin compte autant que la cible : un filtre trop large effacerait le
+    /// bilan de cette semaine, les rappels de séance ou les alertes météo.
+    func testLeBilanRepeteDeLAncienNomEstRetireEtRienDeHaizo() {
+        let ancien = NotificationService.prefixeDeLAncienNom
+        let enAttente = [
+            ancien + "weekly-recap-reminder",
+            ancien + "daily-session-reminder",
+            "haizo.weekly-recap-reminder",
+            "haizo.inactivity-reminder",
+            RappelsDeSeance.prefixe + ".3",
+            UUID().uuidString,
+        ]
+        XCTAssertEqual(NotificationService.rappelsDeLAncienNom(parmi: enAttente),
+                       [ancien + "weekly-recap-reminder", ancien + "daily-session-reminder"])
+    }
+
+    func testSansRappelDeLAncienNomRienNEstRetire() {
+        XCTAssertEqual(NotificationService.rappelsDeLAncienNom(parmi: ["haizo.weekly-recap-reminder"]), [])
+        XCTAssertEqual(NotificationService.rappelsDeLAncienNom(parmi: []), [])
+    }
 }

@@ -269,6 +269,38 @@ final class NotificationService: NSObject {
         center.removePendingNotificationRequests(withIdentifiers: [Self.weeklyRecapReminderID])
     }
 
+    // MARK: - Les rappels laissés par l'ancien nom de l'app
+
+    /// LE BILAN DU DIMANCHE ARRIVAIT EN DOUBLE (signalé le 27 décembre 2026, capture à l'appui :
+    /// « Distance, séances, série — le récap » et « … série : le récap », à la même minute).
+    ///
+    /// Avant le 16 novembre, sous son ancien nom, l'app posait le bilan UNE FOIS, avec
+    /// `repeats: true`, sous l'identifiant `prefixeDeLAncienNom + "weekly-recap-reminder"`. Le
+    /// renommage a changé l'identifiant en `haizo.weekly-recap-reminder` : tout ce qui retire ou
+    /// remplace le bilan vise depuis le nouveau nom, et l'ancienne demande, répétée, n'a plus
+    /// jamais été touchée. Elle sonne donc chaque dimanche à côté de la nouvelle, avec le texte
+    /// d'avant (le tiret cadratin trahit son âge), même pour qui a coupé les notifications du coach.
+    ///
+    /// Les deux autres rappels de l'époque (`daily-session-reminder`, `inactivity-reminder`)
+    /// n'étaient pas répétés et ont expiré ; le préfixe les retire aussi s'il en restait. Aucun
+    /// identifiant posé aujourd'hui ne commence par ce préfixe.
+    static let prefixeDeLAncienNom = "runup."
+
+    /// Ceux des identifiants en attente qui viennent de l'ancien nom. Pure, pour être éprouvée.
+    static func rappelsDeLAncienNom(parmi identifiants: [String]) -> [String] {
+        identifiants.filter { $0.hasPrefix(prefixeDeLAncienNom) }
+    }
+
+    /// Au lancement : retire les demandes en attente posées sous l'ancien nom. Sans effet quand il
+    /// n'y en a pas, ce qui est le cas de toute installation faite après le 16 novembre.
+    func retirerLesRappelsDeLAncienNom() {
+        center.getPendingNotificationRequests { [center] demandes in
+            let anciens = Self.rappelsDeLAncienNom(parmi: demandes.map(\.identifier))
+            guard !anciens.isEmpty else { return }
+            center.removePendingNotificationRequests(withIdentifiers: anciens)
+        }
+    }
+
     /// Fires a real system notification right away, for an in-the-moment event that already
     /// happened (daily goals bonus, etc.) — distinct from the scheduled reminders above, this has
     /// no trigger delay (`trigger: nil`) and isn't gated on `coachNotificationsEnabled`, matching

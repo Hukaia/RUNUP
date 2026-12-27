@@ -10072,3 +10072,12 @@ il ne lit ni la distance ni l'allure réellement courues, et les allures viennen
 Les deux phrases disent maintenant « selon ce que tu as fait et ressenti » (et l'équivalent en
 anglais et en espagnol, `captions.json` aligné). Recalculer les allures sur les vraies sorties
 est un chantier à part ; la phrase forte reviendra avec lui.
+
+**Le bilan du dimanche arrivait en double** (signalé le 27 décembre, capture à l'appui : « série — le
+récap » et « série : le récap » à la même minute). Avant le 16 novembre, le bilan était posé une fois
+avec `repeats: true` sous l'identifiant de l'ancien nom ; le renommage a changé l'identifiant, et
+l'ancienne demande, répétée, n'a plus jamais été retirée. Au lancement,
+`NotificationService.retirerLesRappelsDeLAncienNom()` retire les demandes en attente de ce préfixe
+(épelé une fois, toléré par `check_marque.py` avec sa raison). Tests : l'ancien identifiant est
+retiré, ceux de Haizo restent (témoin). Part avec le prochain build : le doublon s'arrête au
+premier lancement de la version qui le porte.

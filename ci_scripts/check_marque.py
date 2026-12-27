@@ -109,6 +109,12 @@ TOLERES = [
      "La liste des comptes de la maison, dans le tableau de bord Vercel. Elle est citée telle "
      "quelle dans deux phrases de l'app, qui expliquent où aller la créer : la renommer rendrait "
      "ces phrases fausses en plus de couper l'accès."),
+    ('"runup."',
+     "LE PRÉFIXE DES NOTIFICATIONS POSÉES AVANT LE 16 NOVEMBRE, épelé une seule fois, dans "
+     "`NotificationService.prefixeDeLAncienNom`. Le bilan du dimanche y était posé répété chaque "
+     "semaine ; le renommage a changé l'identifiant sans retirer l'ancien, et il sonnait en double "
+     "le 27 décembre. On ne le retire qu'en le nommant : c'est une adresse sur le téléphone, pas "
+     "un mot qu'on lit. Entre guillemets, pour ne tolérer que la chaîne elle-même."),
     ("vercel.com/hic-sunt/runup",
      "L'adresse du projet dans le tableau de bord Vercel, citée en commentaire pour qu'on la "
      "retrouve. Elle désigne un projet existant ; elle ne se décrète pas."),
