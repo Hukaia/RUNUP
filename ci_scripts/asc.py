@@ -139,6 +139,20 @@ class ErreurApple(Exception):
         self.code, self.raisons = code, raisons
 
 
+def associees(err: dict) -> list:
+    """Les erreurs qu'Apple range sous `meta.associatedErrors`, par ressource : [(ressource, [erreur])].
+
+    Une forme inattendue rend une liste vide plutôt qu'une exception : on est déjà dans le
+    traitement d'une erreur, et le message principal doit sortir quoi qu'il arrive.
+    """
+    meta = err.get("meta")
+    associees = meta.get("associatedErrors") if isinstance(meta, dict) else None
+    if not isinstance(associees, dict):
+        return []
+    return [(ressource, [e for e in liste if isinstance(e, dict)])
+            for ressource, liste in associees.items() if isinstance(liste, list)]
+
+
 def call(method: str, path: str, body=None, strict: bool = True):
     url = path if path.startswith("http") else f"{API}/{path}"
     data = json.dumps(body).encode() if body is not None else None
@@ -180,6 +194,16 @@ def call(method: str, path: str, body=None, strict: bool = True):
                     # panne, et l'appelant dira lui-même ce qu'il en a tiré.
                     if strict:
                         print(f"  Apple : {ligne}", file=sys.stderr)
+                    # LA VRAIE RAISON EST UN CRAN PLUS BAS (27 décembre 2026). Le refus d'envoyer
+                    # la 3.5 en revue disait seulement « not in valid state — please check
+                    # associated errors to see why » : Apple range les raisons dans
+                    # `meta.associatedErrors`, par ressource, et ce script ne les lisait pas.
+                    for ressource, liste in associees(err):
+                        for sous in liste:
+                            detail_sous = f"{sous.get('title')} — {sous.get('detail')}"
+                            raisons.append(f"{ressource} : {detail_sous}")
+                            if strict:
+                                print(f"    {ressource} : {detail_sous}", file=sys.stderr)
             except Exception:
                 if strict:
                     print(detail, file=sys.stderr)

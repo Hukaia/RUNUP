@@ -166,6 +166,57 @@ def _():
         assert champs["name"].startswith("Haizo"), (locale, champs["name"])
 
 
+# ── Les raisons qu'Apple range un cran plus bas ───────────────────────────────────────────────
+
+REFUS_DE_REVUE = {"errors": [{
+    "status": "409", "code": "ENTITY_ERROR",
+    "title": "The provided entity includes an attribute with an invalid value",
+    "detail": "appStoreVersions with id 'v1' is not in valid state.",
+    "meta": {"associatedErrors": {
+        "/v1/appStoreVersions/v1": [
+            {"code": "ENTITY_ERROR.ATTRIBUTE.REQUIRED", "title": "An attribute value is required.",
+             "detail": "You must provide a value for the attribute 'copyright'."}],
+    }},
+}]}
+
+
+@cas_de("un refus d'Apple montre les raisons rangées dans meta.associatedErrors")
+def _():
+    import json
+    import urllib.error
+    import urllib.request
+
+    corps = json.dumps(REFUS_DE_REVUE).encode()
+
+    def refuse(req):
+        raise urllib.error.HTTPError(req.full_url, 409, "Conflict", {}, io.BytesIO(corps))
+
+    vrai_urlopen, vrai_token = urllib.request.urlopen, asc.token
+    urllib.request.urlopen, asc.token = refuse, (lambda: "jeton")
+    sortie = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(sortie):
+            try:
+                asc.call("POST", "reviewSubmissionItems", {"data": {}})
+                raise AssertionError("le refus n'a pas arrêté la commande")
+            except SystemExit as fin:
+                message = str(fin)
+    finally:
+        urllib.request.urlopen, asc.token = vrai_urlopen, vrai_token
+    assert "'copyright'" in message, message
+    assert "'copyright'" in sortie.getvalue(), sortie.getvalue()
+    # Le témoin : le message principal est toujours là.
+    assert "not in valid state" in message, message
+
+
+@cas_de("une erreur sans meta, ou d'une forme inattendue, ne donne aucune raison associée")
+def _():
+    assert asc.associees({"title": "x", "detail": "y"}) == []
+    assert asc.associees({"meta": {"associatedErrors": "pas un dictionnaire"}}) == []
+    assert asc.associees({"meta": None}) == []
+    assert asc.associees(REFUS_DE_REVUE["errors"][0])[0][0] == "/v1/appStoreVersions/v1"
+
+
 def main():
     echecs = 0
     for nom, f in cas:

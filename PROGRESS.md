@@ -10100,3 +10100,10 @@ de la même sortie se complètent), montrée sur le résumé (`carteDeRealisatio
 les bandes, les cas sans note avec leur témoin, le décodage. La graine des captures en pose une
 sur la sortie la plus récente, pour que le résumé photographié la montre. Le plan ne s'en sert
 pas encore : c'est la matière du recalcul des allures sur les vraies sorties.
+
+**L'envoi de la 3.5 en revue a été refusé, et le script ne disait pas pourquoi** (27 décembre). Le
+build 1806 s'est attaché, puis `POST reviewSubmissionItems` a rendu 409 « not in valid state —
+please check associated errors to see why ». `pourquoi-pas-soumettable` ne trouvait rien. Apple
+range les raisons sous `meta.associatedErrors`, par ressource, et `asc.call` ne les lisait pas :
+elles sont maintenant imprimées et jointes au message (`associees`). Deux cas dans
+`test_asc_nom.py`, contre une fausse réponse d'Apple : rouges sans la correction (vérifié).
