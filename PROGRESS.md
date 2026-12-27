@@ -10117,3 +10117,13 @@ formats qu'elle ne peut pas contenir (`test_asc_captures.py`, rouge sans la corr
 et `pourquoi-pas-soumettable` signale une langue sans iPad 13 pouces. Les commentaires qui
 affirmaient « Haizo est une app iPhone » (`captures.yml`, `requis.py`, `check_requis.py`) portent
 la correction. Captures iPad relancées sur la 3.5 (`ipad.yml`, version 3.5).
+
+**En mode sombre, les messages de la coureuse et les suggestions du coach étaient blanc sur blanc**
+(27 décembre, vu sur la capture iPad de la 3.5 puis sur la capture sombre de l'iPhone). Une couleur
+fixe contre une couleur qui s'inverse la nuit : la bulle de la coureuse avait `encre` pour fond
+(`0xF2F2F4` la nuit) sous un texte `blanc` (contraste 1,12:1) ; les filtres `.contour` avaient
+`blanc` pour fond sous l'`encre` (1,12:1). Corrigé : la bulle prend `aplat` (9,12:1 la nuit), le
+filtre `.contour` prend `feuille` (16,16:1). Les couleurs sont posées ensemble
+(`HZAuteurDeBulle.fond/texte`, `HZFiltre.encre/remplissage`) et `ContrasteSombreTests` les
+RÉSOUT dans les deux apparences et exige 4,5:1, avec un témoin qui vérifie que le calcul voit
+bien un blanc sur blanc. Part avec le prochain build.

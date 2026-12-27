@@ -66,11 +66,11 @@ struct HZFiltre: View {
         Button(action: action) {
             Text(libelle)
                 .hzTexte(.c14, graisse, tabulaire: true)
-                .foregroundStyle(encre)
+                .foregroundStyle(Self.encre(fond: fond, actif: actif))
                 .lineLimit(1)
                 .padding(.horizontal, HZFiltre.margeHorizontale)
                 .padding(.vertical, margeVerticale)
-                .background(remplissage, in: Capsule())
+                .background(Self.remplissage(fond: fond, actif: actif), in: Capsule())
                 .overlay {
                     if fond == .contour {
                         Capsule().strokeBorder(HZCouleur.contour, lineWidth: HZFiltre.filet)
@@ -82,7 +82,7 @@ struct HZFiltre: View {
         .accessibilityAddTraits(actif ? .isSelected : [])
     }
 
-    private var encre: Color {
+    static func encre(fond: HZFondDeFiltre, actif: Bool) -> Color {
         switch fond {
         case .sombre: return actif ? HZCouleur.noir : HZCouleur.blanc
         case .clair: return actif ? HZCouleur.blanc : HZCouleur.encre
@@ -90,11 +90,14 @@ struct HZFiltre: View {
         }
     }
 
-    private var remplissage: Color {
+    /// `.contour` prenait `blanc`, fixe, sous l'`encre` qui s'éclaircit la nuit : en mode sombre,
+    /// les suggestions du coach (« Adapte ma semaine »…) étaient blanc sur blanc (27 décembre).
+    /// `feuille` est le fond de la page qui les porte, le jour comme la nuit.
+    static func remplissage(fond: HZFondDeFiltre, actif: Bool) -> Color {
         switch fond {
         case .sombre: return actif ? HZCouleur.blanc : HZCouleur.surfaceSombre
         case .clair: return actif ? HZCouleur.aplat : HZCouleur.surfaceClaire
-        case .contour: return HZCouleur.blanc
+        case .contour: return HZCouleur.feuille
         }
     }
 

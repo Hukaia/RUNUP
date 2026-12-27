@@ -40,6 +40,16 @@ struct HZTuileDuCoach: View {
 enum HZAuteurDeBulle {
     case coach
     case coureuse
+
+    /// LE FOND ET LE TEXTE D'UNE BULLE, posés ensemble pour qu'un test en calcule le contraste
+    /// dans les deux apparences.
+    ///
+    /// La bulle de la coureuse avait pour fond `encre` — noire le jour, mais PRESQUE BLANCHE la
+    /// nuit (`0xF2F2F4`) — et pour texte `blanc`, fixe : en mode sombre, ses propres messages
+    /// étaient blanc sur blanc (vu le 27 décembre sur la capture iPad de la 3.5, puis sur l'iPhone).
+    /// `aplat` est le noir qui le reste la nuit, celui du bouton d'envoi, sous le même blanc.
+    var fond: Color { self == .coach ? HZCouleur.surfaceClaire : HZCouleur.aplat }
+    var texte: Color { self == .coach ? HZCouleur.encre : HZCouleur.blanc }
 }
 
 /// UNE BULLE DU FIL. Celle du coach est claire, alignée à gauche, son coin bas-gauche est vif ;
@@ -66,9 +76,7 @@ struct HZBulle<Contenu: View>: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var fond: Color {
-        auteur == .coach ? HZCouleur.surfaceClaire : HZCouleur.encre
-    }
+    private var fond: Color { auteur.fond }
 
     private var forme: UnevenRoundedRectangle {
         let coin = HZRayon.groupe
@@ -99,7 +107,7 @@ struct HZTexteDeBulle: View {
     var body: some View {
         Text(texte)
             .hzParagraphe(.c15, .medium, interligne: HZCoach.interligne)
-            .foregroundStyle(auteur == .coach ? HZCouleur.encre : HZCouleur.blanc)
+            .foregroundStyle(auteur.texte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
