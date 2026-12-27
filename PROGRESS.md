@@ -10063,3 +10063,12 @@ n'est définie qu'une fois, dans `montage.py`, et passée à la page. Ouverture 
 HYROX · Triathlon ». Monté en local sur la prise espagnole qui avait échoué : 22,4 s, 886 × 1920,
 sept plans sur sept vérifiés sur leur écran. `test_montage.py` : 18 cas, dont la géométrie et les
 coins arrondis ; la CI installe Playwright avant eux.
+
+**La fiche ne promet plus ce que le plan ne lit pas.** L'image 3 disait « Chaque semaine, sur ce que
+tu as vraiment couru », et la dernière carte du film « Le plan se recalcule sur ce que tu as couru ».
+Relu dans `AdaptivePlanEngine` : le plan suit les séances faites ou non et le ressenti (palier de
+la semaine suivante, reprise après une pause, séance du lendemain allégée après un « trop dur ») ;
+il ne lit ni la distance ni l'allure réellement courues, et les allures viennent de l'inscription.
+Les deux phrases disent maintenant « selon ce que tu as fait et ressenti » (et l'équivalent en
+anglais et en espagnol, `captions.json` aligné). Recalculer les allures sur les vraies sorties
+est un chantier à part ; la phrase forte reviendra avec lui.

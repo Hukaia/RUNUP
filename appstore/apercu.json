@@ -37,7 +37,7 @@
       ],
       "retour": [
         "Et demain, <em>ça recommence</em>",
-        "Le plan se recalcule sur ce que tu as couru."
+        "Le plan suit ce que tu as fait et ressenti."
       ]
     }
   },
@@ -79,7 +79,7 @@
       ],
       "retour": [
         "And tomorrow, <em>again</em>",
-        "The plan recalculates on what you ran."
+        "The plan follows what you did and how it felt."
       ]
     }
   },
@@ -121,7 +121,7 @@
       ],
       "retour": [
         "Y mañana, <em>otra vez</em>",
-        "El plan se recalcula según lo que corriste."
+        "El plan sigue lo que hiciste y cómo lo sentiste."
       ]
     }
   }
