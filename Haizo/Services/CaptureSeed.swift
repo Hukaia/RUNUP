@@ -1563,6 +1563,14 @@ enum CaptureSeed {
             releve.debriefedAt = releve.date
             // Le rang sert de graine : chaque sortie a son dessin, et le même à chaque série.
             releve.route = trace(graine: rang + 1, km: km)
+            // La plus récente porte une note de réalisation, pour que le résumé photographié
+            // (`--resume`) montre la carte. Ses 43 minutes, réparties comme une vraie sortie
+            // d'endurance : surtout dans la fourchette, un départ un peu rapide, une côte.
+            if rang == 0 {
+                releve.realisation = Realisation(secondesDansLaCible: 2_280, secondesTropVite: 240,
+                                                 secondesTropLent: 60, secondesNonCourues: 0,
+                                                 cibleSecParKm: 320)
+            }
             return releve
         }
     }

@@ -295,6 +295,13 @@ struct RecapView: View {
             mesures(run)
                 .padding(.top, HZResume.sousLeTitre)
 
+            // La note de réalisation : seulement pour une séance de course suivie au GPS du
+            // téléphone, avec une allure cible. Ailleurs, rien, plutôt qu'une note sans mesure.
+            if let realisation = run.realisation {
+                carteDeRealisation(realisation)
+                    .padding(.top, HZEspace.entreTuiles)
+            }
+
             // Un palier dit plus qu'un record : un premier 10 km EST un record de distance, et
             // « Ton premier 10 km ! » le dit mieux que « Nouveau record personnel ! ».
             if let palier = palier(de: run) {
@@ -395,6 +402,41 @@ struct RecapView: View {
         Rectangle().fill(HZCouleur.filetGroupe)
             .frame(width: HZMesuresDeLigne.filet)
             .padding(.vertical, HZEspace.tuile)
+    }
+
+    /// LA NOTE DE RÉALISATION (27 décembre 2026) : le mot de la bande et le pourcentage, la jauge à
+    /// l'accent, puis le détail en clair et la fourchette sur laquelle tout a été jugé. La règle est
+    /// en tête de `Realisation` ; l'écran ne calcule rien.
+    private func carteDeRealisation(_ r: Realisation) -> some View {
+        HZPlaque {
+            HStack(alignment: .firstTextBaseline, spacing: HZEspace.entreCommandes) {
+                VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                    Text("Réalisation de la séance")
+                        .hzTexte(.c13, .semi)
+                        .foregroundStyle(HZCouleur.secondaireSurClair)
+                    Text(verbatim: r.libelleDuNiveau)
+                        .hzTexte(.c20, .gras)
+                        .foregroundStyle(HZCouleur.encre)
+                }
+                Spacer(minLength: 0)
+                Text(Double(r.note) / HZHub.centPourcent, format: .percent.precision(.fractionLength(0)))
+                    .hzAffichage(.mesure)
+                    .foregroundStyle(HZCouleur.encre)
+                    .lineLimit(1)
+            }
+            HZJauge(fraction: Double(r.note) / HZHub.centPourcent, couleur: HZCouleur.accent)
+            VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                ForEach(r.lignesDuDetail, id: \.self) { ligne in
+                    Text(verbatim: ligne)
+                        .hzTexte(.c14, .medium)
+                        .foregroundStyle(HZCouleur.encre)
+                }
+                Text(verbatim: r.libelleDeLaFourchette)
+                    .hzTexte(.c14, .medium)
+                    .foregroundStyle(HZCouleur.secondaireSurClair)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func encouragementsRecus(_ noms: [String]) -> some View {

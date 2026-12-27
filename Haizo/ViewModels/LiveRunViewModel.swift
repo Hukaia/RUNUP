@@ -80,6 +80,11 @@ final class LiveRunViewModel {
     /// rester immobile pendant que le coach disait « accélère ».
     private var paceWindow = PaceWindow.State()
     private var lastPaceAlertAtElapsed: Double = -.infinity
+    /// La note de réalisation, comptée pendant la course (voir `Realisation`). Ignorée par
+    /// l'observation : elle change à chaque seconde et aucun écran ne la lit avant l'arrivée.
+    @ObservationIgnored private var compteurDeRealisation = Realisation.Compteur()
+    /// Le temps de course au dernier compte, pour ne compter que ce qui s'est écoulé depuis.
+    @ObservationIgnored private var dernierCompteDeRealisation: Double = 0
     private static let paceAlertMinElapsedSeconds: Double = 180
     private static let paceAlertCooldownSeconds: Double = 90
     /// Nil until a real, recent (last 90s) HealthKit sample comes in — no Watch/HR strap paired
@@ -461,6 +466,8 @@ final class LiveRunViewModel {
         startedAt = Date()
         paceWindow = PaceWindow.State()
         lastPaceAlertAtElapsed = -.infinity
+        compteurDeRealisation = Realisation.Compteur()
+        dernierCompteDeRealisation = 0
         autoPauseState = AutoPause.State()
         autoPauseCyclesWithNoDistance = 0
         autoPauseCycleStartDistanceKm = 0
@@ -563,6 +570,7 @@ final class LiveRunViewModel {
         // `guard` plus haut rend la main — donc la fenêtre décrit bien trente secondes COURUES,
         // et une pause de cinq minutes au feu rouge ne vient pas y écraser l'allure.
         PaceWindow.record(&paceWindow, elapsed: elapsedSeconds, km: distanceKm)
+        compterLaRealisation()
         let currentKm = Int(distanceKm)
         if currentKm > lastSplitKm {
             splitSecondsPerKm.append(elapsedSeconds - lastSplitElapsedSeconds)
@@ -634,6 +642,13 @@ final class LiveRunViewModel {
             }
         case .rep(let n):
             if distanceKm - segmentStartDistanceKm >= structure.repKm {
+                // Jugée AVANT `beginSegment`, qui remet à zéro le départ du segment.
+                if viseUneAllure, let cible = PaceModel.parseSecPerKm(session.pace) {
+                    compteurDeRealisation.compterUneRepetition(
+                        secondes: elapsedSeconds - segmentStartElapsed,
+                        km: distanceKm - segmentStartDistanceKm,
+                        cibleSecParKm: cible)
+                }
                 beginSegment(n < structure.reps ? .recovery(n) : .cooldown, reps: structure.reps)
             }
         case .recovery(let n):
@@ -700,6 +715,16 @@ final class LiveRunViewModel {
         if profile.paceAlertsEnabled {
             voiceCoach?.announce(traduit: consigne)
         }
+    }
+
+    /// Une seconde de séance CONTINUE, jugée comme l'écran la juge (`paceStanding`). Une séance
+    /// fractionnée se juge répétition par répétition, dans `advanceIntervalSegmentIfNeeded` :
+    /// la fenêtre de trente secondes y contiendrait encore la récupération.
+    private func compterLaRealisation() {
+        let ecoule = elapsedSeconds - dernierCompteDeRealisation
+        dernierCompteDeRealisation = elapsedSeconds
+        guard currentSegment == nil, viseUneAllure else { return }
+        compteurDeRealisation.compter(paceStanding, secondes: ecoule)
     }
 
     /// Warmup/recovery/cooldown are deliberately off the target pace — only an actual rep (or a
@@ -1022,6 +1047,7 @@ final class LiveRunViewModel {
         // date qui était déjà fausse. Même chose pour la série, le bilan hebdomadaire et les
         // badges « sortie matinale » / « sortie nocturne », tous calculés sur une heure de fin.
         record.date = startedAt
+        record.realisation = Realisation.bilan(compteurDeRealisation, seance: session, discipline: discipline)
         endedAt = Date()
         // L'INSTANTANÉ N'EST PLUS EFFACÉ ICI (chantier 8 du check-up). Il l'était avant que le
         // relevé soit écrit sur disque : un plantage sur l'écran de fin, ou l'app tuée juste

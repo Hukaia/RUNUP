@@ -512,6 +512,12 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   avant les badges. Trois chiffres en `chiffreDeLigne` (semaines tenues d'affilée, séances faites du plan, prochain palier),
   puis les médailles en rangée défilante : un disque de 56, à l'accent avec le trophée blanc quand le bloc est plein, sur
   `surfaceClaire` cerclé de `filetGroupe` sinon ; le nom du bloc, « 22 sur 24 séances », « 6 semaines · nov. 2026 ».
+- **« Réalisation de la séance »** (`RecapView.carteDeRealisation`, 27 décembre) : sur le résumé d'une sortie, juste sous
+  la carte des mesures, une `HZPlaque`. En haut, le libellé en `c13` secondaire puis le mot de la bande en `c20` gras
+  (« Bien tenue », « En partie tenue », « Peu tenue »), le pourcentage en `mesure` à droite ; une `HZJauge` à l'accent ;
+  puis le détail en `c14` à l'encre (« Dans ta fourchette : 38 min », « Trop vite : 4 min »…, ou « Répétitions dans ta
+  fourchette : 4 sur 5 ») et la fourchette en secondaire. Pas de vert ni de rouge : le système n'a pas de couleur de jugement,
+  et les mots portent la bande. Absente quand la sortie ne se note pas (voir `Realisation`).
 - **Strava** (20 décembre) : dans les Réglages, son groupe sous « Sources de données » (`ReglagesStrava`), le bouton officiel « Connect with Strava » (`BoutonStravaConnexion`,
   l'image orange fournie par Strava, à sa hauteur de 48 points, jamais redessinée) ; sur l'écran de fin, le lien « View on
   Strava » en toutes lettres, comme les règles de Strava l'imposent. Aucune autre couleur de Strava dans l'app.

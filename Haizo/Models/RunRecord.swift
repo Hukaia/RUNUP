@@ -166,6 +166,11 @@ final class RunRecord {
     /// sortie envoyée l'a bien été. Nil tant qu'elle n'est pas sur Strava.
     var stravaEnvoyeeId: Int? = nil
 
+    /// À quel point la sortie a suivi la séance prévue (27 décembre 2026), mesuré pendant la course
+    /// GPS du téléphone. Nil pour tout ce qui ne se note pas et pour toutes les sorties d'avant :
+    /// la règle, et la liste de ce qui n'a pas de note, sont en tête de `Realisation`.
+    var realisation: Realisation? = nil
+
     init(
         date: Date = .now,
         title: String,
@@ -263,6 +268,9 @@ extension RunRecord {
         if elevationGainM == 0 { elevationGainM = autre.elevationGainM }
         if sessionKind == nil { sessionKind = autre.sessionKind }
         if healthWorkoutID == nil { healthWorkoutID = autre.healthWorkoutID }
+        // Seule la course GPS du téléphone mesure la note : la montre ou Santé arrivés d'abord ne
+        // l'ont pas, et la perdre ici la perdrait pour toujours.
+        if realisation == nil { realisation = autre.realisation }
     }
 
     /// La même sortie : à moins de cinq minutes (`HealthRunImport.sameRunWindow`), et dans la même

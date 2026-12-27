@@ -339,6 +339,7 @@ extension Sauvegarde.Course {
         clubClientId = m.clubClientId
         encouragements = m.encouragements.isEmpty ? nil : m.encouragements
         stravaEnvoyeeId = m.stravaEnvoyeeId
+        realisation = m.realisation
     }
 
     func enRunRecord() -> RunRecord {
@@ -368,6 +369,7 @@ extension Sauvegarde.Course {
         r.clubClientId = clubClientId
         r.encouragements = encouragements ?? []
         r.stravaEnvoyeeId = stravaEnvoyeeId
+        r.realisation = realisation
         return r
     }
 }

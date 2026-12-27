@@ -10081,3 +10081,22 @@ l'ancienne demande, répétée, n'a plus jamais été retirée. Au lancement,
 (épelé une fois, toléré par `check_marque.py` avec sa raison). Tests : l'ancien identifiant est
 retiré, ceux de Haizo restent (témoin). Part avec le prochain build : le doublon s'arrête au
 premier lancement de la version qui le porte.
+
+**La note de réalisation d'une séance** (27 décembre, demandée « comme sur les plans Garmin »).
+Garmin publie le principe de sa note d'exécution : la part du temps passée dans la cible, trois
+bandes (0-33, 34-66, 67-100), et l'exemple d'une heure dont cinquante minutes dans la fourchette,
+83 %. Haizo écrit sa règle en entier, en tête de `Haizo/Models/Realisation.swift` : dans la
+fourchette / (dans la fourchette + trop vite + trop lent + prévu et pas couru), la fourchette étant
+l'allure cible ± 20 s/km, la même que l'écran de course et la voix. Séance continue : seconde par
+seconde sur la fenêtre de trente secondes de l'écran. Fractionné : répétition par répétition, sur
+l'allure moyenne de chacune (la fenêtre glissante contiendrait encore la récupération) ;
+échauffement, récupérations et retour au calme ne comptent pas. Les secondes sans allure lisible
+ne comptent ni pour ni contre. Pas de note à vélo, en natation, en trail, un jour de repos, sous
+une minute jugée, ni pour les sorties de la montre, de Santé, de Strava ou saisies : la note se
+mesure pendant la course GPS du téléphone. Comptée dans `LiveRunViewModel`, enregistrée sur
+`RunRecord.realisation` (optionnelle, décodage tolérant, sauvegardée, conservée quand deux relevés
+de la même sortie se complètent), montrée sur le résumé (`carteDeRealisation`, voir DESIGN.md).
+`RealisationTests` : l'exemple de Garmin, l'arrêt à mi-chemin, le dépassement, les répétitions,
+les bandes, les cas sans note avec leur témoin, le décodage. La graine des captures en pose une
+sur la sortie la plus récente, pour que le résumé photographié la montre. Le plan ne s'en sert
+pas encore : c'est la matière du recalcul des allures sur les vraies sorties.

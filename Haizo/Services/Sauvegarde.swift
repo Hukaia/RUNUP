@@ -402,6 +402,7 @@ extension Sauvegarde {
         var clubClientId: UUID?
         var encouragements: [String]?
         var stravaEnvoyeeId: Int?
+        var realisation: Realisation?
 
         init() {}
 
@@ -426,6 +427,7 @@ extension Sauvegarde {
             clubClientId = c.lire(UUID.self, .clubClientId)
             encouragements = c.lire([String].self, .encouragements)
             stravaEnvoyeeId = c.lire(Int.self, .stravaEnvoyeeId)
+            realisation = c.lire(Realisation.self, .realisation)
         }
     }
 
