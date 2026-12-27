@@ -13,6 +13,13 @@ le 6 août — et « COURIR » en capitales, que la fonte actuelle ne sait plus 
 
 Trois mois de retard sur la seule surface que les gens voient avant d'installer.
 
+CORRIGÉ LE 27 DÉCEMBRE 2026 : CE QUI SUIT EST FAUX SUR UN POINT. La build est universelle :
+XcodeGen pose `1,2` sur la cible `Haizo`, qui l'emporte sur la base. Apple EXIGE une capture iPad
+13 pouces (la 3.4 le 2 décembre, la 3.5 le 27 décembre ont été refusées sans elle). Elle n'est
+pas composée ici : `.github/workflows/ipad.yml` photographie l'app telle qu'elle tourne sur un vrai
+simulateur d'iPad. Ce qui reste vrai : une mise en page iPhone étirée dans un cadre d'iPad n'a
+rien à faire sur la fiche.
+
 # ET L'IMAGE iPAD, QUI N'AURAIT JAMAIS DÛ EXISTER
 
 Ce script composait aussi une image iPad : une mise en page iPhone posée dans un cadre d'iPad.

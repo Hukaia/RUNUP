@@ -12,6 +12,13 @@ contrôles du dépôt ne la regardait. Relevé le 9 novembre 2026 sur la fiche p
 elle montrait l'app du mois d'AOÛT. Trois mois de retard sur la seule surface que les gens voient
 avant d'installer.
 
+CORRIGÉ LE 27 DÉCEMBRE 2026 : CE QUI SUIT EST FAUX SUR UN POINT. La build est universelle :
+XcodeGen pose `1,2` sur la cible `Haizo`, qui l'emporte sur la base. Apple EXIGE une capture iPad
+13 pouces (la 3.4 le 2 décembre, la 3.5 le 27 décembre ont été refusées sans elle). Elle n'est
+pas composée ici : `.github/workflows/ipad.yml` photographie l'app telle qu'elle tourne sur un vrai
+simulateur d'iPad. Ce qui reste vrai : une mise en page iPhone étirée dans un cadre d'iPad n'a
+rien à faire sur la fiche.
+
 IL Y AVAIT AUSSI UNE IMAGE D'iPAD, et elle n'aurait jamais dû exister. `TARGETED_DEVICE_FAMILY`
 vaut 1 : Haizo est une app iPhone, et Apple n'en demande aucune. Ce qui restait sur la fiche était
 une mise en page iPhone étirée dans un cadre d'iPad, héritée d'une version précédente — App Store

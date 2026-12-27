@@ -629,12 +629,12 @@ def cmd_create_version(args):
     # ET ON ÉLAGUE TOUT DE SUITE.
     #
     # Apple vient de recopier les captures de la version précédente, tous formats confondus —
-    # dont la capture iPad d'une app iPhone, qui n'a aucune raison d'être sur cette fiche et qui
-    # reviendra à chaque version tant que personne ne la retire. Voir `FORMATS_SANS_RAISON`.
+    # Un format parasite y reviendrait à chaque version tant que personne ne le retire. Voir
+    # `FORMATS_SANS_RAISON`, vide aujourd'hui : l'iPad, qui y était, est exigé par Apple.
     #
     # Ici et pas dans une étape séparée du workflow : une étape séparée est une étape qu'on
     # oublie, et la fiche de la 3.3 est partie en vente avec cette image.
-    retires = elaguer_les_captures(r["data"]["id"], set(FORMATS_SANS_RAISON))
+    retires = elaguer_les_captures(r["data"]["id"], set(FORMATS_SANS_RAISON)) if FORMATS_SANS_RAISON else 0
     if retires:
         print(f"{retires} image(s) recopiée(s) sans raison ont été retirées "
               f"({', '.join(FORMATS_SANS_RAISON)}).")
@@ -1245,24 +1245,26 @@ def cmd_list_screenshots(args):
                 print(f"      {a.get('fileName')}  {url_d_image(a.get('imageAsset'))}")
 
 
-# LES FORMATS DE CAPTURE QUI N'ONT AUCUNE RAISON D'EXISTER SUR CETTE FICHE.
+# LES FORMATS DE CAPTURE QUI N'ONT AUCUNE RAISON D'EXISTER SUR CETTE FICHE : AUCUN, AUJOURD'HUI.
 #
-# Haizo est une app iPhone : `TARGETED_DEVICE_FAMILY` vaut "1" pour l'app et pour le widget, et
-# Apple ne demande donc aucune image d'iPad. La capture iPad de la fiche était une mise en page
-# iPhone étirée dans un cadre d'iPad, datée d'août, qu'aucune chaîne ne régénérait.
+# La liste portait l'iPad 13 pouces (`APP_IPAD_PRO_3GEN_129`), sur une prémisse fausse : « Haizo
+# est une app iPhone, `TARGETED_DEVICE_FAMILY` vaut 1 ». Il vaut 1 dans les réglages de BASE du
+# projet, mais XcodeGen pose sur la cible `Haizo` son préréglage `1,2` : la build est universelle,
+# et Apple EXIGE une capture iPad 13 pouces. La 3.4 a été refusée pour ça le 2 décembre, et
+# `.github/workflows/ipad.yml` est né pour photographier l'app sur un vrai iPad.
 #
-# ELLE N'EST PAS DANS CETTE LISTE PARCE QU'ELLE EST LAIDE, MAIS PARCE QU'ELLE REVIENT.
+# La liste, elle, n'avait pas été corrigée. Créer la 3.5 a donc retiré d'office les captures iPad
+# que `ipad.yml` venait de verser sur la 3.4, et l'envoi en revue de la 3.5 a été refusé le
+# 27 décembre pour la même raison (« App screenshot missing (IPAD_13_PROFILE) »), raison qu'on n'a
+# lue qu'après avoir appris à `call` à afficher `meta.associatedErrors`.
 #
-# Créer une version recopie les captures de la précédente, tous formats confondus. La retirer à
-# la main une fois ne règle donc rien : il faut s'en souvenir à chaque version, ce que personne ne
-# fait trois versions de suite. `cmd_create_version` élague donc cette liste juste après avoir
-# créé la version, et le geste à ne pas oublier devient une chose qui arrive.
-#
-# La capture Apple Watch, elle, N'EST PAS ici et ne doit pas y venir : Apple l'exige dès que la
-# build embarque une app watchOS, et refuse la soumission sans elle. Une première version de
-# l'élagage gardait `APP_IPHONE_67` et supprimait tout le reste — elle a emporté la montre, et la
-# version est restée bloquée deux heures sur un message qui n'apparaît que dans l'interface web.
-FORMATS_SANS_RAISON = ["APP_IPAD_PRO_3GEN_129"]
+# Le mécanisme reste — créer une version recopie tous les formats de la précédente, et un format
+# vraiment parasite reviendrait à chaque version — mais rien n'y figure. Ni la montre, ni l'iPad,
+# ni l'iPhone ne peuvent y venir : `test_asc_captures.py` le refuse.
+FORMATS_SANS_RAISON: list = []
+
+#: Les types d'App Store Connect qui remplissent l'exigence « iPad 13 pouces ».
+FORMATS_IPAD_13 = {"APP_IPAD_PRO_3GEN_129", "APP_IPAD_PRO_129"}
 
 
 def elaguer_les_captures(vid, retires, dry_run=False):
@@ -1470,9 +1472,10 @@ def cmd_pret(args):
         # image restée en traitement ou refusée rend la version non examinable. C'est le trou
         # du premier jet de ce diagnostic : on vérifiait l'état des vidéos et on comptait les
         # images sans jamais regarder le leur.
-        captures, pas_prets = 0, []
+        captures, pas_prets, formats = 0, [], set()
         for jeu in call("GET",
                         f"appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]:
+            formats.add(jeu["attributes"].get("screenshotDisplayType"))
             for im in call("GET", f"appScreenshotSets/{jeu['id']}/appScreenshots")["data"]:
                 captures += 1
                 livraison = im["attributes"].get("assetDeliveryState") or {}
@@ -1507,6 +1510,11 @@ def cmd_pret(args):
               + (f" — PAS LIVRÉES : {', '.join(pas_prets)}" if pas_prets else ""))
         if captures == 0:
             manques.append(f"{langue} n'a aucune capture")
+        # La build est universelle (voir `FORMATS_SANS_RAISON`) : sans iPad 13 pouces, Apple refuse
+        # l'envoi en revue avec un 409 dont la raison ne se lit que dans `meta.associatedErrors`.
+        if captures and not formats & FORMATS_IPAD_13:
+            manques.append(f"{langue} n'a pas de capture iPad 13 pouces "
+                           f"(la build est universelle) → chaîne « Captures iPad »")
         if pas_prets:
             manques.append(f"{langue} a {len(pas_prets)} média(s) non livré(s)")
         if not a.get("description"):

@@ -10107,3 +10107,13 @@ please check associated errors to see why ». `pourquoi-pas-soumettable` ne trou
 range les raisons sous `meta.associatedErrors`, par ressource, et `asc.call` ne les lisait pas :
 elles sont maintenant imprimées et jointes au message (`associees`). Deux cas dans
 `test_asc_nom.py`, contre une fausse réponse d'Apple : rouges sans la correction (vérifié).
+
+**La 3.5 refusée en revue faute de capture iPad 13 pouces, comme la 3.4 le 2 décembre** (27 décembre).
+Lu grâce à `meta.associatedErrors` : « App screenshot missing (IPAD_13_PROFILE) ». La build est
+universelle (XcodeGen pose `1,2` sur la cible `Haizo`), et `ipad.yml` avait versé les captures
+iPad sur la 3.4. Mais `FORMATS_SANS_RAISON` portait toujours `APP_IPAD_PRO_3GEN_129` : créer la
+3.5 les a retirées d'office. La liste est vide désormais, l'iPad rejoint la montre parmi les
+formats qu'elle ne peut pas contenir (`test_asc_captures.py`, rouge sans la correction, vérifié),
+et `pourquoi-pas-soumettable` signale une langue sans iPad 13 pouces. Les commentaires qui
+affirmaient « Haizo est une app iPhone » (`captures.yml`, `requis.py`, `check_requis.py`) portent
+la correction. Captures iPad relancées sur la 3.5 (`ipad.yml`, version 3.5).

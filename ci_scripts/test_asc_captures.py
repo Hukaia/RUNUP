@@ -272,17 +272,12 @@ def _():
     # Une première version de l'élagage gardait `APP_IPHONE_67` et supprimait tout le reste : elle
     # a emporté la montre, qu'Apple EXIGE dès que la build embarque une app watchOS, et la version
     # est restée bloquée deux heures sur un message qui n'apparaît que dans l'interface web.
+    # L'iPad 13 pouces s'y ajoute le 27 décembre : il y était, et la 3.5 a été refusée en revue
+    # parce que créer la version l'avait retiré (la build est universelle).
     for interdit in ("APP_WATCH_SERIES_10", "APP_WATCH_SERIES_7", "APP_WATCH_ULTRA",
-                     "APP_IPHONE_67", "APP_IPHONE_65"):
+                     "APP_IPHONE_67", "APP_IPHONE_65", "APP_IPAD_PRO_3GEN_129", "APP_IPAD_PRO_129"):
         assert not any(interdit in f for f in asc.FORMATS_SANS_RAISON), \
             f"{interdit} est dans FORMATS_SANS_RAISON : son absence bloque la soumission"
-
-
-@cas_test("les formats sans raison ne sont pas une liste vide")
-def _():
-    # Vert pour la mauvaise raison : une liste vide ferait passer tous les cas ci-dessous sans que
-    # l'élagage d'office ne retire jamais rien.
-    assert asc.FORMATS_SANS_RAISON, "la liste est vide : l'élagage d'office ne fait plus rien"
 
 
 @cas_test("l'élagage ne retire que les formats nommés, dans toutes les langues")
@@ -306,16 +301,16 @@ def _():
     assert compte == [9], compte
 
 
-@cas_test("créer une version élague d'office la capture iPad recopiée")
+@cas_test("créer une version garde l'iPad et la montre recopiés, qu'Apple exige")
 def _():
     class Args:
-        version = "3.4"
+        version = "3.6"
     f = avec_fiche(TROIS_LANGUES, lambda fi: asc.cmd_create_version(Args()))
-    assert f.versions_creees == ["3.4"], f.versions_creees
-    assert any("IPAD" in c for c in f.supprimes), \
-        "la version a été créée sans élaguer : la capture iPad repart pour une version"
+    assert f.versions_creees == ["3.6"], f.versions_creees
+    assert not any("IPAD" in c for c in f.supprimes), \
+        f"créer la version a retiré l'iPad, et la revue sera refusée : {f.supprimes}"
     assert not any("WATCH" in c for c in f.supprimes), \
-        f"l'élagage d'office a emporté la montre : {f.supprimes}"
+        f"créer la version a emporté la montre : {f.supprimes}"
 
 
 @cas_test("une fiche déjà propre se crée sans rien supprimer")

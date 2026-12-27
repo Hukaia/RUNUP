@@ -500,6 +500,11 @@ jobs:
           done
           # L'IMAGE iPAD COMPOSÉE ICI A DISPARU, ET C'ÉTAIT UNE ERREUR, PAS UNE SIMPLIFICATION.
           #
+          # CORRIGÉ LE 27 DÉCEMBRE 2026 : la phrase « Haizo est une app iPhone » est fausse. La
+          # build est universelle (XcodeGen pose `1,2` sur la cible `Haizo`) et Apple EXIGE une
+          # capture iPad 13 pouces : `ipad.yml` la photographie sur un vrai simulateur d'iPad.
+          # Ce qui reste vrai : elle ne se compose pas ici en étirant l'iPhone.
+          #
           # Haizo est une app iPhone : `TARGETED_DEVICE_FAMILY` vaut 1 dans les réglages de base
           # comme dans ceux du widget, seule la montre porte 4. Apple ne demande donc aucune
           # image d'iPad — `RELEASE.md` l'écrivait déjà pendant que `requis.py` en fabriquait
