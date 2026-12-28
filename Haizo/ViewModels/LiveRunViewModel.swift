@@ -597,7 +597,9 @@ final class LiveRunViewModel {
             // The runner isn't looking at the screen mid-run — a buzz at each completed km is how
             // Nike Run Club/Strava mark the boundary, and it's the one live moment worth physical
             // feedback (the voice cues cover the rest). Deux petits coups : voir `Haptics.kilometre`.
-            Haptics.kilometre()
+            // En HYROX, c'est la fin de CHAQUE kilomètre de la séance qui vibre (voir
+            // `annoncerLaFinDuKilometre`), pas le kilomètre total du GPS, que les stations décalent.
+            if suiviHyrox == nil { Haptics.kilometre() }
         }
         // Le chiffre se périme ici, et pas dans le flux : un flux qui n'émet plus n'a par
         // définition aucun moment où se faire entendre.
@@ -785,6 +787,10 @@ final class LiveRunViewModel {
         let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
         suivi.finirLaStation(ecoule: elapsedSeconds, distanceKm: distanceKm)
         suiviHyrox = suivi
+        // LA FENÊTRE D'ALLURE REPART AVEC LE KILOMÈTRE. Elle couvre trente secondes : au départ d'un
+        // kilomètre, elle contenait encore la station, où l'on bouge à peine, et la voix disait
+        // « Accélère » juste après « c'est reparti ».
+        paceWindow = PaceWindow.State()
         Haptics.debutDEffort()
         guard profile.paceAlertsEnabled else { return }
         let temps = TimeFormat.horloge(Double(fait))

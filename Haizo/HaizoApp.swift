@@ -170,7 +170,9 @@ private struct RootView: View {
                 // AVANT `go` : le résumé lit `lastRun` à son apparition, et revient à l'accueil s'il est nil.
                 // LE BILAN D'UNE SÉANCE HYROX : un relevé de démonstration, posé comme dernière sortie.
                 if CaptureSeed.resumeHyroxDemande {
-                    let releve = CaptureSeed.releveHyrox(maintenant: .now)
+                    // L'horloge de la démonstration, pas celle du jour : le résumé décide de sa promesse
+                    // sur la semaine EN COURS de la démonstration.
+                    let releve = CaptureSeed.releveHyrox(maintenant: CaptureSeed.maintenantDeLaDemonstration())
                     modelContext.insert(releve)
                     appState?.lastRun = releve
                 }

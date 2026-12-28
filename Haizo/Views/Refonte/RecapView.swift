@@ -541,7 +541,8 @@ struct RecapView: View {
             let constat = String(localized: "\(TimeFormat.horloge(Double(s))) de plus que sa cible.")
             // Seulement si c'est bien CETTE station que le plan renforcera : la plus grosse perte
             // en secondes n'est pas toujours la plus en retard en proportion.
-            return promettre && bilan.stationEnRetard?.nom == nom
+            let rang = bilan.etapes.first { $0.genre == .station && $0.libelle == nom }?.station
+            return promettre && rang != nil && rang == bilan.stationEnRetard?.rawValue
                 ? constat + " " + String(localized: "Tes prochains circuits de stations l'incluront.")
                 : constat
         }

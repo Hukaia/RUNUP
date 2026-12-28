@@ -430,19 +430,21 @@ enum CaptureSeed {
 
     /// Une course compromise de cinq tours, telle que le chrono l'enregistre : un bon départ, des
     /// transitions qui dérapent et un sled pull en retard, pour que la carte montre tout ce qu'elle
-    /// sait dire. Datée de ce matin : sa promesse (« la semaine prochaine… ») s'affiche.
+    /// sait dire. Datée d'une heure avant le « maintenant » de la démonstration : sa promesse
+    /// (« la semaine prochaine… ») s'affiche.
     static func releveHyrox(maintenant: Date) -> RunRecord {
         let releve = AdaptivePlanEngine.buildRunRecord(
             title: String(localized: String.LocalizationValue(SessionKind.hyroxCourseCompromise.titleKey)),
             elapsedSeconds: 3_469, distanceKm: 5.3, kcal: 610, avgHeartRate: 162, elevationGainM: 0,
             sessionKind: .hyroxCourseCompromise
         )
-        releve.date = Calendar.current.date(bySettingHour: 7, minute: 40, second: 0, of: maintenant) ?? maintenant
+        // Une heure avant le « maintenant » de la démonstration : dans sa semaine, et pas dans le futur.
+        releve.date = maintenant.addingTimeInterval(-3_600)
         releve.debriefedAt = releve.date
         typealias S = ProgrammeHyrox.Station
         func e(_ g: ChronoHyrox.Genre, _ s: S?, _ secondes: Int, _ cible: Int) -> TempsDEtape {
             TempsDEtape(genre: g, station: s?.rawValue,
-                        libelle: g == .course ? "" : (g == .roxzone ? "Roxzone" : (s?.nom ?? "")),
+                        libelle: g == .course ? "" : (g == .roxzone ? String(localized: "Roxzone") : (s?.nom ?? "")),
                         secondes: secondes, cibleSecondes: cible, faite: true)
         }
         var etapes: [TempsDEtape] = []

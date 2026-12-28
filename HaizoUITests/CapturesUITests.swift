@@ -297,10 +297,6 @@ final class CapturesUITests: XCTestCase {
     /// Ce qu'elle montre suit le jour de la campagne : une sortie longue un dimanche, trois
     /// lignes de repos un jour de repos. Les deux sont des états réels, et c'est la même
     /// dépendance au jour que l'accueil.
-    // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
-    // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
-    // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas
-    // validée : ils sortent dans `diagnostic/`, à côté des autres, sans accroche.
     /// LE CHRONO HYROX (28 décembre 2026) : la course compromise du bloc spécifique, au premier
     /// kilomètre, en Roxzone (« Kilomètre fait » touché, comme en salle) et à la première station.
     /// Sans GPS dans le simulateur, le kilomètre ne se ferme qu'au toucher : c'est le chemin de la
@@ -322,6 +318,10 @@ final class CapturesUITests: XCTestCase {
                 arguments: ["--resume=hyrox"])
     }
 
+    // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
+    // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
+    // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas
+    // validée : ils sortent dans `diagnostic/`, à côté des autres, sans accroche.
     func test40Recap() {
         prendre(rang: 40, ecran: "recap", nom: "recap", diagnostic: true, arguments: ["--resume"])
     }
