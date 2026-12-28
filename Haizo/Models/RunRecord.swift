@@ -176,6 +176,11 @@ final class RunRecord {
     /// toute autre sortie. Voir `ChronoHyrox` et `BilanHyrox`.
     var etapesHyrox: [TempsDEtape]? = nil
 
+    /// Les meilleurs efforts de la sortie (28 décembre 2026) : 1 km, 5 km, 10 km, semi, marathon,
+    /// trouvés dans le tracé ou les temps au km. Nil tant qu'ils n'ont pas été calculés, et pour
+    /// toute sortie qui n'est pas de la course sur route. Voir `MeilleursEfforts`.
+    var efforts: EffortsDeLaSortie? = nil
+
     init(
         date: Date = .now,
         title: String,
@@ -214,18 +219,24 @@ final class RunRecord {
 }
 
 extension RunRecord {
-    /// Est-ce que cette sortie bat quelque chose ? Deux records seulement, et exactement ceux que
-    /// l'écran Stats affiche déjà sous « Records personnels » : la plus longue distance, et la
-    /// meilleure allure moyenne (plancher de 1 km, sinon un sprint de 300 m battrait tout).
+    /// Est-ce que cette sortie bat quelque chose ? Les records que l'écran Stats affiche : la plus
+    /// longue distance, la meilleure allure moyenne (plancher de 1 km, sinon un sprint de 300 m
+    /// battrait tout).
     ///
-    /// Volontairement PAS un « PR » au sens chrono-sur-distance-officielle : l'app ne mesure pas
-    /// de temps de passage au 5 km ou au 10 km, donc l'annoncer serait inventer un record qui n'a
-    /// jamais été chronométré. `history` exclut la sortie elle-même — se comparer à soi-même
-    /// ferait de toute première course un record.
+    /// Depuis le 28 décembre 2026, aussi un meilleur effort battu : le 5 km le plus rapide jamais
+    /// couru, même au milieu d'une sortie plus longue (voir `MeilleursEfforts`). Ces temps-là
+    /// sont mesurés sur le tracé ou les temps au kilomètre, pas inventés. `history` exclut la
+    /// sortie elle-même — se comparer à soi-même ferait de toute première course un record.
     static func beatsPersonalRecord(_ run: RunRecord, history: [RunRecord]) -> Bool {
         let others = history.filter { $0 !== run }
         // Une première sortie n'est un record de rien : il n'y a rien à battre.
         guard !others.isEmpty else { return false }
+
+        if let efforts = run.effortsConnus,
+           MeilleursEfforts.exploits(de: (date: run.date, efforts: efforts), parmi: others.avecEfforts)
+            .values.contains(.record) {
+            return true
+        }
 
         if run.distanceKm > 0.05, others.allSatisfy({ run.distanceKm > $0.distanceKm }) { return true }
 
@@ -277,6 +288,9 @@ extension RunRecord {
         // l'ont pas, et la perdre ici la perdrait pour toujours.
         if realisation == nil { realisation = autre.realisation }
         if etapesHyrox == nil { etapesHyrox = autre.etapesHyrox }
+        // Les efforts dépendent du tracé et des temps au km qu'on vient peut-être de récupérer :
+        // ils seront recalculés à la prochaine lecture.
+        efforts = nil
     }
 
     /// La même sortie : à moins de cinq minutes (`HealthRunImport.sameRunWindow`), et dans la même

@@ -96,6 +96,15 @@ enum TimeFormat {
         return "\(h)\(symbole)\(String(format: "%02d", m))"
     }
 
+    /// « 12 s », « 1 min 05 » : un ÉCART de temps, toujours positif (le sens se dit avec des
+    /// mots, « de mieux », « de plus »). Arrondi à la seconde. `s` et `min` sont les symboles de
+    /// la seconde et de la minute dans les trois langues de l'app.
+    static func ecart(_ secondes: Double) -> String {
+        let total = max(0, Int(secondes.rounded()))
+        guard total >= 60 else { return "\(total) s" }
+        return "\(total / 60) min \(String(format: "%02d", total % 60))"
+    }
+
     /// « 24,3 » — des kilomètres par heure, à partir de secondes par kilomètre.
     ///
     /// Le pendant de `allure`, pour les disciplines où l'allure au kilomètre ne se lit pas.

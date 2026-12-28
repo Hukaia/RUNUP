@@ -10222,3 +10222,34 @@ toutes les attentes des tests recalculées à la main. Corrigé :
 - corriger ses temps de course ne relance plus la fenêtre de trois semaines quand la station reste
   la même ; un temps suivi d'un retour à la ligne se lit ; la feuille gère son bas ;
 - les boucles des tests du repos sont bornées.
+
+## Faire mieux que Strava, sur toute l'app (28 décembre)
+
+Charlotte : « je veux que l'app entière fasse bien mieux que les nouveautés de Strava ». Relevé des
+nouveautés Strava 2026 (musculation et carte des muscles, bilan de l'année, itinéraires, meilleurs
+efforts par année, prédictions, Instant Workouts, assistant, cardio des AirPods Pro 3, plans via
+Runna) face au code de Haizo, puis six lots dans l'ordre de leur valeur. La soumission de la 3.6
+attend la fin des lots.
+
+**Lot 1 — le cardio moyen, les meilleurs efforts, les temps possibles.**
+- **Le cardio moyen était le dernier chiffre reçu.** `LiveRunViewModel.stop()` enregistrait
+  `heartRate ?? 0` : une sortie à 145 finie par un sprint à 178 partait à 178 dans l'historique, au
+  club et sur Strava. `MoyenneCardiaque` fait la moyenne sur le temps couru (une mesure par seconde
+  de course, pauses et trous exclus).
+- **Les meilleurs efforts** (`MeilleursEfforts`) : 1 km, 5 km, 10 km, semi et marathon les plus
+  rapides À L'INTÉRIEUR de chaque sortie sur route. Trois sources, la plus fidèle d'abord : le tracé
+  horodaté (fenêtre glissante, départ interpolé), les kilomètres entiers des temps au km, la sortie
+  entière quand sa distance tombe juste au-dessus. Rien sous 2:34/km, et un tracé qui saute de plus
+  de 43 km/h sur un tronçon est écarté. Gardés sur le relevé (`RunRecord.efforts`, versionnés),
+  calculés à l'arrivée et au lancement pour l'historique. Non sauvegardés : ils se recalculent.
+- **Stats** : une section « Meilleurs efforts », depuis toujours ou année par année (Strava réserve
+  la comparaison des années à son abonnement ; ici elle est gratuite), la date de chaque temps.
+- **Écran de fin** : chaque distance couverte, son temps, « Nouveau record » ou « Meilleur temps de
+  2026 ». Un meilleur effort battu compte comme record personnel (fête, carte partagée, club).
+- **Temps possibles** : depuis le meilleur VDOT des efforts de 5 km et plus des douze dernières
+  semaines (un 5 km rapide au milieu d'un 12 km y compte pour ce qu'il est), la source dite sous la
+  liste, et l'évolution sur quatre semaines sous chaque temps (« 12 s de mieux en 4 semaines »).
+- Tests : `MeilleursEffortsTests` (bloc rapide parti entre deux bornes, interpolation, tracé sans
+  heures, désaccord de distance, effort impossible, saut de GPS, fenêtres de kilomètres, temps
+  illisible, sortie entière, priorité des sources, records et années, exploits et sorties
+  postérieures, forme et évolution, décodage sans clé, discipline, moyenne cardiaque, écarts).

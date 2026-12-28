@@ -104,10 +104,12 @@ struct HZCarteDAllure: View {
 struct HZLigneDeTemps: View {
     let distance: String
     let temps: String
+    /// Une ligne sous la distance : la date d'un meilleur effort, l'évolution d'une prédiction.
+    var precision: String? = nil
     var filet: Bool = true
 
     var body: some View {
-        HZLigneDeListe(titre: distance, marge: HZEspace.groupe, filet: filet) {
+        HZLigneDeListe(titre: distance, sousTitre: precision, marge: HZEspace.groupe, filet: filet) {
             EmptyView()
         } queue: {
             Text(temps)

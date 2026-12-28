@@ -368,6 +368,7 @@ final class AppState {
         Task { self.recoverInterruptedRunIfNeeded() }
         Task { ReparationsAuLancement.renommerLesCoursesDuJourDeRepos(self.modelContext) }
         Task { ReparationsAuLancement.recalculerLeDenivelePositif(self.modelContext) }
+        Task { await ReparationsAuLancement.calculerLesMeilleursEfforts(self.modelContext) }
         // Le bilan du dimanche répété, posé sous l'ancien nom de l'app avec un autre identifiant :
         // il sonnait en double chaque dimanche. Voir `retirerLesRappelsDeLAncienNom`.
         NotificationService.shared.retirerLesRappelsDeLAncienNom()

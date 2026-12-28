@@ -123,6 +123,26 @@ enum ReparationsAuLancement {
         UserDefaults.standard.set(true, forKey: cle)
     }
 
+    /// LES MEILLEURS EFFORTS DE CHAQUE SORTIE (28 décembre 2026), calculés une fois et gardés
+    /// avec elle. Sans marqueur : ne sont touchées que les courses sur route dont les efforts
+    /// manquent ou datent d'une règle antérieure (`EffortsDeLaSortie.version`), donc après la
+    /// première fois il n'y a plus rien à faire. Le calcul lit le tracé de chaque sortie : la
+    /// main est rendue toutes les vingt sorties pour que le premier lancement reste fluide.
+    @MainActor
+    static func calculerLesMeilleursEfforts(_ modelContext: ModelContext) async {
+        guard !PersistenceController.enSecours else { return }
+        guard let toutes = try? modelContext.fetch(FetchDescriptor<RunRecord>()) else { return }
+        let aCalculer = toutes.filter {
+            $0.discipline == .run && $0.efforts?.version != EffortsDeLaSortie.versionCourante
+        }
+        guard !aCalculer.isEmpty else { return }
+        for (rang, course) in aCalculer.enumerated() {
+            course.effortsAJour()
+            if rang % 20 == 19 { await Task.yield() }
+        }
+        try? modelContext.save()
+    }
+
     /// Deux critères, parce que le champ qui sert au premier n'a pas toujours existé.
     ///
     /// `sessionKind` est arrivé le 16 août 2026 : les courses enregistrées avant valent `nil`, et

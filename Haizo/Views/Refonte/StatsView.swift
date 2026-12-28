@@ -45,6 +45,8 @@ struct StatsView: View {
     /// propriété calculée. `runs.count` comme clé : un tracé est écrit une fois, à l'enregistrement,
     /// et ne change jamais ensuite.
     @State private var nombreDeParcoursTraces = 0
+    /// L'année dont on regarde les meilleurs efforts ; nil pour « Depuis toujours ».
+    @State private var anneeDesEfforts: Int?
     private var profile: UserProfile { appState.profile }
 
     /// Les fenêtres du haut de page et de la courbe d'allure.
@@ -75,6 +77,13 @@ struct StatsView: View {
         .task(id: runs.count) {
             nombreDeParcoursTraces = runs.reduce(into: 0) { total, run in
                 if run.route.count > 1 { total += 1 }
+            }
+            // Les efforts que le lancement n'a pas encore calculés (une sortie importée depuis,
+            // une réparation encore en cours). Écrire sur le relevé ici, hors du dessin : @Query
+            // redessine l'écran tout seul quand ils arrivent.
+            for run in runs where run.discipline == .run
+                && run.efforts?.version != EffortsDeLaSortie.versionCourante {
+                run.effortsAJour()
             }
         }
     }
@@ -174,6 +183,7 @@ struct StatsView: View {
                 if !bikeRuns.isEmpty { velo }
                 allure
                 records
+                meilleursEfforts
             }
             PlusSection(feature: .predictions) { tempsPossibles }
                 .padding(.top, HZEspace.entreSections)
@@ -351,6 +361,68 @@ struct StatsView: View {
         .padding(.top, HZEspace.sousUnTitre)
     }
 
+    // MARK: - Les meilleurs efforts
+
+    /// Le 1 km, le 5 km, le 10 km, le semi et le marathon les plus rapides, trouvés À L'INTÉRIEUR
+    /// des sorties (voir `MeilleursEfforts`), depuis toujours ou année par année. Strava réserve la
+    /// comparaison des années à son abonnement ; ici elle est gratuite.
+    @ViewBuilder private var meilleursEfforts: some View {
+        let sorties = runs.avecEfforts
+        let deToujours = MeilleursEfforts.records(sorties)
+        let parAnnee = MeilleursEfforts.parAnnee(sorties)
+        HZTitreDeSection(titre: String(localized: "Meilleurs efforts"))
+            .padding(.top, HZEspace.entreSections)
+        if deToujours.isEmpty {
+            Text(String(localized: "Cours au moins 1 km sur route : tes meilleurs temps sur 1 km, 5 km, 10 km, semi et marathon s'afficheront ici, même au milieu d'une sortie plus longue."))
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HZEspace.sousUnTitre)
+        } else {
+            if parAnnee.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: HZEspace.entrePilules) {
+                        HZFiltre(libelle: String(localized: "Depuis toujours"), actif: anneeDesEfforts == nil,
+                                 fond: .clair) {
+                            Haptics.selection()
+                            anneeDesEfforts = nil
+                        }
+                        ForEach(parAnnee.map { $0.annee }, id: \.self) { annee in
+                            HZFiltre(libelle: String(annee), actif: anneeDesEfforts == annee,
+                                     fond: .clair) {
+                                Haptics.selection()
+                                anneeDesEfforts = annee
+                            }
+                        }
+                    }
+                }
+                .padding(.trailing, -HZEspace.marge)
+                .padding(.top, HZEspace.sousUnTitre)
+            }
+            let choisis = anneeDesEfforts.flatMap { annee in parAnnee.first { $0.annee == annee }?.records } ?? deToujours
+            let distances = DistanceDEffort.allCases.filter { choisis[$0] != nil }
+            VStack(spacing: 0) {
+                ForEach(distances) { distance in
+                    if let record = choisis[distance] {
+                        HZLigneDeTemps(distance: distance.libelle,
+                                       temps: PaceModel.formatDuration(record.secondes),
+                                       precision: precisionDEffort(record, deToujours: deToujours[distance]),
+                                       filet: distance != distances.last)
+                    }
+                }
+            }
+            .padding(.top, HZStats.sousLaSection)
+        }
+    }
+
+    /// « 12 mars 2026 », et « Record · 12 mars 2026 » quand le meilleur de l'année est aussi le
+    /// meilleur de toujours.
+    private func precisionDEffort(_ record: MeilleursEfforts.Record, deToujours: MeilleursEfforts.Record?) -> String {
+        let date = record.date.formatted(.dateTime.day().month(.wide).year())
+        guard anneeDesEfforts != nil, deToujours == record else { return date }
+        return String(localized: "Record · \(date)")
+    }
+
     // MARK: - Tes temps possibles
 
     private struct DistancePrevue {
@@ -376,11 +448,19 @@ struct StatsView: View {
                 ForEach(distancesPrevues, id: \.libelle) { distance in
                     HZLigneDeTemps(distance: distance.libelle,
                                    temps: PaceModel.formatDuration(predictedSeconds(forKm: distance.km)),
+                                   precision: evolutionPrevue(km: distance.km),
                                    filet: distance.km != distancesPrevues.last?.km)
                 }
             }
             .padding(.top, HZStats.sousLaSection)
-            if bestRecentPerformance == nil {
+            if let forme = formeRecente {
+                Text(String(localized: "D'après ton meilleur \(forme.source.libelle) des douze dernières semaines, le \(forme.date.formatted(.dateTime.day().month(.wide))).")
+                    .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                    .foregroundStyle(HZCouleur.secondaireSurClair)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, HZEspace.entrePilules)
+            }
+            if formeRecente == nil && bestRecentPerformance == nil {
                 Text(String(localized: "Estimation basée sur ton profil. Termine une course pour une prédiction plus précise."))
                     .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
                     .foregroundStyle(HZCouleur.secondaireSurClair)
@@ -567,6 +647,21 @@ struct StatsView: View {
 
 
 
+    /// La forme des douze dernières semaines, lue sur les meilleurs efforts.
+    private var formeRecente: PredictionDeTemps.Forme? {
+        PredictionDeTemps.forme(runs.avecEfforts, au: Demonstration.maintenant)
+    }
+
+    /// « 12 s de mieux en 4 semaines » : ce que la prédiction a gagné, ou perdu, depuis le même
+    /// calcul fait il y a 28 jours. Rien quand elle n'a pas bougé, ou faute d'efforts à l'une des
+    /// deux dates.
+    private func evolutionPrevue(km: Double) -> String? {
+        guard let ecart = PredictionDeTemps.evolution(runs.avecEfforts, km: km, au: Demonstration.maintenant) else { return nil }
+        let duree = TimeFormat.ecart(abs(ecart))
+        return ecart < 0 ? String(localized: "\(duree) de mieux en 4 semaines")
+                         : String(localized: "\(duree) de plus en 4 semaines")
+    }
+
     /// « Objectif 42 km → **12″ à gagner** sur ton objectif. », le gras teinté.
     ///
     /// Le gras vient du Markdown de la chaîne traduite, pas d'un `Text` recollé : c'est ce qui
@@ -613,6 +708,11 @@ struct StatsView: View {
     /// coïncider — et c'est le MÊME nombre dont le plan tire ses allures, donc la prédiction et
     /// le plan ne peuvent plus s'écarter.
     private func predictedSeconds(forKm targetKm: Double) -> Double {
+        // D'abord les meilleurs efforts des douze dernières semaines (voir `PredictionDeTemps`) :
+        // un 5 km rapide au milieu d'un 12 km y compte pour ce qu'il est.
+        if let forme = formeRecente {
+            return PredictionDeTemps.secondes(forme, km: targetKm)
+        }
         if let perf = bestRecentPerformance {
             return PaceModel.projectedPace(fromSecPerKm: perf.secPerKm, fromKm: perf.km, toKm: targetKm) * targetKm
         }

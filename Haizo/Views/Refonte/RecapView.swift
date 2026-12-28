@@ -98,7 +98,17 @@ struct RecapView: View {
             isPaceRecord = pace < priorBestPace
         }
         let isDistanceRecord = run.distanceKm > 0 && priorBestDistance > 0 && run.distanceKm > priorBestDistance
-        return isPaceRecord || isDistanceRecord
+        // Un meilleur effort battu (le 5 km le plus rapide jamais couru, même au milieu d'un
+        // 12 km) est un record personnel au sens où tout coureur l'entend.
+        let isEffortRecord = exploits(de: run).values.contains(.record)
+        return isPaceRecord || isDistanceRecord || isEffortRecord
+    }
+
+    /// Ce que la sortie bat, distance par distance, face aux sorties d'avant. Voir `MeilleursEfforts`.
+    private func exploits(de run: RunRecord) -> [DistanceDEffort: MeilleursEfforts.Exploit] {
+        guard let efforts = run.effortsConnus else { return [:] }
+        let autres = allRuns.filter { $0 !== run }.avecEfforts
+        return MeilleursEfforts.exploits(de: (date: run.date, efforts: efforts), parmi: autres)
     }
 
     /// A best time on a familiar loop, even when it's nowhere near an all-time PR — "same route"
@@ -170,6 +180,9 @@ struct RecapView: View {
                 RouteZoomView(run: run)
             }
             .onAppear {
+                // Une sortie relue depuis l'historique avant que le lancement ait calculé ses
+                // efforts : ils le sont ici, hors du dessin.
+                run.effortsAJour()
                 splitsRevealed = true
                 if palier(de: run) != nil || recordKind(for: run) != nil { Haptics.success() }
                 feterSiBesoin(run)
@@ -331,6 +344,12 @@ struct RecapView: View {
 
             actions(run)
                 .padding(.top, HZEspace.groupe)
+
+            // LES MEILLEURS EFFORTS DE LA SORTIE : chaque distance couverte, son temps, et ce qu'il
+            // bat. Seulement pour la course sur route (voir `MeilleursEfforts`).
+            if let efforts = run.effortsConnus {
+                carteDesEfforts(efforts, exploits: exploits(de: run), date: run.date)
+            }
 
             // Seulement quand de vrais temps par km existent : une saisie à la main ou une sortie GPS de
             // moins d'un kilomètre n'en a pas, et `buildRunRecord` n'en fabrique plus.
@@ -570,6 +589,36 @@ struct RecapView: View {
         .padding(.vertical, HZEspace.tuile)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HZCouleur.surfaceClaire, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
+    }
+
+    @ViewBuilder
+    private func carteDesEfforts(_ efforts: EffortsDeLaSortie,
+                                 exploits: [DistanceDEffort: MeilleursEfforts.Exploit],
+                                 date: Date) -> some View {
+        let distances = DistanceDEffort.allCases.filter { efforts[$0] != nil }
+        HZTitreDeSection(titre: String(localized: "Meilleurs efforts"))
+            .padding(.top, HZEspace.entreSections)
+        VStack(spacing: 0) {
+            ForEach(distances) { distance in
+                if let secondes = efforts[distance] {
+                    HZLigneDeTemps(distance: distance.libelle,
+                                   temps: PaceModel.formatDuration(secondes),
+                                   precision: libelleDExploit(exploits[distance], date: date),
+                                   filet: distance != distances.last)
+                }
+            }
+        }
+        .padding(.top, HZEspace.sousUnTitre)
+    }
+
+    private func libelleDExploit(_ exploit: MeilleursEfforts.Exploit?, date: Date) -> String? {
+        switch exploit {
+        case .some(.record): return String(localized: "Nouveau record")
+        case .some(.meilleurDeLAnnee):
+            let annee = String(Calendar.current.component(.year, from: date))
+            return String(localized: "Meilleur temps de \(annee)")
+        case nil: return nil
+        }
     }
 
     private func recordBanner(_ kind: RecordKind) -> some View {

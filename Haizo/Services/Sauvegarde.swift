@@ -114,6 +114,11 @@ struct Sauvegarde: Codable, Equatable {
         suffit à s'accorder n'est pas un droit d'accès.
         """,
         "UserProfile.activeCaloriesToday": "Compteur du jour, relu d'Apple Santé à l'ouverture.",
+        "RunRecord.efforts": """
+        Les meilleurs efforts se déduisent du tracé et des temps au kilomètre, qui sont \
+        sauvegardés : une sortie restaurée les recalcule au lancement suivant \
+        (`ReparationsAuLancement.calculerLesMeilleursEfforts`).
+        """,
         "UserProfile.stepsToday": "Compteur du jour, relu d'Apple Santé à l'ouverture.",
         "UserProfile.runValue": """
         Les kilomètres courus AUJOURD'HUI. Se recalcule depuis l'historique restauré ; le garder \

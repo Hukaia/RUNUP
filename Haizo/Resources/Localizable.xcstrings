@@ -50914,6 +50914,142 @@
           }
         }
       }
+    },
+    "Meilleurs efforts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best efforts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejores esfuerzos"
+          }
+        }
+      }
+    },
+    "Meilleur temps de %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fastest time of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor tiempo de %@"
+          }
+        }
+      }
+    },
+    "Cours au moins 1 km sur route : tes meilleurs temps sur 1 km, 5 km, 10 km, semi et marathon s'afficheront ici, même au milieu d'une sortie plus longue.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run at least 1 km on the road: your best times over 1 km, 5 km, 10 km, half and full marathon will show here, even from the middle of a longer run."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corre al menos 1 km en asfalto: aquí aparecerán tus mejores tiempos en 1 km, 5 km, 10 km, media y maratón, aunque sea en mitad de una salida más larga."
+          }
+        }
+      }
+    },
+    "Depuis toujours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde siempre"
+          }
+        }
+      }
+    },
+    "Record · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récord · %@"
+          }
+        }
+      }
+    },
+    "D'après ton meilleur %@ des douze dernières semaines, le %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on your best %1$@ of the last twelve weeks, on %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según tu mejor %1$@ de las últimas doce semanas, el %2$@."
+          }
+        }
+      }
+    },
+    "%@ de mieux en 4 semaines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ faster in 4 weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ más rápido en 4 semanas"
+          }
+        }
+      }
+    },
+    "%@ de plus en 4 semaines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slower in 4 weeks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ más lento en 4 semanas"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

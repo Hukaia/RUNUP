@@ -106,6 +106,9 @@ final class LiveRunViewModel {
     /// course, et une fréquence de 148 figée depuis quarante minutes est pire qu'un tiret.
     private var derniereFrequenceCardiaque: Date?
 
+    /// La moyenne sur le temps couru, enregistrée à l'arrivée. Voir `MoyenneCardiaque`.
+    @ObservationIgnored private var moyenneCardiaque = MoyenneCardiaque()
+
     /// La même fenêtre que l'ancienne requête, pour que l'écran se comporte à l'identique.
     private static let frequenceCardiaquePerimeeApres: TimeInterval = 90
     private(set) var coachCue: String?
@@ -608,6 +611,7 @@ final class LiveRunViewModel {
             heartRate = nil
             derniereFrequenceCardiaque = nil
         }
+        moyenneCardiaque.compter(heartRate)
         persistSnapshotIfDue()
         let t = Int(elapsedSeconds)
         // Only for a continuous session (currentSegment stays nil the whole run) — a real
@@ -1137,9 +1141,10 @@ final class LiveRunViewModel {
             elapsedSeconds: elapsedSeconds,
             distanceKm: distanceKm,
             kcal: kcal,
-            // 0, same as a manually-logged run — HistoryView already knows to hide the FC line
-            // rather than show a fake number when there's no real reading behind it.
-            avgHeartRate: heartRate ?? 0,
+            // La moyenne sur le temps couru, et non plus le dernier chiffre reçu (voir
+            // `MoyenneCardiaque`). 0 sans aucune mesure, comme une saisie à la main :
+            // l'historique sait taire la ligne plutôt que d'afficher un faux chiffre.
+            avgHeartRate: moyenneCardiaque.moyenne,
             elevationGainM: Int(location.elevationGainMeters.rounded()),
             realSplitSeconds: splitSecondsPerKm,
             route: Self.pointsDuTrace(location),
@@ -1162,6 +1167,9 @@ final class LiveRunViewModel {
         // date qui était déjà fausse. Même chose pour la série, le bilan hebdomadaire et les
         // badges « sortie matinale » / « sortie nocturne », tous calculés sur une heure de fin.
         record.date = startedAt
+        // Les meilleurs efforts tout de suite, pour que l'écran de fin puisse dire « nouveau record
+        // sur 5 km » sans attendre le prochain lancement. Voir `MeilleursEfforts`.
+        record.effortsAJour()
         if let suiviHyrox {
             // Le bilan HYROX remplace la note d'allure : il juge chaque étape sur son temps.
             record.etapesHyrox = suiviHyrox.releve
