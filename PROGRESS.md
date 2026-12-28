@@ -10210,6 +10210,15 @@ avant elle. `CFBundleShortVersionString` passe à 3.6 sur les trois cibles. Note
 promotionnel de la 3.6 dans `APP_STORE_LISTING.md` : le chrono HYROX, le bilan et le plan qui
 s'adapte, Ma course HYROX, les séances de salle de la montre.
 
+Les notes et le texte promotionnel ont été réécrits le 28 décembre au soir pour les six lots
+« mieux que Strava » : Ton année, les meilleurs efforts, les temps possibles, le carnet de force, la
+séance selon l'envie, la séance sur l'Apple Watch, le cardio des écouteurs (iOS 26), les parcours à
+suivre et la boucle, l'autocollant de la semaine ; HYROX passe en dernier. Chaque phrase a été
+relue contre le code : le marathon ne figure aux temps possibles que pour un objectif marathon, la
+montre reçoit toute séance de course découpée en étapes. Relecture des captures : l'écart à
+l'objectif des temps possibles s'écrivait « 609″ », il s'écrit « 10 min 09 » (`TimeFormat.ecart`).
+Un test du bilan cherchait « 2500 » quand le français écrit « 2 500 » : il compare les chiffres seuls.
+
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
 - la carte « Ma course HYROX » ne promet plus de circuits quand le programme n'a plus de semaine

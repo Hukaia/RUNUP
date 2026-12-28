@@ -71,7 +71,7 @@ place dans le texte promotionnel et dans la description, où il sera lu de toute
 
 ## Texte promotionnel (170 caractères max — modifiable à tout moment sans nouvelle review)
 ```
-Nouveau : le chrono HYROX, station par station, avec ta Roxzone et tes temps cibles. Suivi GPS, stats et Communauté gratuits, sans limite de temps.
+Nouveau : Ton année, tes meilleurs efforts, ton carnet de force, des boucles prêtes à courir et le chrono HYROX. Suivi GPS, stats et Communauté gratuits.
 ```
 
 ## Description (4000 caractères max)
@@ -127,19 +127,35 @@ Politique de confidentialité : https://hukaia.github.io/RUNUP/privacy.html
 
 ## Nouveautés de cette version (4000 caractères max — obligatoire pour une mise à jour)
 ```
+TON ANNÉE
+Tes kilomètres, ta semaine la plus forte, ton mois le plus fort, tes records et ton profil de coureur, page par page. Une image à partager à la fin.
+
+TES MEILLEURS EFFORTS
+Ton meilleur 1 km, 5 km, 10 km, semi et marathon, trouvés tout seuls dans chaque sortie, même au milieu d'une sortie plus longue. Année par année, et un mot quand tu bats un record.
+
+TES TEMPS POSSIBLES, À JOUR
+Ce que tu peux courir sur 10 km, sur semi et sur 5 km ou marathon selon ton objectif, d'après ta forme des dernières semaines, et comment ces temps ont bougé en un mois.
+
+TON CARNET DE FORCE
+Note tes séries et tes charges en salle. Haizo te rappelle la dernière fois et te propose la charge suivante. La carte des muscles montre ce que tu as travaillé.
+
+UNE SÉANCE SELON TON ENVIE
+Récupérer, entretenir, progresser ou explorer : choisis, la séance du jour se reconstruit autour.
+
+SUR TON APPLE WATCH
+Envoie ta séance de course du jour à l'app Exercice de ta montre, découpée en étapes avec ses allures cibles.
+
+LE CARDIO DE TES ÉCOUTEURS
+Sous iOS 26, des écouteurs qui mesurent le cardio te donnent ta fréquence cardiaque pendant la course, sans montre.
+
+DES PARCOURS À SUIVRE
+Lance un parcours enregistré : le tracé s'affiche, la voix du coach annonce les virages et te prévient si tu t'écartes. Ou demande une boucle de 5 à 15 km au départ de chez toi.
+
+L'AUTOCOLLANT DE LA SEMAINE
+Ta semaine en une image à partager.
+
 HYROX, ÉTAPE PAR ÉTAPE
-
-LE CHRONO HYROX
-Ta course compromise, ta simulation et ton circuit de stations se suivent étape par étape : la course, la Roxzone, chaque station. Un gros bouton à la fois, utilisable avec des gants, des temps cibles tirés de ton objectif, et la voix de ton coach à chaque étape.
-
-TON BILAN, ET UN PLAN QUI EN TIENT COMPTE
-À l'arrivée, chaque course et chaque station face à sa cible, ta Roxzone, et ce qui t'a coûté le plus de temps. Tes transitions ont dérapé ? Ta prochaine course compromise te les fera chronométrer. Une station est en retard ? Tes circuits des semaines qui viennent l'incluent.
-
-MA COURSE HYROX
-Après l'épreuve, recopie tes temps officiels : tu vois où tu as perdu du temps, et ton plan renforce la station la plus en retard.
-
-TES SÉANCES DE SALLE COMPTENT
-Une séance HYROX enregistrée avec ta montre, en renforcement, HIIT ou cardio mixte, coche la séance du jour dans ton plan.
+Le chrono HYROX suit ta course compromise, ta simulation et ton circuit : la course, la Roxzone, chaque station, avec des temps cibles tirés de ton objectif. À l'arrivée, ton bilan station par station, et ton plan renforce ce qui t'a coûté le plus de temps. Après l'épreuve, recopie tes temps officiels dans Ma course HYROX. Une séance HYROX enregistrée avec ta montre coche la séance du jour.
 ```
 
 ## Mots-clés (100 caractères max, séparés par des virgules sans espace)
@@ -187,7 +203,7 @@ Custom plan, stats and club
 
 ## Promotional text (170 characters max)
 ```
-New: the HYROX timer, station by station, with your Roxzone and your target times. GPS tracking, stats and Community stay free, with no time limit.
+New: Your year, your best efforts, a strength log, ready-to-run loops and the HYROX timer. GPS tracking, stats and Community stay free.
 ```
 
 ## Description (4000 characters max)
@@ -243,19 +259,35 @@ Privacy Policy: https://hukaia.github.io/RUNUP/privacy.html
 
 ## What's New in This Version (4000 characters max — required for an update)
 ```
+YOUR YEAR
+Your kilometres, your strongest week and month, your records and your runner profile, page by page. A picture to share at the end.
+
+YOUR BEST EFFORTS
+Your best 1 km, 5 km, 10 km, half and marathon, found automatically in every run, even inside a longer one. Year by year, with a note when you set a record.
+
+YOUR POSSIBLE TIMES, UP TO DATE
+What you can run over 10 km, the half, and 5 km or the marathon depending on your goal, based on your form in recent weeks, and how those times moved over a month.
+
+YOUR STRENGTH LOG
+Log your sets and weights at the gym. Haizo reminds you of last time and suggests your next weight. The muscle map shows what you worked.
+
+A SESSION FOR YOUR MOOD
+Recover, maintain, get faster or explore: pick one and today's session is rebuilt around it.
+
+ON YOUR APPLE WATCH
+Send today's run to the Workout app on your watch, split into steps with their target paces.
+
+HEART RATE FROM YOUR EARBUDS
+On iOS 26, earbuds that measure heart rate give you your heart rate while you run, no watch needed.
+
+ROUTES TO FOLLOW
+Start a saved route: the line is on the map, your coach's voice calls out the turns and warns you if you stray. Or ask for a 5 to 15 km loop from your door.
+
+THE WEEKLY STICKER
+Your week in one picture to share.
+
 HYROX, STEP BY STEP
-
-THE HYROX TIMER
-Your compromised run, your simulation and your station circuit are tracked step by step: the run, the Roxzone, every station. One big button at a time, easy to hit with gloves on, target times based on your goal, and your coach's voice at every step.
-
-YOUR REVIEW, AND A PLAN THAT USES IT
-At the finish, every run and every station against its target, your Roxzone, and what cost you the most time. Transitions slipped? Your next compromised run will have you time them. A station falling behind? Your circuits for the coming weeks include it.
-
-MY HYROX RACE
-After the event, copy in your official times: see where you lost time, and your plan works harder on your slowest station.
-
-YOUR GYM SESSIONS COUNT
-A HYROX session recorded with your watch, as strength, HIIT or mixed cardio, ticks off the day's session in your plan.
+The HYROX timer tracks your compromised run, your simulation and your circuit: the run, the Roxzone, every station, with target times based on your goal. At the finish, your review station by station, and your plan works on what cost you the most time. After the event, copy your official times into My HYROX race. A HYROX session recorded with your watch ticks off the day's session.
 ```
 
 ## Keywords (100 characters max, comma-separated, no spaces)
@@ -282,7 +314,7 @@ Plan a medida, stats y club
 
 ## Texto promocional (170 caracteres máx.)
 ```
-Nuevo: el crono HYROX, estación a estación, con tu Roxzone y tus tiempos objetivo. Seguimiento GPS, estadísticas y Comunidad gratis, sin límite de tiempo.
+Nuevo: Tu año, tus mejores esfuerzos, un cuaderno de fuerza, bucles listos para correr y el crono HYROX. Seguimiento GPS, estadísticas y Comunidad gratis.
 ```
 
 ## Descripción (4000 caracteres máx.)
@@ -338,19 +370,35 @@ Política de privacidad: https://hukaia.github.io/RUNUP/privacy.html
 
 ## Novedades de esta versión (4000 caracteres máx. — obligatorio para una actualización)
 ```
+TU AÑO
+Tus kilómetros, tu semana y tu mes más fuertes, tus récords y tu perfil de corredor, página a página. Una imagen para compartir al final.
+
+TUS MEJORES ESFUERZOS
+Tu mejor 1 km, 5 km, 10 km, media y maratón, encontrados solos en cada salida, incluso dentro de una más larga. Año a año, y un aviso cuando bates un récord.
+
+TUS TIEMPOS POSIBLES, AL DÍA
+Lo que puedes correr en 10 km, en media, y en 5 km o maratón según tu objetivo, a partir de tu forma de las últimas semanas, y cómo han cambiado esos tiempos en un mes.
+
+TU CUADERNO DE FUERZA
+Anota tus series y tus cargas en el gimnasio. Haizo te recuerda la última vez y te propone la carga siguiente. El mapa de músculos muestra lo que has trabajado.
+
+UNA SESIÓN SEGÚN TUS GANAS
+Recuperar, mantener, progresar o explorar: elige y la sesión del día se reconstruye a su alrededor.
+
+EN TU APPLE WATCH
+Envía la carrera del día a la app Entreno de tu reloj, dividida en etapas con sus ritmos objetivo.
+
+EL PULSO DE TUS AURICULARES
+Con iOS 26, unos auriculares que miden el pulso te dan tu frecuencia cardiaca mientras corres, sin reloj.
+
+RUTAS PARA SEGUIR
+Lanza una ruta guardada: el trazado aparece en el mapa, la voz de tu coach anuncia los giros y te avisa si te sales. O pide un bucle de 5 a 15 km desde tu puerta.
+
+LA PEGATINA DE LA SEMANA
+Tu semana en una imagen para compartir.
+
 HYROX, PASO A PASO
-
-EL CRONO HYROX
-Tu carrera comprometida, tu simulación y tu circuito de estaciones se siguen paso a paso: la carrera, la Roxzone, cada estación. Un botón grande cada vez, fácil de pulsar con guantes, tiempos objetivo según tu meta, y la voz de tu coach en cada paso.
-
-TU BALANCE, Y UN PLAN QUE LO TIENE EN CUENTA
-Al llegar, cada carrera y cada estación frente a su objetivo, tu Roxzone y lo que más tiempo te costó. ¿Se te fueron las transiciones? Tu próxima carrera comprometida te hará cronometrarlas. ¿Una estación se queda atrás? Tus circuitos de las próximas semanas la incluyen.
-
-MI CARRERA HYROX
-Después de la prueba, copia tus tiempos oficiales: ves dónde perdiste tiempo, y tu plan refuerza la estación más retrasada.
-
-TUS SESIONES DE GIMNASIO CUENTAN
-Una sesión HYROX registrada con tu reloj, como fuerza, HIIT o cardio mixto, marca la sesión del día en tu plan.
+El crono HYROX sigue tu carrera comprometida, tu simulación y tu circuito: la carrera, la Roxzone, cada estación, con tiempos objetivo según tu meta. Al llegar, tu balance estación a estación, y tu plan refuerza lo que más tiempo te costó. Después de la prueba, copia tus tiempos oficiales en Mi carrera HYROX. Una sesión HYROX registrada con tu reloj marca la sesión del día.
 ```
 
 ## Palabras clave (100 caracteres máx., separadas por comas sin espacios)
