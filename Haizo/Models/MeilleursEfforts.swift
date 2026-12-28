@@ -212,14 +212,21 @@ enum MeilleursEfforts {
         var resultat: [DistanceDEffort: Double] = [:]
         for distance in DistanceDEffort.allCases {
             guard let k = distance.kilometresEntiers, secondesParKm.count >= k else { continue }
+            // Seules les fenêtres plausibles concourent : un kilomètre aberrant (saut de GPS)
+            // écarte les fenêtres qui le contiennent, pas la distance entière. Même règle que
+            // `plusCourt` sur le tracé.
             var fenetre = secondesParKm.prefix(k).reduce(0, +)
-            var meilleur = fenetre
+            var meilleur: Double?
+            func retenir(_ f: Double) {
+                guard distance.metres / f <= vitesseMaximalePlausible else { return }
+                if meilleur.map({ f < $0 }) ?? true { meilleur = f }
+            }
+            retenir(fenetre)
             for fin in k..<secondesParKm.count {
                 fenetre += secondesParKm[fin] - secondesParKm[fin - k]
-                meilleur = min(meilleur, fenetre)
+                retenir(fenetre)
             }
-            guard distance.metres / meilleur <= vitesseMaximalePlausible else { continue }
-            resultat[distance] = meilleur
+            if let meilleur { resultat[distance] = meilleur }
         }
         return resultat
     }

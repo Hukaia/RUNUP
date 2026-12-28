@@ -30,19 +30,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haizo saves your runs to Health after each session."
+            "value": "Haizo saves your runs to Health after each session, and your earbuds' heart rate during a run."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haizo guarda tus carreras en Salud después de cada sesión."
+            "value": "Haizo guarda tus carreras en Salud después de cada sesión, y la frecuencia cardiaca de tus auriculares durante una carrera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haizo enregistre tes séances de course dans Santé après chaque sortie."
+            "value": "Haizo enregistre tes séances de course dans Santé après chaque sortie, et la fréquence cardiaque de tes écouteurs pendant une course."
           }
         }
       }

@@ -80,7 +80,12 @@ final class HealthKitService {
         // Le vélo a sa propre grandeur, et sans cette autorisation l'échantillon est REFUSÉ par
         // HealthKit — l'enregistrement part, ne lève rien de visible, et la sortie arrive dans
         // Santé sans distance. Une fonctionnalité qui ne marche pas sans jamais le dire.
-        HKObjectType.quantityType(forIdentifier: .distanceCycling)!
+        HKObjectType.quantityType(forIdentifier: .distanceCycling)!,
+        // LE CARDIO DES ÉCOUTEURS (28 décembre 2026). Sous iOS 26, une séance d'entraînement sur
+        // l'iPhone recueille le cardio des écouteurs qui le mesurent (AirPods Pro 3, Powerbeats
+        // Pro 2), et la recueillir, c'est l'écrire : sans cette autorisation, la séance ne démarre
+        // pas. Voir `SeanceDuTelephone` et la politique de confidentialité.
+        HKObjectType.quantityType(forIdentifier: .heartRate)!
     ]
 
     func requestAuthorization() async throws {
@@ -768,6 +773,36 @@ final class HealthKitService {
             }
             store.execute(query)
         }
+    }
+
+    // MARK: - Le cardio des écouteurs, pendant une course suivie au téléphone
+
+    /// Ouvre une séance d'entraînement sur l'iPhone (iOS 26) pour recueillir le cardio des
+    /// écouteurs, et rend un jeton à passer à `arreterLeCardioDuTelephone`. Nil, sans rien
+    /// demander, avant iOS 26, sans l'autorisation d'écrire le cardio et les entraînements, ou si
+    /// la séance refuse de démarrer : la course continue avec le cardio de la montre, s'il y en a.
+    func demarrerLeCardioDuTelephone(depart: Date, surFrequence: @escaping (Int, Date) -> Void) async -> AnyObject? {
+        guard Self.isHealthDataAvailable else { return nil }
+        guard #available(iOS 26.0, *) else { return nil }
+        guard let cardio = HKObjectType.quantityType(forIdentifier: .heartRate),
+              store.authorizationStatus(for: cardio) == .sharingAuthorized,
+              store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
+        else { return nil }
+        let seance = SeanceDuTelephone(store: store, surFrequence: surFrequence)
+        do {
+            try await seance.demarrer(depart: depart)
+            return seance
+        } catch {
+            return nil
+        }
+    }
+
+    /// Referme la séance du téléphone SANS l'enregistrer : la sortie, elle, est écrite dans Santé
+    /// par `saveToHealthKit`, et deux entraînements pour une sortie feraient un doublon.
+    func arreterLeCardioDuTelephone(_ jeton: AnyObject?) {
+        guard Self.isHealthDataAvailable else { return }
+        guard #available(iOS 26.0, *), let seance = jeton as? SeanceDuTelephone else { return }
+        seance.arreter()
     }
 }
 

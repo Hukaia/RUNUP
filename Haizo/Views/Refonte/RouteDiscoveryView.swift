@@ -23,6 +23,8 @@ struct RouteDiscoveryView: View {
     /// itinéraire » ne menait nulle part : rien dans l'app ne listait ce qu'on avait gardé, et un
     /// itinéraire gardé en voyage était perdu dès qu'on quittait la zone de la carte.
     @State private var mesItineraires = false
+    /// « Créer une boucle » (voir `BoucleSheet`).
+    @State private var boucleOuverte = false
     @State private var permission = LocationPermission()
     @Environment(\.openURL) private var openURL
 
@@ -77,6 +79,9 @@ struct RouteDiscoveryView: View {
                 }
             }
             .hzFeuille()
+        }
+        .sheet(isPresented: $boucleOuverte) {
+            BoucleSheet().hzFeuille(detents: [.large], gereSonBas: true)
         }
         .task { if routes.isEmpty { await search() } }
     }
@@ -133,6 +138,22 @@ struct RouteDiscoveryView: View {
                             y: HZHub.decalageDeLOmbre)
                 pilule
             }
+            // UNE BOUCLE DEPUIS ICI, quand aucun itinéraire publié ne convient. Voir `BoucleSheet`.
+            Button {
+                Haptics.selection()
+                boucleOuverte = true
+            } label: {
+                Text(String(localized: "Créer une boucle"))
+                    .hzTexte(.c14, .gras)
+                    .foregroundStyle(HZCouleur.encre)
+                    .padding(.horizontal, HZEspace.groupe)
+                    .frame(height: HZDiametre.filtre.rawValue)
+                    .background(HZCouleur.feuille, in: Capsule())
+                    .shadow(color: HZCouleur.encre.opacity(HZHub.opaciteDeLOmbre), radius: HZHub.flouDeLOmbre,
+                            y: HZHub.decalageDeLOmbre)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
             if permission.isRefused {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

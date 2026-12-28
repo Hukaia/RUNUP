@@ -67,8 +67,10 @@ final class MeilleursEffortsTests: XCTestCase {
 
     /// Un kilomètre « couru » en 1:50 n'est pas un effort, même découpé en tronçons sages.
     func testUnEffortTropRapidePourEtreVraiEstEcarte() {
-        let r = MeilleursEfforts.dansLesTempsAuKm([110, 360, 360])
-        XCTAssertNil(r[.unKm])
+        // Le kilomètre aberrant est écarté, pas la distance : le meilleur kilomètre plausible reste.
+        let r = MeilleursEfforts.dansLesTempsAuKm([110, 360, 350])
+        XCTAssertEqual(r[.unKm], 350)
+        XCTAssertNil(MeilleursEfforts.dansLesTempsAuKm([110])[.unKm])
         let route = trace(metres: 3_000) { _ in 110 }
         XCTAssertNil(MeilleursEfforts.dansLeTrace(route, distanceKm: 3)[.unKm])
     }

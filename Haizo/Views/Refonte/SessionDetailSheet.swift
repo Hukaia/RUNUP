@@ -29,6 +29,8 @@ struct SessionDetailSheet: View {
     @State private var journalOuvert = false
     /// L'aperçu d'Apple qui envoie la séance à l'app Exercice de la montre. Voir `SeanceSurLAppleWatch`.
     @State private var apercuMontre = false
+    /// L'identifiant du plan envoyé à la montre, stable le temps de la feuille.
+    @State private var idDuPlanMontre = UUID()
 
     /// « Déplacer à demain » ne s'affiche que s'il peut réussir.
     ///
@@ -805,7 +807,7 @@ struct SessionDetailSheet: View {
                     // et se découpe (voir `SeanceStructuree.depuis`), et jamais une séance faite.
                     if !appState.profile.seanceDoneToday,
                        let structuree = SeanceStructuree.depuis(session),
-                       let plan = SeanceSurLAppleWatch.plan(structuree) {
+                       let plan = SeanceSurLAppleWatch.plan(structuree, id: idDuPlanMontre) {
                         Button(action: { apercuMontre = true }) {
                             Text(String(localized: "Sur mon Apple Watch"))
                                 .hzTexte(.c14, .semi)

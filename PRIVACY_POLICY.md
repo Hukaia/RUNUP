@@ -15,7 +15,7 @@ Contact : **contact@hukaia.com**
 Prénom, date de naissance, objectif de course (course à préparer, progression, perte de poids, reprise, forme), niveau d'expérience, jours de course choisis. Ces données sont saisies par toi lors de l'inscription (onboarding) et modifiables à tout moment dans Profil → Réglages.
 
 ### Données de santé (Apple Santé / HealthKit)
-Si tu actives la connexion Apple Santé, Haizo lit : fréquence cardiaque, nombre de pas, et le type/durée de tes séances de sport (course, renforcement musculaire, mobilité, yoga, pilates) — ces dernières alimentent tes objectifs quotidiens "Renfo & mobilité" et "Pas". Haizo écrit dans Apple Santé les séances de course que tu termines dans l'app (distance, durée, calories).
+Si tu actives la connexion Apple Santé, Haizo lit : fréquence cardiaque, nombre de pas, et le type/durée de tes séances de sport (course, renforcement musculaire, mobilité, yoga, pilates) — ces dernières alimentent tes objectifs quotidiens "Renfo & mobilité" et "Pas". Haizo écrit dans Apple Santé les séances de course que tu termines dans l'app (distance, durée, calories). Sur iOS 26 et plus, pendant une course suivie au téléphone, Haizo ouvre une séance d'entraînement de l'iPhone pour recevoir la fréquence cardiaque de tes écouteurs (AirPods Pro 3, Powerbeats Pro 2) : elle s'affiche pendant la course et entre dans la moyenne de ta sortie, ce qui demande l'autorisation d'écrire la fréquence cardiaque dans Santé.
 
 **Ces données de santé ne sont jamais transmises à un tiers, ni stockées sur un serveur distant.** Elles restent sur ton appareil et dans ta base Apple Santé, conformément aux règles d'Apple sur les données de santé.
 

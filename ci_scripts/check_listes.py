@@ -56,6 +56,9 @@ BORNEE = re.compile(r"\.allCases\b|\b\d+\s*\.\.<\s*\d+|\b\d+\s*\.\.\.\s*\d+")
 #: Les collections bornées par une règle de produit, que la syntaxe ne peut pas montrer.
 #: Chaque dispense porte sa raison, et la raison doit tenir en une phrase complète.
 DISPENSES = {
+    ("BoucleSheet.swift", "BoucleGeneree"):
+        "Les quatre distances proposées pour une boucle (`BoucleGeneree.distancesProposees`), une "
+        "rangée de pastilles fixe écrite dans le code, jamais une liste qui croît.",
     ("StatsView.swift", "parAnnee"):
         "Une pastille par année où l'on a couru, dans une bande horizontale : une dizaine au plus "
         "après des années d'usage, et chaque pastille est un simple bouton, pas une ligne de liste.",

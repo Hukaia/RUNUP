@@ -24,7 +24,10 @@ import WorkoutKit
 ///   par les secondes au kilomètre, la borne lente en bas, la rapide en haut.
 enum SeanceSurLAppleWatch {
 
-    static func plan(_ seance: SeanceStructuree, lieu: HKWorkoutSessionLocationType = .outdoor) -> WorkoutPlan? {
+    /// `id` doit rester le même d'un dessin à l'autre : l'aperçu d'Apple reçoit le plan à chaque
+    /// passe du `body`, et un identifiant neuf à chaque fois en ferait un autre plan.
+    static func plan(_ seance: SeanceStructuree, lieu: HKWorkoutSessionLocationType = .outdoor,
+                     id: UUID = UUID()) -> WorkoutPlan? {
         var elements = seance.elements
         var echauffement: WorkoutStep?
         var retourAuCalme: WorkoutStep?
@@ -47,7 +50,7 @@ enum SeanceSurLAppleWatch {
         guard !blocs.isEmpty else { return nil }
         let seanceWK = CustomWorkout(activity: .running, location: lieu, displayName: seance.nom,
                                      warmup: echauffement, blocks: blocs, cooldown: retourAuCalme)
-        return WorkoutPlan(.custom(seanceWK), id: UUID())
+        return WorkoutPlan(.custom(seanceWK), id: id)
     }
 
     static func but(_ duree: SeanceStructuree.Duree) -> WorkoutGoal {

@@ -109,9 +109,15 @@ final class LiveRunViewModel {
 
     /// La moyenne sur le temps couru, enregistrée à l'arrivée. Voir `MoyenneCardiaque`.
     @ObservationIgnored private var moyenneCardiaque = MoyenneCardiaque()
+    /// La séance d'entraînement du téléphone, quand elle a démarré (voir `SeanceDuTelephone`).
+    @ObservationIgnored private var jetonDuCardio: AnyObject?
+    @ObservationIgnored private var estArretee = false
 
     /// L'itinéraire suivi, quand la course est partie de « Courir ce parcours ». Voir
     /// `GuidageDItineraire`. Posé par `AppState.courirLItineraire`, une fois la course lancée.
+    /// Une séance posée par l'appelant à la place de celle du jour (« Courir ce parcours »).
+    @ObservationIgnored var seanceImposee: WorkoutSession?
+
     private(set) var guidage: GuidageDItineraire?
     /// Le tracé à dessiner sous celui de la course, calculé une fois.
     private(set) var traceDuParcours: [CLLocationCoordinate2D] = []
@@ -495,7 +501,7 @@ final class LiveRunViewModel {
         // La séance est capturée ICI, une fois pour toutes : c'est le seul instant où
         // `profile.todaySession` désigne à coup sûr la séance que la coureuse a sous les yeux.
         // Tout ce qui la relirait plus tard lirait potentiellement celle du lendemain.
-        session = profile.todaySession
+        session = seanceImposee ?? profile.todaySession
         #if DEBUG
         // LES CAPTURES DU CHRONO HYROX : la séance demandée par `--hyrox=<kind>`, comme la fiche de
         // séance la lit (voir `CaptureSeed.seanceHyroxDemandee`). Jamais hors du chemin `--captures`.
@@ -539,6 +545,27 @@ final class LiveRunViewModel {
         // 1440 pour une sortie de deux heures. Voir `HealthKitService.fluxDeFrequenceCardiaque`.
         // L'annulation de cette tâche (`stop()`, écran quitté) termine le flux, qui rend la
         // requête à Santé.
+        // LE CARDIO DES ÉCOUTEURS (iOS 26, voir `SeanceDuTelephone`) : une séance d'entraînement de
+        // l'iPhone, ouverte le temps de la course. Ce qu'elle mesure passe par les mêmes deux champs
+        // que le flux de Santé, donc par la même péremption et la même moyenne. Jamais sur une
+        // capture : le simulateur tourne sans le droit HealthKit.
+        if !Demonstration.enCours {
+            let depart = startedAt
+            Task { [weak self] in
+                guard let sante = self?.healthKit else { return }
+                let jeton = await sante.demarrerLeCardioDuTelephone(depart: depart) { [weak self] bpm, quand in
+                    guard let self, !self.isPaused else { return }
+                    self.heartRate = bpm
+                    self.derniereFrequenceCardiaque = quand
+                }
+                // Arrêtée entre-temps : la séance du téléphone se referme aussitôt.
+                guard let self, !self.estArretee else {
+                    sante.arreterLeCardioDuTelephone(jeton)
+                    return
+                }
+                self.jetonDuCardio = jeton
+            }
+        }
         heartRatePollTask = Task { [weak self] in
             guard let depart = self?.startedAt, let sante = self?.healthKit else { return }
             // La fenêtre commence AVANT le départ, de la même durée que la péremption : sans ça,
@@ -1162,6 +1189,9 @@ final class LiveRunViewModel {
         decompte = nil
         timerTask?.cancel()
         heartRatePollTask?.cancel()
+        estArretee = true
+        healthKit.arreterLeCardioDuTelephone(jetonDuCardio)
+        jetonDuCardio = nil
         voiceCoach?.stop()
         location.stop()
         let record = AdaptivePlanEngine.buildRunRecord(

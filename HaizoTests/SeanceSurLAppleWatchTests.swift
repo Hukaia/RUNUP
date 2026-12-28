@@ -25,7 +25,11 @@ final class SeanceSurLAppleWatchTests: XCTestCase {
         XCTAssertNotNil(seance.cooldown)
         XCTAssertEqual(seance.blocks.count, 2)
         XCTAssertEqual(seance.blocks.first?.iterations, 5)
-        XCTAssertEqual(seance.blocks.first?.steps.map(\.purpose), [.work, .recovery])
+        // Comparé par motif, sans supposer `IntervalStep.Purpose` Equatable.
+        let travail = seance.blocks.first?.steps.map { step -> Bool in
+            if case .work = step.purpose { return true } else { return false }
+        }
+        XCTAssertEqual(travail, [true, false])
         XCTAssertEqual(seance.blocks.last?.iterations, 1)
         XCTAssertEqual(seance.displayName, "6 × 800 m")
     }

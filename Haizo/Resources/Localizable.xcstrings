@@ -52801,6 +52801,210 @@
           }
         }
       }
+    },
+    "Sortie sur un parcours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run on a route"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida por un recorrido"
+          }
+        }
+      }
+    },
+    "Boucle de %@ km, départ et arrivée où tu es.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km loop, starting and finishing where you are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bucle de %@ km, con salida y llegada donde estás."
+          }
+        }
+      }
+    },
+    "Courir cette boucle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run this loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correr este bucle"
+          }
+        }
+      }
+    },
+    "Créer une boucle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear un bucle"
+          }
+        }
+      }
+    },
+    "Depuis ta position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From where you are"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde tu posición"
+          }
+        }
+      }
+    },
+    "La localisation est refusée : active-la dans les Réglages pour partir d'où tu es.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location is turned off: enable it in Settings to start from where you are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La localización está desactivada: actívala en Ajustes para salir desde donde estás."
+          }
+        }
+      }
+    },
+    "Pas de boucle trouvée par ici. Essaie une autre distance, ou réessaie dans un instant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No loop found around here. Try another distance, or try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha encontrado ningún bucle por aquí. Prueba otra distancia o vuelve a intentarlo en un momento."
+          }
+        }
+      }
+    },
+    "Ta position n'a pas pu être lue. Vérifie le signal, puis réessaie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your location couldn't be read. Check your signal, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido leer tu posición. Comprueba la señal y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "Tracer la boucle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw the loop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trazar el bucle"
+          }
+        }
+      }
+    },
+    "Tracé en cours…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trazando…"
+          }
+        }
+      }
+    },
+    "Une autre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another one"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro"
+          }
+        }
+      }
+    },
+    "Une boucle qui part et revient où tu es, par les rues. Choisis la distance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A loop that starts and ends where you are, along the streets. Pick the distance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bucle que sale y vuelve a donde estás, por las calles. Elige la distancia."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -10323,3 +10323,33 @@ sur un iPhone.
 
 **CI** : la compilation des lots 1 à 4 est passée pour l'app ; seuls les tests des envies avaient
 été ajoutés hors de leur classe (corrigé).
+
+**Relecture indépendante des six lots** (un agent sans le contexte, code lu ligne à ligne). Corrigé :
+- **deux erreurs qui auraient bloqué l'archive App Store** : `CaptureSeed` n'existe qu'en Debug, et
+  `LogSessionSheet` et `StatsView` l'appelaient hors de `#if DEBUG` (la CI de test, en Debug, ne
+  pouvait pas le voir) ;
+- « Courir ce parcours » partait avec la séance du jour : un jour de fractionné, les consignes et la
+  note de 6 × 800 m sur un parcours choisi pour lui-même. C'est désormais une sortie libre ;
+- le plan envoyé à la montre changeait d'identifiant à chaque dessin ; il est stable ;
+- un kilomètre aberrant dans les temps au km retirait toute la distance des meilleurs efforts ; il
+  n'écarte plus que les fenêtres qui le contiennent ;
+- le test de WorkoutKit ne suppose plus `IntervalStep.Purpose` comparable.
+Non corrigé, noté : le guidage d'un parcours ne survit pas à la récupération d'une course après un
+arrêt brutal de l'app (la course est récupérée, le guidage non).
+
+**Le cardio des écouteurs (fait, à la demande de Charlotte).** Sous iOS 26, pendant une course
+suivie au téléphone, `SeanceDuTelephone` ouvre une séance d'entraînement de l'iPhone qui recueille
+le cardio des AirPods Pro 3 / Powerbeats Pro 2 ; il passe par les mêmes champs que le flux de Santé
+(péremption, moyenne), et la séance est abandonnée à l'arrivée (la sortie est déjà écrite dans
+Santé par l'app). Il faut l'autorisation d'ÉCRIRE le cardio : `HealthKitService.writeTypes` la
+demande désormais, le texte d'autorisation (trois langues) et la politique de confidentialité
+(`PRIVACY_POLICY.md`, `privacy.html`) le disent. **`check_politique --exiger` (CI du serveur)
+restera rouge tant que `privacy.html` n'est pas porté sur `main`**, ce que seule Charlotte fait.
+Sans l'autorisation, avant iOS 26, ou sur une capture : rien ne démarre, rien ne change.
+
+**La boucle générée (fait).** « Créer une boucle » sur la carte des itinéraires : 5, 8, 10 ou 15 km,
+une boucle depuis la position par les rues à pied d'Apple Plans (trois itinéraires bout à bout,
+départ → A → B → départ, triangle équilatéral de côté distance / 3,9, rayon corrigé une fois à
+proportion de l'écart), « Une autre » pour l'un des cinq caps, « Courir cette boucle » pour la
+suivre guidée. Géométrie testée ici (`BoucleGenereeTests`, 5 verts, rouge sur mutation) ; les rues ne
+se jugent que sur un iPhone.

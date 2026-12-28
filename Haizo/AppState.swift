@@ -1343,21 +1343,23 @@ final class AppState {
         withAnimation(HZMouvement.ecran) { self.screen = cible }
     }
 
+    /// « Courir ce parcours » (voir `GuidageDItineraire`) : une sortie LIBRE, guidée sur
+    /// l'itinéraire. Pas la séance du jour : un jour de fractionné, les consignes de 6 × 800 m et
+    /// leur note n'ont rien à faire sur un parcours choisi pour lui-même. Rien si le tracé est
+    /// trop court pour être suivi, ni si une course est déjà en cours.
+    func courirLItineraire(_ coordonnees: [(lat: Double, lng: Double)]) {
+        guard !isRunActive, let guidage = GuidageDItineraire(coordonnees: coordonnees) else { return }
+        let libre = WorkoutSession(title: String(localized: "Sortie sur un parcours"), subtitle: "",
+                                   durationMinutes: 0, pace: "—", zone: "", kind: nil)
+        startRun(.run, seance: libre)
+        liveRun?.suivre(guidage)
+    }
+
     /// `discipline` par défaut `.run` : les deux autres entrées — la carte de séance de
     /// l'accueil et la feuille de détail — lancent la séance PRÉVUE, qui est toujours une course.
     /// Seul le bouton RUN de la barre d'onglets est une entrée libre, et c'est lui qui passe
     /// autre chose.
-    /// « Courir ce parcours » (voir `GuidageDItineraire`) : la course part comme toutes les autres,
-    /// et son modèle reçoit l'itinéraire à suivre. Rien si le tracé est trop court pour être suivi.
-    func courirLItineraire(_ coordonnees: [(lat: Double, lng: Double)]) {
-        guard let guidage = GuidageDItineraire(coordonnees: coordonnees) else { return }
-        let dejaEnCours = isRunActive
-        startRun(.run)
-        guard !dejaEnCours else { return }
-        liveRun?.suivre(guidage)
-    }
-
-    func startRun(_ discipline: Discipline = .run) {
+    func startRun(_ discipline: Discipline = .run, seance: WorkoutSession? = nil) {
         // Guard here (not per call site) so every entry point — Home's session card, the session
         // detail sheet, the tab bar's resume pill — is protected from silently overwriting an
         // in-progress run's LiveRunViewModel (which would orphan its timer/location task with no
@@ -1367,6 +1369,7 @@ final class AppState {
             return
         }
         let vm = LiveRunViewModel(profile: profile, healthKit: healthKit, discipline: discipline)
+        vm.seanceImposee = seance
         if CourseEnDirect.doitSAnnoncer(montrer: profile.montrerQuandJeCours, connecte: auth.isSignedIn,
                                         discipline: discipline, demonstration: Demonstration.enCours) {
             vm.enDirect = CourseEnDirect(service: ClubService(auth: auth), discipline: discipline)

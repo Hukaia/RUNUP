@@ -713,3 +713,9 @@ enum HZAutocollant {
     static let avantLaMarque: CGFloat = 18
     static let coteDeLaMarque: CGFloat = 16
 }
+
+/// LA BOUCLE GÉNÉRÉE (28 décembre 2026) : la feuille « Créer une boucle ».
+enum HZBoucle {
+    static let hauteurDeLaCarte: CGFloat = 280
+    static let rayonDeLaCarte: CGFloat = 24
+}

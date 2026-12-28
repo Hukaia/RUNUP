@@ -94,12 +94,14 @@ struct StatsView: View {
             anneeEnCours = Calendar.current.component(.year, from: maintenant) == annee
             bilanDeLAnnee = BilanDeLAnnee.calculer(runs.map { BilanDeLAnnee.Sortie($0) },
                                                    annee: annee, maintenant: maintenant)
+            #if DEBUG
             if CaptureSeed.pageDeLAnneeDemandee != nil, bilanDeLAnnee != nil { tonAnnee = true }
+            #endif
         }
         .fullScreenCover(isPresented: $tonAnnee) {
             if let bilanDeLAnnee {
                 TonAnneeView(bilan: bilanDeLAnnee, enCours: anneeEnCours,
-                             pageDeDepart: CaptureSeed.pageDeLAnneeDemandee ?? 0)
+                             pageDeDepart: pageDeDepartDeLAnnee)
             }
         }
     }
@@ -243,6 +245,15 @@ struct StatsView: View {
         .padding(.top, HZEspace.entreSections)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(localized: "Ton année : \(joursActifs) jours actifs sur les cinquante-trois dernières semaines"))
+    }
+
+    /// La page où « Ton année » s'ouvre : la couverture, sauf pour une capture qui en demande une.
+    private var pageDeDepartDeLAnnee: Int {
+        #if DEBUG
+        return CaptureSeed.pageDeLAnneeDemandee ?? 0
+        #else
+        return 0
+        #endif
     }
 
     /// L'entrée de « Ton année » (voir `TonAnneeView`) : là dès trois sorties dans l'année.

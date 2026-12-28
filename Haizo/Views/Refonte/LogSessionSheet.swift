@@ -31,7 +31,9 @@ struct LogSessionSheet: View {
     private var session: WorkoutSession {
         // Capture : `--hyrox=<kind>` fait lire à la feuille CETTE séance, comme la fiche de la
         // séance. Voir `CaptureSeed.seanceHyroxDemandee`.
+        #if DEBUG
         if let demandee = CaptureSeed.seanceHyroxDemandee { return demandee }
+        #endif
         return appState.profile.todaySession
     }
 
