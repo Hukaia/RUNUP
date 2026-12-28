@@ -373,6 +373,8 @@ enum HZReglages {
 
 /// LES MESURES DE L'ÉCRAN DE COURSE, relevées sur le canvas « Run ».
 enum HZLive {
+    /// L'itinéraire suivi, sous le tracé de la course (voir `GuidageDItineraire`).
+    static let opaciteDuParcours: Double = 0.55
     /// L'allure avant sa première lecture : elle garde sa place sans se dessiner.
     static let visible: Double = 1
     static let invisible: Double = 0

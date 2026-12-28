@@ -10298,3 +10298,28 @@ et `swiftc -parse` passe sur chaque fichier modifié avant l'envoi : il attrape 
   sept jours en barres, séances, temps et série, la marque en pied, avec la phrase et le lien.
 - Tests : sept cas ajoutés à `CourseLibreTests` (envies, avis, témoin sans mise en garde, envie
   limitée à la journée).
+
+**Lot 5 — la séance du plan sur l'Apple Watch.** `SeanceSurLAppleWatch` traduit `SeanceStructuree`
+(écrite pour Garmin et COROS) au format WorkoutKit : échauffement, blocs répétés (effort et
+récupération), retour au calme, alertes de vitesse tirées des fourchettes d'allure. La fiche de la
+séance montre « Sur mon Apple Watch » pour tout ce qui se court et se découpe ; l'aperçu d'Apple
+l'ajoute à l'app Exercice, la montre vibre à chaque étape. Aucune autorisation à demander.
+Tests : `SeanceSurLAppleWatchTests`. **Le cardio des AirPods Pro 3 n'est PAS fait** : il faudrait
+une séance d'entraînement sur l'iPhone (iOS 26) qui ÉCRIT le cardio dans Santé, donc une nouvelle
+autorisation d'écriture, contraire à la règle « données de santé minimales », et un changement de la
+politique de confidentialité. Décision à prendre par Charlotte.
+
+**Lot 6 — suivre un itinéraire en courant.** « Courir ce parcours » sur la fiche d'un itinéraire
+(tracé complet chargé) lance la course guidée (`GuidageDItineraire`) : le tracé en blanc sous celui
+de la course, « Parcours · 3,2 km restants » sous la carte, et par la voix du coach « Dans 100 m, à
+gauche », « Tu t'éloignes du parcours » (dix secondes à plus de 60 m), « Te revoilà », « Fin du
+parcours ». Les virages sont trouvés au départ (cap à 30 m avant et après, 45° au moins). Tests :
+`GuidageDItineraireTests`, **exécutés ici** avec le compilateur Swift pour Linux (le modèle ne
+dépend que de Foundation) : 6 verts sur le vrai code, rouges sur deux mutations (gauche et droite
+inversées ; alerte hors parcours immédiate). Le test a trouvé un vrai défaut, corrigé : le
+rééchantillonnage pouvait perdre jusqu'à 5 m de la fin du tracé. **La boucle générée n'est pas
+faite** : elle demande des itinéraires piétons de MapKit, sur le réseau, qu'on ne peut juger que
+sur un iPhone.
+
+**CI** : la compilation des lots 1 à 4 est passée pour l'app ; seuls les tests des envies avaient
+été ajoutés hors de leur classe (corrigé).

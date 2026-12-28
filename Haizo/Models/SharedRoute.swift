@@ -57,6 +57,15 @@ struct SharedRoute: Decodable, Identifiable, Hashable {
         }
     }
 
+    /// Le tracé COMPLET, prêt à suivre (voir `GuidageDItineraire`) : vide tant qu'il n'a pas été
+    /// chargé, l'aperçu d'une vingtaine de points ne se suit pas.
+    var traceASuivre: [(lat: Double, lng: Double)] {
+        let complet = (points ?? []).compactMap { p -> (lat: Double, lng: Double)? in
+            p.count == 2 ? (lat: p[0], lng: p[1]) : nil
+        }
+        return complet.count > 1 ? complet : []
+    }
+
     /// « Lisbonne · 10,2 km » — l'étiquette d'une ligne de liste. La localité vient du géocodage
     /// fait sur l'appareil de la personne qui a publié, donc elle peut manquer.
     var subtitleLine: String {

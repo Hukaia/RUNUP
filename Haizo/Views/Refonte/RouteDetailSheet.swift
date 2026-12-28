@@ -153,6 +153,17 @@ struct RouteDetailSheet: View {
                 item.name = current.name
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
             }
+
+            // COURIR CE PARCOURS, GUIDÉE (voir `GuidageDItineraire`) : seulement une fois le tracé
+            // complet chargé — l'aperçu d'une vingtaine de points ne se suit pas.
+            if !current.traceASuivre.isEmpty, !appState.isRunActive {
+                HZBoutonPilule(libelle: String(localized: "Courir ce parcours"), dessin: .lecture,
+                               etendu: true, cote: HZBoutonPilule.coteDeLecture) {
+                    let trace = current.traceASuivre
+                    dismiss()
+                    appState.courirLItineraire(trace)
+                }
+            }
         }
     }
 

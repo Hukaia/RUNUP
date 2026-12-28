@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import Observation
 import ActivityKit
 import WidgetKit
@@ -108,6 +109,19 @@ final class LiveRunViewModel {
 
     /// La moyenne sur le temps couru, enregistrée à l'arrivée. Voir `MoyenneCardiaque`.
     @ObservationIgnored private var moyenneCardiaque = MoyenneCardiaque()
+
+    /// L'itinéraire suivi, quand la course est partie de « Courir ce parcours ». Voir
+    /// `GuidageDItineraire`. Posé par `AppState.courirLItineraire`, une fois la course lancée.
+    private(set) var guidage: GuidageDItineraire?
+    /// Le tracé à dessiner sous celui de la course, calculé une fois.
+    private(set) var traceDuParcours: [CLLocationCoordinate2D] = []
+
+    func suivre(_ parcours: GuidageDItineraire) {
+        guidage = parcours
+        traceDuParcours = parcours.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) }
+    }
+    /// La dernière annonce du parcours, écrite sous la carte pour qui n'a pas la voix du coach.
+    private(set) var derniereAnnonceDuParcours: String?
 
     /// La même fenêtre que l'ancienne requête, pour que l'écran se comporte à l'identique.
     private static let frequenceCardiaquePerimeeApres: TimeInterval = 90
@@ -548,6 +562,19 @@ final class LiveRunViewModel {
         }
     }
 
+    /// Une seconde de course sur un itinéraire : la position avance sur le tracé, et l'annonce du
+    /// moment, s'il y en a une, part par la voix du coach et s'écrit sous la carte.
+    private func suivreLeParcours() {
+        guard var g = guidage, let position = location.route.last else { return }
+        let annonce = g.avancer(lat: position.latitude, lng: position.longitude)
+        guidage = g
+        guard let annonce else { return }
+        let phrase = GuidageDItineraire.phrase(annonce)
+        derniereAnnonceDuParcours = phrase
+        voiceCoach?.announce(traduit: phrase)
+        if case .virage = annonce { Haptics.kilometre() }
+    }
+
     /// LE SIGNAL S'EST-IL DÉGRADÉ PENDANT LA COURSE ? (chantier 12 du check-up). Une position
     /// approximative ou refusée, ou plus de trente secondes de signal instable. Lu à la fin de la
     /// course : pas de demande d'avis après une sortie mal mesurée, et le signalement le dit.
@@ -612,6 +639,7 @@ final class LiveRunViewModel {
             derniereFrequenceCardiaque = nil
         }
         moyenneCardiaque.compter(heartRate)
+        suivreLeParcours()
         persistSnapshotIfDue()
         let t = Int(elapsedSeconds)
         // Only for a continuous session (currentSegment stays nil the whole run) — a real

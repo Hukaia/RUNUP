@@ -145,6 +145,13 @@ struct LiveRunView: View {
 
     private var mapLayer: some View {
         Map(position: $cameraPosition) {
+            // L'itinéraire suivi, sous le tracé de la course : blanc, pour que l'accent reste à ce
+            // qui a été couru.
+            if let parcours = vm?.traceDuParcours, parcours.count > 1 {
+                MapPolyline(coordinates: parcours)
+                    .stroke(HZCouleur.blanc.opacity(HZLive.opaciteDuParcours),
+                            style: StrokeStyle(lineWidth: HZLive.traitDuTrace, lineCap: .round, lineJoin: .round))
+            }
             if displayedRoute.count > 1 {
                 MapPolyline(coordinates: displayedRoute)
                     .stroke(HZCouleur.accent, style: StrokeStyle(lineWidth: HZLive.traitDuTrace, lineCap: .round, lineJoin: .round))
@@ -239,6 +246,33 @@ struct LiveRunView: View {
             coachBubble(text)
                 .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
         }
+        if let guidage = vm?.guidage {
+            bandeauDuParcours(guidage)
+        }
+    }
+
+    /// « Parcours · 3,2 km restants », et la dernière annonce : pour qui court sans la voix du coach.
+    private func bandeauDuParcours(_ guidage: GuidageDItineraire) -> some View {
+        let restant = String(format: "%.1f", locale: Locale.current, guidage.restantKm)
+        let ligne = guidage.horsParcours
+            ? String(localized: "Hors du parcours")
+            : String(localized: "Parcours · \(restant) km restants")
+        return HStack(spacing: HZEspace.entrePilules) {
+            Image(systemName: "map.fill")
+                .font(HZPolice.texte(.c15, .semi))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ligne).hzTexte(.c14, .gras)
+                if let annonce = vm?.derniereAnnonceDuParcours {
+                    Text(annonce).hzTexte(.c13, .medium).foregroundStyle(HZCouleur.secondaireSurSombre)
+                }
+            }
+        }
+        .foregroundStyle(HZCouleur.blanc)
+        .padding(.horizontal, HZEspace.tuile)
+        .padding(.vertical, HZEspace.entreCommandes)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HZCouleur.noir, in: RoundedRectangle(cornerRadius: HZRayon.bandeau, style: .circular))
+        .accessibilityElement(children: .combine)
     }
 
     /// Trois messages, parce qu'il y a trois situations qu'une distance restée à 0,00 rendait

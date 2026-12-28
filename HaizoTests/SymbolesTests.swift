@@ -37,6 +37,7 @@ final class SymbolesTests: XCTestCase {
         "flame.fill",
         "location.magnifyingglass",
         "location.slash.fill",
+        "map.fill",
         "lock.fill",
         "lock.slash",
         "pause.fill",

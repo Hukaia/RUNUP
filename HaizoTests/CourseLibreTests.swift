@@ -295,6 +295,68 @@ final class CourseLibreTests: XCTestCase {
         let dimanche = calendrier.date(byAdding: .day, value: 6, to: aujourdhui)!
         XCTAssertEqual(CourseLibre.indexDuJour(dimanche, calendrier), 6)
     }
+
+    // MARK: La séance à la demande (28 décembre 2026)
+
+    /// L'envie choisie décide de la séance : « Progresser » donne une séance de qualité, même un
+    /// jour où la suggestion aurait été un footing.
+    func testProgresserDonneUneSeanceDeQualite() {
+        let p = profil()
+        let historique = [course(ilYA: 2), course(ilYA: 4)]
+        let s = CourseLibre.aLaDemande(.progresser, profil: p, courses: historique, jour: aujourdhui, calendrier: calendrier)
+        XCTAssertTrue(CourseLibre.variantes(.qualite).contains(s.seance.kind ?? .rest), "\(String(describing: s.seance.kind))")
+    }
+
+    /// « Explorer », c'est la sortie découverte, quel que soit le jour de l'année.
+    func testExplorerDonneLaSortieDecouverte() {
+        let s = CourseLibre.aLaDemande(.explorer, profil: profil(), courses: [course(ilYA: 2)],
+                                       jour: aujourdhui, calendrier: calendrier)
+        XCTAssertEqual(s.seance.kind, .freeRunDiscovery)
+    }
+
+    /// « Aller loin » suit la même progression que la suggestion : la plus longue du mois, +10 %.
+    func testAllerLoinProgresseDepuisLaPlusLongue() {
+        let s = CourseLibre.aLaDemande(.allerLoin, profil: profil(),
+                                       courses: [course(ilYA: 3, minutes: 60, kind: .longRun), course(ilYA: 5)],
+                                       jour: aujourdhui, calendrier: calendrier)
+        XCTAssertEqual(s.seance.kind, .longRun)
+        XCTAssertGreaterThanOrEqual(s.seance.durationMinutes, 60)
+    }
+
+    /// Le coach ne refuse pas : il prévient, quand l'envie demande de l'intensité au lendemain
+    /// d'une séance dure.
+    func testLeCoachPrevientAuLendemainDUneSeanceDure() {
+        let r = reperes([course(ilYA: 1, kind: .vo2maxIntervals)])
+        let conseillee = CourseLibre.intentionDuJour(reperes: r, forme: 80).0
+        XCTAssertEqual(CourseLibre.avis(sur: .progresser, conseillee: conseillee, reperes: r, forme: 80),
+                       String(localized: "Hier c'était dur : je te conseillerais plutôt de récupérer. Si tu y vas, écoute tes jambes."))
+        XCTAssertEqual(CourseLibre.avis(sur: .recuperer, conseillee: conseillee, reperes: r, forme: 80),
+                       String(localized: "C'est aussi ce que je t'aurais proposé."))
+    }
+
+    /// TÉMOIN : une envie tranquille un jour tranquille ne déclenche aucune mise en garde.
+    func testUneEnvieTranquilleNeDeclencheRien() {
+        let r = reperes([course(ilYA: 2)])
+        let conseillee = CourseLibre.intentionDuJour(reperes: r, forme: 80).0
+        let envie: CourseLibre.Envie = conseillee == .endurance ? .explorer : .entretenir
+        XCTAssertEqual(CourseLibre.avis(sur: envie, conseillee: conseillee, reperes: r, forme: 80),
+                       String(localized: "C'est parti. Demain, je repars de ce que tu auras fait."))
+    }
+
+    func testLeReposNEstPasUneEnvie() {
+        XCTAssertNil(CourseLibre.Envie.pour(.repos))
+        XCTAssertEqual(CourseLibre.Envie.pour(.qualite), .progresser)
+    }
+
+    /// L'envie tient la journée, et pas une minute de plus.
+    func testLEnvieTientLaJourneeSeulement() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "envie-\(UUID().uuidString)"))
+        EnvieDuJour.noter(.progresser, jour: aujourdhui, calendrier: calendrier, defaults: defaults)
+        XCTAssertEqual(EnvieDuJour.lire(jour: aujourdhui.addingTimeInterval(3_600), calendrier: calendrier, defaults: defaults), .progresser)
+        XCTAssertNil(EnvieDuJour.lire(jour: aujourdhui.addingTimeInterval(86_400), calendrier: calendrier, defaults: defaults))
+        EnvieDuJour.noter(nil, jour: aujourdhui, calendrier: calendrier, defaults: defaults)
+        XCTAssertNil(EnvieDuJour.lire(jour: aujourdhui, calendrier: calendrier, defaults: defaults))
+    }
 }
 
 /// La boucle se referme : ce qu'on propose aujourd'hui se relit demain.
@@ -365,67 +427,5 @@ final class CourseLibreBoucleTests: XCTestCase {
                                        jour: aujourdhui, calendrier: calendrier)
             XCTAssertEqual(s.seance.family, .recovery, "après \(kind) : \(s.seance.kind.map(\.rawValue) ?? "—")")
         }
-    }
-
-    // MARK: La séance à la demande (28 décembre 2026)
-
-    /// L'envie choisie décide de la séance : « Progresser » donne une séance de qualité, même un
-    /// jour où la suggestion aurait été un footing.
-    func testProgresserDonneUneSeanceDeQualite() {
-        let p = profil()
-        let historique = [course(ilYA: 2), course(ilYA: 4)]
-        let s = CourseLibre.aLaDemande(.progresser, profil: p, courses: historique, jour: aujourdhui, calendrier: calendrier)
-        XCTAssertTrue(CourseLibre.variantes(.qualite).contains(s.seance.kind ?? .rest), "\(String(describing: s.seance.kind))")
-    }
-
-    /// « Explorer », c'est la sortie découverte, quel que soit le jour de l'année.
-    func testExplorerDonneLaSortieDecouverte() {
-        let s = CourseLibre.aLaDemande(.explorer, profil: profil(), courses: [course(ilYA: 2)],
-                                       jour: aujourdhui, calendrier: calendrier)
-        XCTAssertEqual(s.seance.kind, .freeRunDiscovery)
-    }
-
-    /// « Aller loin » suit la même progression que la suggestion : la plus longue du mois, +10 %.
-    func testAllerLoinProgresseDepuisLaPlusLongue() {
-        let s = CourseLibre.aLaDemande(.allerLoin, profil: profil(),
-                                       courses: [course(ilYA: 3, minutes: 60, kind: .longRun), course(ilYA: 5)],
-                                       jour: aujourdhui, calendrier: calendrier)
-        XCTAssertEqual(s.seance.kind, .longRun)
-        XCTAssertGreaterThanOrEqual(s.seance.durationMinutes, 60)
-    }
-
-    /// Le coach ne refuse pas : il prévient, quand l'envie demande de l'intensité au lendemain
-    /// d'une séance dure.
-    func testLeCoachPrevientAuLendemainDUneSeanceDure() {
-        let r = reperes([course(ilYA: 1, kind: .vo2maxIntervals)])
-        let conseillee = CourseLibre.intentionDuJour(reperes: r, forme: 80).0
-        XCTAssertEqual(CourseLibre.avis(sur: .progresser, conseillee: conseillee, reperes: r, forme: 80),
-                       String(localized: "Hier c'était dur : je te conseillerais plutôt de récupérer. Si tu y vas, écoute tes jambes."))
-        XCTAssertEqual(CourseLibre.avis(sur: .recuperer, conseillee: conseillee, reperes: r, forme: 80),
-                       String(localized: "C'est aussi ce que je t'aurais proposé."))
-    }
-
-    /// TÉMOIN : une envie tranquille un jour tranquille ne déclenche aucune mise en garde.
-    func testUneEnvieTranquilleNeDeclencheRien() {
-        let r = reperes([course(ilYA: 2)])
-        let conseillee = CourseLibre.intentionDuJour(reperes: r, forme: 80).0
-        let envie: CourseLibre.Envie = conseillee == .endurance ? .explorer : .entretenir
-        XCTAssertEqual(CourseLibre.avis(sur: envie, conseillee: conseillee, reperes: r, forme: 80),
-                       String(localized: "C'est parti. Demain, je repars de ce que tu auras fait."))
-    }
-
-    func testLeReposNEstPasUneEnvie() {
-        XCTAssertNil(CourseLibre.Envie.pour(.repos))
-        XCTAssertEqual(CourseLibre.Envie.pour(.qualite), .progresser)
-    }
-
-    /// L'envie tient la journée, et pas une minute de plus.
-    func testLEnvieTientLaJourneeSeulement() throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: "envie-\(UUID().uuidString)"))
-        EnvieDuJour.noter(.progresser, jour: aujourdhui, calendrier: calendrier, defaults: defaults)
-        XCTAssertEqual(EnvieDuJour.lire(jour: aujourdhui.addingTimeInterval(3_600), calendrier: calendrier, defaults: defaults), .progresser)
-        XCTAssertNil(EnvieDuJour.lire(jour: aujourdhui.addingTimeInterval(86_400), calendrier: calendrier, defaults: defaults))
-        EnvieDuJour.noter(nil, jour: aujourdhui, calendrier: calendrier, defaults: defaults)
-        XCTAssertNil(EnvieDuJour.lire(jour: aujourdhui, calendrier: calendrier, defaults: defaults))
     }
 }

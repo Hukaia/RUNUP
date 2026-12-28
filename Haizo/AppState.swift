@@ -1347,6 +1347,16 @@ final class AppState {
     /// l'accueil et la feuille de détail — lancent la séance PRÉVUE, qui est toujours une course.
     /// Seul le bouton RUN de la barre d'onglets est une entrée libre, et c'est lui qui passe
     /// autre chose.
+    /// « Courir ce parcours » (voir `GuidageDItineraire`) : la course part comme toutes les autres,
+    /// et son modèle reçoit l'itinéraire à suivre. Rien si le tracé est trop court pour être suivi.
+    func courirLItineraire(_ coordonnees: [(lat: Double, lng: Double)]) {
+        guard let guidage = GuidageDItineraire(coordonnees: coordonnees) else { return }
+        let dejaEnCours = isRunActive
+        startRun(.run)
+        guard !dejaEnCours else { return }
+        liveRun?.suivre(guidage)
+    }
+
     func startRun(_ discipline: Discipline = .run) {
         // Guard here (not per call site) so every entry point — Home's session card, the session
         // detail sheet, the tab bar's resume pill — is protected from silently overwriting an
