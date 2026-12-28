@@ -475,6 +475,10 @@ final class HealthKitService {
         /// de déclaration, et l'appelant passe déjà `route` puis `elevationGainM`. Déclarée au
         /// milieu, elle aurait forcé à réécrire cet appel — ou à le laisser ne plus compiler.
         var discipline: Discipline = .run
+        /// Une séance de salle (renforcement, HIIT, cardio mixte) importée pour un plan HYROX : elle
+        /// n'a pas de distance qui compte, et elle ne coche qu'une séance HYROX de salle. Voir
+        /// `HealthRunImport.jourHyroxACocher`. Après `discipline`, pour la même raison qu'elle.
+        var hyrox: Bool = false
     }
 
     /// Les courses écrites dans Santé par QUELQU'UN D'AUTRE que Haizo, depuis une date donnée.
@@ -529,11 +533,21 @@ final class HealthKitService {
     /// départ. `auPlusTot` ne borne plus que l'ancienneté de la sortie elle-même. Sans ancre (le
     /// premier passage), elle rend tout ce qui correspond au prédicat : l'appelant passe alors
     /// l'ancienne fenêtre, pour ne pas déverser d'un coup un mois d'historique.
-    func seancesAjoutees(depuis ancre: HKQueryAnchor?, auPlusTot: Date) async -> (seances: [ImportedRun], ancre: HKQueryAnchor?) {
+    /// LES SÉANCES DE SALLE D'UN PLAN HYROX (28 décembre 2026). Une Apple Watch ou une Garmin n'a pas
+    /// de type « HYROX » : une séance de stations s'y enregistre en renforcement, en HIIT ou en
+    /// cardio mixte. Elles ne sont demandées que pour un profil qui prépare un HYROX (`avecHyrox`) :
+    /// pour les autres, ce serait faire compter la salle de sport du mardi comme une séance de course.
+    static let typesHyrox: [HKWorkoutActivityType] = [
+        .functionalStrengthTraining, .traditionalStrengthTraining, .highIntensityIntervalTraining,
+        .mixedCardio, .crossTraining,
+    ]
+
+    func seancesAjoutees(depuis ancre: HKQueryAnchor?, auPlusTot: Date,
+                         avecHyrox: Bool = false) async -> (seances: [ImportedRun], ancre: HKQueryAnchor?) {
         guard Self.isHealthDataAvailable else { return ([], ancre) }
         let (workouts, nouvelle): ([HKWorkout], HKQueryAnchor?) = await withCheckedContinuation { continuation in
             let query = HKAnchoredObjectQuery(type: HKObjectType.workoutType(),
-                                              predicate: Self.predicatDImport(since: auPlusTot),
+                                              predicate: Self.predicatDImport(since: auPlusTot, avecHyrox: avecHyrox),
                                               anchor: ancre, limit: HKObjectQueryNoLimit) { _, samples, _, nouvelleAncre, erreur in
                 // En cas d'erreur, l'ancre ne bouge pas : le prochain passage redemandera la même chose.
                 continuation.resume(returning: erreur == nil
@@ -546,10 +560,11 @@ final class HealthKitService {
     }
 
     /// Courses et nages, commencées depuis `since`, écrites par une autre source que l'app iPhone.
-    private static func predicatDImport(since: Date) -> NSPredicate {
-        NSCompoundPredicate(andPredicateWithSubpredicates: [
+    private static func predicatDImport(since: Date, avecHyrox: Bool) -> NSPredicate {
+        let types = aImporter.map { $0.type } + (avecHyrox ? typesHyrox : [])
+        return NSCompoundPredicate(andPredicateWithSubpredicates: [
             NSCompoundPredicate(orPredicateWithSubpredicates:
-                aImporter.map { HKQuery.predicateForWorkouts(with: $0.type) }),
+                types.map { HKQuery.predicateForWorkouts(with: $0) }),
             HKQuery.predicateForSamples(withStart: since, end: nil, options: .strictStartDate),
             NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: HKSource.default()))
         ])
@@ -558,6 +573,20 @@ final class HealthKitService {
     private func enSeances(_ workouts: [HKWorkout]) async -> [ImportedRun] {
         var runs: [ImportedRun] = []
         for workout in workouts {
+            // UNE SÉANCE DE SALLE : sa durée, ses calories et son cardio, sans distance ni tracé.
+            if Self.typesHyrox.contains(workout.workoutActivityType) {
+                guard let energyType = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned),
+                      let heartType = HKObjectType.quantityType(forIdentifier: .heartRate) else { continue }
+                var kcal = workout.statistics(for: energyType)?.sumQuantity()?.doubleValue(for: .kilocalorie())
+                if kcal == nil { kcal = await sum(type: energyType, unit: .kilocalorie(), in: workout) }
+                var bpm = workout.statistics(for: heartType)?.averageQuantity()?.doubleValue(for: Self.bpm)
+                if bpm == nil { bpm = await average(type: heartType, unit: Self.bpm, in: workout) }
+                runs.append(ImportedRun(id: workout.uuid, start: workout.startDate,
+                                        durationSeconds: workout.duration, distanceKm: 0,
+                                        kcal: kcal ?? 0, avgHeartRate: Int((bpm ?? 0).rounded()),
+                                        elevationGainM: nil, discipline: .run, hyrox: true))
+                continue
+            }
             // Les statistiques portées par l'entraînement lui-même quand la source les a écrites
             // (c'est le cas des montres), une requête sur l'intervalle sinon. La seconde coûte un
             // aller-retour par course, ce qui est acceptable : il n'y en a qu'une poignée par

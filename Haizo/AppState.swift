@@ -759,7 +759,8 @@ final class AppState {
         // trouvées enregistrées : un plantage entre les deux les redemande au passage suivant.
         let ancre = HealthRunImport.ancreEnregistree()
         let since = HealthRunImport.auPlusTot(aUneAncre: ancre != nil, lastImport: profile.lastHealthRunImport)
-        let (found, nouvelleAncre) = await healthKit.seancesAjoutees(depuis: ancre, auPlusTot: since)
+        let (found, nouvelleAncre) = await healthKit.seancesAjoutees(depuis: ancre, auPlusTot: since,
+                                                                     avecHyrox: profile.goalId == .hyrox)
         // Écrite même quand rien n'est trouvé : sinon la fenêtre du premier passage recommencerait
         // à sept jours à chaque ouverture, pour rien.
         profile.lastHealthRunImport = .now
@@ -785,6 +786,24 @@ final class AppState {
 
         var imported: [RunRecord] = []
         for run in selected {
+            // UNE SÉANCE DE SALLE D'UN PLAN HYROX : elle coche la séance HYROX de salle de son jour,
+            // sous le nom de cette séance, et rien d'autre (voir `HealthRunImport.jourHyroxACocher`).
+            if run.hyrox {
+                guard let jour = HealthRunImport.jourHyroxACocher(
+                        depart: run.start, semaine: AdaptivePlanEngine.currentWeekRange(),
+                        jours: profile.weekSessions),
+                      let seance = profile.weekSessions.first(where: { $0.weekday == jour })?.session
+                else { continue }
+                let record = AdaptivePlanEngine.buildRunRecord(
+                    title: seance.displayTitle, elapsedSeconds: run.durationSeconds, distanceKm: 0,
+                    kcal: run.kcal, avgHeartRate: run.avgHeartRate, sessionKind: seance.kind)
+                record.date = run.start
+                record.healthWorkoutID = run.id
+                modelContext.insert(record)
+                AdaptivePlanEngine.markSessionDone(for: record, profile: profile)
+                imported.append(record)
+                continue
+            }
             let record = AdaptivePlanEngine.buildRunRecord(
                 title: run.discipline == .swim
                     ? String(localized: "Nage importée")

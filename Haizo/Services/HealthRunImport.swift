@@ -122,6 +122,25 @@ enum HealthRunImport {
         deja.contains { $0.discipline == discipline && abs($0.date.timeIntervalSince(date)) < sameRunWindow }
     }
 
+    /// En dessous de vingt minutes, une séance de salle n'est pas une séance HYROX : c'est un
+    /// échauffement, une série de gainage, un entraînement ouvert par erreur.
+    static let dureeMinimaleHyrox: TimeInterval = 20 * 60
+
+    /// LE JOUR QU'UNE SÉANCE DE SALLE COCHE, ou nil (28 décembre 2026).
+    ///
+    /// Seulement un jour de LA SEMAINE AFFICHÉE dont la séance est une séance HYROX de salle
+    /// (`SessionKind.seFaitEnSalle`) et n'est pas déjà faite. Un renforcement un jour de fractionné,
+    /// un jour de repos ou la semaine d'avant ne coche rien : la séance serait comptée faite alors
+    /// que ce qui était prévu n'a pas eu lieu.
+    static func jourHyroxACocher(depart: Date, semaine: Range<Date>, jours: [PlannedDay],
+                                 calendrier: Calendar = .current) -> Int? {
+        guard semaine.contains(depart) else { return nil }
+        let jour = AdaptivePlanEngine.weekdayIndex(for: depart, calendrier: calendrier)
+        guard let prevu = jours.first(where: { $0.weekday == jour }), !prevu.completed,
+              let kind = prevu.session?.kind, kind.seFaitEnSalle else { return nil }
+        return jour
+    }
+
     /// En dessous de cette durée, une nage sans distance n'est pas une nage.
     ///
     /// Cinq minutes. Au-delà, personne n'ouvre un entraînement par erreur et le laisse tourner.
@@ -146,6 +165,8 @@ enum HealthRunImport {
     /// la règle de la course la jetterait. Pour un plan de triathlon, c'est précisément la séance
     /// qu'il faut compter — c'est la DURÉE qui construit, pas le métrage.
     static func estUneSeance(_ seance: HealthKitService.ImportedRun) -> Bool {
+        // Une séance de salle n'a pas de distance : c'est sa durée qui dit qu'elle a eu lieu.
+        if seance.hyrox { return seance.durationSeconds >= dureeMinimaleHyrox }
         switch seance.discipline {
         case .run, .trail, .bike:
             return seance.durationSeconds > 60 && seance.distanceKm > 0.3

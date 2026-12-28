@@ -530,6 +530,26 @@ enum SessionKind: String, Codable, Equatable, CaseIterable {
         return discipline.wearsShoes && disciplines.contains { $0.wearsShoes }
     }
 
+    /// UNE SÉANCE HYROX QUI SE FAIT EN SALLE : stations, circuits, force, course compromise. Une
+    /// séance de renforcement ou de HIIT importée de Santé ne peut cocher qu'elle (voir
+    /// `HealthRunImport.jourHyroxACocher`). Les footings et le fractionné HYROX se courent : une
+    /// séance de salle ne les remplace pas.
+    var seFaitEnSalle: Bool {
+        switch self {
+        case .hyroxSleds, .hyroxPort, .hyroxSolDebout, .hyroxErgometres,
+             .hyroxStationSkiErg, .hyroxStationSledPush, .hyroxStationSledPull, .hyroxStationBurpee,
+             .hyroxStationRameur, .hyroxStationFarmers, .hyroxStationFentes, .hyroxStationWallBalls,
+             .hyroxForceJambes, .hyroxGripDosGainage, .hyroxPliometrie, .hyroxMobilite,
+             .hyroxCourseCompromise, .hyroxSimulation, .hyroxCircuitStations, .hyroxForceEtStations,
+             .hyroxTechnique, .hyroxTechniquePro, .hyroxIntenseCircuitPro, .hyroxCompromisedRun3,
+             .hyroxIntenseCircuit, .hyroxTempoSled, .hyroxCompromisedRun6, .hyroxStationsReminder,
+             .hyroxLightSimulation, .hyroxLightFunctional, .hyroxCompromisedRunLight2:
+            return true
+        default:
+            return false
+        }
+    }
+
     var isIntervalWorkout: Bool {
         switch self {
         case .lightIntervals, .vo2maxIntervals, .racePaceReminder, .freeRunLightIntervals,

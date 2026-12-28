@@ -190,4 +190,54 @@ final class HealthRunImportTests: XCTestCase {
         XCTAssertEqual(selected.count, 1)
         XCTAssertTrue(selected.first?.route.isEmpty ?? false)
     }
+
+    // MARK: - Les séances de salle d'un plan HYROX (28 décembre 2026)
+
+    private func salle(duree: Double) -> HealthKitService.ImportedRun {
+        HealthKitService.ImportedRun(id: UUID(), start: Date(timeIntervalSince1970: 1_700_000_000),
+                                     durationSeconds: duree, distanceKm: 0, kcal: 400, avgHeartRate: 145,
+                                     hyrox: true)
+    }
+
+    /// Sans distance, c'est la durée qui fait la séance : vingt minutes au moins.
+    func testUneSeanceDeSalleSeJugeSurSaDuree() {
+        XCTAssertTrue(HealthRunImport.estUneSeance(salle(duree: 45 * 60)))
+        XCTAssertFalse(HealthRunImport.estUneSeance(salle(duree: 12 * 60)))
+        // Le témoin : la règle de la course, elle, n'a pas bougé (zéro kilomètre n'est pas une course).
+        XCTAssertFalse(HealthRunImport.estUneSeance(run(60, km: 0, duration: 45 * 60)))
+    }
+
+    private func semaine(_ jours: [(Int, SessionKind?, Bool)]) -> [PlannedDay] {
+        jours.map { jour, kind, faite in
+            PlannedDay(weekday: jour,
+                       session: kind.map { WorkoutSession(title: "", subtitle: "", durationMinutes: 50,
+                                                          pace: "5:30", zone: "Z3", kind: $0) },
+                       completed: faite)
+        }
+    }
+
+    /// Le 2 décembre 2026 est un mercredi (index 2).
+    private func mercredi(_ heure: Int = 18) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: heure))!
+    }
+
+    func testUneSeanceDeSalleCocheLaSeanceHyroxDeSalleDuJour() {
+        let range = AdaptivePlanEngine.currentWeekRange(from: mercredi())
+        let jours = semaine([(0, .hyroxIntervalles, false), (2, .hyroxCircuitStations, false), (6, .hyroxCourseCompromise, false)])
+        XCTAssertEqual(HealthRunImport.jourHyroxACocher(depart: mercredi(), semaine: range, jours: jours), 2)
+    }
+
+    /// Ce qu'elle ne coche pas : un fractionné, un repos, une séance déjà faite, une autre semaine.
+    func testUneSeanceDeSalleNeRemplacePasCeQuiSeCourt() {
+        let range = AdaptivePlanEngine.currentWeekRange(from: mercredi())
+        XCTAssertNil(HealthRunImport.jourHyroxACocher(
+            depart: mercredi(), semaine: range, jours: semaine([(2, .hyroxIntervalles, false)])))
+        XCTAssertNil(HealthRunImport.jourHyroxACocher(
+            depart: mercredi(), semaine: range, jours: semaine([(2, nil, false)])))
+        XCTAssertNil(HealthRunImport.jourHyroxACocher(
+            depart: mercredi(), semaine: range, jours: semaine([(2, .hyroxCircuitStations, true)])))
+        let semaineDApres = AdaptivePlanEngine.currentWeekRange(from: mercredi().addingTimeInterval(7 * 86_400))
+        XCTAssertNil(HealthRunImport.jourHyroxACocher(
+            depart: mercredi(), semaine: semaineDApres, jours: semaine([(2, .hyroxCircuitStations, false)])))
+    }
 }

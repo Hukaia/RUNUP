@@ -10171,3 +10171,13 @@ compromise et la simulation) ; la montre ne le connaît pas ; une course reprise
 été tuée perd ses étapes ; les mètres parcourus pendant une station comptent dans les kilomètres de
 la sortie ; les séances HYROX faites avec une autre montre ne sont toujours pas importées de Santé.
 Rien n'a été compilé ni vu sur un téléphone avant la CI.
+
+**Les séances HYROX faites avec une montre comptent** (28 décembre). Une Apple Watch ou une Garmin
+n'a pas de type « HYROX » : une séance de stations s'enregistre en renforcement, HIIT ou cardio
+mixte, et l'import depuis Santé ne prenait que la course et la natation. Pour un profil qui prépare
+un HYROX seulement (`seancesAjoutees(…avecHyrox:)`), ces types sont importés ; une séance d'au moins
+vingt minutes coche la séance HYROX DE SALLE de son jour (`SessionKind.seFaitEnSalle`,
+`HealthRunImport.jourHyroxACocher`), sous le nom de cette séance, sans distance ni temps par
+station inventés. Elle ne coche ni un fractionné, ni un footing, ni un repos, ni une séance déjà
+faite, ni une autre semaine (tests avec témoins dans `HealthRunImportTests`). Elle passe par le
+même débrief qu'une course importée.
