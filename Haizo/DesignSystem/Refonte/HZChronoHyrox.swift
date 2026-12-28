@@ -144,8 +144,10 @@ struct HZPanneauHyrox: View {
                 }
             }
             if let ligne = sousLigne(e) {
+                // Un PARAGRAPHE : la consigne de la Roxzone tient sur deux lignes, et `hzTexte` (une
+                // ligne) la coupait à « Son chrono part quand tu… » (captures du 28 décembre).
                 Text(verbatim: ligne)
-                    .hzTexte(.c15, .semi)
+                    .hzParagraphe(.c15, .semi, interligne: HZLive.interligne)
                     .foregroundStyle(HZCouleur.secondaireSurSombre)
                     .fixedSize(horizontal: false, vertical: true)
             }
