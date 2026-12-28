@@ -10220,9 +10220,9 @@ l'objectif des temps possibles s'écrivait « 609″ », il s'écrit « 10 min 0
 Un test du bilan cherchait « 2500 » quand le français écrit « 2 500 » : il compare les chiffres seuls.
 
 **Envoyée en revue le 28 décembre au soir, avec l'accord de Charlotte** : build 1820 (1436 tests verts,
-Refonte 18/18), attachée à la 3.6, état WAITING_FOR_REVIEW, mise en vente après approbation. Reste à
-porter sur `main` la phrase des écouteurs de `privacy.html` (le contrôle `check_politique --exiger`
-du workflow Serveur rougit tant que la page publiée diffère).
+Refonte 18/18), attachée à la 3.6, état WAITING_FOR_REVIEW, mise en vente après approbation. La phrase
+des écouteurs de `privacy.html` est sur `main` (commit c4b83e2 de Charlotte) : la page publiée est
+identique au dépôt, `check_politique --exiger` le confirme.
 
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
