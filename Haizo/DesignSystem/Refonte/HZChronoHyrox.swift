@@ -22,14 +22,14 @@ enum HZChronoHyrox {
     static let entreLesLignes: CGFloat = 8
 }
 
-/// La barre des étapes : une par course et une par station. La Roxzone n'a pas la sienne : elle
-/// allume la station qu'elle précède, en orange clair.
+/// La barre des étapes : une par course et une par station. La Roxzone et le repos n'ont pas la
+/// leur : la Roxzone allume la station qu'elle précède, en orange clair.
 struct HZEtapesHyrox: View {
     let etapes: [ChronoHyrox.Etape]
     let rang: Int
 
     var body: some View {
-        let visibles = etapes.indices.filter { etapes[$0].genre != .roxzone }
+        let visibles = etapes.indices.filter { etapes[$0].genre == .course || etapes[$0].genre == .station }
         HStack(spacing: HZLive.entreLesBarres) {
             ForEach(visibles, id: \.self) { i in
                 Capsule()
@@ -61,6 +61,7 @@ struct HZPanneauHyrox: View {
     let commencer: () -> Void
     let allerSuivant: () -> Void
     let finir: () -> Void
+    let passerLeRepos: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: HZChronoHyrox.entreLesBlocs) {
@@ -96,6 +97,7 @@ struct HZPanneauHyrox: View {
         case .course: return "\(e.libelle) · \(e.detail)"
         case .roxzone: return String(localized: "Roxzone · puis \(e.detail)")
         case .station: return "\(e.libelle) · \(e.detail)"
+        case .repos: return "\(e.libelle) · \(e.detail)"
         }
     }
 
@@ -107,15 +109,20 @@ struct HZPanneauHyrox: View {
             return String(localized: "Pose-toi à la station, respire. Son chrono part quand tu touches le bouton.")
         case .station:
             return e.allers.map { String(localized: "Aller \(suivi.allerEnCours) sur \($0)") }
+        case .repos:
+            return String(localized: "La course suivante part toute seule à la fin du repos.")
         }
     }
 
     private func chrono(_ e: ChronoHyrox.Etape) -> some View {
-        let temps = TimeFormat.horloge(Double(suivi.secondesDeLEtape(a: ecoule)))
+        // Le repos se compte à rebours : on veut savoir ce qui reste, pas ce qui est passé.
+        let secondes = suivi.reposRestant(a: ecoule) ?? suivi.secondesDeLEtape(a: ecoule)
+        let temps = TimeFormat.horloge(Double(secondes))
         return VStack(alignment: .leading, spacing: HZChronoHyrox.sousLeChrono) {
             Text(verbatim: surtitre(e))
                 .hzTexte(.c15, .semi)
-                .foregroundStyle(e.genre == .course ? HZCouleur.secondaireSurSombre : HZChronoHyrox.orangeClair)
+                .foregroundStyle(e.genre == .roxzone || e.genre == .station
+                                 ? HZChronoHyrox.orangeClair : HZCouleur.secondaireSurSombre)
                 .lineLimit(1)
             HStack(alignment: .bottom) {
                 Text(verbatim: temps)
@@ -151,7 +158,9 @@ struct HZPanneauHyrox: View {
         switch e.genre {
         case .course:
             // Le GPS ferme le kilomètre ; le bouton sert en salle, sur un tapis, ou quand il se trompe.
-            HZBoutonPilule(libelle: String(localized: "Kilomètre fait"), hauteur: .moyenne,
+            HZBoutonPilule(libelle: e.metres == 1000 ? String(localized: "Kilomètre fait")
+                                                     : String(localized: "Course faite"),
+                           hauteur: .moyenne,
                            fond: HZCouleur.surfaceSombre, couleur: HZCouleur.blanc,
                            etendu: true, action: kilometreFait)
                 .accessibilityIdentifier("hyrox.kilometre")
@@ -160,6 +169,11 @@ struct HZPanneauHyrox: View {
                            fond: HZCouleur.blanc, couleur: HZCouleur.encreFixe,
                            etendu: true, action: commencer)
                 .accessibilityIdentifier("hyrox.commencer")
+        case .repos:
+            HZBoutonPilule(libelle: String(localized: "Passer le repos"), hauteur: .moyenne,
+                           fond: HZCouleur.surfaceSombre, couleur: HZCouleur.blanc,
+                           etendu: true, action: passerLeRepos)
+                .accessibilityIdentifier("hyrox.repos")
         case .station:
             VStack(spacing: HZChronoHyrox.entreLesBoutons) {
                 if let allers = e.allers, suivi.allerEnCours < allers {

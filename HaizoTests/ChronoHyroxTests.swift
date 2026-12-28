@@ -204,4 +204,73 @@ final class ChronoHyroxTests: XCTestCase {
         // Le témoin : une station déjà dans la rotation ne change rien.
         XCTAssertEqual(ProgrammeHyrox.circuit(phase: .specifique, palier: 0, renforcer: sans.stations[0]), sans)
     }
+
+    // MARK: - Le circuit de stations
+
+    private func circuit(phase: PhaseHyrox = .specifique) -> WorkoutSession {
+        WorkoutSession(title: "Circuit de stations", subtitle: "", durationMinutes: 50, pace: "5:30",
+                       zone: "Z3-4", kind: .hyroxCircuitStations, phaseHyrox: phase, palierHyrox: 0)
+    }
+
+    /// Bloc spécifique, premier palier : trois tours de 600 m et de quatre stations, 60 s de repos.
+    func testLeCircuitSeSuitTourParTour() throws {
+        let c = try chrono(circuit())
+        let format = ProgrammeHyrox.circuit(phase: .specifique, palier: 0)
+        XCTAssertEqual(c.tours, format.tours)
+        let parTour = 1 + 2 * format.stations.count
+        XCTAssertEqual(c.etapes.count, format.tours * parTour + (format.tours - 1), "un repos entre deux tours, pas après le dernier")
+        XCTAssertEqual(c.etapes[0].metres, format.courseM)
+        XCTAssertEqual(c.etapes[0].cibleSecondes, Int((330.0 * Double(format.courseM) / 1000).rounded()))
+        XCTAssertEqual(c.etapes[1].genre, .roxzone)
+        XCTAssertEqual(c.etapes[1].cibleSecondes, ChronoHyrox.passageDeCircuit)
+        let repos = try XCTUnwrap(c.etapes.first { $0.genre == .repos })
+        XCTAssertEqual(repos.duree, format.reposSecondes)
+        XCTAssertEqual(c.etapes[parTour].genre, .repos)
+        XCTAssertEqual(c.etapes[parTour + 1].tour, 2)
+        XCTAssertEqual(c.etapes.last?.genre, .station)
+    }
+
+    func testLeReposSeTermineSeulOuDUnToucher() throws {
+        var s = SuiviHyrox(chrono: try chrono(circuit()))
+        s.demarrer(ecoule: 0, distanceKm: 0)
+        // Un tour entier, au toucher.
+        var t = 0.0
+        s.finirLaCourse(ecoule: t + 200, distanceKm: 0.6); t += 200
+        while s.etapeEnCours?.genre != .repos {
+            t += 30; s.commencerLaStation(ecoule: t, distanceKm: 0.6)
+            t += 60; s.finirLaStation(ecoule: t, distanceKm: 0.6)
+        }
+        XCTAssertEqual(s.reposRestant(a: t + 20), 40)
+        XCTAssertFalse(s.avancer(ecoule: t + 59, distanceKm: 0.6))
+        XCTAssertTrue(s.avancer(ecoule: t + 60, distanceKm: 0.6), "le repos fini, la course suivante part")
+        XCTAssertEqual(s.etapeEnCours?.genre, .course)
+        XCTAssertEqual(s.tour, 2)
+        // Le repos du tour 2, passé d'un toucher.
+        t += 60
+        s.finirLaCourse(ecoule: t + 200, distanceKm: 1.2); t += 200
+        while s.etapeEnCours?.genre != .repos {
+            t += 30; s.commencerLaStation(ecoule: t, distanceKm: 1.2)
+            t += 60; s.finirLaStation(ecoule: t, distanceKm: 1.2)
+        }
+        s.passerLeRepos(ecoule: t + 5, distanceKm: 1.2)
+        XCTAssertEqual(s.etapeEnCours?.genre, .course)
+        XCTAssertEqual(s.tour, 3)
+    }
+
+    /// Le repos n'est ni une ligne du tableau ni une perte : il est prescrit, pas couru.
+    func testLeReposNeCompteNiDansLeTableauNiDansLaNote() {
+        let b = BilanHyrox(etapes: [
+            etape(.course, 198, cible: 198), etape(.station, 60, cible: 60, station: .skiErg),
+            TempsDEtape(genre: .repos, station: nil, libelle: "Repos", secondes: 600, cibleSecondes: nil, faite: true),
+        ])
+        XCTAssertEqual(b.lignes.count, 2)
+        XCTAssertEqual(b.note, 100)
+        XCTAssertNil(b.plusGrossePerte)
+    }
+
+    func testUnCircuitFacileSeMesureSansCible() throws {
+        let c = try chrono(circuit(phase: .base))
+        XCTAssertFalse(c.avecCibles)
+        XCTAssertTrue(c.etapes.allSatisfy { $0.cibleSecondes == nil })
+    }
 }

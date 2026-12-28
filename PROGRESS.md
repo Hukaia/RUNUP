@@ -10181,3 +10181,13 @@ vingt minutes coche la séance HYROX DE SALLE de son jour (`SessionKind.seFaitEn
 station inventés. Elle ne coche ni un fractionné, ni un footing, ni un repos, ni une séance déjà
 faite, ni une autre semaine (tests avec témoins dans `HealthRunImportTests`). Elle passe par le
 même débrief qu'une course importée.
+
+**Le circuit de stations se suit au chrono** (28 décembre). `ChronoHyrox.pour` couvre maintenant
+`hyroxCircuitStations` et `hyroxForceEtStations` (le chrono commence après la force, la fiche le
+dit) : à chaque tour, la course courte (400 ou 600 m), puis les stations à la suite avec un passage
+chronométré avant chacune (cible 30 s, celle que le programme compte dans la durée du circuit), puis
+un repos minuté qui se termine seul (genre `repos`, compte à rebours, « Passer le repos ») sauf après
+le dernier tour. La station à rattraper (`stationRenforcee`) est dans le circuit suivi. Le tour vit
+sur chaque étape ; les annonces, la vibration et la remise à zéro de la fenêtre d'allure sont écrites
+une fois (`apresLEtape`). Le repos n'est ni une ligne du tableau ni une perte. Tests : étapes et
+cibles du circuit, repos qui finit seul ou d'un toucher, circuit facile sans cible.

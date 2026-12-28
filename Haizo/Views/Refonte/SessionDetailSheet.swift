@@ -280,6 +280,36 @@ struct SessionDetailSheet: View {
             return [tete] + postes + fin
         }
 
+        /// LE CHRONO HYROX : comment il se mène, et les cibles qu'il affichera (voir `ChronoHyrox`).
+        /// Une station qui revient à chaque tour d'un circuit n'est citée qu'une fois.
+        func lignesDuChrono() -> [(String, String, Color)] {
+            guard let chrono = ChronoHyrox.pour(seance: session, profil: appState.profile) else { return [] }
+            let consigne: String
+            switch kind {
+            case .hyroxForceEtStations:
+                consigne = String(localized: "fais d'abord la force, puis lance le chrono : il suit le circuit tour par tour, les passages entre les stations et les repos compris")
+            case .hyroxCircuitStations:
+                consigne = String(localized: "échauffe-toi avant de le lancer : il suit le circuit tour par tour, les passages entre les stations et les repos compris")
+            default:
+                consigne = String(localized: "échauffe-toi avant de le lancer : il part au premier kilomètre, la Roxzone part toute seule à la fin de chaque kilomètre, et la station se lance d'un toucher")
+            }
+            var lignes = [(String(localized: "Le chrono"), consigne, HZCouleur.secondaireSurClair)]
+            guard chrono.avecCibles else { return lignes }
+            var vues = Set<ProgrammeHyrox.Station>()
+            let cibles = chrono.etapes.filter { $0.genre == .station }.compactMap { e -> String? in
+                guard let station = e.station, let cible = e.cibleSecondes, vues.insert(station).inserted else { return nil }
+                return "\(e.libelle) \(TimeFormat.horloge(Double(cible)))"
+            }
+            let source = chrono.objectifSecondes
+                .map { String(localized: "d'après ton objectif de \(TimeFormat.horloge(Double($0)))") }
+                ?? String(localized: "d'après les temps médians de ta division à \(RepartitionHyrox.source)")
+            if !cibles.isEmpty {
+                lignes.append((String(localized: "Les temps cibles"), cibles.joined(separator: " · ") + " · " + source,
+                               HZCouleur.secondaireSurClair))
+            }
+            return lignes
+        }
+
         // LA STATION À RATTRAPER : la dernière course compromise l'a montrée en retard, et le circuit
         // l'inclut (voir `AjustementHyrox`). La ligne le dit, station nommée.
         let renfort = session.stationRenforcee.flatMap(ProgrammeHyrox.Station.init(rawValue:))
@@ -294,7 +324,7 @@ struct SessionDetailSheet: View {
             // PLUSIEURS STATIONS À LA SUITE, EN TOURS (refonte du 14 décembre) : les stations et le
             // volume viennent de la phase et du palier, comme la course compromise.
             let c = ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort)
-            return [warmup] + ligneDuRenfort + lignesDuCircuit(c) + [
+            return [warmup] + ligneDuRenfort + lignesDuCircuit(c) + lignesDuChrono() + [
                 (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
                 cooldown
             ]
@@ -311,7 +341,7 @@ struct SessionDetailSheet: View {
                 force.append((geste.nom, "\(geste.intention) · \(geste.prescription.texte)", HZCouleur.secondaireSurClair))
             }
             let c = ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort)
-            return [warmup] + force + ligneDuRenfort + lignesDuCircuit(c) + [
+            return [warmup] + force + ligneDuRenfort + lignesDuCircuit(c) + lignesDuChrono() + [
                 (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
                 cooldown
             ]
@@ -356,25 +386,7 @@ struct SessionDetailSheet: View {
                 return (String(localized: "Tour \(rang + 1) · 1 km + \(station.nom(materiel))"), suite, HZCouleur.accent)
             }
             var fin: [(String, String, Color)] = []
-            // LE CHRONO HYROX : comment il se mène, et les cibles qu'il affichera (voir `ChronoHyrox`).
-            if let chrono = ChronoHyrox.pour(seance: session, profil: appState.profile) {
-                fin.append((String(localized: "Le chrono"),
-                            String(localized: "échauffe-toi avant de le lancer : il part au premier kilomètre, la Roxzone part toute seule à la fin de chaque kilomètre, et la station se lance d'un toucher"),
-                            HZCouleur.secondaireSurClair))
-                if chrono.avecCibles {
-                    let cibles = chrono.etapes
-                        .filter { $0.genre == .station }
-                        .compactMap { e in e.cibleSecondes.map { "\(e.libelle) \(TimeFormat.horloge(Double($0)))" } }
-                    let source = chrono.objectifSecondes
-                        .map { String(localized: "d'après ton objectif de \(TimeFormat.horloge(Double($0)))") }
-                        ?? String(localized: "d'après les temps médians de ta division à \(RepartitionHyrox.source)")
-                    if !cibles.isEmpty {
-                        fin.append((String(localized: "Les temps cibles"),
-                                    cibles.joined(separator: " · ") + " · " + source,
-                                    HZCouleur.secondaireSurClair))
-                    }
-                }
-            }
+            fin += lignesDuChrono()
             if seance.estLaSimulation {
                 fin.append((String(localized: "L'intention"),
                             String(localized: "une répétition générale, pas un chrono : pars moins vite que tu n'en as envie, et note où tu perds du temps"),

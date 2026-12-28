@@ -93,27 +93,33 @@ enum RepartitionHyrox {
 
 // MARK: - Les étapes d'une séance
 
-/// LES ÉTAPES D'UNE COURSE COMPROMISE OU D'UNE SIMULATION, avec leurs cibles.
+/// LES ÉTAPES D'UNE SÉANCE HYROX SUIVIE AU CHRONO, avec leurs cibles : la course compromise, la
+/// simulation, et le circuit de stations (avec ou sans la force avant).
 struct ChronoHyrox: Equatable {
     enum Genre: String, Codable, Equatable {
-        case course, roxzone, station
+        /// `repos` : la pause minutée à la fin d'un tour de circuit. Elle se termine toute seule.
+        case course, roxzone, station, repos
     }
 
     struct Etape: Equatable {
         let genre: Genre
-        /// La station, pour une station ; celle qui suit, pour une Roxzone ; nil pour une course.
+        /// La station, pour une station ; celle qui suit, pour une Roxzone ; nil sinon.
         let station: ProgrammeHyrox.Station?
         /// La distance d'une course, en mètres. 0 pour les autres étapes.
         let metres: Int
-        /// « Course 2 », « SkiErg », « Roxzone ».
+        /// « Course 2 », « SkiErg », « Roxzone », « Repos ».
         let libelle: String
-        /// « 1 km », « 750 m · 102 kg », « vers le sled push ».
+        /// « 1 km », « 750 m · 102 kg », « SkiErg » (pour la Roxzone, la station qui suit).
         let detail: String
         /// Nil quand la séance ne se court pas à l'allure de l'épreuve, ou que la station est
         /// remplacée par un autre geste : une cible tirée de l'épreuve n'y voudrait rien dire.
         let cibleSecondes: Int?
         /// Les allers d'un sled, pour les compter à l'écran. Nil pour les autres stations.
         let allers: Int?
+        /// Le tour de la séance auquel l'étape appartient, à partir de 1.
+        let tour: Int
+        /// La durée FIXE d'un repos, en secondes. Nil pour les autres étapes.
+        let duree: Int?
     }
 
     let etapes: [Etape]
@@ -140,43 +146,105 @@ struct ChronoHyrox: Equatable {
     }
 
     static func seSuit(_ seance: WorkoutSession) -> Bool {
-        seance.kind == .hyroxCourseCompromise || seance.kind == .hyroxSimulation
+        switch seance.kind {
+        case .hyroxCourseCompromise, .hyroxSimulation, .hyroxCircuitStations, .hyroxForceEtStations: return true
+        default: return false
+        }
     }
+
+    /// La cible d'un passage entre deux stations d'un circuit : les trente secondes que le programme
+    /// compte pour écrire la durée du circuit (`CircuitDeStations.dureeMinutes`). En salle, le passage
+    /// n'est pas la Roxzone d'une épreuve, longue de plusieurs dizaines de mètres.
+    static let passageDeCircuit = 30
 
     /// Les étapes de la séance, dans l'ordre où elles se courent. Nil pour une autre séance.
     ///
-    /// Les stations, leur part et la charge viennent de `ProgrammeHyrox.courseCompromise`, comme la
-    /// fiche de la séance : le chrono suit exactement ce que la fiche prescrit.
+    /// Les stations, leur part et la charge viennent de `ProgrammeHyrox`, comme la fiche de la
+    /// séance : le chrono suit exactement ce que la fiche prescrit.
     static func pour(seance: WorkoutSession, division: HyroxDivision?, materiel: MaterielHyrox,
                      objectifSecondes: Int?) -> ChronoHyrox? {
-        guard seSuit(seance) else { return nil }
-        let c = ProgrammeHyrox.courseCompromise(phase: seance.phaseHyrox ?? .specifique,
-                                                palier: seance.palierHyrox ?? 0,
-                                                simulation: seance.kind == .hyroxSimulation)
-        let stations = Array(c.stations.prefix(seance.intervals?.reps ?? c.tours))
-        guard !stations.isEmpty else { return nil }
-        let avecCibles = c.allure == .epreuve
-        let allure = PaceModel.parseSecPerKm(seance.pace)
-        let charges = division?.charges
-        let metres = ChargesHyrox.Format.courseParSegmentM
-        let rox = Int(RepartitionHyrox.cibleDeRoxzone(division: division, objectifSecondes: objectifSecondes).rounded())
+        let phase = seance.phaseHyrox ?? .specifique
+        let palier = seance.palierHyrox ?? 0
+        let fabrique = Fabrique(division: division, materiel: materiel, objectifSecondes: objectifSecondes,
+                                allure: PaceModel.parseSecPerKm(seance.pace))
+        switch seance.kind {
+        case .hyroxCourseCompromise, .hyroxSimulation:
+            let c = ProgrammeHyrox.courseCompromise(phase: phase, palier: palier,
+                                                    simulation: seance.kind == .hyroxSimulation)
+            let stations = Array(c.stations.prefix(seance.intervals?.reps ?? c.tours))
+            guard !stations.isEmpty else { return nil }
+            let avecCibles = c.allure == .epreuve
+            let rox = Int(RepartitionHyrox.cibleDeRoxzone(division: division, objectifSecondes: objectifSecondes).rounded())
+            var etapes: [Etape] = []
+            for (rang, station) in stations.enumerated() {
+                let tour = rang + 1
+                etapes.append(fabrique.course(metres: ChargesHyrox.Format.courseParSegmentM, tour: tour,
+                                              avecCibles: avecCibles))
+                etapes.append(fabrique.roxzone(vers: station, tour: tour, cible: avecCibles ? rox : nil))
+                etapes.append(fabrique.station(station, quantite: station.quantite(c.part), tour: tour,
+                                               lestee: c.intensite == .chargeDeCourse, avecCibles: avecCibles))
+            }
+            return ChronoHyrox(etapes: etapes, tours: stations.count, avecCibles: avecCibles,
+                               objectifSecondes: objectifSecondes)
 
-        var etapes: [Etape] = []
-        for (rang, station) in stations.enumerated() {
-            let cibleCourse = avecCibles ? allure.map { Int(($0 * Double(metres) / 1000).rounded()) } : nil
-            etapes.append(Etape(genre: .course, station: nil, metres: metres,
-                                libelle: String(localized: "Course \(rang + 1)"),
-                                detail: String(localized: "1 km"),
-                                cibleSecondes: cibleCourse, allers: nil))
-            etapes.append(Etape(genre: .roxzone, station: station, metres: 0,
-                                libelle: String(localized: "Roxzone"),
-                                detail: station.nom(materiel),
-                                cibleSecondes: avecCibles ? rox : nil, allers: nil))
+        case .hyroxCircuitStations, .hyroxForceEtStations:
+            // LE CIRCUIT : à chaque tour, une course courte, puis les stations à la suite avec un passage
+            // chronométré avant chacune, puis le repos (sauf après le dernier tour). Avec la force
+            // avant (`hyroxForceEtStations`), le chrono commence au circuit : la fiche le dit.
+            let renfort = seance.stationRenforcee.flatMap(ProgrammeHyrox.Station.init(rawValue:))
+            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort)
+            guard !c.stations.isEmpty, c.tours > 0 else { return nil }
+            let avecCibles = c.allure == .epreuve
+            var etapes: [Etape] = []
+            for tour in 1...c.tours {
+                etapes.append(fabrique.course(metres: c.courseM, tour: tour, avecCibles: avecCibles))
+                for station in c.stations {
+                    etapes.append(fabrique.roxzone(vers: station, tour: tour,
+                                                   cible: avecCibles ? passageDeCircuit : nil))
+                    etapes.append(fabrique.station(station, quantite: station.quantiteDansUnCircuit(c.part),
+                                                   tour: tour, lestee: c.intensite == .chargeDeCourse,
+                                                   avecCibles: avecCibles))
+                }
+                if tour < c.tours, c.reposSecondes > 0 {
+                    etapes.append(Etape(genre: .repos, station: nil, metres: 0,
+                                        libelle: String(localized: "Repos"),
+                                        detail: String(localized: "Tour \(tour + 1) ensuite"),
+                                        cibleSecondes: nil, allers: nil, tour: tour, duree: c.reposSecondes))
+                }
+            }
+            return ChronoHyrox(etapes: etapes, tours: c.tours, avecCibles: avecCibles,
+                               objectifSecondes: objectifSecondes)
 
-            let quantite = station.quantite(c.part)
+        default:
+            return nil
+        }
+    }
+
+    /// Ce qui fabrique les étapes d'une séance : la division, le matériel et l'objectif en commun.
+    private struct Fabrique {
+        let division: HyroxDivision?
+        let materiel: MaterielHyrox
+        let objectifSecondes: Int?
+        let allure: Double?
+
+        func course(metres: Int, tour: Int, avecCibles: Bool) -> Etape {
+            let cible = avecCibles ? allure.map { Int(($0 * Double(metres) / 1000).rounded()) } : nil
+            let detail = metres == 1000 ? String(localized: "1 km") : String(localized: "\(metres) m")
+            return Etape(genre: .course, station: nil, metres: metres,
+                         libelle: String(localized: "Course \(tour)"), detail: detail,
+                         cibleSecondes: cible, allers: nil, tour: tour, duree: nil)
+        }
+
+        func roxzone(vers station: ProgrammeHyrox.Station, tour: Int, cible: Int?) -> Etape {
+            Etape(genre: .roxzone, station: station, metres: 0, libelle: String(localized: "Roxzone"),
+                  detail: station.nom(materiel), cibleSecondes: cible, allers: nil, tour: tour, duree: nil)
+        }
+
+        func station(_ station: ProgrammeHyrox.Station, quantite: Int, tour: Int, lestee: Bool,
+                     avecCibles: Bool) -> Etape {
             let remplacee = station.remplacement(materiel) != nil
             var detail = station.texte(quantite: quantite, materiel: materiel)
-            if !remplacee, c.intensite == .chargeDeCourse, let kilos = charges?.charge(de: station) {
+            if !remplacee, lestee, let kilos = division?.charges?.charge(de: station) {
                 detail += " · \(kilos)"
             }
             var cible: Int?
@@ -187,12 +255,9 @@ struct ChronoHyrox: Equatable {
                 cible = Int((parEntiere * Double(quantite) / max(1, entiere)).rounded())
             }
             let allers = (station == .sledPush || station == .sledPull) && !remplacee ? quantite : nil
-            etapes.append(Etape(genre: .station, station: station, metres: 0,
-                                libelle: station.nom(materiel), detail: detail,
-                                cibleSecondes: cible, allers: allers))
+            return Etape(genre: .station, station: station, metres: 0, libelle: station.nom(materiel),
+                         detail: detail, cibleSecondes: cible, allers: allers, tour: tour, duree: nil)
         }
-        return ChronoHyrox(etapes: etapes, tours: stations.count, avecCibles: avecCibles,
-                           objectifSecondes: objectifSecondes)
     }
 }
 
@@ -276,7 +341,13 @@ struct SuiviHyrox: Equatable {
     var termine: Bool { rang >= chrono.etapes.count }
 
     /// Le tour de l'étape en cours, de 1 au nombre de tours.
-    var tour: Int { min(chrono.tours, rang / 3 + 1) }
+    var tour: Int { etapeEnCours?.tour ?? chrono.tours }
+
+    /// Les secondes de repos qui restent. Nil hors repos.
+    func reposRestant(a ecoule: Double) -> Int? {
+        guard let e = etapeEnCours, e.genre == .repos, let duree = e.duree else { return nil }
+        return max(0, duree - secondesDeLEtape(a: ecoule))
+    }
 
     /// Le temps de l'étape en cours, à cet instant.
     func secondesDeLEtape(a ecoule: Double) -> Int { Int(max(0, ecoule - debutDeLEtape)) }
@@ -293,14 +364,27 @@ struct SuiviHyrox: Equatable {
         kmAuDepart = distanceKm
     }
 
-    /// Un tour d'horloge : finit la course quand le GPS a couvert sa distance.
-    /// Rend vrai quand une étape vient de se terminer (pour la voix et les vibrations).
+    /// Un tour d'horloge : finit la course quand le GPS a couvert sa distance, et le repos quand
+    /// sa durée est écoulée. Rend vrai quand une étape vient de se terminer (voix, vibrations).
     @discardableResult
     mutating func avancer(ecoule: Double, distanceKm: Double) -> Bool {
-        guard let e = etapeEnCours, e.genre == .course else { return false }
-        guard (distanceKm - kmAuDepart) * 1000 >= Double(e.metres) else { return false }
+        guard let e = etapeEnCours else { return false }
+        switch e.genre {
+        case .course:
+            guard (distanceKm - kmAuDepart) * 1000 >= Double(e.metres) else { return false }
+        case .repos:
+            guard let duree = e.duree, secondesDeLEtape(a: ecoule) >= duree else { return false }
+        case .roxzone, .station:
+            return false
+        }
         finirLEtape(ecoule: ecoule, distanceKm: distanceKm)
         return true
+    }
+
+    /// « Passer le repos » : la course suivante part tout de suite.
+    mutating func passerLeRepos(ecoule: Double, distanceKm: Double) {
+        guard etapeEnCours?.genre == .repos else { return }
+        finirLEtape(ecoule: ecoule, distanceKm: distanceKm)
     }
 
     /// « Kilomètre fait », touché : en salle, ou quand le GPS se trompe.
@@ -321,7 +405,7 @@ struct SuiviHyrox: Equatable {
         allerEnCours += 1
     }
 
-    /// « Station finie » : la course suivante part aussitôt.
+    /// « Station finie » : l'étape suivante (course, passage ou repos) part aussitôt.
     mutating func finirLaStation(ecoule: Double, distanceKm: Double) {
         guard etapeEnCours?.genre == .station else { return }
         finirLEtape(ecoule: ecoule, distanceKm: distanceKm)
@@ -388,7 +472,7 @@ struct BilanHyrox: Equatable {
     }
 
     var lignes: [Ligne] {
-        var resultat = etapes.filter { $0.genre != .roxzone }.map { e in
+        var resultat = etapes.filter { $0.genre == .course || $0.genre == .station }.map { e in
             Ligne(libelle: e.libelle, secondes: e.faite ? e.secondes : nil, ecart: e.ecart)
         }
         let roxzone = etapes.filter { $0.genre == .roxzone && $0.faite }

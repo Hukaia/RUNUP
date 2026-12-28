@@ -358,7 +358,8 @@ struct LiveRunView: View {
                                kilometreFait: { vm.hyroxKilometreFait() },
                                commencer: { vm.hyroxCommencerLaStation() },
                                allerSuivant: { vm.hyroxAllerSuivant() },
-                               finir: { vm.hyroxFinirLaStation() })
+                               finir: { vm.hyroxFinirLaStation() },
+                               passerLeRepos: { vm.hyroxPasserLeRepos() })
             } else {
                 blocs
                 allure

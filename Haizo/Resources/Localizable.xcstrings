@@ -50439,57 +50439,6 @@
         }
       }
     },
-    "Station faite en %@. La séance est finie, tu peux arrêter le chrono.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Station done in %@. The session is over, you can stop the timer."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estación hecha en %@. La sesión ha terminado, puedes parar el crono."
-          }
-        }
-      }
-    },
-    "Station faite en %@. Course %lld, c'est reparti.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Station done in %1$@. Run %2$lld, off you go."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estación hecha en %1$@. Carrera %2$lld, ¡vamos!"
-          }
-        }
-      }
-    },
-    "Kilomètre fait en %@. Roxzone, direction %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kilometre done in %1$@. Roxzone, on to %2$@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kilómetro hecho en %1$@. Roxzone, rumbo a %2$@."
-          }
-        }
-      }
-    },
     "transitions chronométrées : ta Roxzone a coûté le plus la semaine dernière, file à la station sans t'arrêter": {
       "extractionState": "manual",
       "localizations": {
@@ -50520,6 +50469,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "tu estación más retrasada de la semana pasada se añade al circuito"
+          }
+        }
+      }
+    },
+    "La course suivante part toute seule à la fin du repos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next run starts by itself when the rest is over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La siguiente carrera arranca sola al acabar el descanso."
+          }
+        }
+      }
+    },
+    "Passer le repos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip the rest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltar el descanso"
+          }
+        }
+      }
+    },
+    "Tour %lld ensuite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round %lld next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luego la vuelta %lld"
+          }
+        }
+      }
+    },
+    "%@ faite en %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ done in %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hecha en %2$@."
+          }
+        }
+      }
+    },
+    "Station faite en %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station done in %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación hecha en %@."
+          }
+        }
+      }
+    },
+    "%@, c'est reparti.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, off you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ¡vamos!"
+          }
+        }
+      }
+    },
+    "Roxzone, direction %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone, on to %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone, rumbo a %@."
+          }
+        }
+      }
+    },
+    "Repos, %lld secondes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest, %lld seconds."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descanso, %lld segundos."
+          }
+        }
+      }
+    },
+    "La séance est finie, tu peux arrêter le chrono.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is over, you can stop the timer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión ha terminado, puedes parar el crono."
+          }
+        }
+      }
+    },
+    "fais d'abord la force, puis lance le chrono : il suit le circuit tour par tour, les passages entre les stations et les repos compris": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "do the strength work first, then start the timer: it follows the circuit round by round, including the transitions between stations and the rests"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "haz primero la fuerza y luego lanza el crono: sigue el circuito vuelta a vuelta, con los pasos entre estaciones y los descansos"
+          }
+        }
+      }
+    },
+    "échauffe-toi avant de le lancer : il suit le circuit tour par tour, les passages entre les stations et les repos compris": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warm up before starting it: it follows the circuit round by round, including the transitions between stations and the rests"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calienta antes de lanzarlo: sigue el circuito vuelta a vuelta, con los pasos entre estaciones y los descansos"
+          }
+        }
+      }
+    },
+    "Course faite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera hecha"
           }
         }
       }

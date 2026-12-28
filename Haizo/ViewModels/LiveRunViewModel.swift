@@ -598,7 +598,7 @@ final class LiveRunViewModel {
             // Nike Run Club/Strava mark the boundary, and it's the one live moment worth physical
             // feedback (the voice cues cover the rest). Deux petits coups : voir `Haptics.kilometre`.
             // En HYROX, c'est la fin de CHAQUE kilomètre de la séance qui vibre (voir
-            // `annoncerLaFinDuKilometre`), pas le kilomètre total du GPS, que les stations décalent.
+            // `apresLEtape`), pas le kilomètre total du GPS, que les stations décalent.
             if suiviHyrox == nil { Haptics.kilometre() }
         }
         // Le chiffre se périme ici, et pas dans le flux : un flux qui n'émet plus n'a par
@@ -743,36 +743,31 @@ final class LiveRunViewModel {
 
     // MARK: - Le chrono HYROX
 
-    /// Un tour d'horloge : le GPS ferme le kilomètre quand il est couvert.
+    /// Un tour d'horloge : le GPS ferme la course quand elle est couverte, le repos se termine seul.
     private func avancerLeChronoHyrox() {
-        guard var suivi = suiviHyrox else { return }
+        guard var suivi = suiviHyrox, let avant = suivi.etapeEnCours else { return }
         let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
         if suivi.avancer(ecoule: elapsedSeconds, distanceKm: distanceKm) {
             suiviHyrox = suivi
-            annoncerLaFinDuKilometre(en: fait)
+            apresLEtape(avant, en: fait)
         }
     }
 
     /// « Kilomètre fait » : en salle, sur un tapis, ou quand le GPS se trompe.
     func hyroxKilometreFait() {
-        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .course else { return }
+        guard var suivi = suiviHyrox, let avant = suivi.etapeEnCours, avant.genre == .course else { return }
         let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
         suivi.finirLaCourse(ecoule: elapsedSeconds, distanceKm: distanceKm)
         suiviHyrox = suivi
-        annoncerLaFinDuKilometre(en: fait)
+        apresLEtape(avant, en: fait)
     }
 
     func hyroxCommencerLaStation() {
-        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .roxzone else { return }
+        guard var suivi = suiviHyrox, let avant = suivi.etapeEnCours, avant.genre == .roxzone else { return }
+        let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
         suivi.commencerLaStation(ecoule: elapsedSeconds, distanceKm: distanceKm)
         suiviHyrox = suivi
-        Haptics.debutDEffort()
-        guard profile.paceAlertsEnabled, let station = suivi.etapeEnCours else { return }
-        if let cible = station.cibleSecondes {
-            voiceCoach?.announce("\(station.libelle), \(station.detail). Cible \(TimeFormat.horloge(Double(cible))).")
-        } else {
-            voiceCoach?.announce("\(station.libelle), \(station.detail).")
-        }
+        apresLEtape(avant, en: fait)
     }
 
     func hyroxAllerSuivant() {
@@ -783,28 +778,56 @@ final class LiveRunViewModel {
     }
 
     func hyroxFinirLaStation() {
-        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .station else { return }
+        guard var suivi = suiviHyrox, let avant = suivi.etapeEnCours, avant.genre == .station else { return }
         let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
         suivi.finirLaStation(ecoule: elapsedSeconds, distanceKm: distanceKm)
         suiviHyrox = suivi
-        // LA FENÊTRE D'ALLURE REPART AVEC LE KILOMÈTRE. Elle couvre trente secondes : au départ d'un
-        // kilomètre, elle contenait encore la station, où l'on bouge à peine, et la voix disait
-        // « Accélère » juste après « c'est reparti ».
-        paceWindow = PaceWindow.State()
-        Haptics.debutDEffort()
-        guard profile.paceAlertsEnabled else { return }
-        let temps = TimeFormat.horloge(Double(fait))
-        if suivi.termine {
-            voiceCoach?.announce("Station faite en \(temps). La séance est finie, tu peux arrêter le chrono.")
-        } else {
-            voiceCoach?.announce("Station faite en \(temps). Course \(suivi.tour), c'est reparti.")
-        }
+        apresLEtape(avant, en: fait)
     }
 
-    private func annoncerLaFinDuKilometre(en secondes: Int) {
-        Haptics.kilometre()
-        guard profile.paceAlertsEnabled, let roxzone = suiviHyrox?.etapeEnCours else { return }
-        voiceCoach?.announce("Kilomètre fait en \(TimeFormat.horloge(Double(secondes))). Roxzone, direction \(roxzone.detail).")
+    func hyroxPasserLeRepos() {
+        guard var suivi = suiviHyrox, let avant = suivi.etapeEnCours, avant.genre == .repos else { return }
+        let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
+        suivi.passerLeRepos(ecoule: elapsedSeconds, distanceKm: distanceKm)
+        suiviHyrox = suivi
+        apresLEtape(avant, en: fait)
+    }
+
+    /// CE QUI SUIT LA FIN D'UNE ÉTAPE, écrit une fois : la vibration, la fenêtre d'allure, la voix.
+    ///
+    /// La phrase dit ce qui vient d'être fait, puis ce qui commence. LA FENÊTRE D'ALLURE REPART AVEC
+    /// CHAQUE COURSE : elle couvre trente secondes, et au départ d'une course elle contenait encore la
+    /// station ou le repos, où l'on bouge à peine — la voix disait « Accélère » juste après
+    /// « c'est reparti ».
+    private func apresLEtape(_ finie: ChronoHyrox.Etape, en secondes: Int) {
+        let suivante = suiviHyrox?.etapeEnCours
+        if suivante?.genre == .course { paceWindow = PaceWindow.State() }
+        switch finie.genre {
+        case .course: Haptics.kilometre()
+        case .roxzone, .station, .repos: Haptics.debutDEffort()
+        }
+        guard profile.paceAlertsEnabled else { return }
+        let temps = TimeFormat.horloge(Double(secondes))
+        let fait: String
+        switch finie.genre {
+        case .course: fait = String(localized: "\(finie.libelle) faite en \(temps).")
+        case .station: fait = String(localized: "Station faite en \(temps).")
+        case .roxzone, .repos: fait = ""
+        }
+        let ensuite: String
+        if let e = suivante {
+            switch e.genre {
+            case .course: ensuite = String(localized: "\(e.libelle), c'est reparti.")
+            case .roxzone: ensuite = String(localized: "Roxzone, direction \(e.detail).")
+            case .repos: ensuite = String(localized: "Repos, \(e.duree ?? 0) secondes.")
+            case .station:
+                ensuite = e.cibleSecondes.map { String(localized: "\(e.libelle), \(e.detail). Cible \(TimeFormat.horloge(Double($0))).") }
+                    ?? String(localized: "\(e.libelle), \(e.detail).")
+            }
+        } else {
+            ensuite = String(localized: "La séance est finie, tu peux arrêter le chrono.")
+        }
+        voiceCoach?.announce(traduit: fait.isEmpty ? ensuite : fait + " " + ensuite)
     }
 
     /// Une seconde de séance CONTINUE, jugée comme l'écran la juge (`paceStanding`). Une séance
