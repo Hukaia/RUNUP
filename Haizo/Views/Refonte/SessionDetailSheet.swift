@@ -1,4 +1,5 @@
 import SwiftUI
+import WorkoutKit
 
 /// Une séance d'un AUTRE jour de la semaine, ouverte depuis le Plan.
 ///
@@ -26,6 +27,8 @@ struct SessionDetailSheet: View {
     /// livrée : son seul appelant était un drapeau de capture. Elle s'ouvre d'ici, sous les deux
     /// boutons de la séance, tant que la séance du jour n'est pas faite.
     @State private var journalOuvert = false
+    /// L'aperçu d'Apple qui envoie la séance à l'app Exercice de la montre. Voir `SeanceSurLAppleWatch`.
+    @State private var apercuMontre = false
 
     /// « Déplacer à demain » ne s'affiche que s'il peut réussir.
     ///
@@ -798,6 +801,22 @@ struct SessionDetailSheet: View {
                                        hauteur: .moyenne, etendu: true,
                                        cote: HZBoutonPilule.coteDeLecture, action: demarrer)
                     }
+                    // LA SÉANCE SUR L'APPLE WATCH, AVEC SES ÉTAPES : seulement pour ce qui se court
+                    // et se découpe (voir `SeanceStructuree.depuis`), et jamais une séance faite.
+                    if !appState.profile.seanceDoneToday,
+                       let structuree = SeanceStructuree.depuis(session),
+                       let plan = SeanceSurLAppleWatch.plan(structuree) {
+                        Button(action: { apercuMontre = true }) {
+                            Text(String(localized: "Sur mon Apple Watch"))
+                                .hzTexte(.c14, .semi)
+                                .foregroundStyle(HZCouleur.encre)
+                                .frame(maxWidth: .infinity, minHeight: HZBoutonRond.zoneTactile)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(String(localized: "Ajoute la séance, étape par étape, à l'app Exercice de ta montre"))
+                        .workoutPreview(plan, isPresented: $apercuMontre)
+                    }
                     if !appState.profile.seanceDoneToday {
                         Button(action: { journalOuvert = true }) {
                             Text("Je l'ai déjà faite")
@@ -816,8 +835,11 @@ struct SessionDetailSheet: View {
             // Notée : la fiche de la séance n'a plus rien à proposer, on revient à l'écran.
             if appState.profile.seanceDoneToday { dismiss() }
         }) {
+            // Grande d'emblée pour une séance de force : son carnet ne tient pas dans une demi-feuille.
             LogSessionSheet()
-                .hzFeuille(detents: [.medium], gereSonBas: true)
+                .hzFeuille(detents: CarnetDeForce.prevus(pour: session.kind, phase: session.phaseHyrox ?? .base).isEmpty
+                                     ? [.medium, .large] : [.large],
+                           gereSonBas: true)
         }
         .padding(.horizontal, HZEspace.marge)
         .padding(.top, HZEspace.entreCommandes)

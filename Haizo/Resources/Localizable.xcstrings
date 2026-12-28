@@ -52631,6 +52631,40 @@
           }
         }
       }
+    },
+    "Sur mon Apple Watch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On my Apple Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En mi Apple Watch"
+          }
+        }
+      }
+    },
+    "Ajoute la séance, étape par étape, à l'app Exercice de ta montre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds the session, step by step, to the Workout app on your watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la sesión, paso a paso, a la app Entreno de tu reloj"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
