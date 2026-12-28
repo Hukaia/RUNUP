@@ -10253,3 +10253,16 @@ attend la fin des lots.
   heures, désaccord de distance, effort impossible, saut de GPS, fenêtres de kilomètres, temps
   illisible, sortie entière, priorité des sources, records et années, exploits et sorties
   postérieures, forme et évolution, décodage sans clé, discipline, moyenne cardiaque, écarts).
+
+**Lot 2 — Ton année.** Le bilan de l'année civile (`BilanDeLAnnee`, `TonAnneeView`), ouvert depuis
+une carte des Stats dès trois sorties dans l'année, en plein écran sur le noir, page par page :
+la couverture (l'année, les kilomètres, sorties et heures), le volume (temps en mouvement, jours
+actifs, dénivelé dit en tours Eiffel, la plus longue sortie), la régularité (semaines actives
+d'affilée, mois et semaine les plus forts, le moment préféré), les chronos (records battus face à
+TOUTES les années d'avant, meilleurs temps de l'année), les disciplines, et un profil (huit
+étiquettes neutres, chacune justifiée par le fait qui la prouve) avec l'évolution face à l'année
+d'avant À LA MÊME DATE. Les pages sans matière n'existent pas. Chaque page se partage en image au
+format d'une story, la marque en pied. Strava réserve le sien à l'abonnement ; celui-ci est gratuit
+et se consulte toute l'année (« Ton année jusqu'ici »), l'année précédente restant présentée
+jusqu'au 15 janvier. Tests : `BilanDeLAnneeTests`. Captures : `annee-0`, `annee-2`, `annee-9` (la
+dernière page), `stats-efforts`.

@@ -117,6 +117,14 @@ enum CaptureSeed {
         ProcessInfo.processInfo.arguments.contains("--rendezvous")
     }
 
+    /// `--annee=N` : ouvrir « Ton année » depuis les Stats, sur sa page N (0 pour la couverture).
+    /// Voir `TonAnneeView`.
+    static var pageDeLAnneeDemandee: Int? {
+        ProcessInfo.processInfo.arguments
+            .first { $0.hasPrefix("--annee=") }
+            .flatMap { Int($0.dropFirst("--annee=".count)) }
+    }
+
     /// `--deroule` : dans le rendez-vous, la séance clé déroulée.
     static var derouleDemande: Bool {
         ProcessInfo.processInfo.arguments.contains("--deroule")

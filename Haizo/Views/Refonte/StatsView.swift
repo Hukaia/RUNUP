@@ -47,6 +47,10 @@ struct StatsView: View {
     @State private var nombreDeParcoursTraces = 0
     /// L'année dont on regarde les meilleurs efforts ; nil pour « Depuis toujours ».
     @State private var anneeDesEfforts: Int?
+    /// « Ton année » : calculé hors du dessin (il lit toutes les sorties), et l'écran plein ouvert.
+    @State private var bilanDeLAnnee: BilanDeLAnnee?
+    @State private var anneeEnCours = true
+    @State private var tonAnnee = false
     private var profile: UserProfile { appState.profile }
 
     /// Les fenêtres du haut de page et de la courbe d'allure.
@@ -84,6 +88,18 @@ struct StatsView: View {
             for run in runs where run.discipline == .run
                 && run.efforts?.version != EffortsDeLaSortie.versionCourante {
                 run.effortsAJour()
+            }
+            let maintenant = Demonstration.maintenant
+            let annee = BilanDeLAnnee.anneePresentee(maintenant: maintenant)
+            anneeEnCours = Calendar.current.component(.year, from: maintenant) == annee
+            bilanDeLAnnee = BilanDeLAnnee.calculer(runs.map { BilanDeLAnnee.Sortie($0) },
+                                                   annee: annee, maintenant: maintenant)
+            if CaptureSeed.pageDeLAnneeDemandee != nil, bilanDeLAnnee != nil { tonAnnee = true }
+        }
+        .fullScreenCover(isPresented: $tonAnnee) {
+            if let bilanDeLAnnee {
+                TonAnneeView(bilan: bilanDeLAnnee, enCours: anneeEnCours,
+                             pageDeDepart: CaptureSeed.pageDeLAnneeDemandee ?? 0)
             }
         }
     }
@@ -180,6 +196,7 @@ struct StatsView: View {
             } else {
                 chiffres
                 annee
+                if let bilanDeLAnnee { carteDeLAnnee(bilanDeLAnnee) }
                 if !bikeRuns.isEmpty { velo }
                 allure
                 records
@@ -225,6 +242,19 @@ struct StatsView: View {
         .padding(.top, HZEspace.entreSections)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(localized: "Ton année : \(joursActifs) jours actifs sur les cinquante-trois dernières semaines"))
+    }
+
+    /// L'entrée de « Ton année » (voir `TonAnneeView`) : là dès trois sorties dans l'année.
+    private func carteDeLAnnee(_ bilan: BilanDeLAnnee) -> some View {
+        let km = String(format: "%.0f", locale: Locale.current, bilan.km)
+        let sorties = Pluriel.choisir(bilan.sorties, String(localized: "\(bilan.sorties) sortie"),
+                                      String(localized: "\(bilan.sorties) sorties"))
+        return HZCarteDeLien(dessin: .trophee, titre: String(localized: "Ton année \(String(bilan.annee))"),
+                             precision: "\(km) km · \(sorties)") {
+            Haptics.selection()
+            tonAnnee = true
+        }
+        .padding(.top, HZEspace.entreTuiles)
     }
 
     /// Les quatre chiffres : sorties et temps de la période, la semaine en cours, la série.

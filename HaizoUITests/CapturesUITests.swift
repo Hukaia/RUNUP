@@ -318,6 +318,21 @@ final class CapturesUITests: XCTestCase {
                 arguments: ["--resume=hyrox"])
     }
 
+    /// TON ANNÉE (28 décembre 2026) : le bilan de l'année, page par page, ouvert depuis les Stats.
+    /// Trois pages sur six, pour ne pas allonger la série de captures (elle tourne six fois) :
+    /// la couverture, la régularité, et le profil (la demande hors bornes retombe sur la dernière).
+    func test49TonAnnee() {
+        for page in [0, 2, 9] {
+            prendre(rang: 49, ecran: "stats", nom: "annee-\(page)", diagnostic: true, attente: 3.0,
+                    arguments: ["--annee=\(page)"])
+        }
+    }
+
+    /// Les Stats, plus bas : les meilleurs efforts et les temps possibles qui en sont tirés.
+    func test50StatsEfforts() {
+        prendre(rang: 50, ecran: "stats", nom: "stats-efforts", diagnostic: true, defilements: 2)
+    }
+
     // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
     // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
     // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas

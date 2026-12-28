@@ -657,3 +657,28 @@ enum HZSeancesFaites {
     static let coteDuTrophee: CGFloat = 24
     static let largeurDeTuile: CGFloat = 132
 }
+
+/// TON ANNÉE (28 décembre 2026) : le bilan de l'année, page par page, sur le noir. Chaque page se
+/// partage en image au format d'une story, rendue à `largeurDeLImage` × `hauteurDeLImage` points.
+enum HZTonAnnee {
+    static let largeurDeLImage: CGFloat = 360
+    static let hauteurDeLImage: CGFloat = 640
+    static let margeDeLImage: CGFloat = 28
+    static let margeDePage: CGFloat = 28
+    static let sousLaBarre: CGFloat = 12
+    static let entreLesChiffres: CGFloat = 22
+    static let sousLeLibelle: CGFloat = 4
+    static let sousLeGrandNombre: CGFloat = 6
+    static let avantLaMarque: CGFloat = 20
+    static let coteDeLaMarque: CGFloat = 18
+    static let coteDuPartage: CGFloat = 18
+    static let pointDePage: CGFloat = 6
+    static let pointDePageActif: CGFloat = 18
+    static let entreLesPoints: CGFloat = 6
+    static let reductionDuGrandNombre: CGFloat = 0.5
+    static let debordDuGrandNombre: CGFloat = 6
+    static let disqueDuProfil: CGFloat = 64
+    static let coteDuTropheeDuProfil: CGFloat = 28
+    /// La hauteur de la tour Eiffel, pour dire un dénivelé en image.
+    static let tourEiffelEnMetres = 330
+}
