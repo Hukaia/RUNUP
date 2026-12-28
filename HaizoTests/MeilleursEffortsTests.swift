@@ -240,7 +240,8 @@ final class MeilleursEffortsTests: XCTestCase {
         m.compter(0)
         for _ in 0..<10 { m.compter(178) }
         XCTAssertEqual(m.secondes, 60)
-        XCTAssertEqual(m.moyenne, Int(((145.0 * 50 + 178 * 10) / 60).rounded()))
+        let attendue: Double = (145.0 * 50.0 + 178.0 * 10.0) / 60.0
+        XCTAssertEqual(m.moyenne, Int(attendue.rounded()))
         XCTAssertNotEqual(m.moyenne, 178)
     }
 
