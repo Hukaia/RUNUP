@@ -72,7 +72,9 @@ final class BilanDeLAnneeTests: XCTestCase {
         let toutes = (0..<10).map { sortie(date(2026, 3, 2 + $0, 6), 12, .trail, denivele: 250) }
         let b = try XCTUnwrap(BilanDeLAnnee.calculer(toutes, annee: 2026, maintenant: maintenant, calendrier: cal))
         XCTAssertEqual(b.profil, .sommets)
-        XCTAssertTrue(b.phraseDuProfil.contains("2500"))
+        // Le nombre s'écrit selon la langue (« 2 500 », « 2,500 ») : on ne garde que les chiffres.
+        let chiffres = b.phraseDuProfil.filter(\.isNumber)
+        XCTAssertTrue(chiffres.contains("2500"), b.phraseDuProfil)
     }
 
     func testSansRegleParticuliereLeProfilEstPasAPas() throws {
