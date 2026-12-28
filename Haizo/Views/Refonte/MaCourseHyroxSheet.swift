@@ -71,7 +71,10 @@ struct MaCourseHyroxSheet: View {
             // les circuits des semaines qui viennent incluent la station la plus en retard.
             let analyse = AnalyseHyrox.pour(r, division: profil.hyroxDivision.flatMap(HyroxDivision.init(rawValue:)),
                                             objectifSecondes: ChronoHyrox.objectif(du: profil))
-            profil.ajustementHyrox = analyse.ajustement(semaine: profil.weekNumber)
+            // Une correction des temps qui désigne la même station ne relance pas la fenêtre de
+            // trois semaines, et n'écrase pas une consigne posée depuis par une séance au chrono.
+            let nouveau = analyse.ajustement(semaine: profil.weekNumber)
+            if nouveau.station != profil.ajustementHyrox?.station { profil.ajustementHyrox = nouveau }
             appState.toast(String(localized: "Ta course est enregistrée"))
             dismiss()
         }

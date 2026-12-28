@@ -10209,3 +10209,16 @@ verts) a été refusé à l'envoi, « The train version '3.5' is closed » (9018
 avant elle. `CFBundleShortVersionString` passe à 3.6 sur les trois cibles. Notes de version et texte
 promotionnel de la 3.6 dans `APP_STORE_LISTING.md` : le chrono HYROX, le bilan et le plan qui
 s'adapte, Ma course HYROX, les séances de salle de la montre.
+
+**Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
+toutes les attentes des tests recalculées à la main. Corrigé :
+- la carte « Ma course HYROX » ne promet plus de circuits quand le programme n'a plus de semaine
+  après la courante (`AdaptivePlanEngine.resteDesSemaines`) : la course se saisit le plus souvent
+  dans la dernière ;
+- un circuit chronométré ne réécrit plus la consigne des transitions (ses passages de 30 s ne sont
+  pas une Roxzone) et n'efface plus une station à renforcer : il n'en désigne une que s'il la
+  trouve (`AjustementHyrox.apres`, `testUnCircuitNeReecritQueLaStation`). Le bilan d'arrivée d'un
+  circuit ne promet donc plus la consigne des transitions ;
+- corriger ses temps de course ne relance plus la fenêtre de trois semaines quand la station reste
+  la même ; un temps suivi d'un retour à la ligne se lit ; la feuille gère son bas ;
+- les boucles des tests du repos sont bornées.

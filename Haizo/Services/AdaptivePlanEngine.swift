@@ -2802,6 +2802,17 @@ enum AdaptivePlanEngine {
         profile.bilans = SeancesFaites.enregistrer(semaine, dans: profile.bilans)
     }
 
+    /// Reste-t-il au programme au moins une semaine APRÈS la semaine courante ? Une promesse sur
+    /// « les semaines qui viennent » (`CarteMaCourseHyrox`) n'a de sens que si elles existent : le
+    /// résultat d'une épreuve se saisit le plus souvent dans sa dernière semaine, que
+    /// `refreshProgramForCurrentDate` ferme ensuite par `endProgram`.
+    static func resteDesSemaines(_ profile: UserProfile) -> Bool {
+        guard profile.programPhase == .active, let debut = profile.programStartDate else { return false }
+        let shape = ProgramShape.compute(goal: profile.goalId, raceDate: profile.raceDate, from: debut)
+        guard let total = shape.totalWeeks else { return true }
+        return profile.weekNumber < total
+    }
+
     static func endProgram(_ profile: UserProfile) {
         profile.programPhase = .recovery
         profile.recoveryDaysLeft = profile.goalId.recoveryDays

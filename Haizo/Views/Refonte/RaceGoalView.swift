@@ -187,7 +187,7 @@ struct RaceGoalView: View {
         }
         .sheet(isPresented: $maCourseOuverte) {
             MaCourseHyroxSheet()
-                .hzFeuille(detents: [.large])
+                .hzFeuille(detents: [.large], gereSonBas: true)
         }
         .sheet(isPresented: $jourJDuathlonOuvert) {
             if let format = formatDuDuathlon {
@@ -447,7 +447,8 @@ struct RaceGoalView: View {
                 let analyse = AnalyseHyrox.pour(resultat, division: division, objectifSecondes: objectif)
                 CarteMaCourseHyrox(analyse: analyse, objectif: objectif != nil,
                                    promettre: profile.ajustementHyrox?.semaine == profile.weekNumber
-                                       && profile.ajustementHyrox?.station == analyse.stationEnRetard)
+                                       && profile.ajustementHyrox?.station == analyse.stationEnRetard
+                                       && AdaptivePlanEngine.resteDesSemaines(profile))
             }
             objectifPorte(profile.resultatHyrox == nil ? String(localized: "Ma course HYROX")
                                                        : String(localized: "Corriger mes temps de course"),

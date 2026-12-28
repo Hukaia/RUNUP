@@ -63,7 +63,7 @@ struct ResultatHyrox: Codable, Equatable {
     /// « 4:32 » ou « 1:04:32 » en secondes. Nil pour un champ vide ou illisible : des secondes à 60
     /// ou plus, des lettres, un nombre sans deux-points (« 432 » ne dit pas s'il s'agit de minutes).
     static func lire(_ texte: String) -> Int? {
-        let propre = texte.trimmingCharacters(in: .whitespaces)
+        let propre = texte.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !propre.isEmpty else { return nil }
         let bouts = propre.split(separator: ":", omittingEmptySubsequences: false).map { Int($0) }
         guard bouts.count == 2 || bouts.count == 3, bouts.allSatisfy({ $0 != nil }) else { return nil }

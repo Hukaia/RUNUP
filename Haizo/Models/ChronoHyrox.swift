@@ -152,6 +152,12 @@ struct ChronoHyrox: Equatable {
         }
     }
 
+    /// Une séance de circuit de stations ? Ses passages ne sont pas une Roxzone de course : son bilan
+    /// ne décide pas de la consigne des transitions (`AjustementHyrox.apres`).
+    static func estUnCircuit(_ kind: SessionKind?) -> Bool {
+        kind == .hyroxCircuitStations || kind == .hyroxForceEtStations
+    }
+
     /// La cible d'un passage entre deux stations d'un circuit : les trente secondes que le programme
     /// compte pour écrire la durée du circuit (`CircuitDeStations.dureeMinutes`). En salle, le passage
     /// n'est pas la Roxzone d'une épreuve, longue de plusieurs dizaines de mètres.
@@ -549,7 +555,8 @@ struct BilanHyrox: Equatable {
 ///   quand leur rotation ne l'aurait pas fait (`ProgrammeHyrox.circuit(phase:palier:renforcer:)`).
 ///   Trois et non une : une semaine de décharge, ou une semaine qui ne garde qu'une séance dure, n'a
 ///   pas de circuit, et « ton prochain circuit » doit rester vrai.
-/// Une nouvelle séance suivie au chrono remplace l'ajustement.
+/// Une nouvelle course compromise ou simulation suivie au chrono remplace l'ajustement ; un circuit
+/// ne fait que désigner une station en retard (`apres`).
 struct AjustementHyrox: Codable, Equatable {
     /// La semaine du programme où la séance a été faite.
     var semaine: Int
@@ -576,6 +583,24 @@ struct AjustementHyrox: Codable, Equatable {
     static func depuis(_ bilan: BilanHyrox, semaine: Int) -> AjustementHyrox {
         AjustementHyrox(semaine: semaine, transitions: bilan.transitionsADerape,
                         stationARenforcer: bilan.stationEnRetard?.rawValue)
+    }
+
+    /// L'ajustement qui suit une séance chronométrée, selon ce qu'elle était.
+    ///
+    /// UNE COURSE COMPROMISE OU UNE SIMULATION remplace l'ajustement précédent : c'est la séance qui
+    /// enchaîne vraiment course, Roxzone et station.
+    ///
+    /// UN CIRCUIT ne dit rien des transitions : ses passages de trente secondes ne sont pas une
+    /// Roxzone de course, et le circuit ne réécrit jamais la consigne des transitions. Il ne retire
+    /// pas non plus une station à renforcer : un circuit sans station en retard est souvent celui
+    /// qui la renforçait déjà, et il effacerait la consigne avant la fin de ses trois semaines. Il
+    /// ne fait qu'une chose : désigner une station en retard, s'il en trouve une.
+    static func apres(_ bilan: BilanHyrox, semaine: Int, circuit: Bool,
+                      precedent: AjustementHyrox?) -> AjustementHyrox? {
+        guard circuit else { return depuis(bilan, semaine: semaine) }
+        guard let station = bilan.stationEnRetard else { return precedent }
+        let transitions = precedent.map { $0.semaine == semaine && $0.transitions } ?? false
+        return AjustementHyrox(semaine: semaine, transitions: transitions, stationARenforcer: station.rawValue)
     }
 
     /// Les semaines où la station en retard est ajoutée aux circuits, après celle de la séance.

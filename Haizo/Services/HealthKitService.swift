@@ -522,6 +522,15 @@ final class HealthKitService {
         (.swimming, .swim, .distanceSwimming),
     ]
 
+    /// LES SÉANCES DE SALLE D'UN PLAN HYROX (28 décembre 2026). Une Apple Watch ou une Garmin n'a pas
+    /// de type « HYROX » : une séance de stations s'y enregistre en renforcement, en HIIT ou en
+    /// cardio mixte. Elles ne sont demandées que pour un profil qui prépare un HYROX (`avecHyrox`) :
+    /// pour les autres, ce serait faire compter la salle de sport du mardi comme une séance de course.
+    static let typesHyrox: [HKWorkoutActivityType] = [
+        .functionalStrengthTraining, .traditionalStrengthTraining, .highIntensityIntervalTraining,
+        .mixedCardio, .crossTraining,
+    ]
+
     /// LES SÉANCES ARRIVÉES DANS SANTÉ DEPUIS LE DERNIER PASSAGE (chantier 8 du check-up).
     ///
     /// La fenêtre était « depuis le dernier import, moins 24 h », sur la date de DÉPART. Une
@@ -533,15 +542,6 @@ final class HealthKitService {
     /// départ. `auPlusTot` ne borne plus que l'ancienneté de la sortie elle-même. Sans ancre (le
     /// premier passage), elle rend tout ce qui correspond au prédicat : l'appelant passe alors
     /// l'ancienne fenêtre, pour ne pas déverser d'un coup un mois d'historique.
-    /// LES SÉANCES DE SALLE D'UN PLAN HYROX (28 décembre 2026). Une Apple Watch ou une Garmin n'a pas
-    /// de type « HYROX » : une séance de stations s'y enregistre en renforcement, en HIIT ou en
-    /// cardio mixte. Elles ne sont demandées que pour un profil qui prépare un HYROX (`avecHyrox`) :
-    /// pour les autres, ce serait faire compter la salle de sport du mardi comme une séance de course.
-    static let typesHyrox: [HKWorkoutActivityType] = [
-        .functionalStrengthTraining, .traditionalStrengthTraining, .highIntensityIntervalTraining,
-        .mixedCardio, .crossTraining,
-    ]
-
     func seancesAjoutees(depuis ancre: HKQueryAnchor?, auPlusTot: Date,
                          avecHyrox: Bool = false) async -> (seances: [ImportedRun], ancre: HKQueryAnchor?) {
         guard Self.isHealthDataAvailable else { return ([], ancre) }

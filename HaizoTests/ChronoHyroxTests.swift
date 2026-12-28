@@ -196,6 +196,35 @@ final class ChronoHyroxTests: XCTestCase {
         XCTAssertNil(a.stationPour(semaine: 9))
     }
 
+    /// Un circuit désigne une station en retard, mais ne touche ni aux transitions ni à une station
+    /// déjà désignée quand il n'en trouve aucune.
+    func testUnCircuitNeReecritQueLaStation() {
+        let compromise = BilanHyrox(etapes: [
+            etape(.course, 340, cible: 330), etape(.roxzone, 140, cible: 55, station: .sledPull),
+            etape(.station, 290, cible: 239, station: .sledPull),
+        ])
+        let avant = AjustementHyrox.depuis(compromise, semaine: 5)
+        // Un circuit sans retard, ses passages en dérapage : rien ne change.
+        let calme = BilanHyrox(etapes: [
+            etape(.roxzone, 90, cible: 30, station: .rameur), etape(.station, 200, cible: 200, station: .rameur),
+        ])
+        XCTAssertEqual(AjustementHyrox.apres(calme, semaine: 6, circuit: true, precedent: avant), avant)
+        XCTAssertNil(AjustementHyrox.apres(calme, semaine: 6, circuit: true, precedent: nil))
+        // Un circuit qui trouve une station en retard la désigne, sans inventer de transitions.
+        let lent = BilanHyrox(etapes: [
+            etape(.roxzone, 90, cible: 30, station: .wallBalls), etape(.station, 300, cible: 240, station: .wallBalls),
+        ])
+        let apres = AjustementHyrox.apres(lent, semaine: 6, circuit: true, precedent: avant)
+        XCTAssertEqual(apres?.station, .wallBalls)
+        XCTAssertEqual(apres?.semaine, 6)
+        XCTAssertEqual(apres?.transitions, false, "la consigne d'une autre semaine ne se reporte pas")
+        // Dans la même semaine, la consigne des transitions de la course compromise est gardée.
+        XCTAssertEqual(AjustementHyrox.apres(lent, semaine: 5, circuit: true, precedent: avant)?.transitions, true)
+        // TÉMOIN : une course compromise remplace l'ajustement, comme avant.
+        XCTAssertEqual(AjustementHyrox.apres(calme, semaine: 6, circuit: false, precedent: avant),
+                       AjustementHyrox.depuis(calme, semaine: 6))
+    }
+
     func testUnCircuitInclutLaStationARenforcerSansRienRetirer() {
         let sans = ProgrammeHyrox.circuit(phase: .specifique, palier: 0)
         let absente = ProgrammeHyrox.Station.allCases.first { !sans.stations.contains($0) }!
@@ -236,7 +265,8 @@ final class ChronoHyroxTests: XCTestCase {
         // Un tour entier, au toucher.
         var t = 0.0
         s.finirLaCourse(ecoule: t + 200, distanceKm: 0.6); t += 200
-        while s.etapeEnCours?.genre != .repos {
+        // Borné : si le repos disparaissait, la boucle tournerait sans fin au lieu d'échouer.
+        for _ in 0..<8 where s.etapeEnCours?.genre == .roxzone {
             t += 30; s.commencerLaStation(ecoule: t, distanceKm: 0.6)
             t += 60; s.finirLaStation(ecoule: t, distanceKm: 0.6)
         }
@@ -248,7 +278,8 @@ final class ChronoHyroxTests: XCTestCase {
         // Le repos du tour 2, passé d'un toucher.
         t += 60
         s.finirLaCourse(ecoule: t + 200, distanceKm: 1.2); t += 200
-        while s.etapeEnCours?.genre != .repos {
+        // Borné : si le repos disparaissait, la boucle tournerait sans fin au lieu d'échouer.
+        for _ in 0..<8 where s.etapeEnCours?.genre == .roxzone {
             t += 30; s.commencerLaStation(ecoule: t, distanceKm: 1.2)
             t += 60; s.finirLaStation(ecoule: t, distanceKm: 1.2)
         }

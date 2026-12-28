@@ -532,7 +532,8 @@ struct RecapView: View {
         switch perte {
         case .transitions(let s):
             let constat = String(localized: "\(TimeFormat.horloge(Double(s))) de plus que prévu en Roxzone.")
-            return promettre && bilan.transitionsADerape
+            // Un circuit ne décide pas de la consigne des transitions (`AjustementHyrox.apres`).
+            return promettre && bilan.transitionsADerape && !ChronoHyrox.estUnCircuit(run?.sessionKind)
                 ? constat + " " + String(localized: "La course compromise de la semaine prochaine te demandera de les chronométrer.")
                 : constat
         case .course(let s):
