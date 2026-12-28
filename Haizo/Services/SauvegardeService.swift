@@ -177,6 +177,7 @@ enum SauvegardeService {
         if let v = p.preferredTimeOfDay { profil.preferredTimeOfDay = v }
         if let v = p.hyroxDivision { profil.hyroxDivision = v }
         if let v = p.ajustementHyrox { profil.ajustementHyrox = v }
+        if let v = p.resultatHyrox { profil.resultatHyrox = v }
         if let v = p.hyroxMateriel { profil.hyroxMateriel = v }
         if let v = p.montre { profil.montre = v }
         if let v = p.triathlonFormat { profil.triathlonFormat = v }
@@ -269,6 +270,7 @@ extension Sauvegarde.Profil {
         preferredTimeOfDay = m.preferredTimeOfDay
         hyroxDivision = m.hyroxDivision
         ajustementHyrox = m.ajustementHyrox
+        resultatHyrox = m.resultatHyrox
         hyroxMateriel = m.hyroxMateriel
         montre = m.montre
         triathlonFormat = m.triathlonFormat

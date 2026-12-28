@@ -50676,6 +50676,244 @@
           }
         }
       }
+    },
+    "les transitions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the transitions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "las transiciones"
+          }
+        }
+      }
+    },
+    "la course": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the running"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la carrera"
+          }
+        }
+      }
+    },
+    "Ma course HYROX": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My HYROX race"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi carrera HYROX"
+          }
+        }
+      }
+    },
+    "Comparée aux temps de ton objectif.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compared with your goal times."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparada con los tiempos de tu objetivo."
+          }
+        }
+      }
+    },
+    "Comparée aux temps médians de ta division.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compared with your division's median times."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparada con los tiempos medianos de tu división."
+          }
+        }
+      }
+    },
+    "Aucun segment n'a coûté plus de dix secondes à sa cible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No segment cost more than ten seconds against its target."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún segmento costó más de diez segundos respecto a su objetivo."
+          }
+        }
+      }
+    },
+    "Tes circuits de stations des trois semaines qui viennent incluent %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your station circuits for the next three weeks include %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus circuitos de estaciones de las próximas tres semanas incluyen %@."
+          }
+        }
+      }
+    },
+    "Recopie tes temps de la page de résultats, en minutes:secondes (4:32). Ceux que tu n'as pas, laisse-les vides.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy your times from the results page, in minutes:seconds (4:32). Leave blank any you don't have."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia tus tiempos de la página de resultados, en minutos:segundos (4:32). Deja vacíos los que no tengas."
+          }
+        }
+      }
+    },
+    "Les stations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stations"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las estaciones"
+          }
+        }
+      }
+    },
+    "Roxzone, en tout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone, in total"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone, en total"
+          }
+        }
+      }
+    },
+    "Un temps ne se lit pas : écris-le en minutes:secondes, par exemple 4:32.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A time can't be read: write it in minutes:seconds, for example 4:32."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tiempo no se puede leer: escríbelo en minutos:segundos, por ejemplo 4:32."
+          }
+        }
+      }
+    },
+    "Ta course est enregistrée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your race is saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu carrera está guardada"
+          }
+        }
+      }
+    },
+    "Corriger mes temps de course": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct my race times"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corregir mis tiempos de carrera"
+          }
+        }
+      }
+    },
+    "Saisis tes temps officiels : où tu as perdu du temps, et ce que le plan en fait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your official times: where you lost time, and what the plan does about it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce tus tiempos oficiales: dónde perdiste tiempo y qué hace el plan con ello"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

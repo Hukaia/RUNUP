@@ -220,6 +220,7 @@ extension Sauvegarde {
         var preferredTimeOfDay: String?
         var hyroxDivision: String?
         var ajustementHyrox: AjustementHyrox?
+        var resultatHyrox: ResultatHyrox?
         var hyroxMateriel: String?
         var montre: String?
         var triathlonFormat: String?
@@ -332,6 +333,7 @@ extension Sauvegarde {
             preferredTimeOfDay = c.lire(String.self, .preferredTimeOfDay)
             hyroxDivision = c.lire(String.self, .hyroxDivision)
             ajustementHyrox = c.lire(AjustementHyrox.self, .ajustementHyrox)
+            resultatHyrox = c.lire(ResultatHyrox.self, .resultatHyrox)
             hyroxMateriel = c.lire(String.self, .hyroxMateriel)
             montre = c.lire(String.self, .montre)
             triathlonFormat = c.lire(String.self, .triathlonFormat)

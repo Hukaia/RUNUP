@@ -10191,3 +10191,15 @@ le dernier tour. La station à rattraper (`stationRenforcee`) est dans le circui
 sur chaque étape ; les annonces, la vibration et la remise à zéro de la fenêtre d'allure sont écrites
 une fois (`apresLEtape`). Le repos n'est ni une ligne du tableau ni une perte. Tests : étapes et
 cibles du circuit, repos qui finit seul ou d'un toucher, circuit facile sans cible.
+
+**Ma course HYROX** (28 décembre). Après l'épreuve, la page de l'objectif HYROX ouvre une saisie des
+temps officiels (huit courses, huit stations, la Roxzone, chacun facultatif ; un champ illisible
+bloque l'enregistrement et le dit). Pas d'import depuis le site de HYROX : il aurait envoyé des mises
+en demeure à des sites de résultats (de seconde main), et la saisie suffit. `AnalyseHyrox` compare
+chaque segment aux cibles de `RepartitionHyrox` à l'échelle de l'objectif (une course : le huitième
+du temps de course médian, faute de découpage publié pour les femmes ; la Roxzone entière, avec la
+réserve qu'elle dépend beaucoup du lieu), donne les trois plus grosses pertes et la station la plus
+en retard, et pose le même `AjustementHyrox` qu'une séance suivie au chrono : les circuits des trois
+semaines suivantes l'incluent. La carte ne le promet que la semaine de la saisie. Tests :
+`MaCourseHyroxTests` (lecture des temps et refus, normalisation à huit, analyse calculée à la main,
+témoin à la cible). `check_listes.py` : les huit champs dispensés, avec leur raison.

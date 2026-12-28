@@ -56,6 +56,9 @@ BORNEE = re.compile(r"\.allCases\b|\b\d+\s*\.\.<\s*\d+|\b\d+\s*\.\.\.\s*\d+")
 #: Les collections bornées par une règle de produit, que la syntaxe ne peut pas montrer.
 #: Chaque dispense porte sa raison, et la raison doit tenir en une phrase complète.
 DISPENSES = {
+    ("MaCourseHyroxSheet.swift", "ResultatHyrox"):
+        "Les huit courses d'une épreuve HYROX : `ResultatHyrox.segments` vaut le nombre de segments "
+        "du règlement (huit), jamais plus. Huit champs de saisie, pas une liste qui croît.",
     ("ClubEventsSection.swift", "groupes"):
         "Les groupes d'allure d'une sortie de club : le produit en propose huit au plus, et le "
         "commentaire de la vue le dit. C'est une bande horizontale de pastilles, pas une liste.",

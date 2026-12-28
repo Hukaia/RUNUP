@@ -12,6 +12,7 @@ struct RaceGoalView: View {
     @State private var jourJOuvert = false
     @State private var jourJTriathlonOuvert = false
     @State private var jourJDuathlonOuvert = false
+    @State private var maCourseOuverte = false
 
     private var shape: AdaptivePlanEngine.ProgramShape {
         AdaptivePlanEngine.ProgramShape.compute(goal: profile.goalId, raceDate: profile.raceDate, from: profile.programStartDate ?? .now)
@@ -183,6 +184,10 @@ struct RaceGoalView: View {
                 TriathlonRaceDaySheet(format: format, minutesVisees: minutesVisees)
                     .hzFeuille(detents: [.large])
             }
+        }
+        .sheet(isPresented: $maCourseOuverte) {
+            MaCourseHyroxSheet()
+                .hzFeuille(detents: [.large])
         }
         .sheet(isPresented: $jourJDuathlonOuvert) {
             if let format = formatDuDuathlon {
@@ -434,6 +439,21 @@ struct RaceGoalView: View {
     /// contrôle du sac, en transition, et aucune de ces questions n'est posée par le plan : il dit
     /// quoi faire cette semaine, rien de la JOURNÉE.
     @ViewBuilder private var portesDuJourJ: some View {
+        // MA COURSE HYROX : après l'épreuve, ses temps officiels et ce qu'ils disent (`ResultatHyrox`).
+        if profile.goalId == .hyrox {
+            if let resultat = profile.resultatHyrox, !resultat.estVide {
+                let division = profile.hyroxDivision.flatMap(HyroxDivision.init(rawValue:))
+                let objectif = ChronoHyrox.objectif(du: profile)
+                let analyse = AnalyseHyrox.pour(resultat, division: division, objectifSecondes: objectif)
+                CarteMaCourseHyrox(analyse: analyse, objectif: objectif != nil,
+                                   promettre: profile.ajustementHyrox?.semaine == profile.weekNumber
+                                       && profile.ajustementHyrox?.station == analyse.stationEnRetard)
+            }
+            objectifPorte(profile.resultatHyrox == nil ? String(localized: "Ma course HYROX")
+                                                       : String(localized: "Corriger mes temps de course"),
+                          String(localized: "Saisis tes temps officiels : où tu as perdu du temps, et ce que le plan en fait"),
+                          dessin: .drapeau) { maCourseOuverte = true }
+        }
         if profile.goalId == .ultraTrail {
             objectifPorte(String(localized: "Ravitaillement, matériel, la nuit"),
                           String(localized: "Ce que le plan ne te dit pas, et qui décide autant"),

@@ -156,6 +156,8 @@ final class UserProfile {
     /// Ce que la dernière séance HYROX suivie au chrono change à la semaine suivante (voir
     /// `AjustementHyrox`). Nil tant qu'aucune n'a été faite.
     var ajustementHyrox: AjustementHyrox? = nil
+    /// Les temps officiels de sa dernière épreuve HYROX, saisis après coup (voir `ResultatHyrox`).
+    var resultatHyrox: ResultatHyrox? = nil
     /// La montre avec laquelle elle court, déclarée dans les réglages (`MarqueDeMontre`). Elle dit
     /// quoi activer pour que ses sorties arrivent, et laquelle des intégrations construire d'abord.
     var montre: String? = nil
