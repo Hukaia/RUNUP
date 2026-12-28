@@ -201,6 +201,7 @@ struct StatsView: View {
                 allure
                 records
                 meilleursEfforts
+                muscles
             }
             PlusSection(feature: .predictions) { tempsPossibles }
                 .padding(.top, HZEspace.entreSections)
@@ -391,6 +392,31 @@ struct StatsView: View {
         .padding(.top, HZEspace.sousUnTitre)
     }
 
+    // MARK: - Les muscles travaillés
+
+    /// LA CARTE DES MUSCLES DES SEPT DERNIERS JOURS (voir `CarnetDeForce`, `HZCarteDesMuscles`).
+    /// Seulement pour qui a noté des séries dans les quatre dernières semaines : sans carnet, la
+    /// carte serait une silhouette grise qui reproche quelque chose.
+    @ViewBuilder private var muscles: some View {
+        let maintenant = Demonstration.maintenant
+        let seances = runs.avecSeries
+        if !CarnetDeForce.seriesRecentes(seances, jours: CarnetDeForce.joursPourMontrerLaCarte, maintenant: maintenant).isEmpty {
+            let deLaSemaine = CarnetDeForce.seriesRecentes(seances, jours: CarnetDeForce.joursDeLaCarte, maintenant: maintenant)
+            HZTitreDeSection(titre: String(localized: "Muscles travaillés"))
+                .padding(.top, HZEspace.entreSections)
+            Text(Pluriel.choisir(deLaSemaine.count,
+                                 String(localized: "\(deLaSemaine.count) série ces sept derniers jours"),
+                                 String(localized: "\(deLaSemaine.count) séries ces sept derniers jours")))
+                .hzTexte(.c13, .medium)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .padding(.top, HZEspace.sousUnTitre)
+            HZCarteDesMuscles(series: CarnetDeForce.seriesParMuscle(deLaSemaine))
+                .padding(.top, HZEspace.groupe)
+            HZLegendeDesMuscles()
+                .padding(.top, HZEspace.entreTuiles)
+        }
+    }
+
     // MARK: - Les meilleurs efforts
 
     /// Le 1 km, le 5 km, le 10 km, le semi et le marathon les plus rapides, trouvés À L'INTÉRIEUR
@@ -484,7 +510,8 @@ struct StatsView: View {
             }
             .padding(.top, HZStats.sousLaSection)
             if let forme = formeRecente {
-                Text(String(localized: "D'après ton meilleur \(forme.source.libelle) des douze dernières semaines, le \(forme.date.formatted(.dateTime.day().month(.wide))).")
+                let le = forme.date.formatted(.dateTime.day().month(.wide))
+                Text(String(localized: "D'après ton meilleur \(forme.source.libelle) des douze dernières semaines, le \(le)."))
                     .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
                     .foregroundStyle(HZCouleur.secondaireSurClair)
                     .fixedSize(horizontal: false, vertical: true)

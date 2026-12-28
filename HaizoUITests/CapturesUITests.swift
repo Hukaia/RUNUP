@@ -333,6 +333,15 @@ final class CapturesUITests: XCTestCase {
         prendre(rang: 50, ecran: "stats", nom: "stats-efforts", diagnostic: true, defilements: 2)
     }
 
+    /// LE CARNET DE FORCE (28 décembre 2026) : la saisie d'une séance de force des jambes, avec
+    /// la charge proposée d'après la séance notée deux jours plus tôt, et la carte des muscles.
+    func test51CarnetDeForce() {
+        prendre(rang: 51, ecran: "prog", nom: "carnet", diagnostic: true, attente: 3.0,
+                arguments: ["--carnet", "--hyrox=hyrox_force_jambes", "--feuille=journal"])
+        prendre(rang: 51, ecran: "stats", nom: "stats-muscles", diagnostic: true, defilements: 3,
+                arguments: ["--carnet"])
+    }
+
     // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
     // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
     // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas

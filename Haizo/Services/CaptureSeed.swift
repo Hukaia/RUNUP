@@ -125,6 +125,35 @@ enum CaptureSeed {
             .flatMap { Int($0.dropFirst("--annee=".count)) }
     }
 
+    /// `--carnet` : deux séances de force notées dans la semaine (voir `CarnetDeForce`), pour
+    /// photographier la carte des muscles des Stats et le rappel « La dernière fois » du carnet.
+    /// Un drapeau à part : la série de la fiche App Store ne doit pas changer d'historique.
+    static var carnetDemande: Bool {
+        ProcessInfo.processInfo.arguments.contains("--carnet")
+    }
+
+    /// Deux séances de force de la semaine de démonstration : la force des jambes il y a deux
+    /// jours, la prise et le dos il y a quatre.
+    static func seancesDeForce(maintenant: Date) -> [RunRecord] {
+        func seance(ilYA jours: Int, kind: SessionKind, minutes: Int, series: [SerieFaite]) -> RunRecord {
+            let r = RunRecord(date: maintenant.addingTimeInterval(-Double(jours) * 86_400 - 3_600),
+                              title: kind.rawValue, distanceKm: 0, durationSeconds: minutes * 60, avgPace: "—",
+                              avgHeartRate: 0, kcal: 320, sessionKind: kind)
+            r.series = series
+            return r
+        }
+        func s(_ id: String, _ q: Int, _ kg: Double? = nil, fois: Int) -> [SerieFaite] {
+            Array(repeating: SerieFaite(exercice: id, quantite: q, chargeKg: kg), count: fois)
+        }
+        return [
+            seance(ilYA: 2, kind: .hyroxForceJambes, minutes: 50,
+                   series: s("squat", 8, 40, fois: 4) + s("souleve_roumain", 8, 50, fois: 3) + s("fentes", 8, 12, fois: 3)
+                       + s("developpe", 10, 30, fois: 3) + s("tirage", 10, 16, fois: 3) + s("gainage", 45, fois: 3)),
+            seance(ilYA: 4, kind: .hyroxGripDosGainage, minutes: 35,
+                   series: s("suspensions", 30, fois: 4) + s("port_de_charges", 40, 24, fois: 4) + s("tirage", 10, 16, fois: 3)),
+        ]
+    }
+
     /// `--deroule` : dans le rendez-vous, la séance clé déroulée.
     static var derouleDemande: Bool {
         ProcessInfo.processInfo.arguments.contains("--deroule")
@@ -587,6 +616,11 @@ enum CaptureSeed {
 
         for releve in historique(maintenant: maintenant) {
             contexte.insert(releve)
+        }
+        if carnetDemande {
+            for releve in seancesDeForce(maintenant: maintenant) {
+                contexte.insert(releve)
+            }
         }
         for message in conversation(maintenant: maintenant) {
             contexte.insert(message)

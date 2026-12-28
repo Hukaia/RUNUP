@@ -1550,7 +1550,8 @@ final class AppState {
     ///     5:30/km » d'apparence précise pour une sortie qui avait pu se courir à n'importe quelle
     ///     allure. Zéro était honnête ; un chiffre saisi l'est tout autant et vaut bien mieux.
     ///   - durationMinutes: la durée réelle, pré-remplie avec celle du plan mais modifiable.
-    func markTodaySessionDone(distanceKm: Double, durationMinutes: Int) {
+    ///   - series: les séries notées au carnet de force (voir `CarnetDeForce`). Vides : rien de noté.
+    func markTodaySessionDone(distanceKm: Double, durationMinutes: Int, series: [SerieFaite] = []) {
         let session = profile.todaySession
         // LA SÉANCE DU JOUR N'EST PLUS UNE CONDITION. Le garde-fou exigeait
         // `session.durationMinutes > 0`, c'est-à-dire qu'une séance soit prévue au plan
@@ -1584,6 +1585,7 @@ final class AppState {
             // Nil pour un plan enregistré avant `SessionKind`.
             sessionKind: session.kind
         )
+        record.series = series.isEmpty ? nil : series
         // Deliberately NOT inserted into SwiftData here — `DebriefSheet` inserts it on VALIDER.
         // Inserting up front meant dismissing the debrief sheet without validating left a phantom
         // synthetic run in History/Stats for a session that was never actually confirmed done.

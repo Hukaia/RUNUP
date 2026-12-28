@@ -682,3 +682,19 @@ enum HZTonAnnee {
     /// La hauteur de la tour Eiffel, pour dire un dénivelé en image.
     static let tourEiffelEnMetres = 330
 }
+
+/// LE CARNET DE FORCE (28 décembre 2026) : les séries d'une séance, dans « Séance déjà faite ».
+enum HZCarnet {
+    static let largeurDuRang: CGFloat = 64
+    static let largeurDeLaCharge: CGFloat = 56
+    static let margeDeLaCharge: CGFloat = 8
+    static let rayonDeLaCharge: CGFloat = 10
+    /// Trois séries pour un exercice ajouté à la main : le volume le plus courant des programmes.
+    static let seriesParDefaut = 3
+    /// Au-delà, une faute de frappe (« 4000 » pour « 40 ») plutôt qu'une charge.
+    static let chargeMaximale: Double = 500
+    /// La carte des muscles : la hauteur d'une silhouette, et l'écart entre la face et le dos.
+    static let hauteurDeLaSilhouette: CGFloat = 220
+    static let entreLesSilhouettes: CGFloat = 28
+    static let pastilleDeLegende: CGFloat = 10
+}

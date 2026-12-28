@@ -345,6 +345,7 @@ extension Sauvegarde.Course {
         stravaEnvoyeeId = m.stravaEnvoyeeId
         realisation = m.realisation
         etapesHyrox = m.etapesHyrox
+        series = m.series
     }
 
     func enRunRecord() -> RunRecord {
@@ -376,6 +377,7 @@ extension Sauvegarde.Course {
         r.stravaEnvoyeeId = stravaEnvoyeeId
         r.realisation = realisation
         r.etapesHyrox = etapesHyrox
+        r.series = series
         return r
     }
 }

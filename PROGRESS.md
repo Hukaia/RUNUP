@@ -10266,3 +10266,21 @@ format d'une story, la marque en pied. Strava réserve le sien à l'abonnement ;
 et se consulte toute l'année (« Ton année jusqu'ici »), l'année précédente restant présentée
 jusqu'au 15 janvier. Tests : `BilanDeLAnneeTests`. Captures : `annee-0`, `annee-2`, `annee-9` (la
 dernière page), `stats-efforts`.
+
+**Lot 3 — le carnet de force et la carte des muscles.** `CarnetDeForce` : un catalogue de seize
+exercices à identifiant stable (les gestes HYROX, et le renforcement du coureur : pont fessier,
+mollets, montées sur banc, gainage latéral, pompes), chacun avec ses muscles principaux. Dans
+« Séance déjà faite », une séance de force du programme arrive remplie (ses séries, ses
+répétitions, la phase lue comme la fiche la lit) avec la charge proposée : celle de la dernière fois,
+plus 2,5 kg si chaque série avait atteint l'objectif. « La dernière fois : 4 × 8 à 40 kg » sous
+chaque exercice. Une séance libre ou un jour de repos part vide, « Ajouter un exercice » ouvre le
+catalogue. Les séries sont gardées sur le relevé (`RunRecord.series`) et sauvegardées. La carte des
+muscles (`HZCarteDesMuscles`, face et dos, quatre niveaux) apparaît dans les Stats pour qui a noté
+des séries dans les quatre dernières semaines (sept derniers jours), et sous le carnet d'une séance
+relue. Tests : `CarnetDeForceTests`. Captures : `carnet`, `stats-muscles` (drapeau `--carnet`, qui
+ajoute deux séances notées sans toucher à l'historique de la fiche).
+
+**Compilation.** Le premier envoi des lots 1 et 2 ne compilait pas : une parenthèse manquante dans
+`StatsView`. Le compilateur Swift pour Linux (6.0.3) est désormais installé sur la machine de travail
+et `swiftc -parse` passe sur chaque fichier modifié avant l'envoi : il attrape ce genre d'erreur
+(vérifié sur la version fautive), pas les erreurs de type, que seule la CI voit.

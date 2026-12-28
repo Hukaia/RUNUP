@@ -413,6 +413,7 @@ extension Sauvegarde {
         var stravaEnvoyeeId: Int?
         var realisation: Realisation?
         var etapesHyrox: [TempsDEtape]?
+        var series: [SerieFaite]?
 
         init() {}
 
@@ -439,6 +440,7 @@ extension Sauvegarde {
             stravaEnvoyeeId = c.lire(Int.self, .stravaEnvoyeeId)
             realisation = c.lire(Realisation.self, .realisation)
             etapesHyrox = c.lireTableau(TempsDEtape.self, .etapesHyrox)
+            series = c.lireTableau(SerieFaite.self, .series)
         }
     }
 

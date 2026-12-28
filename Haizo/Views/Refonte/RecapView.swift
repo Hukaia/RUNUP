@@ -345,6 +345,11 @@ struct RecapView: View {
             actions(run)
                 .padding(.top, HZEspace.groupe)
 
+            // LE CARNET D'UNE SÉANCE DE FORCE : les exercices, leurs séries, et la carte des muscles.
+            if !run.seriesNotees.isEmpty {
+                carnetDeLaSeance(run.seriesNotees)
+            }
+
             // LES MEILLEURS EFFORTS DE LA SORTIE : chaque distance couverte, son temps, et ce qu'il
             // bat. Seulement pour la course sur route (voir `MeilleursEfforts`).
             if let efforts = run.effortsConnus {
@@ -609,6 +614,43 @@ struct RecapView: View {
             }
         }
         .padding(.top, HZEspace.sousUnTitre)
+    }
+
+    @ViewBuilder
+    private func carnetDeLaSeance(_ series: [SerieFaite]) -> some View {
+        let groupes = CarnetDeForce.parExercice(series)
+        HZTitreDeSection(titre: String(localized: "Ton carnet"))
+            .padding(.top, HZEspace.entreSections)
+        VStack(spacing: 0) {
+            // Par identifiant d'exercice, et pas par un chemin dans le tuple : chaque exercice
+            // n'apparaît qu'une fois dans `parExercice`.
+            ForEach(groupes.map { $0.exercice.id }, id: \.self) { id in
+                if let groupe = groupes.first(where: { $0.exercice.id == id }) {
+                    HZLigneDeTemps(distance: groupe.exercice.nom,
+                                   temps: Self.volumeEcrit(groupe.series, unite: groupe.exercice.unite),
+                                   precision: Self.chargeEcrite(groupe.series),
+                                   filet: id != groupes.last?.exercice.id)
+                }
+            }
+        }
+        .padding(.top, HZEspace.sousUnTitre)
+        HZCarteDesMuscles(series: CarnetDeForce.seriesParMuscle(series))
+            .padding(.top, HZEspace.groupe)
+    }
+
+    /// « 4 × 8 », ou « 8, 8, 6 » quand les séries différaient.
+    private static func volumeEcrit(_ series: [SerieFaite], unite: ExerciceDeForce.Unite) -> String {
+        let quantites = series.map(\.quantite)
+        if Set(quantites).count == 1, let q = quantites.first {
+            return "\(series.count) × " + CarnetDeForceSection.quantiteEcrite(q, unite: unite)
+        }
+        return quantites.map { CarnetDeForceSection.quantiteEcrite($0, unite: unite) }.joined(separator: ", ")
+    }
+
+    /// « jusqu'à 42,5 kg », nil sans charge.
+    private static func chargeEcrite(_ series: [SerieFaite]) -> String? {
+        guard let max = series.compactMap(\.chargeKg).max() else { return nil }
+        return String(localized: "jusqu'à \(CarnetDeForceSection.chargeEcrite(max)) kg")
     }
 
     private func libelleDExploit(_ exploit: MeilleursEfforts.Exploit?, date: Date) -> String? {

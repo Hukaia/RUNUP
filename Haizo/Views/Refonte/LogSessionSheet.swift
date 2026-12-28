@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Enregistrer une séance faite hors de l'app — renfo, tapis, ou simple oubli d'appuyer sur
 /// « démarrer ».
@@ -20,10 +21,24 @@ struct LogSessionSheet: View {
     @State private var distanceText = ""
     @State private var durationText = ""
     @FocusState private var focus: Field?
+    /// Le carnet de force (voir `CarnetDeForceSection`) : rempli par la prescription d'une séance
+    /// de force, vide sinon, et facultatif dans tous les cas.
+    @State private var carnet: [CarnetDeForceSection.Ligne] = []
+    @Query(sort: \RunRecord.date, order: .reverse) private var runs: [RunRecord]
 
     private enum Field { case distance, duration }
 
-    private var session: WorkoutSession { appState.profile.todaySession }
+    private var session: WorkoutSession {
+        // Capture : `--hyrox=<kind>` fait lire à la feuille CETTE séance, comme la fiche de la
+        // séance. Voir `CaptureSeed.seanceHyroxDemandee`.
+        if let demandee = CaptureSeed.seanceHyroxDemandee { return demandee }
+        return appState.profile.todaySession
+    }
+
+    /// Une séance de force du programme : la distance n'y a pas de sens, et le carnet arrive rempli.
+    private var estUneSeanceDeForce: Bool {
+        !CarnetDeForce.prevus(pour: session.kind, phase: session.phaseHyrox ?? .base).isEmpty
+    }
 
     private var durationMinutes: Int? {
         let value = Int(durationText.trimmingCharacters(in: .whitespaces))
@@ -54,20 +69,26 @@ struct LogSessionSheet: View {
                                        invite: "\(session.durationMinutes)",
                                        texte: $durationText, clavier: .decimalPad)
                             .focused($focus, equals: .duration)
-                        HZChampDeTexte(titre: "\(String(localized: "Distance")) (\(HZJournee.uniteDeDistance))",
-                                       // « Facultatif », et non un tiret : collé au curseur, le tiret
-                                       // dessinait un signe sans nom au milieu du champ.
-                                       invite: String(localized: "Facultatif"),
-                                       texte: $distanceText, clavier: .decimalPad)
-                            .focused($focus, equals: .distance)
+                        if !estUneSeanceDeForce {
+                            HZChampDeTexte(titre: "\(String(localized: "Distance")) (\(HZJournee.uniteDeDistance))",
+                                           // « Facultatif », et non un tiret : collé au curseur, le tiret
+                                           // dessinait un signe sans nom au milieu du champ.
+                                           invite: String(localized: "Facultatif"),
+                                           texte: $distanceText, clavier: .decimalPad)
+                                .focused($focus, equals: .distance)
+                        }
                     }
 
                     // Dit avant de valider : une séance de renfo n'a pas de distance, et laisser
                     // le champ vide doit être un choix visiblement permis plutôt qu'un oubli.
-                    Text("La distance est facultative : laisse-la vide pour une séance de renforcement ou un tapis sans compteur.")
-                        .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
-                        .foregroundStyle(HZCouleur.secondaireSurClair)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !estUneSeanceDeForce {
+                        Text("La distance est facultative : laisse-la vide pour une séance de renforcement ou un tapis sans compteur.")
+                            .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                            .foregroundStyle(HZCouleur.secondaireSurClair)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    CarnetDeForceSection(lignes: $carnet, precedentes: runs.avecSeries, aujourdhui: Demonstration.maintenant)
                 }
                 .padding(.horizontal, HZEspace.marge)
             }
@@ -76,7 +97,10 @@ struct LogSessionSheet: View {
         }
         .onAppear {
             durationText = "\(session.durationMinutes)"
-            focus = .distance
+            carnet = CarnetDeForceSection.lignesPrevues(pour: session.kind, phase: session.phaseHyrox ?? .base,
+                                                        precedentes: runs.avecSeries, aujourdhui: Demonstration.maintenant)
+            // Une séance de force n'a pas de distance à saisir : le clavier ne s'ouvre pas sur rien.
+            focus = estUneSeanceDeForce ? nil : .distance
         }
     }
 
@@ -93,7 +117,8 @@ struct LogSessionSheet: View {
 
     private func validate() {
         guard let minutes = durationMinutes else { return }
-        appState.markTodaySessionDone(distanceKm: distanceKm, durationMinutes: minutes)
+        appState.markTodaySessionDone(distanceKm: estUneSeanceDeForce ? 0 : distanceKm, durationMinutes: minutes,
+                                      series: CarnetDeForceSection.seriesFaites(carnet))
         dismiss()
     }
 }

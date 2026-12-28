@@ -181,6 +181,11 @@ final class RunRecord {
     /// toute sortie qui n'est pas de la course sur route. Voir `MeilleursEfforts`.
     var efforts: EffortsDeLaSortie? = nil
 
+    /// Les séries notées d'une séance de force (28 décembre 2026) : exercice, quantité, charge.
+    /// Nil pour toute autre sortie, et pour une séance de force cochée sans rien noter. Voir
+    /// `CarnetDeForce`.
+    var series: [SerieFaite]? = nil
+
     init(
         date: Date = .now,
         title: String,
@@ -288,6 +293,7 @@ extension RunRecord {
         // l'ont pas, et la perdre ici la perdrait pour toujours.
         if realisation == nil { realisation = autre.realisation }
         if etapesHyrox == nil { etapesHyrox = autre.etapesHyrox }
+        if series == nil { series = autre.series }
         // Les efforts dépendent du tracé et des temps au km qu'on vient peut-être de récupérer :
         // ils seront recalculés à la prochaine lecture.
         efforts = nil
