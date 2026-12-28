@@ -698,3 +698,16 @@ enum HZCarnet {
     static let entreLesSilhouettes: CGFloat = 28
     static let pastilleDeLegende: CGFloat = 10
 }
+
+/// L'AUTOCOLLANT DE LA SEMAINE (28 décembre 2026) : la semaine en image, à poser sur une story.
+enum HZAutocollant {
+    static let largeur: CGFloat = 320
+    static let marge: CGFloat = 24
+    static let rayon: CGFloat = 28
+    static let hauteurDesBarres: CGFloat = 56
+    static let sousLeChiffre: CGFloat = 4
+    static let avantLesBarres: CGFloat = 18
+    static let avantLaLigne: CGFloat = 14
+    static let avantLaMarque: CGFloat = 18
+    static let coteDeLaMarque: CGFloat = 16
+}

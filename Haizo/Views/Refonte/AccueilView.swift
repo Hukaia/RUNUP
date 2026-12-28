@@ -273,6 +273,36 @@ struct AccueilView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    // MARK: - L'envie du jour, en course libre
+
+    /// LA SÉANCE À LA DEMANDE (28 décembre 2026) : cinq envies, la séance se reconstruit pour celle
+    /// qu'on touche, et le coach dit ce qu'il en pense. Toucher l'envie allumée rend la main à la
+    /// suggestion. Voir `CourseLibre.Envie`.
+    private var enviesDuJour: some View {
+        let choisie = EnvieDuJour.lire(jour: Demonstration.maintenant)
+        return VStack(alignment: .leading, spacing: 0) {
+            HZTitreDeSection(titre: String(localized: "Envie d'autre chose ?"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: HZEspace.entrePilules) {
+                    ForEach(CourseLibre.Envie.allCases) { envie in
+                        HZFiltre(libelle: envie.libelle, actif: choisie == envie, fond: .clair) {
+                            appState.choisirUneEnvie(choisie == envie ? nil : envie)
+                        }
+                    }
+                }
+            }
+            .padding(.trailing, -HZEspace.marge)
+            .padding(.top, HZEspace.sousUnTitre)
+            Text(appState.avisSurLEnvie
+                 ?? String(localized: "La séance du jour suit ce que tu as fait ces derniers jours. Choisis une envie, je la reconstruis."))
+                .hzParagraphe(.c13, .medium, interligne: HZBandeauDuCoach.interligne)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, HZEspace.entreTuiles)
+        }
+        .padding(.top, HZEspace.entreSections)
+    }
+
     // MARK: - Les dix minutes d'un jour de repos
 
     private var dixMinutesProposees: Bool {
@@ -389,6 +419,7 @@ struct AccueilView: View {
             if let texte = texteDuCoach {
                 HZBandeauDuCoach(texte: texte)
             }
+            if profile.programPhase == .freerun && !profile.seanceDoneToday { enviesDuJour }
             if dixMinutesProposees { dixMinutes }
             if let apercuDuRessenti { ressenti(apercuDuRessenti) }
             if let etatDuDefi { defi(etatDuDefi) }

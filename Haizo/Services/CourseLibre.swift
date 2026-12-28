@@ -107,6 +107,100 @@ enum CourseLibre {
         return Suggestion(seance: seance, raison: raison)
     }
 
+    // MARK: La séance à la demande
+
+    /// CE QUE L'ON A ENVIE DE FAIRE AUJOURD'HUI (28 décembre 2026).
+    ///
+    /// Strava propose depuis 2026 des « Instant Workouts » : on choisit une intention (entretenir,
+    /// progresser, explorer, récupérer) et l'app propose une séance. La suggestion du jour, ici,
+    /// décidait seule ; on peut désormais lui répondre. Ce que Strava ne fait pas : la séance
+    /// choisie est construite par les mêmes règles que la suggestion (durée tirée de l'historique,
+    /// progression de la sortie longue, temps disponible, allègement du jour), et le coach dit
+    /// franchement quand l'envie va contre ce que les jours précédents conseillent. Il ne refuse
+    /// pas : c'est elle qui court.
+    enum Envie: String, CaseIterable, Identifiable {
+        case recuperer, entretenir, progresser, explorer, allerLoin
+
+        var id: String { rawValue }
+
+        var intention: Intention {
+            switch self {
+            case .recuperer: return .recuperation
+            case .entretenir: return .endurance
+            case .progresser: return .qualite
+            case .explorer: return .tonique
+            case .allerLoin: return .longue
+            }
+        }
+
+        var libelle: String {
+            switch self {
+            case .recuperer: return String(localized: "Récupérer")
+            case .entretenir: return String(localized: "Entretenir")
+            case .progresser: return String(localized: "Progresser")
+            case .explorer: return String(localized: "Explorer")
+            case .allerLoin: return String(localized: "Aller loin")
+            }
+        }
+
+        /// L'envie qui correspond à une intention du jour, pour allumer la bonne pastille quand
+        /// rien n'a été choisi. Le repos n'en a pas : il n'est pas une envie.
+        static func pour(_ intention: Intention) -> Envie? {
+            allCases.first { $0.intention == intention }
+        }
+    }
+
+    /// La séance que l'envie demande, et ce que le coach en pense.
+    static func aLaDemande(_ envie: Envie,
+                           profil: UserProfile,
+                           courses: [RunRecord],
+                           jour: Date = .now,
+                           calendrier: Calendar = .current) -> Suggestion {
+        let aujourdhui = calendrier.startOfDay(for: jour)
+        let debut = calendrier.date(byAdding: .day, value: -fenetreJours, to: aujourdhui) ?? .distantPast
+        let passe = courses
+            .filter { $0.date >= debut && calendrier.startOfDay(for: $0.date) < aujourdhui }
+            .sorted { $0.date > $1.date }
+        let forme = profil.hasReadinessData ? profil.readiness : 75
+        let reperes = Reperes(courses: passe, aujourdhui: aujourdhui, calendrier: calendrier)
+        let (conseillee, _) = intentionDuJour(reperes: reperes, forme: forme)
+        var seance = seancePour(envie.intention, reperes: reperes, profil: profil, jour: aujourdhui,
+                                calendrier: calendrier,
+                                // « Explorer », c'est la sortie découverte : un autre parcours, sans
+                                // chrono. La rotation du jour ne doit pas la remplacer par des lignes droites.
+                                impose: envie == .explorer ? .freeRunDiscovery : nil)
+        if let allegement = profil.allegementDuJour,
+           allegement.sApplique(a: aujourdhui, calendrier: calendrier) {
+            seance = allegement.appliquee(a: seance)
+        }
+        return Suggestion(seance: seance,
+                          raison: avis(sur: envie, conseillee: conseillee, reperes: reperes, forme: forme))
+    }
+
+    /// Ce que le coach dit d'une envie. Une mise en garde quand elle demande de l'intensité ou de
+    /// la longueur alors que les jours précédents demandent du calme ; sinon, rien qui freine.
+    static func avis(sur envie: Envie, conseillee: Intention, reperes: Reperes, forme: Int) -> String {
+        if envie.intention == conseillee {
+            return String(localized: "C'est aussi ce que je t'aurais proposé.")
+        }
+        let exigeante = envie.intention == .qualite || envie.intention == .longue
+        if exigeante {
+            if let jours = reperes.joursDepuisLaDerniere, jours <= 1, reperes.laDerniereEtaitDure {
+                return String(localized: "Hier c'était dur : je te conseillerais plutôt de récupérer. Si tu y vas, écoute tes jambes.")
+            }
+            if reperes.joursConsecutifs >= 3 {
+                return String(localized: "\(reperes.joursConsecutifs) jours d'affilée : je te conseillerais plutôt un jour calme. Si tu y vas, écoute tes jambes.")
+            }
+            if forme < 55 {
+                return String(localized: "Ta forme est en baisse ces jours-ci : garde de la marge, quitte à raccourcir.")
+            }
+        }
+        if conseillee == .repos {
+            return String(localized: "Je t'aurais conseillé le repos aujourd'hui. Si tu sors, reste très facile.")
+        }
+        return String(localized: "C'est parti. Demain, je repars de ce que tu auras fait.")
+    }
+
     // MARK: Ce que l'historique dit
 
     /// Les quelques nombres que la décision regarde, calculés une fois.
@@ -274,14 +368,14 @@ enum CourseLibre {
     }
 
     private static func seancePour(_ intention: Intention, reperes: Reperes, profil: UserProfile,
-                                   jour: Date, calendrier: Calendar) -> WorkoutSession {
+                                   jour: Date, calendrier: Calendar, impose: SessionKind? = nil) -> WorkoutSession {
         let choix = variantes(intention)
         // LE JOUR DE L'ANNÉE CHOISIT LA VARIANTE. Deux propriétés d'un coup : la carte change
         // d'un jour à l'autre à intention égale, et elle ne change PAS si l'on rouvre l'accueil
         // dix fois dans la journée. Un tirage au hasard aurait donné la première sans la
         // seconde, et une carte qui se réécrit sous les yeux ne se croit plus.
         let rang = calendrier.ordinality(of: .day, in: .year, for: jour) ?? 1
-        let kind = choix[rang % choix.count]
+        let kind = impose ?? choix[rang % choix.count]
 
         let zones = PaceModel.zones(for: profil)
         var duree = minutes(intention, reperes: reperes)
@@ -351,5 +445,33 @@ enum CourseLibre {
         case .vo2maxIntervals: return "Fractionné VMA 6 × 800 m"
         default: return "Footing"
         }
+    }
+}
+
+/// L'ENVIE CHOISIE AUJOURD'HUI, gardée jusqu'à minuit (voir `CourseLibre.Envie`).
+///
+/// Dans `UserDefaults` et pas dans le profil : c'est un choix d'une journée, qui n'a rien à faire
+/// dans la sauvegarde ni dans le schéma. Le lendemain, la clé ne correspond plus au jour et la
+/// suggestion reprend la main toute seule.
+enum EnvieDuJour {
+    static let cle = "envieDuJour"
+
+    private static func jourEcrit(_ jour: Date, _ calendrier: Calendar) -> String {
+        let c = calendrier.dateComponents([.year, .month, .day], from: jour)
+        return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+    }
+
+    static func lire(jour: Date = .now, calendrier: Calendar = .current,
+                     defaults: UserDefaults = .standard) -> CourseLibre.Envie? {
+        guard let brut = defaults.string(forKey: cle) else { return nil }
+        let morceaux = brut.split(separator: "|").map(String.init)
+        guard morceaux.count == 2, morceaux[0] == jourEcrit(jour, calendrier) else { return nil }
+        return CourseLibre.Envie(rawValue: morceaux[1])
+    }
+
+    static func noter(_ envie: CourseLibre.Envie?, jour: Date = .now, calendrier: Calendar = .current,
+                      defaults: UserDefaults = .standard) {
+        guard let envie else { defaults.removeObject(forKey: cle); return }
+        defaults.set("\(jourEcrit(jour, calendrier))|\(envie.rawValue)", forKey: cle)
     }
 }

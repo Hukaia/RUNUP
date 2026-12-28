@@ -16,6 +16,9 @@ struct WeeklyRecapView: View {
     @Query(sort: \RunRecord.date, order: .reverse) private var allRuns: [RunRecord]
     @State private var chartRevealed = false
     @State private var sortieChoisie: RunRecord?
+    /// L'autocollant de la semaine, rendu à part (voir `AutocollantDeLaSemaine`). Nil tant qu'il
+    /// n'est pas prêt, ou si le rendu a échoué : le partage retombe alors sur la phrase seule.
+    @State private var autocollant: Image?
     private var profile: UserProfile { appState.profile }
 
     /// LE LUNDI, LA SEMAINE QUI VIENT DE FINIR (chantier 7 du check-up). Voir
@@ -172,19 +175,39 @@ struct WeeklyRecapView: View {
             if let recordAffiche { recordCard(recordAffiche) }
             HZBandeauDuCoach(texte: motDuCoach)
             if !bilan.seances.isEmpty { courses }
-            ShareLink(item: texteDePartage) {
-                HStack(spacing: HZBoutonPilule.ecart) {
-                    HZIcone(dessin: .partager, cote: HZBoutonPilule.coteDeLecture, couleur: HZCouleur.blanc)
-                    Text("Partager")
-                        .hzTexte(HZHauteurDeBouton.grande.corps, .gras)
-                        .foregroundStyle(HZCouleur.blanc)
+            if let autocollant {
+                ShareLink(item: autocollant, message: Text(texteDePartage),
+                          preview: SharePreview(String(localized: "Ma semaine"), image: autocollant)) {
+                    boutonDePartage
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: HZHauteurDeBouton.grande.rawValue)
-                .background(HZCouleur.aplat, in: Capsule())
-                .contentShape(Capsule())
+            } else {
+                ShareLink(item: texteDePartage) { boutonDePartage }
             }
         }
+        .task(id: bilan.kilometres) { rendreLAutocollant() }
+    }
+
+    private var boutonDePartage: some View {
+        HStack(spacing: HZBoutonPilule.ecart) {
+            HZIcone(dessin: .partager, cote: HZBoutonPilule.coteDeLecture, couleur: HZCouleur.blanc)
+            Text("Partager")
+                .hzTexte(HZHauteurDeBouton.grande.corps, .gras)
+                .foregroundStyle(HZCouleur.blanc)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: HZHauteurDeBouton.grande.rawValue)
+        .background(HZCouleur.aplat, in: Capsule())
+        .contentShape(Capsule())
+    }
+
+    private func rendreLAutocollant() {
+        let carte = AutocollantDeLaSemaine(kilometres: bilan.kilometres, kilometresParJour: bilan.kilometresParJour,
+                                           seances: bilan.nombreDeSeances, secondes: bilan.secondesActives,
+                                           serie: profile.streak)
+            .environment(\.colorScheme, .dark)
+        let renderer = ImageRenderer(content: carte)
+        renderer.scale = HZResume.echelleDeRendu
+        autocollant = renderer.uiImage.map { Image(uiImage: $0) }
     }
 
     private var tuiles: some View {

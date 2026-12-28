@@ -52427,6 +52427,210 @@
           }
         }
       }
+    },
+    "Aller loin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go long"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir lejos"
+          }
+        }
+      }
+    },
+    "C'est aussi ce que je t'aurais proposé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's what I would have suggested too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es lo que yo también te habría propuesto."
+          }
+        }
+      }
+    },
+    "C'est parti. Demain, je repars de ce que tu auras fait.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let's go. Tomorrow I'll build on whatever you did."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Vamos! Mañana partiré de lo que hayas hecho."
+          }
+        }
+      }
+    },
+    "Entretenir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener"
+          }
+        }
+      }
+    },
+    "Envie d'autre chose ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the mood for something else?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Te apetece otra cosa?"
+          }
+        }
+      }
+    },
+    "Hier c'était dur : je te conseillerais plutôt de récupérer. Si tu y vas, écoute tes jambes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday was hard: I'd rather you recovered. If you go, listen to your legs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayer fue duro: te aconsejaría más bien recuperar. Si vas, escucha a tus piernas."
+          }
+        }
+      }
+    },
+    "Je t'aurais conseillé le repos aujourd'hui. Si tu sors, reste très facile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'd have suggested rest today. If you head out, keep it very easy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy te habría aconsejado descansar. Si sales, que sea muy suave."
+          }
+        }
+      }
+    },
+    "La séance du jour suit ce que tu as fait ces derniers jours. Choisis une envie, je la reconstruis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's session follows what you've done these last few days. Pick a mood and I'll rebuild it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión de hoy sigue lo que has hecho estos últimos días. Elige lo que te apetece y la rehago."
+          }
+        }
+      }
+    },
+    "Récupérer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recover"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuperar"
+          }
+        }
+      }
+    },
+    "Ta forme est en baisse ces jours-ci : garde de la marge, quitte à raccourcir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your form has dipped lately: keep something in reserve, even if it means cutting it short."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu forma ha bajado estos días: guarda margen, aunque tengas que acortar."
+          }
+        }
+      }
+    },
+    "%lld jours d'affilée : je te conseillerais plutôt un jour calme. Si tu y vas, écoute tes jambes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days in a row: I'd rather you took a calm day. If you go, listen to your legs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld días seguidos: te aconsejaría más bien un día tranquilo. Si vas, escucha a tus piernas."
+          }
+        }
+      }
+    },
+    "série de %lld j": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-day streak"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "racha de %lld d"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

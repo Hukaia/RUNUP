@@ -956,6 +956,29 @@ final class AppState {
     /// même séance, sans qu'aucune des deux n'ait à lire l'autre.
     private func rafraichirLaCourseLibre() {
         guard profile.programPhase == .freerun else { return }
+        let courses = coursesDeLaCourseLibre()
+        if let envie = EnvieDuJour.lire(jour: Demonstration.maintenant) {
+            let suggestion = CourseLibre.aLaDemande(envie, profil: profile, courses: courses, jour: Demonstration.maintenant)
+            profile.todaySession = suggestion.seance
+            avisSurLEnvie = suggestion.raison
+        } else {
+            profile.todaySession = CourseLibre.duJour(profil: profile, courses: courses).seance
+            avisSurLEnvie = nil
+        }
+    }
+
+    /// Ce que le coach a dit de l'envie choisie aujourd'hui, montré sous les pastilles de l'accueil.
+    var avisSurLEnvie: String?
+
+    /// L'envie du jour, choisie sur l'accueil en course libre (voir `CourseLibre.Envie`). Nil
+    /// rend la main à la suggestion.
+    func choisirUneEnvie(_ envie: CourseLibre.Envie?) {
+        EnvieDuJour.noter(envie, jour: Demonstration.maintenant)
+        rafraichirLaCourseLibre()
+        Haptics.selection()
+    }
+
+    private func coursesDeLaCourseLibre() -> [RunRecord] {
         let borne = Calendar.current.date(byAdding: .day, value: -CourseLibre.fenetreJours, to: .now)
             ?? .distantPast
         var descripteur = FetchDescriptor<RunRecord>(
@@ -963,8 +986,7 @@ final class AppState {
             sortBy: [SortDescriptor(\RunRecord.date, order: .reverse)]
         )
         descripteur.fetchLimit = 60
-        let courses = (try? modelContext.fetch(descripteur)) ?? []
-        profile.todaySession = CourseLibre.duJour(profil: profile, courses: courses).seance
+        return (try? modelContext.fetch(descripteur)) ?? []
     }
 
     /// Same-day reactive lightening — a short night or yesterday's brutal RPE eases TODAY's

@@ -10284,3 +10284,17 @@ ajoute deux séances notées sans toucher à l'historique de la fiche).
 `StatsView`. Le compilateur Swift pour Linux (6.0.3) est désormais installé sur la machine de travail
 et `swiftc -parse` passe sur chaque fichier modifié avant l'envoi : il attrape ce genre d'erreur
 (vérifié sur la version fautive), pas les erreurs de type, que seule la CI voit.
+
+**Lot 4 — la séance à la demande, l'autocollant de la semaine.**
+- **Cinq envies en course libre** (`CourseLibre.Envie` : récupérer, entretenir, progresser, explorer,
+  aller loin), en pastilles sur l'accueil sous le mot du coach. La séance se reconstruit par les
+  mêmes règles que la suggestion (durée tirée de l'historique, sortie longue +10 %, temps
+  disponible, allègement du jour), « explorer » donne la sortie découverte. Le coach dit ce qu'il en
+  pense (`CourseLibre.avis`) : d'accord, ou une mise en garde au lendemain d'une séance dure, après
+  trois jours d'affilée ou forme en baisse. Il ne refuse jamais. L'envie tient jusqu'à minuit
+  (`EnvieDuJour`, hors sauvegarde) ; toucher la pastille allumée rend la main à la suggestion.
+  Strava réserve ses « Instant Workouts » à l'abonnement et ne tient pas compte d'hier.
+- **Le bilan de la semaine se partage en image** (`AutocollantDeLaSemaine`) : les kilomètres, les
+  sept jours en barres, séances, temps et série, la marque en pied, avec la phrase et le lien.
+- Tests : sept cas ajoutés à `CourseLibreTests` (envies, avis, témoin sans mise en garde, envie
+  limitée à la journée).
