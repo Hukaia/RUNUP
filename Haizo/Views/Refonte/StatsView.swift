@@ -730,7 +730,7 @@ struct StatsView: View {
                          : String(localized: "\(duree) de plus en 4 semaines")
     }
 
-    /// « Objectif 42 km → **12″ à gagner** sur ton objectif. », le gras teinté.
+    /// « Objectif 42 km → **12 s à gagner** sur ton objectif. », le gras teinté.
     ///
     /// Le gras vient du Markdown de la chaîne traduite, pas d'un `Text` recollé : c'est ce qui
     /// permet à la phrase de rester entière au catalogue. SwiftUI rend `**…**` en gras de la
@@ -740,9 +740,11 @@ struct StatsView: View {
         // La couleur de base est posée DANS la chaîne, pas par un `.foregroundColor` sur le
         // `Text` : laquelle des deux l'emporterait sur un passage déjà teinté n'est pas une
         // question qu'on a envie de se poser depuis une capture d'écran.
+        // « 12 s », « 10 min 09 » : 609″ ne se lit pas d'un coup d'œil.
+        let ecart = TimeFormat.ecart(abs(secondes))
         let brut = secondes >= 0
-            ? String(localized: "Objectif \(objectif) → **en avance de \(Int(secondes))″** sur ton objectif.")
-            : String(localized: "Objectif \(objectif) → **\(Int(-secondes))″ à gagner** sur ton objectif.")
+            ? String(localized: "Objectif \(objectif) → **en avance de \(ecart)** sur ton objectif.")
+            : String(localized: "Objectif \(objectif) → **\(ecart) à gagner** sur ton objectif.")
         guard var phrase = try? AttributedString(markdown: brut) else {
             // Markdown illisible (une étoile orpheline dans une traduction) : la phrase passe
             // telle quelle, sans gras. Mieux vaut sans relief que pas de phrase.

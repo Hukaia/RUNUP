@@ -20461,36 +20461,36 @@
         }
       }
     },
-    "Objectif %@ → **%lld″ à gagner** sur ton objectif.": {
+    "Objectif %@ → **%@ à gagner** sur ton objectif.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Target %1$@ → **%2$lld″ to gain** on your target."
+            "value": "Target %1$@ → **%2$@ to gain** on your target."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objetivo %1$@ → **%2$lld″ por ganar** sobre tu objetivo."
+            "value": "Objetivo %1$@ → **%2$@ por ganar** sobre tu objetivo."
           }
         }
       }
     },
-    "Objectif %@ → **en avance de %lld″** sur ton objectif.": {
+    "Objectif %@ → **en avance de %@** sur ton objectif.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Target %1$@ → **%2$lld″ ahead** of your target."
+            "value": "Target %1$@ → **%2$@ ahead** of your target."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objetivo %1$@ → **%2$lld″ de adelanto** sobre tu objetivo."
+            "value": "Objetivo %1$@ → **%2$@ de adelanto** sobre tu objetivo."
           }
         }
       }
