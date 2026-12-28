@@ -351,8 +351,18 @@ struct LiveRunView: View {
 
     private var panneau: some View {
         VStack(alignment: .leading, spacing: 0) {
-            blocs
-            allure
+            // UNE COURSE COMPROMISE OU UNE SIMULATION HYROX : le chrono des étapes prend la place
+            // de l'allure et des blocs du fractionné. Voir `HZPanneauHyrox`.
+            if let vm = vm, let suivi = vm.suiviHyrox {
+                HZPanneauHyrox(suivi: suivi, ecoule: vm.elapsedSeconds, distanceKm: vm.distanceKm,
+                               kilometreFait: { vm.hyroxKilometreFait() },
+                               commencer: { vm.hyroxCommencerLaStation() },
+                               allerSuivant: { vm.hyroxAllerSuivant() },
+                               finir: { vm.hyroxFinirLaStation() })
+            } else {
+                blocs
+                allure
+            }
             mesures
             Spacer(minLength: HZLive.entreMesuresEtCommandes)
             commandes

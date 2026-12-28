@@ -49843,6 +49843,686 @@
           }
         }
       }
+    },
+    "Course %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrera %lld"
+          }
+        }
+      }
+    },
+    "1 km": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 km"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 km"
+          }
+        }
+      }
+    },
+    "Roxzone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone"
+          }
+        }
+      }
+    },
+    "Il reste %lld m": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m to go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %lld m"
+          }
+        }
+      }
+    },
+    "Pose-toi à la station, respire. Son chrono part quand tu touches le bouton.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get set at the station, breathe. Its timer starts when you tap the button."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colócate en la estación, respira. Su crono arranca cuando tocas el botón."
+          }
+        }
+      }
+    },
+    "Aller %lld sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length %1$lld of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramo %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Kilomètre fait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilometre done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilómetro hecho"
+          }
+        }
+      }
+    },
+    "Je commence la station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the station"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empiezo la estación"
+          }
+        }
+      }
+    },
+    "Aller suivant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next length"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente tramo"
+          }
+        }
+      }
+    },
+    "Station finie": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación terminada"
+          }
+        }
+      }
+    },
+    "Tour %lld sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round %1$lld of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%@ au total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ total"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ en total"
+          }
+        }
+      }
+    },
+    "Séance finie": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión terminada"
+          }
+        }
+      }
+    },
+    "Arrête le chrono pour voir ton bilan, étape par étape.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the timer to see your review, step by step."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para el crono para ver tu balance, paso a paso."
+          }
+        }
+      }
+    },
+    "Roxzone · puis %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone · then %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxzone · luego %@"
+          }
+        }
+      }
+    },
+    "Étape": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso"
+          }
+        }
+      }
+    },
+    "Écart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diferencia"
+          }
+        }
+      }
+    },
+    "pas faite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not done"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no hecha"
+          }
+        }
+      }
+    },
+    "Là où tu as perdu le plus : les transitions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you lost the most: the transitions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donde más perdiste: las transiciones"
+          }
+        }
+      }
+    },
+    "Là où tu as perdu le plus : la course": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you lost the most: the running"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donde más perdiste: la carrera"
+          }
+        }
+      }
+    },
+    "Là où tu as perdu le plus : %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you lost the most: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donde más perdiste: %@"
+          }
+        }
+      }
+    },
+    "%@ de plus que prévu en Roxzone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more than planned in the Roxzone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ más de lo previsto en la Roxzone."
+          }
+        }
+      }
+    },
+    "La course compromise de la semaine prochaine te demandera de les chronométrer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next week's compromised run will ask you to time them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carrera comprometida de la semana que viene te pedirá cronometrarlas."
+          }
+        }
+      }
+    },
+    "%@ de plus que prévu sur les kilomètres.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more than planned on the kilometres."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ más de lo previsto en los kilómetros."
+          }
+        }
+      }
+    },
+    "%@ de plus que sa cible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ over its target."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por encima de su objetivo."
+          }
+        }
+      }
+    },
+    "Tes prochains circuits de stations l'incluront.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next station circuits will include it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus próximos circuitos de estaciones la incluirán."
+          }
+        }
+      }
+    },
+    "Ta station à rattraper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your station to catch up on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu estación por recuperar"
+          }
+        }
+      }
+    },
+    "%@ : la plus en retard de ta dernière course compromise, elle est dans ce circuit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: your slowest against target in your last compromised run, it's in this circuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: la más retrasada de tu última carrera comprometida, está en este circuito"
+          }
+        }
+      }
+    },
+    "Le chrono": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The timer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El crono"
+          }
+        }
+      }
+    },
+    "échauffe-toi avant de le lancer : il part au premier kilomètre, la Roxzone part toute seule à la fin de chaque kilomètre, et la station se lance d'un toucher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "warm up before starting it: it begins with the first kilometre, the Roxzone starts by itself at the end of each kilometre, and you start each station with a tap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calienta antes de lanzarlo: empieza con el primer kilómetro, la Roxzone arranca sola al final de cada kilómetro y cada estación se lanza con un toque"
+          }
+        }
+      }
+    },
+    "d'après ton objectif de %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "based on your goal of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "según tu objetivo de %@"
+          }
+        }
+      }
+    },
+    "d'après les temps médians de ta division à %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "based on the median times of your division at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "según los tiempos medianos de tu división en %@"
+          }
+        }
+      }
+    },
+    "Les temps cibles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target times"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempos objetivo"
+          }
+        }
+      }
+    },
+    "%@, %@. Cible %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Target %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@. Objetivo %3$@."
+          }
+        }
+      }
+    },
+    "%@, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@."
+          }
+        }
+      }
+    },
+    "Station faite en %@. La séance est finie, tu peux arrêter le chrono.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station done in %@. The session is over, you can stop the timer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación hecha en %@. La sesión ha terminado, puedes parar el crono."
+          }
+        }
+      }
+    },
+    "Station faite en %@. Course %lld, c'est reparti.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Station done in %1$@. Run %2$lld, off you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estación hecha en %1$@. Carrera %2$lld, ¡vamos!"
+          }
+        }
+      }
+    },
+    "Kilomètre fait en %@. Roxzone, direction %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilometre done in %1$@. Roxzone, on to %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilómetro hecho en %1$@. Roxzone, rumbo a %2$@."
+          }
+        }
+      }
+    },
+    "transitions chronométrées : ta Roxzone a coûté le plus la semaine dernière, file à la station sans t'arrêter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "timed transitions: your Roxzone cost you the most last week, head straight to the station without stopping"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "transiciones cronometradas: tu Roxzone fue lo que más te costó la semana pasada, ve directa a la estación sin pararte"
+          }
+        }
+      }
+    },
+    "ta station la plus en retard la semaine dernière est ajoutée au circuit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your slowest station against target last week is added to the circuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu estación más retrasada de la semana pasada se añade al circuito"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

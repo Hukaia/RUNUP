@@ -85,6 +85,9 @@ final class LiveRunViewModel {
     @ObservationIgnored private var compteurDeRealisation = Realisation.Compteur()
     /// Le temps de course au dernier compte, pour ne compter que ce qui s'est écoulé depuis.
     @ObservationIgnored private var dernierCompteDeRealisation: Double = 0
+    /// LE CHRONO HYROX : nil sauf pour une course compromise ou une simulation (voir
+    /// `ChronoHyrox`). Observé : l'écran de course change d'étape avec lui.
+    private(set) var suiviHyrox: SuiviHyrox?
     private static let paceAlertMinElapsedSeconds: Double = 180
     private static let paceAlertCooldownSeconds: Double = 90
     /// Nil until a real, recent (last 90s) HealthKit sample comes in — no Watch/HR strap paired
@@ -476,10 +479,21 @@ final class LiveRunViewModel {
         // `profile.todaySession` désigne à coup sûr la séance que la coureuse a sous les yeux.
         // Tout ce qui la relirait plus tard lirait potentiellement celle du lendemain.
         session = profile.todaySession
+        #if DEBUG
+        // LES CAPTURES DU CHRONO HYROX : la séance demandée par `--hyrox=<kind>`, comme la fiche de
+        // séance la lit (voir `CaptureSeed.seanceHyroxDemandee`). Jamais hors du chemin `--captures`.
+        if let demandee = CaptureSeed.seanceHyroxDemandee { session = demandee }
+        #endif
+        // UNE COURSE COMPROMISE N'EST PAS UN FRACTIONNÉ. Elle porte `intervals` (un tour par
+        // kilomètre), et la machine à segments la prenait donc pour des répétitions d'un kilomètre
+        // séparées de quatre-vingt-dix secondes de « récupération » : la station n'existait pas.
+        // Le chrono HYROX la suit étape par étape ; la machine à segments ne démarre pas.
+        suiviHyrox = suitLePlan ? ChronoHyrox.pour(seance: session, profil: profile).map(SuiviHyrox.init(chrono:)) : nil
+        suiviHyrox?.demarrer(ecoule: 0, distanceKm: 0)
         // A real structure takes over segment-by-segment guidance from the flat scripted `cues`
         // above (see `tick()`) — only when the title actually parses into reps, so a session
         // still gets narrated even if it happens not to.
-        if session.intervalStructure != nil {
+        if session.intervalStructure != nil, suiviHyrox == nil {
             currentSegment = .warmup
         }
         location.requestAuthorization()
@@ -570,7 +584,11 @@ final class LiveRunViewModel {
         // `guard` plus haut rend la main — donc la fenêtre décrit bien trente secondes COURUES,
         // et une pause de cinq minutes au feu rouge ne vient pas y écraser l'allure.
         PaceWindow.record(&paceWindow, elapsed: elapsedSeconds, km: distanceKm)
-        compterLaRealisation()
+        if suiviHyrox != nil {
+            avancerLeChronoHyrox()
+        } else {
+            compterLaRealisation()
+        }
         let currentKm = Int(distanceKm)
         if currentKm > lastSplitKm {
             splitSecondsPerKm.append(elapsedSeconds - lastSplitElapsedSeconds)
@@ -594,7 +612,9 @@ final class LiveRunViewModel {
         // structure is narrated by `advanceIntervalSegmentIfNeeded()` below instead, with cues
         // tied to the ACTUAL rep boundaries rather than fixed timestamps that drift the moment
         // she runs faster or slower than the archetype assumed.
-        if currentSegment == nil {
+        if suiviHyrox != nil {
+            // Le chrono HYROX a ses propres annonces, à chaque changement d'étape.
+        } else if currentSegment == nil {
             for (threshold, message) in cues where t >= threshold && !firedCueTimestamps.contains(threshold) {
                 firedCueTimestamps.insert(threshold)
                 showCue(message)
@@ -605,7 +625,9 @@ final class LiveRunViewModel {
         checkPaceAlert()
         if AutoPause.tick(&autoPauseState,
                           speed: location.currentSpeedMetersPerSecond,
-                          enabled: profile.autoPauseEnabled && !runtimeAutoPauseDisabled,
+                          // JAMAIS PENDANT UNE SÉANCE HYROX : on est immobile au sled, au rameur, aux
+                          // wall balls, et la pause automatique arrêterait le chrono de la station.
+                          enabled: profile.autoPauseEnabled && !runtimeAutoPauseDisabled && suiviHyrox == nil,
                           seuils: AutoPause.Seuils.pour(discipline)) {
             autoPause()
         }
@@ -717,6 +739,68 @@ final class LiveRunViewModel {
         }
     }
 
+    // MARK: - Le chrono HYROX
+
+    /// Un tour d'horloge : le GPS ferme le kilomètre quand il est couvert.
+    private func avancerLeChronoHyrox() {
+        guard var suivi = suiviHyrox else { return }
+        let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
+        if suivi.avancer(ecoule: elapsedSeconds, distanceKm: distanceKm) {
+            suiviHyrox = suivi
+            annoncerLaFinDuKilometre(en: fait)
+        }
+    }
+
+    /// « Kilomètre fait » : en salle, sur un tapis, ou quand le GPS se trompe.
+    func hyroxKilometreFait() {
+        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .course else { return }
+        let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
+        suivi.finirLaCourse(ecoule: elapsedSeconds, distanceKm: distanceKm)
+        suiviHyrox = suivi
+        annoncerLaFinDuKilometre(en: fait)
+    }
+
+    func hyroxCommencerLaStation() {
+        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .roxzone else { return }
+        suivi.commencerLaStation(ecoule: elapsedSeconds, distanceKm: distanceKm)
+        suiviHyrox = suivi
+        Haptics.debutDEffort()
+        guard profile.paceAlertsEnabled, let station = suivi.etapeEnCours else { return }
+        if let cible = station.cibleSecondes {
+            voiceCoach?.announce("\(station.libelle), \(station.detail). Cible \(TimeFormat.horloge(Double(cible))).")
+        } else {
+            voiceCoach?.announce("\(station.libelle), \(station.detail).")
+        }
+    }
+
+    func hyroxAllerSuivant() {
+        guard var suivi = suiviHyrox else { return }
+        suivi.allerSuivant()
+        suiviHyrox = suivi
+        Haptics.selection()
+    }
+
+    func hyroxFinirLaStation() {
+        guard var suivi = suiviHyrox, suivi.etapeEnCours?.genre == .station else { return }
+        let fait = suivi.secondesDeLEtape(a: elapsedSeconds)
+        suivi.finirLaStation(ecoule: elapsedSeconds, distanceKm: distanceKm)
+        suiviHyrox = suivi
+        Haptics.debutDEffort()
+        guard profile.paceAlertsEnabled else { return }
+        let temps = TimeFormat.horloge(Double(fait))
+        if suivi.termine {
+            voiceCoach?.announce("Station faite en \(temps). La séance est finie, tu peux arrêter le chrono.")
+        } else {
+            voiceCoach?.announce("Station faite en \(temps). Course \(suivi.tour), c'est reparti.")
+        }
+    }
+
+    private func annoncerLaFinDuKilometre(en secondes: Int) {
+        Haptics.kilometre()
+        guard profile.paceAlertsEnabled, let roxzone = suiviHyrox?.etapeEnCours else { return }
+        voiceCoach?.announce("Kilomètre fait en \(TimeFormat.horloge(Double(secondes))). Roxzone, direction \(roxzone.detail).")
+    }
+
     /// Une seconde de séance CONTINUE, jugée comme l'écran la juge (`paceStanding`). Une séance
     /// fractionnée se juge répétition par répétition, dans `advanceIntervalSegmentIfNeeded` :
     /// la fenêtre de trente secondes y contiendrait encore la récupération.
@@ -730,6 +814,8 @@ final class LiveRunViewModel {
     /// Warmup/recovery/cooldown are deliberately off the target pace — only an actual rep (or a
     /// continuous session, which has no segments at all) is the effort worth nudging her on.
     private var isInTargetEffortSegment: Bool {
+        // En HYROX, l'allure n'a de sens que dans un kilomètre : ni en Roxzone, ni à une station.
+        if let suiviHyrox { return suiviHyrox.etapeEnCours?.genre == .course }
         guard let currentSegment else { return true }
         if case .rep = currentSegment { return true }
         return false
@@ -1047,7 +1133,12 @@ final class LiveRunViewModel {
         // date qui était déjà fausse. Même chose pour la série, le bilan hebdomadaire et les
         // badges « sortie matinale » / « sortie nocturne », tous calculés sur une heure de fin.
         record.date = startedAt
-        record.realisation = Realisation.bilan(compteurDeRealisation, seance: session, discipline: discipline)
+        if let suiviHyrox {
+            // Le bilan HYROX remplace la note d'allure : il juge chaque étape sur son temps.
+            record.etapesHyrox = suiviHyrox.releve
+        } else {
+            record.realisation = Realisation.bilan(compteurDeRealisation, seance: session, discipline: discipline)
+        }
         endedAt = Date()
         // L'INSTANTANÉ N'EST PLUS EFFACÉ ICI (chantier 8 du check-up). Il l'était avant que le
         // relevé soit écrit sur disque : un plantage sur l'écran de fin, ou l'app tuée juste

@@ -422,6 +422,44 @@ enum CaptureSeed {
         ProcessInfo.processInfo.arguments.contains("--resume")
     }
 
+    /// `--resume=hyrox` : poser comme dernière sortie une course compromise suivie au chrono, pour
+    /// photographier son bilan d'arrivée (`RecapView.carteHyrox`).
+    static var resumeHyroxDemande: Bool {
+        ProcessInfo.processInfo.arguments.contains("--resume=hyrox")
+    }
+
+    /// Une course compromise de cinq tours, telle que le chrono l'enregistre : un bon départ, des
+    /// transitions qui dérapent et un sled pull en retard, pour que la carte montre tout ce qu'elle
+    /// sait dire. Datée de ce matin : sa promesse (« la semaine prochaine… ») s'affiche.
+    static func releveHyrox(maintenant: Date) -> RunRecord {
+        let releve = AdaptivePlanEngine.buildRunRecord(
+            title: String(localized: String.LocalizationValue(SessionKind.hyroxCourseCompromise.titleKey)),
+            elapsedSeconds: 3_469, distanceKm: 5.3, kcal: 610, avgHeartRate: 162, elevationGainM: 0,
+            sessionKind: .hyroxCourseCompromise
+        )
+        releve.date = Calendar.current.date(bySettingHour: 7, minute: 40, second: 0, of: maintenant) ?? maintenant
+        releve.debriefedAt = releve.date
+        typealias S = ProgrammeHyrox.Station
+        func e(_ g: ChronoHyrox.Genre, _ s: S?, _ secondes: Int, _ cible: Int) -> TempsDEtape {
+            TempsDEtape(genre: g, station: s?.rawValue,
+                        libelle: g == .course ? "" : (g == .roxzone ? "Roxzone" : (s?.nom ?? "")),
+                        secondes: secondes, cibleSecondes: cible, faite: true)
+        }
+        var etapes: [TempsDEtape] = []
+        let tours: [(S, Int, Int, Int, Int, Int)] = [
+            (.skiErg, 322, 345, 88, 194, 201), (.sledPush, 326, 345, 121, 151, 142),
+            (.sledPull, 358, 345, 104, 281, 233), (.burpeeBroadJumps, 351, 345, 79, 232, 236),
+            (.rameur, 349, 345, 70, 208, 207),
+        ]
+        for (rang, t) in tours.enumerated() {
+            var course = e(.course, nil, t.1, t.2)
+            course.libelle = String(localized: "Course \(rang + 1)")
+            etapes += [course, e(.roxzone, t.0, t.3, 52), e(.station, t.0, t.4, t.5)]
+        }
+        releve.etapesHyrox = etapes
+        return releve
+    }
+
     static var courseEnCoursDemandee: Bool {
         ProcessInfo.processInfo.arguments.contains("--encours")
     }

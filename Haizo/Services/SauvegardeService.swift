@@ -176,6 +176,7 @@ enum SauvegardeService {
         if let v = p.weeklyTimeBudget { profil.weeklyTimeBudget = v }
         if let v = p.preferredTimeOfDay { profil.preferredTimeOfDay = v }
         if let v = p.hyroxDivision { profil.hyroxDivision = v }
+        if let v = p.ajustementHyrox { profil.ajustementHyrox = v }
         if let v = p.hyroxMateriel { profil.hyroxMateriel = v }
         if let v = p.montre { profil.montre = v }
         if let v = p.triathlonFormat { profil.triathlonFormat = v }
@@ -267,6 +268,7 @@ extension Sauvegarde.Profil {
         weeklyTimeBudget = m.weeklyTimeBudget
         preferredTimeOfDay = m.preferredTimeOfDay
         hyroxDivision = m.hyroxDivision
+        ajustementHyrox = m.ajustementHyrox
         hyroxMateriel = m.hyroxMateriel
         montre = m.montre
         triathlonFormat = m.triathlonFormat
@@ -340,6 +342,7 @@ extension Sauvegarde.Course {
         encouragements = m.encouragements.isEmpty ? nil : m.encouragements
         stravaEnvoyeeId = m.stravaEnvoyeeId
         realisation = m.realisation
+        etapesHyrox = m.etapesHyrox
     }
 
     func enRunRecord() -> RunRecord {
@@ -370,6 +373,7 @@ extension Sauvegarde.Course {
         r.encouragements = encouragements ?? []
         r.stravaEnvoyeeId = stravaEnvoyeeId
         r.realisation = realisation
+        r.etapesHyrox = etapesHyrox
         return r
     }
 }

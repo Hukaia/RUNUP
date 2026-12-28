@@ -219,6 +219,7 @@ extension Sauvegarde {
         var weeklyTimeBudget: String?
         var preferredTimeOfDay: String?
         var hyroxDivision: String?
+        var ajustementHyrox: AjustementHyrox?
         var hyroxMateriel: String?
         var montre: String?
         var triathlonFormat: String?
@@ -330,6 +331,7 @@ extension Sauvegarde {
             weeklyTimeBudget = c.lire(String.self, .weeklyTimeBudget)
             preferredTimeOfDay = c.lire(String.self, .preferredTimeOfDay)
             hyroxDivision = c.lire(String.self, .hyroxDivision)
+            ajustementHyrox = c.lire(AjustementHyrox.self, .ajustementHyrox)
             hyroxMateriel = c.lire(String.self, .hyroxMateriel)
             montre = c.lire(String.self, .montre)
             triathlonFormat = c.lire(String.self, .triathlonFormat)
@@ -403,6 +405,7 @@ extension Sauvegarde {
         var encouragements: [String]?
         var stravaEnvoyeeId: Int?
         var realisation: Realisation?
+        var etapesHyrox: [TempsDEtape]?
 
         init() {}
 
@@ -428,6 +431,7 @@ extension Sauvegarde {
             encouragements = c.lire([String].self, .encouragements)
             stravaEnvoyeeId = c.lire(Int.self, .stravaEnvoyeeId)
             realisation = c.lire(Realisation.self, .realisation)
+            etapesHyrox = c.lireTableau(TempsDEtape.self, .etapesHyrox)
         }
     }
 

@@ -596,14 +596,20 @@ enum ProgrammeHyrox {
     /// de chaque station, aux deux tiers de la charge. Bloc spécifique : trois puis quatre tours de
     /// 600 m à allure d'épreuve et d'un quart de chaque station, à la charge de course, repos plus
     /// court. Quatre tours d'un quart, c'est la station entière de l'épreuve, jamais plus.
-    static func circuit(phase: PhaseHyrox, palier: Int) -> CircuitDeStations {
+    ///
+    /// `renforcer` : la station que la dernière course compromise a montrée en retard
+    /// (`AjustementHyrox`). Le circuit l'inclut, en plus de sa rotation quand elle n'y était pas ;
+    /// elle reste dans l'ordre de l'épreuve.
+    static func circuit(phase: PhaseHyrox, palier: Int, renforcer: Station? = nil) -> CircuitDeStations {
         let p = max(0, palier)
         let nombre = stationsParCircuit(phase: phase)
         let toutes = Station.allCases.count
         let debut = (p * nombre + toutes / 2) % toutes
-        let stations = (0..<nombre)
-            .compactMap { Station(rawValue: (debut + $0) % toutes) }
-            .sorted { $0.rang < $1.rang }
+        var rotation = (0..<nombre).compactMap { Station(rawValue: (debut + $0) % toutes) }
+        if let renforcer, !rotation.contains(renforcer) {
+            rotation.append(renforcer)
+        }
+        let stations = rotation.sorted { $0.rang < $1.rang }
         switch phase {
         case .base:
             return CircuitDeStations(stations: stations, tours: p < 2 ? 3 : 4, courseM: 400, part: .quart,
@@ -629,8 +635,8 @@ enum ProgrammeHyrox {
     /// Vingt minutes de force avant le circuit.
     static let minutesDeForceAvantLeCircuit = 20
 
-    static func dureeDeForceEtStations(phase: PhaseHyrox, palier: Int) -> Int {
-        circuit(phase: phase, palier: palier).dureeMinutes + minutesDeForceAvantLeCircuit
+    static func dureeDeForceEtStations(phase: PhaseHyrox, palier: Int, renforcer: Station? = nil) -> Int {
+        circuit(phase: phase, palier: palier, renforcer: renforcer).dureeMinutes + minutesDeForceAvantLeCircuit
     }
 
     // MARK: Le travail complémentaire

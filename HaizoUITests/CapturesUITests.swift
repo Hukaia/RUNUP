@@ -301,6 +301,27 @@ final class CapturesUITests: XCTestCase {
     // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
     // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas
     // validée : ils sortent dans `diagnostic/`, à côté des autres, sans accroche.
+    /// LE CHRONO HYROX (28 décembre 2026) : la course compromise du bloc spécifique, au premier
+    /// kilomètre, en Roxzone (« Kilomètre fait » touché, comme en salle) et à la première station.
+    /// Sans GPS dans le simulateur, le kilomètre ne se ferme qu'au toucher : c'est le chemin de la
+    /// salle, et il doit marcher.
+    func test47ChronoHyrox() {
+        let seance = ["--hyrox=hyrox_course_compromise", "--phase=specifique"]
+        prendre(rang: 47, ecran: "live", nom: "hyrox-course", diagnostic: true,
+                courseEnCours: true, attente: 6.0, arguments: seance)
+        prendre(rang: 47, ecran: "live", nom: "hyrox-roxzone", diagnostic: true,
+                courseEnCours: true, attente: 6.0, arguments: seance, touches: ["hyrox.kilometre"])
+        prendre(rang: 47, ecran: "live", nom: "hyrox-station", diagnostic: true,
+                courseEnCours: true, attente: 6.0, arguments: seance,
+                touches: ["hyrox.kilometre", "hyrox.commencer"])
+    }
+
+    /// Le bilan d'une séance HYROX à l'arrivée, sur un relevé de démonstration.
+    func test48BilanHyrox() {
+        prendre(rang: 48, ecran: "recap", nom: "hyrox-bilan", diagnostic: true, defilements: 1,
+                arguments: ["--resume=hyrox"])
+    }
+
     func test40Recap() {
         prendre(rang: 40, ecran: "recap", nom: "recap", diagnostic: true, arguments: ["--resume"])
     }
@@ -514,7 +535,8 @@ final class CapturesUITests: XCTestCase {
                          verrouille: Bool = false,
                          attente: TimeInterval = 2.0,
                          tailleDuTexte: String? = nil,
-                         arguments: [String] = []) {
+                         arguments: [String] = [],
+                         touches: [String] = []) {
         let clair = ProcessInfo.processInfo.environment["Haizo_CAPTURES_CLAIR"] != nil
         let app = XCUIApplication()
         app.launchArguments = ["--captures", "--ecran=\(ecran)"]
@@ -623,6 +645,15 @@ final class CapturesUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.6)
         }
         if defilements > 0 { Thread.sleep(forTimeInterval: 1.0) }
+
+        // DES BOUTONS TOUCHÉS PAR LEUR IDENTIFIANT, un par un : le chrono HYROX ne passe d'une étape
+        // à l'autre que d'un toucher, et ses écrans de Roxzone et de station ne s'atteignent pas
+        // autrement. Une requête par identifiant, pas l'arbre entier (voir plus haut).
+        for identifiant in touches {
+            let bouton = app.buttons[identifiant].firstMatch
+            if bouton.waitForExistence(timeout: 8) { bouton.tap() }
+            Thread.sleep(forTimeInterval: 1.5)
+        }
 
         let capture = XCUIScreen.main.screenshot()
         let piece = XCTAttachment(screenshot: capture)

@@ -153,6 +153,9 @@ final class UserProfile {
     /// Le matériel qu'on a pour s'entraîner au HYROX (`MaterielHyrox.rawValue`). Nil tant qu'on n'a
     /// pas répondu : le programme reste alors celui d'une salle équipée.
     var hyroxMateriel: String? = nil
+    /// Ce que la dernière séance HYROX suivie au chrono change à la semaine suivante (voir
+    /// `AjustementHyrox`). Nil tant qu'aucune n'a été faite.
+    var ajustementHyrox: AjustementHyrox? = nil
     /// La montre avec laquelle elle court, déclarée dans les réglages (`MarqueDeMontre`). Elle dit
     /// quoi activer pour que ses sorties arrivent, et laquelle des intégrations construire d'abord.
     var montre: String? = nil
@@ -452,6 +455,7 @@ final class UserProfile {
         self.preferredTimeOfDay = nil
         self.hyroxDivision = nil
         self.hyroxMateriel = nil
+        self.ajustementHyrox = nil
         self.triathlonFormat = nil
         self.nageNiveau = nil
         self.goalDisplay = String(localized: "Rester en forme")

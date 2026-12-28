@@ -96,9 +96,12 @@ struct Realisation: Codable, Equatable {
     static let seuilBienTenue = 67
     static let seuilEnPartie = 34
 
-    var niveau: Niveau {
-        if note >= Self.seuilBienTenue { return .bienTenue }
-        if note >= Self.seuilEnPartie { return .enPartie }
+    var niveau: Niveau { Self.niveau(note: note) }
+
+    /// La bande d'une note, partagée avec le bilan d'une séance HYROX (`BilanHyrox`).
+    static func niveau(note: Int) -> Niveau {
+        if note >= seuilBienTenue { return .bienTenue }
+        if note >= seuilEnPartie { return .enPartie }
         return .peuTenue
     }
 
@@ -194,7 +197,9 @@ extension Realisation {
 extension Realisation {
     /// Le mot de la bande. Pas de couleur de jugement : le design de Haizo n'en a pas, et une
     /// séance « peu tenue » un jour de jambes lourdes n'appelle pas du rouge.
-    var libelleDuNiveau: String {
+    var libelleDuNiveau: String { Self.libelle(niveau) }
+
+    static func libelle(_ niveau: Niveau) -> String {
         switch niveau {
         case .bienTenue: return String(localized: "Bien tenue")
         case .enPartie: return String(localized: "En partie tenue")

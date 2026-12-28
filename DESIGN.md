@@ -518,6 +518,16 @@ dit qui parle), `HZSaisie` (une capsule claire de 54, le bouton d'envoi noir à 
   puis le détail en `c14` à l'encre (« Dans ta fourchette : 38 min », « Trop vite : 4 min »…, ou « Répétitions dans ta
   fourchette : 4 sur 5 ») et la fourchette en secondaire. Pas de vert ni de rouge : le système n'a pas de couleur de jugement,
   et les mots portent la bande. Absente quand la sortie ne se note pas (voir `Realisation`).
+- **Le chrono HYROX** (`HZPanneauHyrox`, mesures et couleurs dans `HZChronoHyrox`, 28 décembre, maquette validée) : sur
+  l'écran de course, à la place de l'allure, pour une course compromise ou une simulation. Une barre d'étapes (une capsule par
+  course en blanc et par station en orange HYROX `#C2410C`, l'étape en cours à l'accent, la station qui suit une Roxzone en
+  orange clair `#F08A5D`), « Tour 2 sur 5 » et le temps total en `c13` ; le surtitre de l'étape en `c15` ; le chrono de l'étape
+  en `direct`, sa cible en `chiffreDeLigne` à droite ; une ligne d'aide (« Il reste 420 m », « Aller 2 sur 3 ») ; puis UN
+  geste à la fois : « Kilomètre fait » (pilule sombre, le GPS le fait seul), « Je commence la station » (grande pilule
+  blanche), « Station finie » (grande pilule orange, « Aller suivant » au-dessus sur un sled). La carte rétrécit (180 points
+  au moins) pour lui laisser la place. À l'arrivée, `RecapView.carteHyrox` : la note de réalisation comme pour une sortie,
+  le tableau étape · temps · écart (la Roxzone en une ligne), et en `aplat` ce qui a coûté le plus de temps, avec ce que
+  la semaine suivante en fera quand c'est vrai. Pas de vert ni de rouge pour les écarts : le signe et les mots.
 - **Strava** (20 décembre) : dans les Réglages, son groupe sous « Sources de données » (`ReglagesStrava`), le bouton officiel « Connect with Strava » (`BoutonStravaConnexion`,
   l'image orange fournie par Strava, à sa hauteur de 48 points, jamais redessinée) ; sur l'écran de fin, le lien « View on
   Strava » en toutes lettres, comme les règles de Strava l'imposent. Aucune autre couleur de Strava dans l'app.

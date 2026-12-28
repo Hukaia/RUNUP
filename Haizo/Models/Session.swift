@@ -610,11 +610,18 @@ struct WorkoutSession: Codable, Equatable {
     /// Optionnel pour la même raison que la phase : sans lui, la fiche prend le premier palier.
     var palierHyrox: Int? = nil
 
+    /// La station qu'un circuit HYROX doit inclure cette semaine, parce que la dernière course
+    /// compromise l'a montrée en retard (`AjustementHyrox`, `ProgrammeHyrox.Station.rawValue`). Nil
+    /// le reste du temps : le circuit suit sa rotation.
+    var stationRenforcee: Int? = nil
+
     init(title: String, subtitle: String, durationMinutes: Int, pace: String, zone: String,
          adjustment: String? = nil, kind: SessionKind? = nil,
          intervals: IntervalStructure? = nil, adaptationNote: String? = nil,
-         role: SessionRole? = nil, phaseHyrox: PhaseHyrox? = nil, palierHyrox: Int? = nil) {
+         role: SessionRole? = nil, phaseHyrox: PhaseHyrox? = nil, palierHyrox: Int? = nil,
+         stationRenforcee: Int? = nil) {
         self.role = role
+        self.stationRenforcee = stationRenforcee
         self.phaseHyrox = phaseHyrox
         self.palierHyrox = palierHyrox
         self.title = title
@@ -652,11 +659,12 @@ struct WorkoutSession: Codable, Equatable {
         role = try c.decodeIfPresent(SessionRole.self, forKey: .role)
         phaseHyrox = (try? c.decodeIfPresent(PhaseHyrox.self, forKey: .phaseHyrox)) ?? nil
         palierHyrox = (try? c.decodeIfPresent(Int.self, forKey: .palierHyrox)) ?? nil
+        stationRenforcee = (try? c.decodeIfPresent(Int.self, forKey: .stationRenforcee)) ?? nil
     }
 
     private enum CodingKeys: String, CodingKey {
         case title, subtitle, durationMinutes, pace, zone, adjustment, kind, intervals,
-             adaptationNote, role, phaseHyrox, palierHyrox
+             adaptationNote, role, phaseHyrox, palierHyrox, stationRenforcee
     }
 
     /// Le titre à AFFICHER, dans la langue courante. Retombe sur le texte enregistré quand la

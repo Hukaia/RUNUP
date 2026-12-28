@@ -302,6 +302,15 @@ struct RecapView: View {
                     .padding(.top, HZEspace.entreTuiles)
             }
 
+            // UNE SÉANCE HYROX SUIVIE AU CHRONO : chaque étape face à sa cible (voir `BilanHyrox`).
+            if let etapes = run.etapesHyrox, !etapes.isEmpty {
+                carteHyrox(BilanHyrox(etapes: etapes),
+                           // Ce que le plan en fera ne se dit que pour une séance de cette semaine :
+                           // relue des semaines plus tard, la promesse serait périmée.
+                           promettre: AdaptivePlanEngine.currentWeekRange().contains(run.date))
+                    .padding(.top, HZEspace.entreTuiles)
+            }
+
             // Un palier dit plus qu'un record : un premier 10 km EST un record de distance, et
             // « Ton premier 10 km ! » le dit mieux que « Nouveau record personnel ! ».
             if let palier = palier(de: run) {
@@ -437,6 +446,105 @@ struct RecapView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// LE BILAN D'UNE SÉANCE HYROX (28 décembre 2026) : la note quand la séance avait des cibles,
+    /// le tableau des étapes, et ce qui a coûté le plus de temps. L'écran ne calcule rien : tout
+    /// vient de `BilanHyrox`.
+    private func carteHyrox(_ b: BilanHyrox, promettre: Bool) -> some View {
+        VStack(spacing: HZEspace.entreTuiles) {
+            if let note = b.note, let niveau = b.niveau {
+                HZPlaque {
+                    HStack(alignment: .firstTextBaseline, spacing: HZEspace.entreCommandes) {
+                        VStack(alignment: .leading, spacing: HZEspace.entrePilules) {
+                            Text("Réalisation de la séance")
+                                .hzTexte(.c13, .semi)
+                                .foregroundStyle(HZCouleur.secondaireSurClair)
+                            Text(verbatim: Realisation.libelle(niveau))
+                                .hzTexte(.c20, .gras)
+                                .foregroundStyle(HZCouleur.encre)
+                        }
+                        Spacer(minLength: 0)
+                        Text(Double(note) / HZHub.centPourcent, format: .percent.precision(.fractionLength(0)))
+                            .hzAffichage(.mesure)
+                            .foregroundStyle(HZCouleur.encre)
+                            .lineLimit(1)
+                    }
+                    HZJauge(fraction: Double(note) / HZHub.centPourcent, couleur: HZCouleur.accent)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            HZPlaque {
+                VStack(spacing: HZChronoHyrox.entreLesLignes) {
+                    HStack {
+                        Text("Étape")
+                        Spacer(minLength: 0)
+                        Text("Temps")
+                        Text("Écart")
+                            .frame(minWidth: HZChronoHyrox.colonneDEcart, alignment: .trailing)
+                    }
+                    .hzTexte(.c13, .semi)
+                    .foregroundStyle(HZCouleur.secondaireSurClair)
+                    ForEach(Array(b.lignes.enumerated()), id: \.offset) { _, ligne in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: ligne.libelle)
+                                .hzTexte(.c14, .medium)
+                                .foregroundStyle(HZCouleur.encre)
+                            Spacer(minLength: 0)
+                            Text(verbatim: ligne.secondes.map { TimeFormat.horloge(Double($0)) }
+                                 ?? String(localized: "pas faite"))
+                                .hzTexte(.c14, .gras, tabulaire: true)
+                                .foregroundStyle(ligne.secondes == nil ? HZCouleur.secondaireSurClair : HZCouleur.encre)
+                            Text(verbatim: ligne.ecart.map(BilanHyrox.ecartLisible) ?? "")
+                                .hzTexte(.c14, .semi, tabulaire: true)
+                                .foregroundStyle(HZCouleur.secondaireSurClair)
+                                .frame(minWidth: HZChronoHyrox.colonneDEcart, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            if let perte = b.plusGrossePerte {
+                HZPlaque(fond: HZCouleur.aplat) {
+                    Text(verbatim: titreDeLaPerte(perte))
+                        .hzTexte(.c15, .gras)
+                        .foregroundStyle(HZCouleur.blanc)
+                    Text(verbatim: phraseDeLaPerte(perte, bilan: b, promettre: promettre))
+                        .hzParagraphe(.c14, .medium, interligne: HZLive.interligne)
+                        .foregroundStyle(HZCouleur.secondaireSurSombre)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func titreDeLaPerte(_ perte: BilanHyrox.Perte) -> String {
+        switch perte {
+        case .transitions: return String(localized: "Là où tu as perdu le plus : les transitions")
+        case .course: return String(localized: "Là où tu as perdu le plus : la course")
+        case .station(let nom, _): return String(localized: "Là où tu as perdu le plus : \(nom)")
+        }
+    }
+
+    /// Ce qui se passe ensuite n'est dit que quand le plan le fait vraiment (voir `AjustementHyrox`).
+    private func phraseDeLaPerte(_ perte: BilanHyrox.Perte, bilan: BilanHyrox, promettre: Bool) -> String {
+        switch perte {
+        case .transitions(let s):
+            let constat = String(localized: "\(TimeFormat.horloge(Double(s))) de plus que prévu en Roxzone.")
+            return promettre && bilan.transitionsADerape
+                ? constat + " " + String(localized: "La course compromise de la semaine prochaine te demandera de les chronométrer.")
+                : constat
+        case .course(let s):
+            return String(localized: "\(TimeFormat.horloge(Double(s))) de plus que prévu sur les kilomètres.")
+        case .station(let nom, let s):
+            let constat = String(localized: "\(TimeFormat.horloge(Double(s))) de plus que sa cible.")
+            // Seulement si c'est bien CETTE station que le plan renforcera : la plus grosse perte
+            // en secondes n'est pas toujours la plus en retard en proportion.
+            return promettre && bilan.stationEnRetard?.nom == nom
+                ? constat + " " + String(localized: "Tes prochains circuits de stations l'incluront.")
+                : constat
+        }
     }
 
     private func encouragementsRecus(_ noms: [String]) -> some View {

@@ -171,6 +171,11 @@ final class RunRecord {
     /// la règle, et la liste de ce qui n'a pas de note, sont en tête de `Realisation`.
     var realisation: Realisation? = nil
 
+    /// Les étapes d'une course compromise ou d'une simulation HYROX suivie au chrono (28 décembre
+    /// 2026) : chaque course, Roxzone et station, faite ou non, avec son temps et sa cible. Nil pour
+    /// toute autre sortie. Voir `ChronoHyrox` et `BilanHyrox`.
+    var etapesHyrox: [TempsDEtape]? = nil
+
     init(
         date: Date = .now,
         title: String,
@@ -271,6 +276,7 @@ extension RunRecord {
         // Seule la course GPS du téléphone mesure la note : la montre ou Santé arrivés d'abord ne
         // l'ont pas, et la perdre ici la perdrait pour toujours.
         if realisation == nil { realisation = autre.realisation }
+        if etapesHyrox == nil { etapesHyrox = autre.etapesHyrox }
     }
 
     /// La même sortie : à moins de cinq minutes (`HealthRunImport.sameRunWindow`), et dans la même

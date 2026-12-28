@@ -10127,3 +10127,47 @@ filtre `.contour` prend `feuille` (16,16:1). Les couleurs sont posées ensemble
 (`HZAuteurDeBulle.fond/texte`, `HZFiltre.encre/remplissage`) et `ContrasteSombreTests` les
 RÉSOUT dans les deux apparences et exige 4,5:1, avec un témoin qui vérifie que le calcul voit
 bien un blanc sur blanc. Part avec le prochain build.
+
+## Le chrono HYROX (28 décembre)
+
+**Pourquoi.** Strava a fait de HYROX un type d'activité le 19 novembre (exercices des stations
+saisis avec poids et répétitions, club HYROX officiel ; quatre séances d'initiation et un « suivi de
+circuit » annoncés). Rien d'étape par étape, rien sur la Roxzone, aucun programme. Haizo prescrivait
+déjà la course compromise et la simulation, mais l'écran de course les prenait pour un fractionné
+(elles portent `intervals` : huit minutes d'échauffement, des « répétitions » d'un kilomètre et
+quatre-vingt-dix secondes de « récupération », sans station). Maquette validée par Charlotte.
+
+**Ce qui est fait.**
+- `Haizo/Models/ChronoHyrox.swift` : les étapes (course, Roxzone, station) tirées de
+  `ProgrammeHyrox.courseCompromise`, comme la fiche ; la machine à étapes `SuiviHyrox`, pure (le GPS
+  ferme le kilomètre, ou « Kilomètre fait » en salle ; la Roxzone part seule ; la station se lance
+  et se finit d'un toucher ; les allers d'un sled se comptent) ; le relevé `TempsDEtape` (toutes les
+  étapes prévues, faites ou non) ; le bilan `BilanHyrox` (note pondérée par les cibles, écarts,
+  plus grosse perte, station en retard, transitions qui dérapent).
+- Les cibles : la course à l'allure du plan ; les stations et la Roxzone depuis les médianes
+  publiques de HYROX Paris 2025 (athlete.tools, résultats anonymisés via Pyrox) à l'échelle de
+  l'objectif (`raceChrono` d'un objectif HYROX, sinon la médiane de la division). LIMITE DITE : pour
+  les femmes, seuls les totaux sont publiés ; la répartition entre stations vient des médianes
+  hommes. Pas de cible pour une séance à allure facile, ni pour une station remplacée faute de
+  matériel. L'étude « Brandt 2025 » citée dans `ProgrammeHyrox` n'a pas été retrouvée.
+- `LiveRunViewModel` : le chrono remplace la machine à segments pour ces séances, la pause
+  automatique est coupée (on est immobile au sled), l'allure ne se juge qu'en course, la voix annonce
+  chaque étape, le relevé part sur `RunRecord.etapesHyrox` (sauvegardé, gardé quand deux relevés se
+  complètent). La note d'allure (`Realisation`) n'est pas calculée pour elles.
+- Les écrans : `HZPanneauHyrox` sur l'écran de course, la consigne et les temps cibles sur la fiche
+  de la séance, `carteHyrox` à l'arrivée (voir DESIGN.md).
+- Le plan s'adapte (`AjustementHyrox`, posé sur le profil à l'enregistrement) : des transitions qui
+  ont dérapé mettent une consigne sur la course compromise de la semaine suivante ; une station en
+  retard est ajoutée aux circuits des trois semaines suivantes (`circuit(…renforcer:)`,
+  `WorkoutSession.stationRenforcee`, ligne « Ta station à rattraper » sur la fiche). La carte
+  d'arrivée ne le promet que pour une séance de la semaine en cours et quand c'est bien cette station.
+- Tests : `ChronoHyroxTests` (étapes, cibles calculées à la main, machine à étapes seconde par
+  seconde, note, pertes et seuils avec témoins, décodage, ajustement et sa fenêtre, circuit) et un
+  cas moteur dans `AdaptivePlanEngineSafetyTests` (la semaine suivante change, la semaine de la
+  séance non). Captures `hyrox-course`, `hyrox-roxzone`, `hyrox-station`, `hyrox-bilan`.
+
+**Ce qui n'est pas fait.** Le circuit de stations ne se suit pas encore au chrono (seulement la course
+compromise et la simulation) ; la montre ne le connaît pas ; une course reprise après que l'app a
+été tuée perd ses étapes ; les mètres parcourus pendant une station comptent dans les kilomètres de
+la sortie ; les séances HYROX faites avec une autre montre ne sont toujours pas importées de Santé.
+Rien n'a été compilé ni vu sur un téléphone avant la CI.

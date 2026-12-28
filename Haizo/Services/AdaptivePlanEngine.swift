@@ -837,6 +837,8 @@ enum AdaptivePlanEngine {
         var phaseHyrox: PhaseHyrox? = nil
         /// Le palier de la séance dans sa phase. Voir `WorkoutSession.palierHyrox`.
         var palierHyrox: Int? = nil
+        /// La station qu'un circuit doit inclure. Voir `WorkoutSession.stationRenforcee`.
+        var stationRenforcee: Int? = nil
     }
 
     /// Reference distance (km) the long run scales toward — the user's real race distance when
@@ -1311,6 +1313,10 @@ enum AdaptivePlanEngine {
             palier = max(0, weekNumber / 4 - 1)
         }
 
+        // CE QUE LA DERNIÈRE SÉANCE SUIVIE AU CHRONO CHANGE À CETTE SEMAINE (voir `AjustementHyrox`).
+        let ajustement = profile.ajustementHyrox
+        let renfort = ajustement?.stationPour(semaine: weekNumber)
+
         func compromise() -> SessionArchetype {
             let c = ProgrammeHyrox.courseCompromise(phase: phase, palier: palier, simulation: simulation)
             var a = SessionArchetype(
@@ -1326,7 +1332,19 @@ enum AdaptivePlanEngine {
             )
             a.phaseHyrox = phase
             a.palierHyrox = palier
+            if ajustement?.transitionsPour(semaine: weekNumber) == true {
+                a.adaptationNote = AjustementHyrox.noteDesTransitions
+            }
             return a
+        }
+
+        /// Pose la station à renforcer sur un circuit, et dit pourquoi quand sa rotation ne l'avait pas.
+        func renforcer(_ a: inout SessionArchetype) {
+            guard let renfort else { return }
+            a.stationRenforcee = renfort.rawValue
+            if !ProgrammeHyrox.circuit(phase: phase, palier: palier).stations.contains(renfort) {
+                a.adaptationNote = AjustementHyrox.noteDeLaStation
+            }
         }
 
         let base: [SessionArchetype]
@@ -1376,18 +1394,20 @@ enum AdaptivePlanEngine {
                         subtitle: "course courte puis plusieurs stations, en tours",
                         pace: phase.estFacile ? zones.easy : zones.marathon,
                         zone: phase.estFacile ? "Z2-3" : "Z3-4",
-                        baseDuration: ProgrammeHyrox.circuit(phase: phase, palier: palier).dureeMinutes,
+                        baseDuration: ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort).dureeMinutes,
                         kind: .hyroxCircuitStations
                     )
+                    renforcer(&a)
                 case .forceEtStations:
                     a = SessionArchetype(
                         role: .speed, title: "Force et stations",
                         subtitle: "deux gestes de force, puis le circuit de la semaine",
                         pace: phase.estFacile ? zones.easy : zones.marathon,
                         zone: phase.estFacile ? "Z2-3" : "Z3-4",
-                        baseDuration: ProgrammeHyrox.dureeDeForceEtStations(phase: phase, palier: palier),
+                        baseDuration: ProgrammeHyrox.dureeDeForceEtStations(phase: phase, palier: palier, renforcer: renfort),
                         kind: .hyroxForceEtStations
                     )
+                    renforcer(&a)
                 case .complement(let travail):
                     a = SessionArchetype(
                         role: .easy, title: travail.titreEnregistre,
@@ -2157,7 +2177,8 @@ enum AdaptivePlanEngine {
                 // rendait ce plafond invérifiable en aval.
                 role: archetype.role,
                 phaseHyrox: archetype.phaseHyrox,
-                palierHyrox: archetype.palierHyrox
+                palierHyrox: archetype.palierHyrox,
+                stationRenforcee: archetype.stationRenforcee
             )
             session.adaptationNote = archetype.adaptationNote
             // L'ALLÈGEMENT DU JOUR MORD EN DERNIER, sur la séance telle qu'elle s'affichera. La

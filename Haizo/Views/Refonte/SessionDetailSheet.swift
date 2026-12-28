@@ -280,12 +280,21 @@ struct SessionDetailSheet: View {
             return [tete] + postes + fin
         }
 
+        // LA STATION À RATTRAPER : la dernière course compromise l'a montrée en retard, et le circuit
+        // l'inclut (voir `AjustementHyrox`). La ligne le dit, station nommée.
+        let renfort = session.stationRenforcee.flatMap(ProgrammeHyrox.Station.init(rawValue:))
+        let ligneDuRenfort: [(String, String, Color)] = renfort.map { station in
+            [(String(localized: "Ta station à rattraper"),
+              String(localized: "\(station.nom(materiel)) : la plus en retard de ta dernière course compromise, elle est dans ce circuit"),
+              HZCouleur.accent)]
+        } ?? []
+
         switch kind {
         case .hyroxCircuitStations:
             // PLUSIEURS STATIONS À LA SUITE, EN TOURS (refonte du 14 décembre) : les stations et le
             // volume viennent de la phase et du palier, comme la course compromise.
-            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
-            return [warmup] + lignesDuCircuit(c) + [
+            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort)
+            return [warmup] + ligneDuRenfort + lignesDuCircuit(c) + [
                 (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
                 cooldown
             ]
@@ -301,8 +310,8 @@ struct SessionDetailSheet: View {
             for geste in gestes {
                 force.append((geste.nom, "\(geste.intention) · \(geste.prescription.texte)", HZCouleur.secondaireSurClair))
             }
-            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier)
-            return [warmup] + force + lignesDuCircuit(c) + [
+            let c = ProgrammeHyrox.circuit(phase: phase, palier: palier, renforcer: renfort)
+            return [warmup] + force + ligneDuRenfort + lignesDuCircuit(c) + [
                 (String(localized: "Comment l'ajuster"), valeursDeDepart, HZCouleur.secondaireSurClair),
                 cooldown
             ]
@@ -347,6 +356,25 @@ struct SessionDetailSheet: View {
                 return (String(localized: "Tour \(rang + 1) · 1 km + \(station.nom(materiel))"), suite, HZCouleur.accent)
             }
             var fin: [(String, String, Color)] = []
+            // LE CHRONO HYROX : comment il se mène, et les cibles qu'il affichera (voir `ChronoHyrox`).
+            if let chrono = ChronoHyrox.pour(seance: session, profil: appState.profile) {
+                fin.append((String(localized: "Le chrono"),
+                            String(localized: "échauffe-toi avant de le lancer : il part au premier kilomètre, la Roxzone part toute seule à la fin de chaque kilomètre, et la station se lance d'un toucher"),
+                            HZCouleur.secondaireSurClair))
+                if chrono.avecCibles {
+                    let cibles = chrono.etapes
+                        .filter { $0.genre == .station }
+                        .compactMap { e in e.cibleSecondes.map { "\(e.libelle) \(TimeFormat.horloge(Double($0)))" } }
+                    let source = chrono.objectifSecondes
+                        .map { String(localized: "d'après ton objectif de \(TimeFormat.horloge(Double($0)))") }
+                        ?? String(localized: "d'après les temps médians de ta division à \(RepartitionHyrox.source)")
+                    if !cibles.isEmpty {
+                        fin.append((String(localized: "Les temps cibles"),
+                                    cibles.joined(separator: " · ") + " · " + source,
+                                    HZCouleur.secondaireSurClair))
+                    }
+                }
+            }
             if seance.estLaSimulation {
                 fin.append((String(localized: "L'intention"),
                             String(localized: "une répétition générale, pas un chrono : pars moins vite que tu n'en as envie, et note où tu perds du temps"),

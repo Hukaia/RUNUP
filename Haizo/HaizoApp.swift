@@ -168,6 +168,12 @@ private struct RootView: View {
                 if CaptureSeed.amisDemandes { appState?.openFriendsTabOnNextVisit = true }
                 if CaptureSeed.itinerairesDemandes { appState?.openRoutesTabOnNextVisit = true }
                 // AVANT `go` : le résumé lit `lastRun` à son apparition, et revient à l'accueil s'il est nil.
+                // LE BILAN D'UNE SÉANCE HYROX : un relevé de démonstration, posé comme dernière sortie.
+                if CaptureSeed.resumeHyroxDemande {
+                    let releve = CaptureSeed.releveHyrox(maintenant: .now)
+                    modelContext.insert(releve)
+                    appState?.lastRun = releve
+                }
                 if CaptureSeed.resumeDemande {
                     var recherche = FetchDescriptor<RunRecord>(sortBy: [SortDescriptor(\.date, order: .reverse)])
                     recherche.fetchLimit = 1

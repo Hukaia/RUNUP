@@ -1448,6 +1448,11 @@ final class AppState {
             go(.home)
             return nil
         }
+        // UNE SÉANCE HYROX SUIVIE AU CHRONO dit ce que la semaine suivante doit changer (voir
+        // `AjustementHyrox`). Posé avant l'enregistrement, pour partir sur disque avec la sortie.
+        if let etapes = record.etapesHyrox, !etapes.isEmpty {
+            profile.ajustementHyrox = AjustementHyrox.depuis(BilanHyrox(etapes: etapes), semaine: profile.weekNumber)
+        }
         // LA MONTRE A PU LIVRER LA MÊME SORTIE PENDANT QU'ELLE COURAIT (chantier 8 du check-up).
         // Le relevé déjà là reste et prend au téléphone son tracé ; rien n'est réécrit dans Santé,
         // où la montre a déjà déposé sa séance.

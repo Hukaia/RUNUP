@@ -302,6 +302,42 @@ final class AdaptivePlanEngineSafetyTests: XCTestCase {
         }
     }
 
+    /// LA DERNIÈRE SÉANCE SUIVIE AU CHRONO CHANGE LA SEMAINE SUIVANTE, ET ELLE SEULE (voir
+    /// `AjustementHyrox`) : la course compromise porte la consigne des transitions, le circuit inclut
+    /// la station en retard même quand sa rotation ne l'aurait pas fait. La semaine de la séance
+    /// elle-même ne bouge pas : c'est le témoin.
+    @MainActor
+    func testLaDerniereSeanceHyroxChangeLaSemaineSuivante() throws {
+        let profile = makeProfile(goal: .hyrox, distance: nil, weeksUntilRace: 15, runningDays: [0, 2, 4, 6])
+        let travail = semainesDeTravail(shape(for: profile))
+        let s = try XCTUnwrap(travail.first { travail.contains($0 + 1) }, "deux semaines de travail de suite")
+        func seance(_ week: Int, _ kind: SessionKind) -> WorkoutSession? {
+            AdaptivePlanEngine.generateWeekSessions(weekNumber: week, tier: profile.weekTier, profile: profile)
+                .compactMap { $0.session }
+                .first { $0.kind == kind }
+        }
+        let avant = try XCTUnwrap(seance(s + 1, .hyroxCircuitStations))
+        let rotation = ProgrammeHyrox.circuit(phase: avant.phaseHyrox ?? .base, palier: avant.palierHyrox ?? 0).stations
+        let absente = try XCTUnwrap(ProgrammeHyrox.Station.allCases.first { !rotation.contains($0) })
+
+        profile.ajustementHyrox = AjustementHyrox(semaine: s, transitions: true, stationARenforcer: absente.rawValue)
+
+        let apres = try XCTUnwrap(seance(s + 1, .hyroxCircuitStations))
+        XCTAssertEqual(apres.stationRenforcee, absente.rawValue)
+        XCTAssertEqual(apres.adaptationNote, AjustementHyrox.noteDeLaStation)
+        let stations = ProgrammeHyrox.circuit(phase: apres.phaseHyrox ?? .base, palier: apres.palierHyrox ?? 0,
+                                              renforcer: absente).stations
+        XCTAssertTrue(stations.contains(absente))
+        XCTAssertEqual(stations, stations.sorted { $0.rang < $1.rang }, "dans l'ordre de l'épreuve")
+        XCTAssertGreaterThanOrEqual(apres.durationMinutes, avant.durationMinutes, "une station de plus ne raccourcit pas")
+        XCTAssertEqual(seance(s + 1, .hyroxCourseCompromise)?.adaptationNote, AjustementHyrox.noteDesTransitions)
+
+        // Le témoin : la semaine de la séance elle-même, et celles d'après la fenêtre, restent telles quelles.
+        XCTAssertNil(seance(s, .hyroxCircuitStations)?.stationRenforcee)
+        XCTAssertNil(seance(s, .hyroxCourseCompromise)?.adaptationNote)
+        XCTAssertNil(seance(s + AjustementHyrox.semainesDeLaStation + 1, .hyroxCircuitStations)?.stationRenforcee)
+    }
+
     /// LES HUIT STATIONS PASSENT DANS LE CIRCUIT au fil des semaines de travail.
     @MainActor
     func testLesHuitStationsPassentDansLeCircuitDuPlan() {
