@@ -10203,3 +10203,9 @@ en retard, et pose le même `AjustementHyrox` qu'une séance suivie au chrono : 
 semaines suivantes l'incluent. La carte ne le promet que la semaine de la saisie. Tests :
 `MaCourseHyroxTests` (lecture des temps et refus, normalisation à huit, analyse calculée à la main,
 témoin à la cible). `check_listes.py` : les huit champs dispensés, avec leur raison.
+
+**Version 3.6** (28 décembre). La 3.5 est publiée ce matin : le build 1809 (chrono HYROX, 1354 tests
+verts) a été refusé à l'envoi, « The train version '3.5' is closed » (90186), comme la 3.3 et la 3.4
+avant elle. `CFBundleShortVersionString` passe à 3.6 sur les trois cibles. Notes de version et texte
+promotionnel de la 3.6 dans `APP_STORE_LISTING.md` : le chrono HYROX, le bilan et le plan qui
+s'adapte, Ma course HYROX, les séances de salle de la montre.

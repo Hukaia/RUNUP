@@ -71,7 +71,7 @@ place dans le texte promotionnel et dans la description, où il sera lu de toute
 
 ## Texte promotionnel (170 caractères max — modifiable à tout moment sans nouvelle review)
 ```
-Nouveau : le rendez-vous du dimanche, les encouragements en direct et la cohorte de ta course. Suivi GPS, stats et Communauté gratuits, sans limite de temps.
+Nouveau : le chrono HYROX, station par station, avec ta Roxzone et tes temps cibles. Suivi GPS, stats et Communauté gratuits, sans limite de temps.
 ```
 
 ## Description (4000 caractères max)
@@ -127,25 +127,19 @@ Politique de confidentialité : https://hukaia.github.io/RUNUP/privacy.html
 
 ## Nouveautés de cette version (4000 caractères max — obligatoire pour une mise à jour)
 ```
-La plus grosse mise à jour de Haizo.
+HYROX, ÉTAPE PAR ÉTAPE
 
-LE RENDEZ-VOUS DU DIMANCHE
-Chaque dimanche à 18 h, ta semaine qui vient tombe : ses séances, la séance clé déroulée pas à pas, et ce que ton coach a changé, et pourquoi.
+LE CHRONO HYROX
+Ta course compromise, ta simulation et ton circuit de stations se suivent étape par étape : la course, la Roxzone, chaque station. Un gros bouton à la fois, utilisable avec des gants, des temps cibles tirés de ton objectif, et la voix de ton coach à chaque étape.
 
-LES ENCOURAGEMENTS EN DIRECT
-Allume « Montrer quand je cours » : ton club et tes amis te voient courir et t'envoient des encouragements, que la voix te dit en pleine sortie. Jamais ta position.
+TON BILAN, ET UN PLAN QUI EN TIENT COMPTE
+À l'arrivée, chaque course et chaque station face à sa cible, ta Roxzone, et ce qui t'a coûté le plus de temps. Tes transitions ont dérapé ? Ta prochaine course compromise te les fera chronométrer. Une station est en retard ? Tes circuits des semaines qui viennent l'incluent.
 
-TA COHORTE
-Sur la page de ta course, tous ceux qui la préparent avec toi, et leur semaine en séances faites sur prévues.
+MA COURSE HYROX
+Après l'épreuve, recopie tes temps officiels : tu vois où tu as perdu du temps, et ton plan renforce la station la plus en retard.
 
-TES SEMAINES TENUES
-Une semaine où toutes les séances prévues sont faites est tenue. Tes semaines d'affilée, des paliers, et une médaille pour chaque bloc mené au bout.
-
-CHAQUE SORTIE DEVIENT UNE AFFICHE
-Une affiche unique à la fin de chaque sortie, rangée dans ta collection. Ajoute une photo : ton tracé se dessine dessus.
-
-ET AUSSI
-Ton coach te demande comment tu te sens les jours de séance clé. Une alerte la veille au soir quand il fera mauvais. L'affiche de ta course, case par case jusqu'au départ. Un bandeau à chaque kilomètre. Deux onglets neufs, Courses et Communauté. HYROX refait. Ton année jour par jour, des médailles en couleur, un vrai mode sombre. « Ta montre » dans les réglages, pour Garmin, COROS, Suunto et Polar.
+TES SÉANCES DE SALLE COMPTENT
+Une séance HYROX enregistrée avec ta montre, en renforcement, HIIT ou cardio mixte, coche la séance du jour dans ton plan.
 ```
 
 ## Mots-clés (100 caractères max, séparés par des virgules sans espace)
@@ -193,7 +187,7 @@ Custom plan, stats and club
 
 ## Promotional text (170 characters max)
 ```
-New: your Sunday week ahead, live cheers while you run, and the cohort training for your race. GPS tracking, stats and Community stay free, with no time limit.
+New: the HYROX timer, station by station, with your Roxzone and your target times. GPS tracking, stats and Community stay free, with no time limit.
 ```
 
 ## Description (4000 characters max)
@@ -249,25 +243,19 @@ Privacy Policy: https://hukaia.github.io/RUNUP/privacy.html
 
 ## What's New in This Version (4000 characters max — required for an update)
 ```
-Haizo's biggest update yet.
+HYROX, STEP BY STEP
 
-THE SUNDAY MEETING
-Every Sunday at 6 pm, your week ahead drops: its sessions, the key session laid out step by step, and what your coach changed, and why.
+THE HYROX TIMER
+Your compromised run, your simulation and your station circuit are tracked step by step: the run, the Roxzone, every station. One big button at a time, easy to hit with gloves on, target times based on your goal, and your coach's voice at every step.
 
-LIVE CHEERS
-Turn on "Show when I'm running": your club and friends see you running and send you cheers, which the voice reads out mid-run. Never your location.
+YOUR REVIEW, AND A PLAN THAT USES IT
+At the finish, every run and every station against its target, your Roxzone, and what cost you the most time. Transitions slipped? Your next compromised run will have you time them. A station falling behind? Your circuits for the coming weeks include it.
 
-YOUR COHORT
-On your race page, everyone training for it with you, and their week as sessions done out of planned.
+MY HYROX RACE
+After the event, copy in your official times: see where you lost time, and your plan works harder on your slowest station.
 
-WEEKS KEPT
-A week where every planned session is done is a week kept. Your streak of weeks, milestones, and a medal for every block you see through.
-
-EVERY RUN BECOMES A POSTER
-A unique poster at the end of every run, saved in your collection. Add a photo and your route draws itself on top.
-
-AND ALSO
-Your coach asks how you feel on key session days. An alert the evening before when the weather will be bad. Your race poster, filling up day by day until the start. A banner at every kilometer. Two new tabs, Races and Community. HYROX rebuilt. Your year day by day, medals in color, a real dark mode. "Your watch" in settings, for Garmin, COROS, Suunto and Polar.
+YOUR GYM SESSIONS COUNT
+A HYROX session recorded with your watch, as strength, HIIT or mixed cardio, ticks off the day's session in your plan.
 ```
 
 ## Keywords (100 characters max, comma-separated, no spaces)
@@ -294,7 +282,7 @@ Plan a medida, stats y club
 
 ## Texto promocional (170 caracteres máx.)
 ```
-Nuevo: la cita del domingo, ánimos en directo mientras corres y la cohorte de tu carrera. Seguimiento GPS, estadísticas y Comunidad gratis, sin límite de tiempo.
+Nuevo: el crono HYROX, estación a estación, con tu Roxzone y tus tiempos objetivo. Seguimiento GPS, estadísticas y Comunidad gratis, sin límite de tiempo.
 ```
 
 ## Descripción (4000 caracteres máx.)
@@ -350,25 +338,19 @@ Política de privacidad: https://hukaia.github.io/RUNUP/privacy.html
 
 ## Novedades de esta versión (4000 caracteres máx. — obligatorio para una actualización)
 ```
-La mayor actualización de Haizo.
+HYROX, PASO A PASO
 
-LA CITA DEL DOMINGO
-Cada domingo a las 18 h llega tu semana: sus sesiones, la sesión clave paso a paso, y lo que tu coach ha cambiado, y por qué.
+EL CRONO HYROX
+Tu carrera comprometida, tu simulación y tu circuito de estaciones se siguen paso a paso: la carrera, la Roxzone, cada estación. Un botón grande cada vez, fácil de pulsar con guantes, tiempos objetivo según tu meta, y la voz de tu coach en cada paso.
 
-ÁNIMOS EN DIRECTO
-Activa «Mostrar cuando corro»: tu club y tus amigos te ven correr y te envían ánimos, que la voz te dice en plena salida. Nunca tu ubicación.
+TU BALANCE, Y UN PLAN QUE LO TIENE EN CUENTA
+Al llegar, cada carrera y cada estación frente a su objetivo, tu Roxzone y lo que más tiempo te costó. ¿Se te fueron las transiciones? Tu próxima carrera comprometida te hará cronometrarlas. ¿Una estación se queda atrás? Tus circuitos de las próximas semanas la incluyen.
 
-TU COHORTE
-En la página de tu carrera, todos los que la preparan contigo, y su semana en sesiones hechas sobre previstas.
+MI CARRERA HYROX
+Después de la prueba, copia tus tiempos oficiales: ves dónde perdiste tiempo, y tu plan refuerza la estación más retrasada.
 
-SEMANAS CUMPLIDAS
-Una semana con todas las sesiones previstas hechas es una semana cumplida. Tus semanas seguidas, hitos y una medalla por cada bloque completado.
-
-CADA SALIDA SE CONVIERTE EN UN PÓSTER
-Un póster único al final de cada salida, guardado en tu colección. Añade una foto: tu recorrido se dibuja encima.
-
-Y ADEMÁS
-Tu coach te pregunta cómo estás los días de sesión clave. Un aviso la víspera por la noche cuando hará mal tiempo. El póster de tu carrera, casilla a casilla hasta la salida. Un aviso en cada kilómetro. Dos pestañas nuevas, Carreras y Comunidad. HYROX rehecho. Tu año día a día, medallas en color, un modo oscuro de verdad. «Tu reloj» en los ajustes, para Garmin, COROS, Suunto y Polar.
+TUS SESIONES DE GIMNASIO CUENTAN
+Una sesión HYROX registrada con tu reloj, como fuerza, HIIT o cardio mixto, marca la sesión del día en tu plan.
 ```
 
 ## Palabras clave (100 caracteres máx., separadas por comas sin espacios)

@@ -94,7 +94,10 @@ targets:
         #
         # 11 décembre 2026 : même refus pour la 3.4, publiée entre-temps (exécution TestFlight 761,
         # tout vert jusqu'à l'envoi). Passée en 3.5.
-        CFBundleShortVersionString: "3.5"
+        #
+        # 28 décembre 2026 : la 3.5 est publiée ce matin, le train est fermé. Passée en 3.6, avant
+        # que le premier build du chrono HYROX ne bute sur le même refus.
+        CFBundleShortVersionString: "3.6"
         CFBundleVersion: "14"
         # Synthesized launch storyboard (no custom .storyboard file) — a plain color is all it
         # can show (the real animated wordmark only runs once app code is live, see
@@ -296,7 +299,7 @@ targets:
         CFBundleDisplayName: Haizo
         # App Store validation requires an extension's version to match its host app's — keep
         # these two in step with `Haizo`'s `CFBundleShortVersionString`/`CFBundleVersion` above.
-        CFBundleShortVersionString: "3.5"
+        CFBundleShortVersionString: "3.6"
         CFBundleVersion: "14"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -420,7 +423,7 @@ targets:
       properties:
         CFBundleDisplayName: Haizo
         # Must track the iOS app's version pair exactly — App Store validation requires it.
-        CFBundleShortVersionString: "3.5"
+        CFBundleShortVersionString: "3.6"
         CFBundleVersion: "14"
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.hicsuntco.runup
