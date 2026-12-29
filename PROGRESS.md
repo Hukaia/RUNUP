@@ -10246,6 +10246,10 @@ quand il y en a plusieurs, la boucle toujours à un geste. La rangée de l'objec
 d'objectif (`SelectionPourToi.pourTonObjectif`) : HYROX à venir, Trails à venir, Triathlons à venir,
 Duathlons à venir, ou « À ta distance » sur route. La course de démonstration de la rangée porte
 désormais l'identifiant de `cachedNextRace` (`demo-course`), comme une vraie course préparée.
+Relecture des captures : l'étiquette « Ta course » alignée au coin remontait au-dessus du bord (posée
+dans une pile, comme l'en-tête des tuiles) ; le triangle des points de passage se lisait comme un
+bouton lecture (`BoucleGeneree.apercu` dessine un tour irrégulier refermé). La 3.6 étant en revue,
+l'app passe en 3.7 (build 1821 refusé, 90186). Refonte et TestFlight verts sur fbe49a8.
 
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
