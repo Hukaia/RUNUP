@@ -63,12 +63,20 @@ extension BoucleGeneree {
     static var plusLongueKm: Int { Int(distancesProposees.max() ?? distanceParDefaut) }
 
     /// LA FORME D'UNE BOUCLE, pour l'annoncer avant qu'elle soit tracée (la carte « Pour toi »
-    /// d'Explorer) : le départ, les deux points de passage, le retour. Le dessin est celui que
-    /// suivra vraiment le calcul, à la distance proposée par défaut ; seules les rues manquent.
+    /// d'Explorer). Une illustration, pas un calcul : un tour irrégulier, comme une boucle qui suit
+    /// des rues, qui part et revient au même point. Le triangle des points de passage, dessiné seul,
+    /// se lisait comme un bouton « lecture » (capture Refonte du 29 décembre).
     static var apercu: [(lat: Double, lng: Double)] {
-        let depart = (lat: 0.0, lng: 0.0)
-        let passages = pointsDePassage(depart: depart, rayon: rayon(distanceKm: distanceParDefaut), cap: caps[0])
-        return [depart] + passages + [depart]
+        let tour = (0..<pointsDeLApercu).map { rang -> (lat: Double, lng: Double) in
+            let angle = Double(rang) / Double(pointsDeLApercu) * 2 * .pi
+            let rayon = 1 + ondulationLente * sin(3 * angle) + ondulationVive * cos(5 * angle)
+            return (lat: rayon * sin(angle), lng: rayon * cos(angle))
+        }
+        // Le dernier point EST le premier : la boucle se referme exactement, sans arrondi de sinus.
+        return tour + tour.prefix(1)
     }
+    static let pointsDeLApercu = 36
+    static let ondulationLente = 0.16
+    static let ondulationVive = 0.07
     static let distanceParDefaut: Double = 8
 }

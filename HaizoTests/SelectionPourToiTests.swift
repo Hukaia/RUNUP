@@ -114,7 +114,7 @@ final class SelectionPourToiTests: XCTestCase {
     /// La forme dessinée sur la carte est fermée : elle part et revient au même point.
     func testLApercuDeLaBoucleEstFerme() throws {
         let apercu = BoucleGeneree.apercu
-        XCTAssertEqual(apercu.count, 4)
+        XCTAssertEqual(apercu.count, BoucleGeneree.pointsDeLApercu + 1)
         let premier = try XCTUnwrap(apercu.first), dernier = try XCTUnwrap(apercu.last)
         XCTAssertEqual(premier.lat, dernier.lat)
         XCTAssertEqual(premier.lng, dernier.lng)

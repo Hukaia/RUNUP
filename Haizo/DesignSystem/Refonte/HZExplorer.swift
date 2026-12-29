@@ -118,9 +118,16 @@ struct HZCarteDeTaCourse: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: HZExplorer.hauteurDeLaCarte)
                 .background { HZMotifDeDiscipline(discipline: discipline).clipShape(forme) }
-                .overlay(alignment: .topLeading) {
-                    HZPilule(texte: pastille, style: .etiquetteGrasse, fond: HZCouleur.voile)
-                        .padding(HZExplorer.margeDeLaPastille)
+                // En pile et non en superposition alignée, comme l'en-tête de `HZTuileDeCourse` :
+                // alignée au coin, l'étiquette remontait au-dessus du bord de la carte (capture
+                // Refonte du 29 décembre).
+                .overlay {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HZPilule(texte: pastille, style: .etiquetteGrasse, fond: HZCouleur.voile)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(HZExplorer.margeDeLaPastille)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(verbatim: decompte)
