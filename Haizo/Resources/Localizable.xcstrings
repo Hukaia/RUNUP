@@ -1007,40 +1007,6 @@
         }
       }
     },
-    "%lld coureur la prépare": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld runner is training for it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld corredor la prepara"
-          }
-        }
-      }
-    },
-    "%lld coureurs la préparent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld runners are training for it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld corredores la preparan"
-          }
-        }
-      }
-    },
     "%lld itinéraire par ici": {
       "extractionState": "manual",
       "localizations": {
@@ -53002,6 +52968,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un bucle que sale y vuelve a donde estás, por las calles. Elige la distancia."
+          }
+        }
+      }
+    },
+    "À ta distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At your distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tu distancia"
+          }
+        }
+      }
+    },
+    "Une boucle rien que pour toi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A loop made just for you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bucle hecho para ti"
+          }
+        }
+      }
+    },
+    "De %lld à %lld km, par les rues, départ et arrivée où tu es.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld to %2$lld km, through the streets, starting and finishing where you are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %1$lld a %2$lld km, por las calles, con salida y llegada donde estás."
+          }
+        }
+      }
+    },
+    "De %lld à %lld km, depuis ta position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld to %2$lld km, from where you are"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %1$lld a %2$lld km, desde donde estás"
+          }
+        }
+      }
+    },
+    "Bourse aux dossards": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bib exchange"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bolsa de dorsales"
+          }
+        }
+      }
+    },
+    "Une course complète ? Cède ou trouve un dossard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race sold out? Pass on or find a bib."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Carrera completa? Cede o encuentra un dorsal."
           }
         }
       }

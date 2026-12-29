@@ -710,7 +710,7 @@ struct RecapView: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                         ForEach(Array(coursesDeLaSuite.enumerated()), id: \.element.id) { index, course in
-                            HZTuileDeCourse(mois: course.moisAffiche,
+                            HZTuileDeCourse(entete: course.jourDeTuile,
                                             distance: PalierDeDistance.formatDeLaSuite(course, apres: palier)
                                                 .map { Distances.valeur($0) } ?? course.grandeEtiquette,
                                             nom: course.name,

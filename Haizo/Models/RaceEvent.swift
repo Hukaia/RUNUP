@@ -100,15 +100,34 @@ struct RaceEvent: Decodable, Identifiable, Hashable {
         return jour.formatted(Self.styleDuJour)
     }
 
-    /// Le mois de la course (« Avril »), en tête des tuiles de course. Lu en UTC : la date du
+    /// Le jour de la course (« 31 décembre »), en tête des tuiles de course. Lu en UTC : la date du
     /// calendrier est « AAAA-MM-JJ », sans fuseau. Un seul endroit : l'accueil, Courses, la
     /// Communauté et la fin de sortie le recopiaient chacun.
-    private static let styleDuMois = Date.FormatStyle(timeZone: utc, capitalizationContext: .beginningOfSentence)
-        .month(.wide)
+    ///
+    /// LE JOUR, PAS SEULEMENT LE MOIS (29 décembre 2026). « Décembre » au-dessus d'un grand « 10 »
+    /// se lisait « le 10 décembre » : le 10 était la distance de la San Silvestre, courue le 31.
+    /// Avec le jour écrit, le grand chiffre ne peut plus être qu'une distance.
+    private static let styleDuJourDeTuile = Date.FormatStyle(timeZone: utc, capitalizationContext: .beginningOfSentence)
+        .day().month(.wide)
 
-    var moisAffiche: String {
+    var jourDeTuile: String {
         guard let jour else { return raceDate }
-        return jour.formatted(Self.styleDuMois)
+        return jour.formatted(Self.styleDuJourDeTuile)
+    }
+
+    /// « J-2 · Madrid » : quand, et où. La ligne sous une tuile de « Pour toi », qui n'a la place
+    /// que d'une ligne : le compte à rebours, puis la ville, ou le pays à défaut.
+    var noteDeTuile: String? {
+        var morceaux: [String] = []
+        if let jours = joursRestants, jours >= 0 {
+            morceaux.append(jours == 0 ? String(localized: "aujourd'hui") : String(localized: "J-\(jours)"))
+        }
+        if let city, !city.isEmpty {
+            morceaux.append(city)
+        } else if let paysLisible {
+            morceaux.append(paysLisible)
+        }
+        return morceaux.isEmpty ? nil : morceaux.joined(separator: " · ")
     }
 
     /// Combien de jours il reste, du jour qu'il est CHEZ MOI au jour de la course. Négatif

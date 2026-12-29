@@ -125,6 +125,12 @@ enum CaptureSeed {
             .flatMap { Int($0.dropFirst("--annee=".count)) }
     }
 
+    /// `--sans-itineraire` : personne n'a publié d'itinéraire autour d'elle, le cas le plus courant
+    /// hors des grandes villes. « Pour toi » ouvre alors sur la carte « Créer une boucle ».
+    static var sansItineraire: Bool {
+        ProcessInfo.processInfo.arguments.contains("--sans-itineraire")
+    }
+
     /// `--carnet` : deux séances de force notées dans la semaine (voir `CarnetDeForce`), pour
     /// photographier la carte des muscles des Stats et le rappel « La dernière fois » du carnet.
     /// Un drapeau à part : la série de la fiche App Store ne doit pas changer d'historique.
@@ -963,7 +969,7 @@ enum CaptureSeed {
               { "id": "k3", "name": "Paris Sud Trail", "city": "Paris", "memberCount": 41, "joinMode": "open" }
             ]
             """
-            etat.cachedExplorerRoutes = try decodeur.decode([SharedRoute].self, from: Data(itineraires.utf8))
+            etat.cachedExplorerRoutes = sansItineraire ? [] : try decodeur.decode([SharedRoute].self, from: Data(itineraires.utf8))
             etat.cachedUpcomingRaces = try decodeur.decode([RaceEvent].self, from: Data(courses.utf8))
             etat.cachedSuggestedClubs = try decodeur.decode([ClubSearchResult].self, from: Data(clubsSuggeres.utf8))
             // Le mur, construit à partir du fil déjà semé : les mêmes sorties, chacune avec sa

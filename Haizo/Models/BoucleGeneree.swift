@@ -58,5 +58,17 @@ enum BoucleGeneree {
 extension BoucleGeneree {
     /// Les distances proposées dans la feuille, en kilomètres.
     static let distancesProposees: [Double] = [5, 8, 10, 15]
+    /// La plus courte et la plus longue, pour les phrases qui annoncent la feuille (« De 5 à 15 km »).
+    static var plusCourteKm: Int { Int(distancesProposees.min() ?? distanceParDefaut) }
+    static var plusLongueKm: Int { Int(distancesProposees.max() ?? distanceParDefaut) }
+
+    /// LA FORME D'UNE BOUCLE, pour l'annoncer avant qu'elle soit tracée (la carte « Pour toi »
+    /// d'Explorer) : le départ, les deux points de passage, le retour. Le dessin est celui que
+    /// suivra vraiment le calcul, à la distance proposée par défaut ; seules les rues manquent.
+    static var apercu: [(lat: Double, lng: Double)] {
+        let depart = (lat: 0.0, lng: 0.0)
+        let passages = pointsDePassage(depart: depart, rayon: rayon(distanceKm: distanceParDefaut), cap: caps[0])
+        return [depart] + passages + [depart]
+    }
     static let distanceParDefaut: Double = 8
 }

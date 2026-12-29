@@ -10224,6 +10224,21 @@ Refonte 18/18), attachée à la 3.6, état WAITING_FOR_REVIEW, mise en vente apr
 des écouteurs de `privacy.html` est sur `main` (commit c4b83e2 de Charlotte) : la page publiée est
 identique au dépôt, `check_politique --exiger` le confirme.
 
+**« Pour toi » n'est plus vide** (29 décembre, pour la 3.7). Capture de Charlotte : sans itinéraire
+publié autour d'elle, la page tenait en « On cherche où tu es… » et trois tuiles. Désormais :
+- le haut est toujours une grande carte : l'itinéraire le plus gardé autour d'elle, ou « Créer une
+  boucle » (la forme dessinée est celle que suit `GenerateurDeBoucle`, `BoucleGeneree.apercu`), qui
+  ouvre `BoucleSheet` ; sous un itinéraire, une ligne garde la boucle à un geste ;
+- « À ta distance » : les courses de la catégorie de son objectif (`SelectionPourToi.aTaDistance`) ;
+- « Courses à venir » : les autres, celles du pays du téléphone d'abord (la San Silvestre de Madrid
+  passait devant les courses françaises) ;
+- trois clubs à rejoindre (« Tout voir » ouvre le filtre Clubs), puis la bourse aux dossards ;
+- les tuiles de course portent le JOUR (« 31 décembre ») et non plus le mois seul : « Décembre » au-dessus
+  du « 10 » de la distance se lisait « le 10 décembre ». Sous la tuile, « J-2 · Madrid »
+  (`RaceEvent.noteDeTuile`). Le paramètre de la tuile s'appelle `entete`, il sert aussi aux clubs.
+Tests : `SelectionPourToiTests` (10). Captures Refonte : `explorer-bas`, `explorer-sans-itineraire`
+(drapeau de démonstration `--sans-itineraire`).
+
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
 - la carte « Ma course HYROX » ne promet plus de circuits quand le programme n'a plus de semaine

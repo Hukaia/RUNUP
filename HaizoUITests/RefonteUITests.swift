@@ -225,6 +225,14 @@ final class RefonteUITests: XCTestCase {
                           "réservé à refonte.yml")
         let app = lancer(arguments: ["--ecran=explorer"])
         photographier("explorer", app: app)
+        // « POUR TOI » DESCEND PLUS BAS QUE L'ÉCRAN depuis le 29 décembre (courses de sa distance,
+        // clubs, dossards) : le bas se photographie aussi, puis on remonte aux filtres.
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 0.6)
+        photographier("explorer-bas", app: app)
+        app.swipeDown()
+        app.swipeDown()
+        Thread.sleep(forTimeInterval: 0.6)
         let avant = app.screenshot().pngRepresentation
         let trail = app.buttons["Trail"]
         XCTAssertTrue(trail.waitForExistence(timeout: 5), "les filtres d'Explorer doivent exister")
@@ -239,6 +247,13 @@ final class RefonteUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.0)
         photographier("explorer-triathlon", app: app)
         app.terminate()
+
+        // Loin de tout itinéraire publié : la page ouvre sur la boucle à créer, pas sur une phrase.
+        let seule = lancer(arguments: ["--ecran=explorer", "--sans-itineraire"])
+        XCTAssertTrue(seule.buttons["Créer une boucle"].waitForExistence(timeout: 5),
+                      "sans itinéraire, « Pour toi » doit proposer une boucle")
+        photographier("explorer-sans-itineraire", app: seule)
+        seule.terminate()
     }
 
     /// LE HUB DU CLUB : le club, les amis, les itinéraires, les courses. Chaque capture porte le même

@@ -279,7 +279,7 @@ struct WallView: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                     ForEach(Array(mesCourses.enumerated()), id: \.element.id) { index, course in
-                        HZTuileDeCourse(mois: course.moisAffiche,
+                        HZTuileDeCourse(entete: course.jourDeTuile,
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
                                         note: String(localized: "Tu la prépares"),
@@ -292,7 +292,7 @@ struct WallView: View {
                         // LE NOMBRE EN GRAND, LE MOT EN PETIT, comme « Mai » au-dessus de « 42,2 ».
                         // « 18 membres » en caractères de distance ne tenait pas dans la tuile : il
                         // sortait « 18 me… », relevé sur les captures du 19 décembre 2026.
-                        HZTuileDeCourse(mois: Pluriel.choisir(club.memberCount,
+                        HZTuileDeCourse(entete: Pluriel.choisir(club.memberCount,
                                                               String(localized: "Membre"),
                                                               String(localized: "Membres")),
                                         distance: club.memberCount.formatted(),
@@ -304,7 +304,7 @@ struct WallView: View {
                             appState.go(.club)
                         }
                     } else {
-                        HZTuileDeCourse(mois: String(localized: "Club"), distance: "+",
+                        HZTuileDeCourse(entete: String(localized: "Club"), distance: "+",
                                         nom: String(localized: "Rejoindre un club"),
                                         note: String(localized: "Des sorties à plusieurs"),
                                         couleur: HZCouleur.noir) {
@@ -312,7 +312,7 @@ struct WallView: View {
                         }
                     }
                     if mesCourses.isEmpty {
-                        HZTuileDeCourse(mois: String(localized: "Course"), distance: "+",
+                        HZTuileDeCourse(entete: String(localized: "Course"), distance: "+",
                                         nom: String(localized: "Préparer une course"),
                                         note: String(localized: "Route, trail, triathlon, HYROX"),
                                         couleur: HZCouleur.noir) {
@@ -605,7 +605,7 @@ struct WallView: View {
                         LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
                             ForEach(Array(coursesAProposer.prefix(HZFil.coursesDuVide).enumerated()),
                                     id: \.element.id) { index, course in
-                                HZTuileDeCourse(mois: course.moisAffiche,
+                                HZTuileDeCourse(entete: course.jourDeTuile,
                                                 distance: course.grandeEtiquette,
                                                 nom: course.name,
                                                 note: nil,

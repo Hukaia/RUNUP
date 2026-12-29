@@ -83,6 +83,8 @@ struct ExplorerView: View {
     @State private var panne: String?
     @State private var itineraireOuvert: SharedRoute?
     @State private var courseOuverte: RaceEvent?
+    /// « Créer une boucle », depuis « Pour toi » (voir `BoucleSheet`).
+    @State private var boucleOuverte = false
     /// D'où la course a été ouverte, pour que sa page s'en déploie. Voir `HZSourceDeZoom`.
     @State private var sourceDuZoom = ""
     @Namespace private var zoom
@@ -165,6 +167,9 @@ struct ExplorerView: View {
             ClubFicheView(depart: fiche, onRejoint: apresAdhesion)
                 .hzFeuille(detents: [.large])
         }
+        .sheet(isPresented: $boucleOuverte) {
+            BoucleSheet().hzFeuille(detents: [.large], gereSonBas: true)
+        }
         .sheet(isPresented: $codeOuvert) {
             ClubCodeSheet(onRejoint: apresAdhesion)
                 .hzFeuille(detents: [.large])
@@ -234,19 +239,109 @@ struct ExplorerView: View {
         }
     }
 
+    /// « POUR TOI » (29 décembre 2026) : une page pleine même loin de tout itinéraire publié. Avant,
+    /// sans itinéraire autour d'elle, la page tenait en une phrase et trois tuiles. Dans l'ordre : un
+    /// départ (l'itinéraire le plus gardé autour d'elle, ou une boucle à créer depuis sa position),
+    /// les courses de sa distance, les autres courses à venir (son pays d'abord), des clubs à
+    /// rejoindre, la bourse aux dossards. Chaque bloc disparaît quand il n'a rien à montrer ; le
+    /// départ, lui, est toujours là.
     @ViewBuilder private var pourToi: some View {
         if let vedette = itineraires.first {
             carteEnVedette(vedette)
+            ligneDeLaBoucle
+                .padding(.top, HZEspace.groupe)
         } else {
-            invitationALaPosition
+            carteDeLaBoucle
         }
-        if !courses.isEmpty {
-            sectionDesCourses
+        if position.isRefused || position.releveEchoue {
+            invitationALaPosition
+                .padding(.top, HZEspace.groupe)
+        }
+        let aTaDistance = SelectionPourToi.aTaDistance(courses, objectifKm: appState.profile.effectiveRaceDistanceKm)
+        if !aTaDistance.isEmpty {
+            rangeeDeCourses(titre: String(localized: "À ta distance"), aTaDistance, cle: "distance")
                 .padding(.top, HZEspace.entreSections - HZExplorer.sousLaCarte)
-        } else if let panne {
+        }
+        let aVenir = SelectionPourToi.aVenir(courses, sauf: aTaDistance, pays: Locale.current.region?.identifier)
+        if !aVenir.isEmpty {
+            rangeeDeCourses(titre: String(localized: "Courses à venir"), aVenir, cle: "rangee")
+                .padding(.top, HZEspace.entreSections - HZExplorer.sousLaCarte)
+        } else if courses.isEmpty, let panne {
             message(String(localized: "Impossible de charger les courses : \(panne)."))
                 .padding(.top, HZEspace.entreSections)
         }
+        if !clubs.isEmpty {
+            VStack(alignment: .leading, spacing: HZExplorer.sousLesCourses) {
+                HZTitreDeSection(titre: String(localized: "Clubs à rejoindre"), lien: String(localized: "Tout voir")) {
+                    filtre = .clubs
+                }
+                cartesDeClubs(Array(clubs.prefix(SelectionPourToi.clubsMontres)))
+            }
+            .padding(.top, HZEspace.entreSections)
+        }
+        ligneDesDossards
+            .padding(.top, HZEspace.entreSections)
+    }
+
+    /// SANS ITINÉRAIRE PUBLIÉ AUTOUR D'ELLE, UNE BOUCLE À CRÉER : la même grande carte, avec la forme
+    /// que prendra la boucle. La feuille demande la position elle-même et dit quoi faire sans elle.
+    private var carteDeLaBoucle: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HZCarteDItineraire(distance: Distances.km(BoucleGeneree.distanceParDefaut),
+                               pastille: String(localized: "Depuis ta position"),
+                               trace: HZMiniatureDeSortie.normaliser(BoucleGeneree.apercu) ?? [],
+                               nom: String(localized: "Créer une boucle")) { ouvrirLaBoucle() }
+            Text(String(localized: "Une boucle rien que pour toi"))
+                .hzTexte(.c17, .gras)
+                .foregroundStyle(HZCouleur.encre)
+                .padding(.top, HZExplorer.sousLaCarte)
+            Text(String(localized: "De \(BoucleGeneree.plusCourteKm) à \(BoucleGeneree.plusLongueKm) km, par les rues, départ et arrivée où tu es."))
+                .hzTexte(.c14, .medium)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .padding(.top, HZExplorer.sousLeNomDeLaCarte)
+        }
+    }
+
+    /// Sous un itinéraire en vedette : la boucle reste à un geste, pour qui n'a pas envie de celui-là.
+    private var ligneDeLaBoucle: some View {
+        Button(action: ouvrirLaBoucle) {
+            HZLigneDeListe(titre: String(localized: "Créer une boucle"),
+                           sousTitre: String(localized: "De \(BoucleGeneree.plusCourteKm) à \(BoucleGeneree.plusLongueKm) km, depuis ta position"),
+                           marge: HZMesuresDeLigne.margeDeDestination, filet: false) {
+                HZIcone(dessin: .itineraire, cote: HZProfil.coteDeLIconeDeDestination, couleur: HZCouleur.encre)
+                    .frame(width: HZProfil.disqueDeDestination, height: HZProfil.disqueDeDestination)
+                    .background(HZCouleur.surfaceClaire, in: Circle())
+            } queue: {
+                HZChevron()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// LA BOURSE AUX DOSSARDS, à un geste : une course complète n'est pas forcément perdue.
+    private var ligneDesDossards: some View {
+        Button {
+            Haptics.selection()
+            filtre = .dossards
+        } label: {
+            HZLigneDeListe(titre: String(localized: "Bourse aux dossards"),
+                           sousTitre: String(localized: "Une course complète ? Cède ou trouve un dossard."),
+                           marge: HZMesuresDeLigne.margeDeDestination, filet: false) {
+                HZIcone(dessin: .drapeau, cote: HZProfil.coteDeLIconeDeDestination, couleur: HZCouleur.encre)
+                    .frame(width: HZProfil.disqueDeDestination, height: HZProfil.disqueDeDestination)
+                    .background(HZCouleur.surfaceClaire, in: Circle())
+            } queue: {
+                HZChevron()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func ouvrirLaBoucle() {
+        Haptics.selection()
+        boucleOuverte = true
     }
 
     // MARK: L'itinéraire en vedette
@@ -317,25 +412,27 @@ struct ExplorerView: View {
 
     // MARK: Les courses
 
-    private var sectionDesCourses: some View {
+    /// Une rangée de courses qui défile, sous un titre. `cle` distingue les sources du zoom : une même
+    /// course peut être dans deux rangées.
+    private func rangeeDeCourses(titre: String, _ liste: [RaceEvent], cle: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HZTitreDeSection(titre: String(localized: "Courses à venir"), lien: String(localized: "Tout voir")) {
+            HZTitreDeSection(titre: titre, lien: String(localized: "Tout voir")) {
                 appState.openRacesTabOnNextVisit = true
                 appState.go(.club)
             }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
-                    ForEach(Array(courses.prefix(HZExplorer.itinerairesRetenus).enumerated()), id: \.element.id) { index, course in
-                        HZTuileDeCourse(mois: course.moisAffiche,
+                    ForEach(Array(liste.enumerated()), id: \.element.id) { index, course in
+                        HZTuileDeCourse(entete: course.jourDeTuile,
                                         distance: course.grandeEtiquette,
                                         nom: course.name,
-                                        note: noteDeCourse(course),
+                                        note: course.noteDeTuile,
                                         couleur: couleur(index),
                                         discipline: HZDiscipline(discipline: course.discipline)) {
-                            sourceDuZoom = "rangee|\(course.id)"
+                            sourceDuZoom = "\(cle)|\(course.id)"
                             courseOuverte = course
                         }
-                        .hzSourceDeZoom("rangee|\(course.id)", dans: zoom)
+                        .hzSourceDeZoom("\(cle)|\(course.id)", dans: zoom)
                     }
                 }
             }
@@ -350,13 +447,6 @@ struct ExplorerView: View {
     private func couleur(_ index: Int) -> Color {
         let palette = HZIntensite.allCases
         return palette[index % palette.count].couleur
-    }
-
-    private func noteDeCourse(_ course: RaceEvent) -> String? {
-        guard let suiveurs = course.followerCount, suiveurs > 0 else { return nil }
-        return Pluriel.choisir(suiveurs,
-                               String(localized: "\(suiveurs) coureur la prépare"),
-                               String(localized: "\(suiveurs) coureurs la préparent"))
     }
 
     /// LES COURSES D'UNE DISCIPLINE, EN AFFICHES sur deux colonnes : les mêmes tuiles de couleur que
@@ -382,7 +472,7 @@ struct ExplorerView: View {
             }
             LazyVGrid(columns: colonnesDAffiches, alignment: .leading, spacing: HZEspace.entreSections) {
                 ForEach(Array(liste.enumerated()), id: \.element.id) { index, course in
-                    HZTuileDeCourse(mois: course.moisAffiche,
+                    HZTuileDeCourse(entete: course.jourDeTuile,
                                     distance: course.grandeEtiquette,
                                     nom: course.name,
                                     note: course.noteDAffiche,
@@ -449,7 +539,7 @@ struct ExplorerView: View {
                                            sousTitre: String(localized: "\(annonce.genre) · \(annonce.author.name) : \(annonce.text)"),
                                            marge: HZMesuresDeLigne.margeDeSortie, filet: index < dossards.count - 1) {
                                 HZVignette {
-                                    Text(verbatim: annonce.race.moisAffiche)
+                                    Text(verbatim: annonce.race.jourDeTuile)
                                         .hzTexte(.c12, .gras)
                                         .foregroundStyle(HZCouleur.blanc)
                                 }

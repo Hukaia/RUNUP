@@ -517,7 +517,6 @@ enum HZExplorer {
     /// Le carré de latitude et de longitude autour de la position : 0,1 degré, une dizaine de
     /// kilomètres, la zone qu'une personne parcourt à pied ou en courant sans y penser.
     static let demiCote: Double = 0.1
-    static let itinerairesRetenus = 12
     static let disqueDeClub: CGFloat = 44
     static let metresDansUnKilometre: Double = 1000
     /// La recherche d'un club par son nom : deux lettres au moins (le serveur n'en cherche pas

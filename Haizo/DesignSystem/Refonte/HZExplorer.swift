@@ -99,10 +99,12 @@ struct HZCarteDItineraire: View {
     }
 }
 
-/// LA TUILE D'UNE COURSE : un carré de couleur avec le mois en haut à gauche et la distance en grand
+/// LA TUILE D'UNE COURSE : un carré de couleur avec le jour en haut à gauche et la distance en grand
 /// en bas, puis le nom de la course et une ligne sur qui la prépare.
 struct HZTuileDeCourse: View {
-    let mois: String
+    /// L'en-tête, en haut à gauche : le jour d'une course (« 31 décembre »), ou le mot d'une tuile
+    /// qui n'en est pas une (« Club »).
+    let entete: String
     let distance: String
     let nom: String
     let note: String?
@@ -125,7 +127,7 @@ struct HZTuileDeCourse: View {
                     // lieu des 14 du canvas. Dans une pile, la place vient des tailles, pas du repère.
                     .overlay {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(mois)
+                            Text(entete)
                                 .hzTexte(.c13, .semi)
                                 .foregroundStyle(HZCouleur.blanc)
                             Spacer(minLength: 0)

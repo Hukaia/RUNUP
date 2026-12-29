@@ -299,7 +299,7 @@ struct RaceDiscoveryView: View {
     private func grille(_ courses: [RaceEvent], distance: FiltreDeDistance?) -> some View {
         LazyVGrid(columns: colonnes, alignment: .leading, spacing: HZEspace.entreSections) {
             ForEach(Array(courses.enumerated()), id: \.element.id) { index, course in
-                HZTuileDeCourse(mois: course.moisAffiche,
+                HZTuileDeCourse(entete: course.jourDeTuile,
                                 distance: course.grandeEtiquette(pour: distance),
                                 nom: course.name,
                                 note: course.noteDAffiche,
