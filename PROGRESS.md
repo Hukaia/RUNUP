@@ -10251,6 +10251,15 @@ dans une pile, comme l'en-tête des tuiles) ; le triangle des points de passage 
 bouton lecture (`BoucleGeneree.apercu` dessine un tour irrégulier refermé). La 3.6 étant en revue,
 l'app passe en 3.7 (build 1821 refusé, 90186). Refonte et TestFlight verts sur fbe49a8.
 
+**Strava, état des lieux** (29 décembre). L'envoi des sorties vers Strava existe, mais la connexion
+est fermée à tous (`STRAVA_OUVERT` absent de Vercel) tant que Strava n'a pas examiné Haizo : une app
+Strava non examinée ne connecte que 10 comptes. Depuis juin 2026, Strava exige en plus un abonnement
+du compte développeur (catégorie Standard, jusqu'à 9 999 athlètes après examen). Conformité vérifiée
+contre l'accord d'API : bouton officiel « Connect with Strava », lien « View on Strava », aucune donnée
+venue de Strava montrée à d'autres (l'import de Strava n'est plus appelé nulle part). Seule faille
+trouvée, corrigée : le coach, qui est un modèle d'IA, aurait reçu des sorties importées de Strava ;
+`CoachViewModel.sortiesRecentes` les écarte désormais.
+
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
 - la carte « Ma course HYROX » ne promet plus de circuits quand le programme n'a plus de semaine

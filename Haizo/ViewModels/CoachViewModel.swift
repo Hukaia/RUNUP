@@ -81,7 +81,10 @@ final class CoachViewModel {
         let debut = Calendar.current.date(byAdding: .day, value: -DernieresSorties.jours, to: .now) ?? .now
         let descripteur = FetchDescriptor<RunRecord>(predicate: #Predicate { $0.date >= debut },
                                                      sortBy: [SortDescriptor(\.date, order: .reverse)])
-        return ((try? modelContext.fetch(descripteur)) ?? []).map {
+        // JAMAIS UNE SORTIE VENUE DE STRAVA : l'accord d'API de Strava interdit de passer ses
+        // données à un modèle d'intelligence artificielle, et le coach en est un. L'import depuis
+        // Strava n'est plus appelé (29 décembre 2026) ; la garde tient si on le rebranche.
+        return ((try? modelContext.fetch(descripteur)) ?? []).filter { $0.stravaActivityId == nil }.map {
             DernieresSorties.Sortie(date: $0.date, discipline: $0.discipline,
                                     distanceKm: $0.distanceKm, secondes: $0.durationSeconds)
         }
