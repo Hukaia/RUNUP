@@ -49,6 +49,44 @@ final class SelectionPourToiTests: XCTestCase {
         XCTAssertEqual(SelectionPourToi.aTaDistance(courses, objectifKm: 10).count, SelectionPourToi.coursesParRangee)
     }
 
+    // MARK: - Ta course et ton objectif
+
+    private func dansJours(_ jours: Int) -> String {
+        let jour = Calendar.current.date(byAdding: .day, value: jours, to: Date())!
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: jour)
+        return String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!)
+    }
+
+    func testTaCourseEstLaPlusProcheDeCellesQuEllePrepare() throws {
+        let miennes = [course("marathon", km: 42.195, date: dansJours(160)),
+                       course("dix", km: 10, date: dansJours(30)),
+                       course("passee", km: 5, date: dansJours(-3))]
+        XCTAssertEqual(SelectionPourToi.taCourse(miennes)?.id, "dix", "une course passée ne s'affiche pas")
+        XCTAssertNil(SelectionPourToi.taCourse([]))
+    }
+
+    func testLeDecompteDitAujourdhuiLeJourMeme() {
+        XCTAssertEqual(SelectionPourToi.decompte(course("x", km: 10, date: dansJours(0))),
+                       String(localized: "Aujourd'hui"))
+        XCTAssertTrue(SelectionPourToi.decompte(course("x", km: 10, date: dansJours(12))).contains("12"))
+    }
+
+    /// Une personne qui prépare un HYROX voit les HYROX, pas les semis.
+    func testLaRangeeSuitLeTypeDObjectif() throws {
+        let courses = [course("semi", km: 21.1), course("hyrox", km: nil, discipline: "hyrox"),
+                       course("trail", km: 30, discipline: "trail"), course("tri", km: nil, discipline: "triathlon")]
+        XCTAssertEqual(SelectionPourToi.pourTonObjectif(courses, objectif: .hyrox, objectifKm: nil)?.courses.map(\.id), ["hyrox"])
+        XCTAssertEqual(SelectionPourToi.pourTonObjectif(courses, objectif: .ultraTrail, objectifKm: nil)?.courses.map(\.id), ["trail"])
+        XCTAssertEqual(SelectionPourToi.pourTonObjectif(courses, objectif: .triathlon, objectifKm: nil)?.courses.map(\.id), ["tri"])
+        XCTAssertEqual(SelectionPourToi.pourTonObjectif(courses, objectif: .race, objectifKm: 21.1)?.courses.map(\.id), ["semi"])
+    }
+
+    func testSansCourseQuiLeServeLaRangeeDisparait() {
+        let courses = [course("semi", km: 21.1)]
+        XCTAssertNil(SelectionPourToi.pourTonObjectif(courses, objectif: .hyrox, objectifKm: nil))
+        XCTAssertNil(SelectionPourToi.pourTonObjectif(courses, objectif: .health, objectifKm: nil))
+    }
+
     // MARK: - La tuile
 
     /// « Décembre » au-dessus d'un grand « 10 » se lisait « le 10 décembre » : le jour est écrit.

@@ -10238,6 +10238,14 @@ publié autour d'elle, la page tenait en « On cherche où tu es… » et trois 
   (`RaceEvent.noteDeTuile`). Le paramètre de la tuile s'appelle `entete`, il sert aussi aux clubs.
 Tests : `SelectionPourToiTests` (10). Captures Refonte : `explorer-bas`, `explorer-sans-itineraire`
 (drapeau de démonstration `--sans-itineraire`).
+Deuxième passe le même jour (« on peut bien améliorer cette page ») : en tête, **Ta course**, la plus
+proche de celles qu'elle prépare (`api/races/mine`), en grand compte à rebours sur le motif de sa
+discipline (`HZCarteDeTaCourse`), avec la date, la ville et « N autres coureurs la préparent avec
+toi » ; la carte ouvre la page de la course. Puis **Autour de toi** : plusieurs itinéraires en rangée
+quand il y en a plusieurs, la boucle toujours à un geste. La rangée de l'objectif suit le TYPE
+d'objectif (`SelectionPourToi.pourTonObjectif`) : HYROX à venir, Trails à venir, Triathlons à venir,
+Duathlons à venir, ou « À ta distance » sur route. La course de démonstration de la rangée porte
+désormais l'identifiant de `cachedNextRace` (`demo-course`), comme une vraie course préparée.
 
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :

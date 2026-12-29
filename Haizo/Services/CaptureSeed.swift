@@ -952,7 +952,7 @@ enum CaptureSeed {
             [
               { "id": "e1", "name": "Semi de Paris", "city": "Paris", "raceDate": "\(jourDeCourse(112))",
                 "distanceKm": 21.0975, "discipline": "run", "followerCount": 3 },
-              { "id": "e2", "name": "Marathon de Paris", "city": "Paris", "raceDate": "\(jourDeCourse(162))",
+              { "id": "demo-course", "name": "Marathon de Paris", "city": "Paris", "raceDate": "\(jourDeCourse(162))",
                 "distanceKm": 42.195, "discipline": "run", "followerCount": 143 },
               { "id": "e3", "name": "Trail des Crêtes", "city": "Annecy", "raceDate": "\(jourDeCourse(215))",
                 "distanceKm": 28.0, "elevationGainM": 1450, "discipline": "trail", "followerCount": 27 },

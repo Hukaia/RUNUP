@@ -506,6 +506,10 @@ enum HZExplorer {
     static let sousLeNomDeLaCarte: CGFloat = 2
     static let sousLesCourses: CGFloat = 14
 
+    /// Une carte d'itinéraire dans la rangée « Autour de toi » : la suivante dépasse du bord, ce
+    /// qui dit qu'il y en a d'autres.
+    static let largeurDeLaCarteEnRangee: CGFloat = 280
+    static let hauteurDeLaCarteEnRangee: CGFloat = 170
     static let largeurDeLaTuile: CGFloat = 160
     static let hauteurDeLaTuile: CGFloat = 150
     static let margeDeLaTuile: CGFloat = 14

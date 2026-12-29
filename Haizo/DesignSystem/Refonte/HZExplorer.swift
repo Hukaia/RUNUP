@@ -45,13 +45,15 @@ struct HZCarteDItineraire: View {
     /// Le parcours dans [0, 1] × [0, 1], voir `HZMiniatureDeSortie.normaliser`.
     let trace: [CGPoint]
     let nom: String
+    /// Plus basse dans la rangée « Autour de toi », où plusieurs cartes se suivent.
+    var hauteur: CGFloat = HZExplorer.hauteurDeLaCarte
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Color.clear
                 .frame(maxWidth: .infinity)
-                .frame(height: HZExplorer.hauteurDeLaCarte)
+                .frame(height: hauteur)
                 .background {
                     RoundedRectangle(cornerRadius: HZRayon.feuille, style: .circular)
                         .fill(HZCouleur.noir)
@@ -96,6 +98,43 @@ struct HZCarteDItineraire: View {
                                                lineJoin: .round))
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// TA COURSE, EN TÊTE DE « POUR TOI » : le motif de sa discipline, l'étiquette en haut, le compte à
+/// rebours en très grand en bas. La même carte que celle d'un itinéraire, pour que les deux départs de
+/// la page se lisent de la même façon ; le nom et le reste se posent dessous.
+struct HZCarteDeTaCourse: View {
+    let pastille: String
+    let decompte: String
+    let discipline: HZDiscipline
+    let nom: String
+    let action: () -> Void
+
+    var body: some View {
+        let forme = RoundedRectangle(cornerRadius: HZRayon.feuille, style: .circular)
+        Button(action: action) {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: HZExplorer.hauteurDeLaCarte)
+                .background { HZMotifDeDiscipline(discipline: discipline).clipShape(forme) }
+                .overlay(alignment: .topLeading) {
+                    HZPilule(texte: pastille, style: .etiquetteGrasse, fond: HZCouleur.voile)
+                        .padding(HZExplorer.margeDeLaPastille)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    Text(verbatim: decompte)
+                        .hzAffichage(.carte)
+                        .foregroundStyle(HZCouleur.blanc)
+                        .lineLimit(1)
+                        .minimumScaleFactor(HZExplorer.reductionDeLaDistance)
+                        .padding(.horizontal, HZExplorer.margeDeLaDistance)
+                        .padding(.bottom, HZExplorer.sousLaDistance)
+                }
+                .contentShape(forme)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(nom), \(decompte)")
     }
 }
 

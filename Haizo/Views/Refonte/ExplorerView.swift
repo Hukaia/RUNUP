@@ -58,6 +58,8 @@ struct ExplorerView: View {
     @State private var filtre: Filtre = .pourToi
     @State private var itineraires: [SharedRoute] = []
     @State private var courses: [RaceEvent] = []
+    /// Les courses qu'elle prépare : la plus proche ouvre « Pour toi ».
+    @State private var mesCourses: [RaceEvent] = []
     /// Les courses de trail et de HYROX, demandées au serveur À PART : « Courses à venir » ne garde que les
     /// plus proches, et un trail de juin n'y figure pas tant que dix marathons le précèdent.
     @State private var coursesDeRoute: [RaceEvent] = []
@@ -239,30 +241,32 @@ struct ExplorerView: View {
         }
     }
 
-    /// « POUR TOI » (29 décembre 2026) : une page pleine même loin de tout itinéraire publié. Avant,
-    /// sans itinéraire autour d'elle, la page tenait en une phrase et trois tuiles. Dans l'ordre : un
-    /// départ (l'itinéraire le plus gardé autour d'elle, ou une boucle à créer depuis sa position),
-    /// les courses de sa distance, les autres courses à venir (son pays d'abord), des clubs à
-    /// rejoindre, la bourse aux dossards. Chaque bloc disparaît quand il n'a rien à montrer ; le
-    /// départ, lui, est toujours là.
+    /// « POUR TOI » (29 décembre 2026) : une page qui part d'elle. Avant, sans itinéraire autour d'elle,
+    /// la page tenait en une phrase et trois tuiles. Dans l'ordre : la course qu'elle prépare (compte à
+    /// rebours, cohorte), les départs autour d'elle (les itinéraires les plus gardés, ou une boucle à
+    /// créer depuis sa position), les courses de son objectif (HYROX, trail, triathlon, ou sa distance),
+    /// les autres courses à venir (son pays d'abord), des clubs à rejoindre, la bourse aux dossards.
+    /// Chaque bloc disparaît quand il n'a rien à montrer ; un départ, lui, est toujours là.
     @ViewBuilder private var pourToi: some View {
-        if let vedette = itineraires.first {
-            carteEnVedette(vedette)
-            ligneDeLaBoucle
-                .padding(.top, HZEspace.groupe)
-        } else {
-            carteDeLaBoucle
+        let taCourse = SelectionPourToi.taCourse(mesCourses)
+        if let taCourse {
+            blocDeTaCourse(taCourse)
+                .padding(.bottom, HZEspace.entreSections)
         }
+        autourDeToi(avecTitre: taCourse != nil || itineraires.count > 1)
         if position.isRefused || position.releveEchoue {
             invitationALaPosition
                 .padding(.top, HZEspace.groupe)
         }
-        let aTaDistance = SelectionPourToi.aTaDistance(courses, objectifKm: appState.profile.effectiveRaceDistanceKm)
-        if !aTaDistance.isEmpty {
-            rangeeDeCourses(titre: String(localized: "À ta distance"), aTaDistance, cle: "distance")
+        let autres = courses.filter { $0.id != taCourse?.id }
+        let objectif = SelectionPourToi.pourTonObjectif(autres, objectif: appState.profile.goalId,
+                                                        objectifKm: appState.profile.effectiveRaceDistanceKm)
+        if let objectif {
+            rangeeDeCourses(titre: objectif.titre, objectif.courses, cle: "objectif")
                 .padding(.top, HZEspace.entreSections - HZExplorer.sousLaCarte)
         }
-        let aVenir = SelectionPourToi.aVenir(courses, sauf: aTaDistance, pays: Locale.current.region?.identifier)
+        let aVenir = SelectionPourToi.aVenir(autres, sauf: objectif?.courses ?? [],
+                                             pays: Locale.current.region?.identifier)
         if !aVenir.isEmpty {
             rangeeDeCourses(titre: String(localized: "Courses à venir"), aVenir, cle: "rangee")
                 .padding(.top, HZEspace.entreSections - HZExplorer.sousLaCarte)
@@ -281,6 +285,83 @@ struct ExplorerView: View {
         }
         ligneDesDossards
             .padding(.top, HZEspace.entreSections)
+    }
+
+    // MARK: Ta course
+
+    /// LA COURSE QU'ELLE PRÉPARE, en premier : c'est elle qui donne son sens au reste de l'onglet.
+    /// La carte ouvre sa page, avec sa cohorte.
+    private func blocDeTaCourse(_ course: RaceEvent) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HZCarteDeTaCourse(pastille: String(localized: "Ta course"),
+                              decompte: SelectionPourToi.decompte(course),
+                              discipline: HZDiscipline(discipline: course.discipline),
+                              nom: course.name) {
+                sourceDuZoom = "tacourse|\(course.id)"
+                courseOuverte = course
+            }
+            .hzSourceDeZoom("tacourse|\(course.id)", dans: zoom)
+            Text(course.name)
+                .hzTexte(.c17, .gras)
+                .foregroundStyle(HZCouleur.encre)
+                .padding(.top, HZExplorer.sousLaCarte)
+            Text([course.dateLisible, course.city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                .hzTexte(.c14, .medium)
+                .foregroundStyle(HZCouleur.secondaireSurClair)
+                .padding(.top, HZExplorer.sousLeNomDeLaCarte)
+            if let avecToi = coureursAvecToi(course) {
+                Text(avecToi)
+                    .hzTexte(.c14, .semi)
+                    .foregroundStyle(HZCouleur.encre)
+                    .padding(.top, HZExplorer.sousLeNomDeLaCarte)
+            }
+        }
+    }
+
+    /// « 142 autres coureurs la préparent avec toi » : le compte du serveur l'inclut, elle.
+    private func coureursAvecToi(_ course: RaceEvent) -> String? {
+        guard let total = course.followerCount, total > 1 else { return nil }
+        let autres = total - 1
+        return Pluriel.choisir(autres,
+                               String(localized: "\(autres) autre coureur la prépare avec toi"),
+                               String(localized: "\(autres) autres coureurs la préparent avec toi"))
+    }
+
+    // MARK: Autour de toi
+
+    /// LES DÉPARTS AUTOUR D'ELLE : plusieurs itinéraires en rangée quand il y en a plusieurs, le seul en
+    /// grand sinon, et la boucle à créer, en grand quand personne n'a rien publié près d'elle.
+    @ViewBuilder private func autourDeToi(avecTitre: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if avecTitre {
+                HZTitreDeSection(titre: String(localized: "Autour de toi"),
+                                 lien: itineraires.isEmpty ? nil : String(localized: "Tout voir")) {
+                    filtre = .itineraires
+                }
+                .padding(.bottom, HZExplorer.sousLesCourses)
+            }
+            if itineraires.count > 1 {
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: HZExplorer.entreLesTuiles) {
+                        ForEach(itineraires.prefix(SelectionPourToi.coursesParRangee)) { route in
+                            carteEnVedette(route, hauteur: HZExplorer.hauteurDeLaCarteEnRangee)
+                                .frame(width: HZExplorer.largeurDeLaCarteEnRangee)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -HZEspace.marge)
+                .contentMargins(.horizontal, HZEspace.marge, for: .scrollContent)
+            } else if let vedette = itineraires.first {
+                carteEnVedette(vedette)
+            }
+            if itineraires.isEmpty {
+                carteDeLaBoucle
+            } else {
+                ligneDeLaBoucle
+                    .padding(.top, HZEspace.groupe)
+            }
+        }
     }
 
     /// SANS ITINÉRAIRE PUBLIÉ AUTOUR D'ELLE, UNE BOUCLE À CRÉER : la même grande carte, avec la forme
@@ -346,13 +427,13 @@ struct ExplorerView: View {
 
     // MARK: L'itinéraire en vedette
 
-    private func carteEnVedette(_ route: SharedRoute) -> some View {
+    private func carteEnVedette(_ route: SharedRoute, hauteur: CGFloat = HZExplorer.hauteurDeLaCarte) -> some View {
         let points = route.drawableCoordinates.map { (lat: $0.latitude, lng: $0.longitude) }
         return VStack(alignment: .leading, spacing: 0) {
             HZCarteDItineraire(distance: route.distanceKm.map { Distances.km($0) } ?? "—",
                                pastille: distanceJusquA(route),
                                trace: HZMiniatureDeSortie.normaliser(points) ?? [],
-                               nom: route.name) { itineraireOuvert = route }
+                               nom: route.name, hauteur: hauteur) { itineraireOuvert = route }
             HStack(alignment: .firstTextBaseline) {
                 Text(route.name).hzTexte(.c17, .gras)
                 Spacer(minLength: 0)
@@ -721,6 +802,7 @@ struct ExplorerView: View {
         if Demonstration.enCours {
             itineraires = appState.cachedExplorerRoutes ?? []
             courses = appState.cachedUpcomingRaces ?? []
+            mesCourses = [appState.cachedNextRace].compactMap { $0 }
             coursesDeRoute = courses.filter { $0.discipline == "run" }
             coursesDeTrail = courses.filter { $0.discipline == "trail" }
             coursesHyrox = courses.filter { $0.discipline == "hyrox" }
@@ -748,6 +830,8 @@ struct ExplorerView: View {
         coursesDeTriathlon = ((try? await service.upcomingRaces(discipline: "triathlon")) ?? courses)
             .filter { $0.discipline == "triathlon" }
         adopter(await suggeres)
+        // Un échec ne coûte que la carte « Ta course » : le reste de la page n'en dépend pas.
+        if let miennes = try? await service.myRaces() { mesCourses = miennes }
         enChargement = false
         await chargerLesItineraires()
     }

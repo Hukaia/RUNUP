@@ -12,6 +12,47 @@ enum SelectionPourToi {
     /// Les clubs posés sur la page ; les autres sont sous le filtre « Clubs ».
     static let clubsMontres = 3
 
+    /// TA COURSE, en tête de page : la plus proche de celles qu'elle prépare. Une course déjà passée
+    /// ne s'y affiche pas (le serveur n'en rend pas, mais la veille est acceptée à la création).
+    static func taCourse(_ miennes: [RaceEvent]) -> RaceEvent? {
+        miennes.filter { ($0.joursRestants ?? -1) >= 0 }
+            .min { ($0.joursRestants ?? .max) < ($1.joursRestants ?? .max) }
+    }
+
+    /// « J-96 », ou « Aujourd'hui » le jour même : le chiffre en très grand de la carte « Ta course ».
+    static func decompte(_ course: RaceEvent) -> String {
+        guard let jours = course.joursRestants, jours > 0 else { return String(localized: "Aujourd'hui") }
+        return String(localized: "J-\(jours)")
+    }
+
+    /// LA RANGÉE DE SON OBJECTIF : son titre, et les courses qui le servent. Une personne qui prépare un
+    /// HYROX veut voir les HYROX à venir, pas les semis ; une traileuse, les trails. Sur route, la
+    /// catégorie de sa distance. `nil` quand l'objectif ne vise aucune course (reprendre, maigrir).
+    static func pourTonObjectif(_ courses: [RaceEvent], objectif: GoalType,
+                                objectifKm: Double?) -> (titre: String, courses: [RaceEvent])? {
+        let trouvees: [RaceEvent]
+        let titre: String
+        switch objectif {
+        case .hyrox:
+            titre = String(localized: "HYROX à venir")
+            trouvees = courses.filter { $0.discipline == "hyrox" }
+        case .ultraTrail:
+            titre = String(localized: "Trails à venir")
+            trouvees = courses.filter { $0.discipline == "trail" }
+        case .triathlon:
+            titre = String(localized: "Triathlons à venir")
+            trouvees = courses.filter { $0.discipline == "triathlon" }
+        case .duathlon:
+            titre = String(localized: "Duathlons à venir")
+            trouvees = courses.filter { $0.discipline == "duathlon" }
+        default:
+            titre = String(localized: "À ta distance")
+            trouvees = aTaDistance(courses, objectifKm: objectifKm)
+        }
+        let rangee = Array(trouvees.prefix(coursesParRangee))
+        return rangee.isEmpty ? nil : (titre, rangee)
+    }
+
     /// LES COURSES DE SA DISTANCE : celles qui proposent la CATÉGORIE de son objectif (« semi »,
     /// « 10 km »), pas la distance au mètre près, parce qu'un organisateur écrit 21 km, 21,1 ou
     /// 21,0975 pour le même semi. Rien sans objectif de distance, ni pour une distance hors catégorie :
