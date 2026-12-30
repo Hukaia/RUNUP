@@ -357,7 +357,7 @@ final class CapturesUITests: XCTestCase {
 
     func test54StravaSortieEnvoyee() {
         prendre(rang: 54, ecran: "recap", nom: "strava-sortie", diagnostic: true,
-                defilements: 6, arguments: ["--resume", "--strava=connecte"])
+                defilements: 1, arguments: ["--resume", "--strava=connecte"])
     }
 
     // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait

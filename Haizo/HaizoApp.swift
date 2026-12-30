@@ -185,6 +185,8 @@ private struct RootView: View {
                 appState?.etatStrava = CaptureSeed.etatStravaDemande
                 if CaptureSeed.etatStravaDemande?.connecte == true {
                     appState?.lastRun?.stravaEnvoyeeId = CaptureSeed.activiteStravaDeDemonstration
+                    // L'interrupteur allumé, comme après une vraie connexion (`ReglagesStrava.connecterStrava`).
+                    (try? modelContext.fetch(FetchDescriptor<UserProfile>()))?.first?.envoyerSurStrava = true
                 }
                 if let ecran = CaptureSeed.ecranDemande {
                     appState?.go(ecran)
