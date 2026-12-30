@@ -1427,6 +1427,10 @@ final class AppState {
     var etatStrava: EtatStrava?
 
     func rafraichirStrava() async {
+        #if DEBUG
+        // En démonstration, l'état que la capture demande (`--strava=`), jamais le serveur.
+        if Demonstration.enCours { etatStrava = CaptureSeed.etatStravaDemande; return }
+        #endif
         guard auth.isSignedIn, !Demonstration.enCours else { etatStrava = nil; return }
         if let etat = try? await StravaService(auth: auth).etat() { etatStrava = etat }
     }

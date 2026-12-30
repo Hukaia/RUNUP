@@ -10260,6 +10260,14 @@ venue de Strava montrée à d'autres (l'import de Strava n'est plus appelé null
 trouvée, corrigée : le coach, qui est un modèle d'IA, aurait reçu des sorties importées de Strava ;
 `CoachViewModel.sortiesRecentes` les écarte désormais.
 
+**Le dossier d'examen Strava** (30 décembre) : `STRAVA_EXAMEN.md`, les démarches de Charlotte et les
+réponses du formulaire en anglais, chaque phrase vérifiée contre `lib/stravaPartage.js` et
+`api/strava/[action].js`. Ajouté à l'app : le logo officiel « Compatible with Strava » (SVG noir, blanc
+en sombre, `CompatibleAvecStrava`) sous la section Strava des Réglages ; l'emplacement vide et
+inutilisé `strava-logo` est retiré. Démonstration : `--strava=ouvert|connecte` (état de la connexion,
+dernière sortie « déjà partie ») ; captures `strava-connexion`, `strava-connecte`, `strava-sortie`
+(tests 52 à 54) pour le dossier.
+
 **Relecture des trois morceaux HYROX** (28 décembre). Aucune erreur de compilation trouvée,
 toutes les attentes des tests recalculées à la main. Corrigé :
 - la carte « Ma course HYROX » ne promet plus de circuits quand le programme n'a plus de semaine

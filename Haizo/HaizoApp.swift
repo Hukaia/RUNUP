@@ -181,6 +181,11 @@ private struct RootView: View {
                     recherche.fetchLimit = 1
                     appState?.lastRun = (try? modelContext.fetch(recherche))?.first
                 }
+                // STRAVA, pour le dossier d'examen : l'état demandé, et la dernière sortie déjà partie.
+                appState?.etatStrava = CaptureSeed.etatStravaDemande
+                if CaptureSeed.etatStravaDemande?.connecte == true {
+                    appState?.lastRun?.stravaEnvoyeeId = CaptureSeed.activiteStravaDeDemonstration
+                }
                 if let ecran = CaptureSeed.ecranDemande {
                     appState?.go(ecran)
                 }

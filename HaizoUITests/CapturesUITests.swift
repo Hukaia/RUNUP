@@ -342,6 +342,24 @@ final class CapturesUITests: XCTestCase {
                 arguments: ["--carnet"])
     }
 
+    /// LE DOSSIER D'EXAMEN DE STRAVA : une capture de chaque endroit où Strava apparaît. Les Réglages
+    /// avec le bouton officiel « Connect with Strava » et le logo « Compatible with Strava », la
+    /// même section une fois connectée, et le lien « View on Strava » sous une sortie envoyée.
+    func test52StravaConnexion() {
+        prendre(rang: 52, ecran: "profile", nom: "strava-connexion", diagnostic: true,
+                defilements: 1, reglages: true, arguments: ["--strava=ouvert"])
+    }
+
+    func test53StravaConnecte() {
+        prendre(rang: 53, ecran: "profile", nom: "strava-connecte", diagnostic: true,
+                defilements: 1, reglages: true, arguments: ["--strava=connecte"])
+    }
+
+    func test54StravaSortieEnvoyee() {
+        prendre(rang: 54, ecran: "recap", nom: "strava-sortie", diagnostic: true,
+                defilements: 6, arguments: ["--resume", "--strava=connecte"])
+    }
+
     // LES TROIS ÉCRANS DE LA SIGNATURE, que la fiche 3.5 veut montrer et que personne n'avait
     // photographiés : l'affiche d'une sortie à son arrivée, le mur de la collection, et l'affiche
     // de la course qui se remplit. Diagnostic tant que la nouvelle série de la fiche n'est pas

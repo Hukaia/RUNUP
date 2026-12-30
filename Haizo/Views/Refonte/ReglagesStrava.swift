@@ -38,6 +38,16 @@ struct ReglagesStrava: View {
             } else {
                 invitation(String(localized: "Envoie tes sorties sur ton compte Strava, avec ce que Haizo sait d'elles."))
             }
+            // « COMPATIBLE WITH STRAVA », le logo officiel tel quel (noir, blanc en thème sombre) : la
+            // seule façon que les règles de marque de Strava permettent de dire que Haizo fonctionne
+            // avec lui. Plus petit que tout ce qui l'entoure, et jamais près du nom de Haizo.
+            Image("CompatibleAvecStrava")
+                .resizable()
+                .scaledToFit()
+                .frame(height: HZReglages.hauteurDuLogoStrava)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, HZReglages.margeDUneLigneALaPrecision)
+                .accessibilityLabel("Compatible with Strava")
         }
     }
 

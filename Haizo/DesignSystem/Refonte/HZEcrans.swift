@@ -360,6 +360,8 @@ enum HZReglages {
     static let hauteurDuBoutonDOffre: CGFloat = 40
     /// Le bouton officiel « Connect with Strava », à sa hauteur d'origine (48 points).
     static let hauteurDuBoutonStrava: CGFloat = 48
+    /// Le logo « Compatible with Strava » (437 × 37 à l'origine) : discret, sous la section.
+    static let hauteurDuLogoStrava: CGFloat = 14
     static let opaciteEnCours: Double = 0.5
     static let opacitePleine: Double = 1
 

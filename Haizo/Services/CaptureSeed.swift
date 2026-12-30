@@ -125,6 +125,24 @@ enum CaptureSeed {
             .flatMap { Int($0.dropFirst("--annee=".count)) }
     }
 
+    /// `--strava=ouvert` : la connexion à Strava proposée (le bouton officiel dans les Réglages).
+    /// `--strava=connecte` : connectée et autorisée à envoyer, et la dernière sortie déjà partie (le
+    /// lien « View on Strava » du résumé). Pour le dossier d'examen que Strava demande : une capture
+    /// de chaque endroit où Strava apparaît dans l'app. Sans le drapeau, pas de section Strava.
+    static var etatStravaDemande: EtatStrava? {
+        let valeur = ProcessInfo.processInfo.arguments
+            .first { $0.hasPrefix("--strava=") }
+            .map { String($0.dropFirst("--strava=".count)) }
+        switch valeur {
+        case "ouvert": return EtatStrava(connecte: false, peutEnvoyer: false, ouverte: true)
+        case "connecte": return EtatStrava(connecte: true, peutEnvoyer: true, ouverte: true)
+        default: return nil
+        }
+    }
+    /// L'activité Strava de la sortie « déjà partie » : un identifiant quelconque, que le lien ne
+    /// suivra jamais (une capture ne touche pas l'écran).
+    static let activiteStravaDeDemonstration = 1
+
     /// `--sans-itineraire` : personne n'a publié d'itinéraire autour d'elle, le cas le plus courant
     /// hors des grandes villes. « Pour toi » ouvre alors sur la carte « Créer une boucle ».
     static var sansItineraire: Bool {
